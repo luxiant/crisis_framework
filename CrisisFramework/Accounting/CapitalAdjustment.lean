@@ -35,14 +35,15 @@ open CrisisFramework.Definition
 /--
 자본 조정 항목의 전량 목록.
 
-**대응 비형식 개념:** 조정이 닿을 수 있는 자리의 전수. 감독 규범의 자본 조정 장이 공제 항목을 절
-제목으로 열거하고 감독 지침의 원칙 다섯이 그 장에 없는 항목 넷을 더하므로, 그 둘의 합집합이 이
-목록의 원소다.
+**대응 비형식 개념:** 조정이 닿을 수 있는 자리의 전수. 정의층의 항목 열거가 두 규범이 이름을 준
+항목과 그 여집합으로 닫히므로, 그 생성자 전량이 이 목록의 원소다.
 
 **이 정의가 배제하는 사례:**
 판이 올라가면서 공제 항목이 더해지거나 빠지는 자리. 감독 규범의 편입본이 자기 장을 판마다 고쳐
-싣고 이 목록은 한 판의 열거를 고정하므로, 그 변화를 담지 못한다. 그 결손이 증권화 연쇄의 단계
-열거에서 이미 구멍으로 서 있고 같은 축이다(바젤은행감독위원회).
+싣고 이 목록은 한 판의 열거를 고정하므로, 그 변화를 담지 못한다(바젤은행감독위원회). 판이 바뀌어
+더해진 항목은 정의층에서 생성자로 이름을 얻기 전까지 그 밖의 조정으로 이 목록에 든다. 같은 시대
+의존을 증권화 연쇄의 단계 열거에 묻던 이연은 그 열거가 노드 타입으로 확정되지 않아
+폐기되었다(`CF-4718`).
 조달처: E-56 §8-2 「그 열거가 절 제목으로 닫혀 있어 조문에서 전수로 뽑힌다」
 
 **기각한 대체 정의:**
@@ -54,10 +55,11 @@ open CrisisFramework.Definition
 -- DD:CF-2571
 def allAdjustmentItems : List CapitalAdjustmentItem :=
   [ .goodwillAndIntangibles, .deferredTaxAsset, .cashFlowHedgeReserve,
-    .provisionShortfall, .securitisationGainOnSale, .definedBenefitPensionAsset,
-    .ownShareInvestment, .reciprocalCrossHolding, .financialEntityInvestment,
-    .thresholdDeduction, .hiddenLoss, .nonGoingConcernCapitalItem,
-    .hiddenReserve, .minorityInterest ]
+    .provisionShortfall, .securitisationGainOnSale, .ownCreditGainLoss,
+    .definedBenefitPensionAsset, .ownShareInvestment, .reciprocalCrossHolding,
+    .financialEntityInvestment, .thresholdDeduction, .prudentValuationAdjustment,
+    .hiddenLoss, .nonGoingConcernCapitalItem, .hiddenReserve, .minorityInterest,
+    .otherAdjustment ]
 
 /--
 그 체제가 공제로 거두는 금액의 총계.
@@ -73,8 +75,8 @@ def allAdjustmentItems : List CapitalAdjustmentItem :=
 조달처: E-56 §8-5 「항목마다 금액을 받아 더하는 꼴로는 그 문턱이 표현되지 않으므로」
 
 **기각한 대체 정의:**
-항목별 금액을 구조의 필드로 받는 안. 항목이 열넷이어서 필드도 열넷이 되고 판이 올라가 항목이 늘면
-그 구조가 함께 바뀌는데, 함수로 받으면 열거가 바뀔 때 그 함수의 정의역만 넓어진다. 그리고 필드로
+항목별 금액을 구조의 필드로 받는 안. 항목마다 필드가 서서 판이 올라가 항목이 늘면 그 구조가 함께
+바뀌는데, 함수로 받으면 열거가 바뀔 때 그 함수의 정의역만 넓어진다. 그리고 필드로
 두면 체제가 쓰지 않는 항목의 금액도 자리를 차지하므로 쓰임과 금액이 한 자리에 섞인다.
 -/
 -- DD:CF-2571
@@ -122,8 +124,10 @@ def CapitalAdjustmentRegime.additionTotal
 출발 자본에 조정을 걸어 낸 자본.
 
 **대응 비형식 개념:** 한 자본 개념에서 다른 자본 개념으로 간 값. 감독 규범의 조정이 장부자본에서
-규제 자기자본으로 가고 감독 지침의 조정이 규제 자기자본에서 내부 자본으로 가는데, 두 축이 같은 꼴의
-사상이므로 이 함수가 둘을 받는다.
+규제 자기자본으로 가고 감독 지침의 조정이 규제 자기자본에서 내부 자본으로 가는데, 뒤의 축이 규제
+자기자본을 출발점으로 쓰는 기관에서 앞의 축과 같은 꼴의 사상이므로 이 함수가 둘을 받는다. 완전한
+순현재가치 모형으로 내부 자본을 정하는 기관의 내부 자본은 출발 자본에 조정을 걸어 얻는 값이 아니어서
+이 함수의 상이 아니다.
 
 **이 정의가 배제하는 사례:**
 평가 방법과 가정의 차이가 낳는 갈림. 감독 지침이 자산과 부채와 거래의 평가 방법과 가정이 달라
@@ -138,6 +142,21 @@ def CapitalAdjustmentRegime.additionTotal
 서나 용어집의 분기가 열거이고 그 열거의 원소마다 수 체계가 같으므로 그 타입이 값을 가르지 않으며,
 분기를 타입으로 올리면 조정의 사상이 분기 쌍마다 따로 서야 한다. 조정의 꼴이 분기와 무관하게 같다는
 것이 이 파일의 산출이므로 그 꼴을 한 함수로 둔다.
+
+**보조 논증 판정:** 주장은 규제 자기자본에서 내부 자본으로 가는 조정이 규제 자기자본을 출발점으로
+쓰는 기관에서 장부자본에서 규제 자기자본으로 가는 조정과 같이 항목별 금액의 공제와 가산으로
+닫힌다는 것이며, 그 자리는 감독 규범의 조정과 감독 지침의 조정을 한 함수에 잇는 이음이다. 이 주장이
+거짓이려면 규제 자기자본을 출발점으로 쓰면서 내부 자본을 항목별 금액의 공제와 가산으로 얻지 않는
+기관이 관측되어야 한다. 이 판정을 원장의 `CF-5007` 이 받는다.
+- 인자 1 · 공표 실측 · 장부자본에서 규제 자기자본으로 가는 조정의 꼴. 자본 구성 공시가 모든 은행에
+  연결 기준으로 반기마다 보통주 기본자본의 규제 조정을 항목마다 행으로 내고 각국 당국이 더하는
+  조정도 그 당국이 끼우는 행으로 내게 하며, 대조 공시가 공표 재무제표의 대차대조표를 그 행에 잇게
+  한다(E-56 §12-4)
+- 인자 2 · 제한 실측 · 규제 자기자본에서 내부 자본으로 가는 조정의 꼴. 감독 지침이 완전한
+  순현재가치 모형과 규제 자기자본을 출발점으로 쓰는 길을 함께 허용하고(E-58 §1), 뒤의 길에서만
+  조정이 개념적으로 필요하다고 적으며(E-58 §3), 두 자본의 대조를 감독 당국을 수취인으로 두고
+  요구한다(E-58 §5). 어느 기관이 어느 길을 쓰는지가 감독 당국에 내는 문서에서만 읽힌다
+- 결합 · 제한 실측
 -/
 -- DD:CF-2571
 def adjustedCapitalOf

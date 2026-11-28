@@ -791,7 +791,7 @@ Pauzner 의 논문이 그 묶음이고, 둘 다 학술지판이다. 파일 하�
 
 ## 압축의 파일 목록
 
-뭉치의 압축 가운데 `housekeeper2-1` 의 중도에 다시 올라온 판의 파일 전량을 아래 블록이 든다. 줄마다 압축 안의 경로와 바이트와 sha256 앞머리
+뭉치의 압축 가운데 `bypass2-9` 의 초입에 올라온 판의 파일 전량을 아래 블록이 든다. 줄마다 압축 안의 경로와 바이트와 sha256 앞머리
 열두 자리와 그 파일이 속한 무리와 편을 세로 막대로 가른다. 무리는 이 문서의 `##` 절 제목에서 괄호를 걷은 꼴이고,
 편은 그 무리의 표의 행이나 나열 문단이 드는 제목을 그대로 옮긴 꼴이다. 해시가 같은 사본의 왼쪽은 무리를 「중복」으로
 들고 편이 그 짝의 편이다. **압축이 아니라 이 목록이 뭉치의 정본이다.** 뒤에 압축이 올라오는 회차는
@@ -937,6 +937,7 @@ BUNDLEFILE=기타/Akoma Ntoso Naming Convention Version 1.0 - OASIS Standard 21 
 BUNDLEFILE=기타/ALI PEB Commentary No 32.pdf|194035|8017c6cf935b|통화 교환 약정의 이력과 매수인 조문의 주석과 증권화 노출의 공시|PEB 해설 제32호
 BUNDLEFILE=기타/Asset freeze and prohibition to make funds and economic resources available Related provision Council Regulation 269 2014 Frequently asked questions as of 25 September 2026.pdf|330522|d3bcaf252e71|소유와 지배의 판정 지침|자산 동결과 자금·경제적 자원 제공 금지의 문항 묶음
 BUNDLEFILE=기타/Asset Freeze and Prohibition to Make Funds and Economic Resources Available.pdf|330522|d3bcaf252e71|중복|자산 동결과 자금·경제적 자원 제공 금지의 문항 묶음
+BUNDLEFILE=기타/Bank of England Financial Stability Report December 2022 - LDI Resilience.pdf|3012787|6008e0219da7|보유자의 위임과 부채 대응 위임의 제약을 정한 문면|2022년 12월 금융안정 보고서
 BUNDLEFILE=기타/BIS - One Year Suspension of Affiliates Rule - 90 FR 50857 - 2025-11-12.pdf|211179|86aacb65d3c9|소유와 지배의 셈|계열사 규칙의 효력을 멈추는 최종 규칙
 BUNDLEFILE=기타/BIS Affiliates Rule Suspension Extension 2026-11-09.pdf|235744|f1d032624efa|소유와 지배의 셈|계열사 규칙의 효력 정지를 늘리는 최종 규칙
 BUNDLEFILE=기타/BIS Expansion of End-User Controls to Cover Affiliates of Certain Listed Entities - 90 FR 47201 - 30 September 2025.pdf|295275|fba7b32df315|소유와 지배의 셈|목록에 오른 주체의 계열사로 최종 사용자 통제를 넓히는 규칙
@@ -969,9 +970,11 @@ BUNDLEFILE=기타/Economic and Regulatory Capital in Banking What is the Differe
 BUNDLEFILE=기타/ECOS 금융거래표 세부 부문 (2009~).csv|806851|fcef7976138a|중앙은행 운영과 자금순환과 증권화와 담보 규범|금융거래표 세부 부문 판
 BUNDLEFILE=기타/ECOS 금융자산부채잔액표 세부 부문 (2008~).csv|890664|17f0df2ccbe1|중앙은행 운영과 자금순환과 증권화와 담보 규범|금융자산부채잔액표 세부 부문 판
 BUNDLEFILE=기타/Estimating the Direct Impact of Bank Liquidity Shocks on the Real Economy Evidence from Letter-of-Credit Import Transactions in Colombia.pdf|618798|50fcd79de15d|교역 금융과 결제 방식|Estimating the Direct Impact of Bank Liquidity Shocks on the Real Economy: Evidence from Letter-of-Credit Import Transactions in Colombia
+BUNDLEFILE=기타/EU Delegated Regulation 231-2013 AIFMD - Article 110 and Annex IV - Original 2013.pdf|1739717|1472e5cd8c30|보유자의 위임과 부채 대응 위임의 제약을 정한 문면|위임규정 231/2013 의 제110조와 부속서 IV
 BUNDLEFILE=기타/EU Joint Handbook En 2025 11.pdf|1524231|5620fa86310f|제재와 식별과 법령 문면|공동 편람
 BUNDLEFILE=기타/EU Joint Practical Guide 2015.pdf|643967|15432a87afa2|제재와 식별과 법령 문면|공동 실무 지침
 BUNDLEFILE=기타/EU Regulation 833 2014.pdf|8666177|86f5e45849bc|제재의 문면|러시아의 행위에 관한 제한 조치 규칙
+BUNDLEFILE=기타/EU Solvency II Directive 2009-138-EC - Articles 100 101 132 - Original 2009.pdf|3807116|6f708f2d24bd|보유자의 위임과 부채 대응 위임의 제약을 정한 문면|지침 2009/138/EC 의 지급여력과 투자의 조
 BUNDLEFILE=기타/European Commission Guidance for EU operators Implementing enhanced due diligence to shield against Russia sanctions circumvention.pdf|263512|3e7d48333086|제재와 식별과 법령 문면|러시아 제재 회피를 막는 강화된 실사의 지침
 BUNDLEFILE=기타/Evolution of Bilateral Swap Lines.pdf|1239442|58d2b1825540|중앙은행 운영과 자금순환과 증권화와 담보 규범|Evolution of Bilateral Swap Lines
 BUNDLEFILE=기타/Exporter Guide to Documentary Credits under UCP 600.pdf|406070|4c64ed5b069e|교역 금융과 결제 방식|Exporter Guide to Documentary Credits under UCP 600
@@ -1253,6 +1256,7 @@ BUNDLEFILE=기타/Restrictive measures (Sanctions) - Update of the EU Best Pract
 BUNDLEFILE=기타/Restrictive measures (Sanctions) - Update of the EU Best Practices for the effective implementation of restrictive measures.pdf|484638|a56521b481f0|소유와 지배의 판정 지침|제한 조치의 실효적 집행을 위한 최선 관행
 BUNDLEFILE=기타/SC Legislature — Session 113 H 4161.html|1122029|68001c45792e|중앙은행 운영과 자금순환과 증권화와 담보 규범|사우스캐롤라이나 법안 4161 의 웹 페이지
 BUNDLEFILE=기타/sdn_advanced.xml|129071029|0d217ae9abb9|제재와 식별과 법령 문면|특별지정국민 목록의 진보된 XML 자료
+BUNDLEFILE=기타/SEC Form N-1A - Investment Objectives and Fund Registration - effective 2023-12-11.pdf|960165|9205b0b324cb|보유자의 위임과 부채 대응 위임의 제약을 정한 문면|Form N-1A
 BUNDLEFILE=기타/SEC Rule 2a-7.html|157285|b1d0220288bd|부문 분류와 보유자 통계의 기준|머니마켓펀드 규칙
 BUNDLEFILE=기타/Securitization without risk transfer.pdf|984934|f8d12d4d6a28|중앙은행 운영과 자금순환과 증권화와 담보 규범|Securitization without risk transfer
 BUNDLEFILE=기타/Shareholder Report on UBS's Write Downs.pdf|632453|1540407851f4|통화 교환 약정의 이력과 매수인 조문의 주석과 증권화 노출의 공시|UBS 의 상각에 관한 주주 보고서
@@ -1286,6 +1290,9 @@ BUNDLEFILE=기타/UCC 8-502 Assertion of Adverse Claim against Entitlement Holde
 BUNDLEFILE=기타/UCC 8-503 Property Interest of Entitlement Holder - DC Official Comment.html|32251|15eeaec1e433|물건 밖 자산의 끊김을 정한 통일상법전 조문|제8-503조 증권 중개기관이 보유한 금융자산에 대한 증권 권리 보유자의 재산적 이익
 BUNDLEFILE=기타/UCC 8-510 Rights of Purchaser of Security Entitlement - DC Official Comment.html|23599|ccbcfb0e688c|물건 밖 자산의 끊김을 정한 통일상법전 조문|제8-510조 증권 권리 보유자로부터 증권 권리를 산 매수인의 권리
 BUNDLEFILE=기타/UCP600 An Exercise in International Private Sector Self Regulation.pdf|1873639|7a0c546c1277|교역 금융과 결제 방식|UCP600: An Exercise in International Private Sector Self Regulation
+BUNDLEFILE=기타/UK Occupational Pension Schemes Investment Regulations 2005 SI 3378 - revised 2026-11-29.pdf|909640|0104a3728430|보유자의 위임과 부채 대응 위임의 제약을 정한 문면|직역연금 투자 규정 2005
+BUNDLEFILE=기타/UK Pension Schemes Disclosure of Information Regulations 2013 SI 2734 - including 29A - revised 2026-11-29.pdf|2452421|daebfc0a0f09|보유자의 위임과 부채 대응 위임의 제약을 정한 문면|직역연금과 개인연금의 정보 공시 규정 2013
+BUNDLEFILE=기타/UK Pensions Act 2004 Part 3 Scheme Funding - revised 2026-11-29.pdf|823653|b946a4f9134f|보유자의 위임과 부채 대응 위임의 제약을 정한 문면|연금법 2004 의 제3부
 BUNDLEFILE=기타/UK Sanctions List.pdf|22296218|572c6a364884|제재와 식별과 법령 문면|영국 제재 목록
 BUNDLEFILE=기타/Understanding Trade Finance Theory and Evidence from Transaction-Level Data.pdf|433121|5a76c72cc73f|교역 금융과 결제 방식|Understanding Trade Finance: Theory and Evidence from Transaction-level Data
 BUNDLEFILE=기타/Velocity of Pledged Collateral Analysis and Implications.pdf|773007|070fd7d979ef|담보 속도와 재담보의 계량|Velocity of Pledged Collateral: Analysis and Implications
@@ -1315,9 +1322,9 @@ BUNDLEFILE=증거금과 담보의 규범/ISDA_new_york.pdf|901794|b511559f2d65|�
 구성원이다. 그 페이즈가 보유자의 위임과 부채 대응 위임의 제약을 다루는 보조 논증의 인자를 재려고 조달을 청한 편들이고,
 펀드의 투자설명서 서식과 대체투자펀드의 감독 보고 서식과 보험의 지급여력 지침과 영국 직역연금의 적립과 투자와 공시의 규범과
 부채 연계 투자 펀드를 다룬 중앙은행의 보고서가 그 묶음이다. 파일 하나가 편 하나이며, 그 페이즈가 모두 열어 추출 기록 셋을
-세웠다. **이 파일들은 아직 뭉치의 압축에 들지 않았으므로 압축의 파일 목록 블록에 줄을 두지 않는다.** 사용자가 그 파일들을
-압축의 기타 디렉터리에 넣겠다고 했으므로, 그 압축이 올라오는 회차가 압축과 블록을 맞대는 설비로 갈린 파일을 열어 이 무리와
-편을 배정한다.
+세웠다. **이 파일들은 `bypass2-9` 의 초입에 올라온 압축의 기타 디렉터리에 들었다.** 그 페이즈가 압축과 블록을 맞대는
+설비로 갈린 파일을 찾고, 그 파일마다 해시가 `bypass2-8` 에 따로 올라온 압축의 파일과 같음을 잰 뒤에 이 무리와 편을
+배정해 압축의 파일 목록 블록에 줄을 더했다.
 
 | 편 | 발행 주체와 판 | 기록 |
 |---|---|---|
