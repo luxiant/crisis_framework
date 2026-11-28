@@ -317,7 +317,7 @@ def sec_holes(g):
         routes.append(rt)
         rows.append((code(r['id']), esc(r['layer']),
                      code(r['trigger']) if r['trigger'] else '없음',
-                     rt, esc(r['what']),
+                     rt, tick(r['what']),
                      ' · '.join(code(x) for x in r['phases']) if r['phases'] else '없음',
                      state))
     heads = [('구멍', ''), ('층', 'nw'), ('트리거', 'nw'), ('조달', 'nw'), ('무엇', 'wrap'),
