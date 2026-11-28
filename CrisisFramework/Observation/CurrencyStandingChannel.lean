@@ -13,7 +13,8 @@
 물음이다.
 
 **으뜸 단계를 가르는 칸이 거짓인 것이 이 파일의 산출이다.** 관측층에 등재되는 소스 없음이
-프레임워크의 주요 산출물 가운데 하나이므로 그 거짓이 결손의 기록이고 결함의 기록이 아니다.
+프레임워크의 주요 산출물 가운데 하나이므로 그 거짓이 결손의 기록이고 결함의 기록이 아니다. 소재지
+기준 국제은행 통계가 역할 셋 가운데 부채 표시의 범위만 내는 것도 그 경로의 칸에 선다.
 
 원장: 선언마다 표지가 붙는다. 표지가 가리키는 항목의 정본은 `docs/decisions/` 다.
 -/
@@ -41,8 +42,8 @@ open CrisisFramework.Definition
 칸을 하나로 두고 등급 전량을 내는가만 묻는 안. 판정이 단순해지나 역할별 범위가 읽히면서 으뜸
 단계만 읽히지 않는 자리가 사라지고, 그 자리가 이 파일의 산출이므로 결손이 구조에서 보이지 않게
 된다. 그리고 으뜸 칸을 두지 않고 역할별 칸만 두는 안도 기각했다. 으뜸 단계가 역할별 범위의 가름과
-다른 축이어서 전자는 통화가 발행국 밖에서 쓰이는지로 서고 후자는 규모의 비교로 서는데, 그 둘을
-한 칸으로 묶으면 규모의 임계가 없다는 결손이 범위의 가름이 선다는 사실에 덮인다.
+다른 축이어서 범위의 가름은 통화가 발행국 밖에서 쓰이는지로 서고 으뜸 단계는 규모의 비교로 서는데,
+그 둘을 한 칸으로 묶으면 규모의 임계가 없다는 결손이 범위의 가름이 선다는 사실에 덮인다.
 
 **값을 담지 않는다.**
 -/
@@ -98,18 +99,28 @@ def CurrencyStandingChannel.answersStanding {Currency : Type}
 /--
 소재지 기준 국제은행 통계를 등급의 경로로 읽은 것.
 
-**대응 비형식 개념:** 통화별 국경 간 청구권을 드는 공시를 등급의 재료를 읽는 경로로 세운 것. 그
-통계가 통화를 색인으로 들므로 통화가 발행국 밖에서 쓰이는지는 거기서 읽힌다.
+**대응 비형식 개념:** 보고 은행의 자산과 부채를 표시 통화로 가르는 공시를 등급의 재료를 읽는 경로로
+세운 것. 그 통계가 통화를 색인으로 들므로 부채 표시의 역할에서 통화가 발행국 밖에서 쓰이는지가
+거기서 읽힌다. 공적 준비의 역할은 그 통계가 중앙은행을 권장 분해의 하위부문으로만 들어 읽히지
+않고(E-55 §7-3), 교역 표시의 역할은 그 통계의 어느 분해에도 없다. 통화를 보는 칸은 그 통계가 모든
+통화의 포지션을 금액으로 담는다는 뜻에서 참이나, 통화마다 따로 가르는 것은 최소 범위의 통화와 권장
+분해를 보고한 자리에서만 서고 그 밖의 통화는 묶음으로 가서 그 통화에서는 부채 표시의 범위도 통화마다
+서지 않는다(E-55 §8-2).
 
-**으뜸 단계의 칸이 거짓인 것이 이 선언의 산출이다.** 소스 없음을 경로에 등재하는 자리이며, 어느
-통화도 보지 않는 경로가 비어 있지 않음을 보이는 witness 와 값이 달라 드는 것도 다르다. 앞은 구조가
-비어 있지 않음을 보이고 이것은 실재하는 공시가 외부 관측자에게 그 칸을 내지 못함을 보인다.
+**으뜸 단계의 칸과 두 역할의 범위 칸이 거짓인 것이 이 선언의 산출이다.** 소스 없음을 경로에 등재하는
+자리이며, 어느 통화도 보지 않는 경로가 비어 있지 않음을 보이는 witness 와 값이 달라 드는 것도 다르다.
+앞은 구조가 비어 있지 않음을 보이고 이것은 실재하는 공시가 외부 관측자에게 그 칸들을 내지 못함을
+보인다.
+
+**두 역할을 내는 자료를 경로로 세우지 않는다.** 준비자산 서식은 공적 준비의 통화 구성을 특별인출권
+바구니에 드는 통화와 들지 않는 통화의 묶음으로 내게 하고 통화마다의 구성은 선택으로 두어 그 칸이 나라마다
+서지 않으며(E-79 §8-1), 교역 표시의 몫은 연구가 모은 자료를 인용한 문면에서 서고 공시가 아니다(E-103 §2-1).
 
 **이 정의가 배제하는 사례:**
 그 통계가 등급의 재료를 아예 내지 못한다는 읽기. 원 문헌이 달러가 국제 은행 체계에서 으뜸의 역할을
-하며 미국 밖의 은행이 달러로 빌리고 빌려준다고 적어 그 사실이 그 통계에서 읽히므로 범위의 가름은
-서며, 이 선언이 드는 결손은 재료가 없다는 것이 아니라 으뜸을 가르는 임계가 그 공시에 없다는
-것이다(Avdjiev·McCauley·Shin 2016).
+하며 미국 밖의 은행이 달러로 빌리고 빌려준다고 적어 그 사실이 그 통계에서 읽히므로 부채 표시에서
+범위의 가름은 서며, 이 선언이 드는 결손은 재료가 없다는 것이 아니라 두 역할의 범위와 으뜸을 가르는
+임계가 그 공시에 없다는 것이다(Avdjiev·McCauley·Shin 2016).
 조달처: E-18 §8-2 「달러가 국제 은행 체계에서 으뜸의 역할을 한다고 적는다」
 
 **기각한 대체 정의:**
@@ -123,30 +134,67 @@ def CurrencyStandingChannel.answersStanding {Currency : Type}
 -- DD:CF-2677
 def bisLocationalStandingChannel {Currency : Type} : CurrencyStandingChannel Currency where
   coversCurrency := fun _ => true
-  resolvesRoleReach := fun _ => true
+  resolvesRoleReach := fun r =>
+    match r with
+    | CurrencyRole.officialReserve => false
+    | CurrencyRole.tradeInvoicing => false
+    | CurrencyRole.debtDenomination => true
   resolvesPreEminence := false
 
 /--
-소재지 기준 통계는 역할별 범위를 내면서 으뜸 단계를 내지 못하므로 등급을 내지 못한다.
+소재지 기준 통계는 부채 표시의 범위만 내고 공적 준비와 교역 표시의 범위와 으뜸 단계를 내지 못하므로
+등급을 내지 못한다.
 
 **이 명제가 거짓이려면 무엇이 관측되어야 하는가:**
-그 통계가 어느 통화가 어느 역할에서 으뜸인지를 가르는 임계를 공시해야 한다. 그러면 규모의 비교가
-단계로 접히는 자리가 공시에 서고 등급이 외부 관측자에게 열린다.
+그 통계가 공적 준비나 교역 표시의 역할에서 통화가 발행 영역을 넘는지를 통화마다 내거나, 어느 통화가
+어느 역할에서 으뜸인지를 가르는 임계를 공시해야 한다. 그러면 그 역할의 범위나 규모의 비교가 단계로
+접히는 자리가 공시에 서고 등급의 칸이 외부 관측자에게 열린다.
 
 **가정을 두지 않는다.**
 
-**이 진술이 등급을 정의층에 둔 사유를 받친다.** 등급이 외생으로 들어오는 것이 형식화의 편의가 아니라
-이 결손의 귀결이며, 범위의 가름이 공시에 서는 것과 그 단계가 공시에 서는 것이 서로 다른 사실이다.
+**이 진술이 으뜸 배정을 외생 입력으로 받는 사유를 받친다.** 두 글로벌 통화의 등급 족이 으뜸의 배정을
+입력으로 받는 것이 형식화의 편의가 아니라 으뜸을 가르는 문턱이 공시에 없다는 이 결손의 귀결이며,
+부채 표시에서 범위의 가름이 공시에 서는 것과 그 단계가 공시에 서는 것이 서로 다른 사실이다.
 
-**T-3 분류:** 보조 보정이 아니다. 경로가 두 칸을 내면서 한 칸을 내지 못해 등급이 닫히지 않음을 이
-명제가 들며, 그 결손이 통화 쪽 축의 측정이 어디에서 끊기는지를 가른다.
+**T-3 분류:** 보조 보정이 아니다. 그 경로가 역할 하나의 범위만 내고 두 역할의 범위와 으뜸 단계를
+내지 못해 등급이 닫히지 않음을 이 명제가 들며, 그 결손이 통화 쪽 축의 측정이 어디에서 끊기는지를
+가른다.
 -/
 -- DD:CF-2677
 theorem bisLocationalStandingChannel_preEminence_unresolved {Currency : Type} :
-    (∀ r : CurrencyRole,
-      (bisLocationalStandingChannel (Currency := Currency)).resolvesRoleReach r = true)
+    (bisLocationalStandingChannel (Currency := Currency)).resolvesRoleReach
+        CurrencyRole.debtDenomination = true
+    ∧ (bisLocationalStandingChannel (Currency := Currency)).resolvesRoleReach
+        CurrencyRole.officialReserve = false
+    ∧ (bisLocationalStandingChannel (Currency := Currency)).resolvesRoleReach
+        CurrencyRole.tradeInvoicing = false
     ∧ (bisLocationalStandingChannel (Currency := Currency)).resolvesPreEminence = false
     ∧ (∀ c : Currency,
         (bisLocationalStandingChannel (Currency := Currency)).answersStanding c = false) := by
-  exact ⟨fun _ => rfl, rfl, fun _ => rfl⟩
+  exact ⟨rfl, rfl, rfl, rfl, fun _ => rfl⟩
+
+/--
+으뜸 단계를 가르지 못하는 경로는 다른 칸과 무관하게 어느 통화의 등급도 내지 못한다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:**
+으뜸 칸이 거짓인데 어느 통화의 등급을 전부 내는 경로가 있어야 한다. 그 반례는 등급의 판정이 으뜸
+단계를 요구하지 않는다는 뜻이고, 그러면 으뜸의 문턱이 공시에 없다는 결손이 등급의 관측을 막지 않는다.
+
+**가정과 그 배제 사례(T-4·T-5):** 그 경로의 으뜸 칸이 거짓이라는 가정 하나를 진술문에 둔다. 그 가정을 빼면 모든 경로가 어느 통화의 등급도 내지 못한다는 진술이 되어 거짓이며, 그 가정이 배제하는 것은 다섯 칸이 모두 참인 경로다.
+
+**T-3 분류:** 보조 보정이 아니다. 등급 판정의 칸 가운데 으뜸 칸 하나의 결손이 다른 칸과 무관하게
+등급을 막는다는 것을 구조 안의 명제로 드는 유일한 자리이며, 소재지 기준 통계가 내는 칸이 늘어도 이
+파일의 산출이 서는 까닭이 이 명제다.
+-/
+-- DD:CF-5011
+theorem CurrencyStandingChannel.answersStanding_false_of_preEminence_unresolved {Currency : Type}
+    (C : CurrencyStandingChannel Currency) (h : C.resolvesPreEminence = false) (c : Currency) :
+    C.answersStanding c = false := by
+  -- 판정이 으뜸의 칸을 연쇄의 끝에 두었으므로, 정의를 펼쳐 그 칸을 가정으로 거짓으로 바꾸면 연쇄가
+  -- `b && false` 의 꼴이 되어 그 보조정리가 닫는다. 닫는 자리를 `simp` 에 맡기면 명제의 같음을 다시 쓰는
+  -- 보조정리가 `propext` 를 끌어와 관측층의 기준선을 넘으므로, 고쳐 쓰기와 그 보조정리로 닫는다.
+  unfold CurrencyStandingChannel.answersStanding
+  rw [h]
+  exact Bool.and_false _
+
 end CrisisFramework.Observation

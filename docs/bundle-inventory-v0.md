@@ -69,12 +69,12 @@
 | | The dollar, bank leverage, and real economic activity | Erik·Lombardi·Mihaljek·Shin 2020 | 달러-레버리지 관계 변화 미추출 |
 | | Global dollar credit and carry trades | Bruno·Shin 2016 | 기업 달러 차입 미추출 |
 | | Currency depreciation and EM corporate distress | Bruno·Shin 2018 | E-64. 통화 불일치가 순노출형과 조달형으로 갈리는 자리와 표시 통화의 공개 소스가 없다는 것 |
-| | Dollar and exports | Bruno·Shin 2022 | 달러 = 신용여건 지표 미추출 |
+| | Dollar and exports | Bruno·Shin 2022 | E-103. 부채 표시와 교역 표시에서 달러의 몫과 교역 표시가 달러 신용의 필요로 이어지는 자리 |
 | | Dollar beta and stock returns | Bruno·Shim·Shin 2022 | 11쪽 미추출 |
 | | Bond risk premia and the exchange rate | Hofmann·Shim·Shin | EM 현지통화채 미추출 |
 | | Which exchange rate matters to global investors | 2024 | 포트폴리오 채널 미추출 |
 | | Original sin redux: role of duration risk | Bertaut·Bruno·Shin 2025 | 현지통화채 + 외국인 보유 미추출 |
-| | Overcoming original sin | Onen·Shin·von Peter 2023 | 데이터셋 미추출 |
+| | Overcoming original sin | Onen·Shin·von Peter 2023 | E-104. 신흥국 통화 몇이 공적 준비 보유에 드는 자리. 데이터셋은 뽑지 않았다 |
 | | International portfolio frictions | Du·Fontana·Jakubik·Koijen·Shin 2023 | 보험사·은행 포트폴리오 미추출 |
 | | Second Phase of Global Liquidity (편집본 내 Shin 챕터) | Shin 2013 | 408쪽 편집본. 은행 → 채권 조달 전환 미추출 |
 | | Central bank balance sheets and financial stability (편집본 내 Shin 챕터) | Shin | 302쪽 편집본. J-4 관련 미추출 |
