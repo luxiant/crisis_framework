@@ -34,9 +34,9 @@
 
 | 층 | 수 체계 | 기준선 | 측정 시점 |
 |---|---|---|---|
-| 회계층 | `ℤ` | `[propext, Quot.sound]` | `bypass2-4` (2026-11-28, `fceb58c`) |
+| 회계층 | `ℤ` | `[propext, Quot.sound]` | `bypass2-9` (2026-11-29, `2ed7ac6`) |
 | 회계층 | `ℚ` | `[propext, Classical.choice, Quot.sound]` | `holder-4` (2026-11-04, `849b1d1`) |
-| 정의층 | 무차원 + `ℕ` | `[propext, Quot.sound]` | `bypass2-4` (2026-11-28, `fceb58c`) |
+| 정의층 | 무차원 + `ℕ` | `[propext, Quot.sound]` | `bypass2-9` (2026-11-29, `2ed7ac6`) |
 | 관측층 | 무차원 | `[]` | `bypass2-3` (2026-11-28, `05c919f`) |
 | 용어집 | 없음 | `[]` | `bypass2-4` (2026-11-28, `fceb58c`) |
 | 동학층 | `ℝ` | **미측정** | |
