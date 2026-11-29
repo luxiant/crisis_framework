@@ -941,7 +941,17 @@ BUNDLEFILE=기타/Bank of England Financial Stability Report December 2022 - LDI
 BUNDLEFILE=기타/BIS - One Year Suspension of Affiliates Rule - 90 FR 50857 - 2025-11-12.pdf|211179|86aacb65d3c9|소유와 지배의 셈|계열사 규칙의 효력을 멈추는 최종 규칙
 BUNDLEFILE=기타/BIS Affiliates Rule Suspension Extension 2026-11-09.pdf|235744|f1d032624efa|소유와 지배의 셈|계열사 규칙의 효력 정지를 늘리는 최종 규칙
 BUNDLEFILE=기타/BIS Expansion of End-User Controls to Cover Affiliates of Certain Listed Entities - 90 FR 47201 - 30 September 2025.pdf|295275|fba7b32df315|소유와 지배의 셈|목록에 오른 주체의 계열사로 최종 사용자 통제를 넓히는 규칙
+BUNDLEFILE=기타/Bank of England RTGS Access Policy April 2025.html|123282|49022248eae8|중앙은행 대출 제도의 접근과 외화 유동성 라인의 공시|RTGS 결제 계정과 서비스의 접근 정책
+BUNDLEFILE=기타/Bank of England SMF Official Market Operations Annual Report 2022-23.pdf|426108|b057f17460f0|중앙은행 대출 제도의 접근과 외화 유동성 라인의 공시|2022–23 공개시장조작 연차 보고서
 BUNDLEFILE=기타/Citi Details ABCP CDO Exposures.html|158538|fe63d8cdfe4e|통화 교환 약정의 이력과 매수인 조문의 주석과 증권화 노출의 공시|시티그룹의 ABCP 와 CDO 노출을 다룬 기사
+BUNDLEFILE=기타/Discount Window Stigma during the 2007–2008 Financial Crisis.pdf|687639|7b426a1d3a1b|중앙은행 대출 제도의 접근과 외화 유동성 라인의 공시|Discount Window Stigma during the 2007–2008 Financial Crisis
+BUNDLEFILE=기타/ECB EUREP Eurosystem Repo Facility for Central Banks FAQ - 2026-07-24.html|104484|935f55194975|중앙은행 대출 제도의 접근과 외화 유동성 라인의 공시|중앙은행 레포 제도 질의응답
+BUNDLEFILE=기타/ECB FAQs on MFI Lists and Minimum Reserve Requirements.html|105132|3947db80e62c|중앙은행 대출 제도의 접근과 외화 유동성 라인의 공시|금융기관 목록 질의응답
+BUNDLEFILE=기타/ECB Guideline EU 2015-510 General Documentation - consolidated 2026-03-30.pdf|1835600|6eba1bae0989|중앙은행 대출 제도의 접근과 외화 유동성 라인의 공시|일반 문서 지침 2015/510
+BUNDLEFILE=기타/Federal Reserve Discount Window Lending - Quarterly Transaction Data and Definitions.html|107384|eaa8549fa558|중앙은행 대출 제도의 접근과 외화 유동성 라인의 공시|할인창구 대출의 거래 자료와 정의
+BUNDLEFILE=기타/Federal Reserve Master Account and Services Database - About.html|81827|9a7c3b8d01e8|중앙은행 대출 제도의 접근과 외화 유동성 라인의 공시|마스터 계정과 서비스 데이터베이스의 소개
+BUNDLEFILE=기타/New York Fed Standing Repo Facility Counterparties List - 2025-08-08.html|4227|a61cdf326336|중앙은행 대출 제도의 접근과 외화 유동성 라인의 공시|상설 레포 제도의 상대방 목록
+BUNDLEFILE=기타/The global network of liquidity lines.pdf|2615713|a1b4abe13fab|중앙은행 대출 제도의 접근과 외화 유동성 라인의 공시|The global network of liquidity lines
 BUNDLEFILE=기타/citi Group 2007 Annual Report on Form 10K.pdf|2472494|919f5bc8832c|통화 교환 약정의 이력과 매수인 조문의 주석과 증권화 노출의 공시|시티그룹 2007년 연차 보고서 Form 10-K
 BUNDLEFILE=기타/Citi Sub-Prime Related Exposure in Securities and Banking - 4 November 2007.html|1309306|6433321e1186|증권화 노출의 공시와 의회 조사|증권·은행 부문의 서브프라임 관련 노출에 관한 발표
 BUNDLEFILE=기타/commision consolidated faqs on the implementation of council regulation no 833 2014 and council regulation no 269 2014.pdf|3274855|915992d4001d|소유와 지배의 판정 지침|두 규정의 집행에 관한 통합 문항 묶음
@@ -1301,6 +1311,7 @@ BUNDLEFILE=기타/Ödeme Şekli Kodları.xlsx|15897|eba8c8b9c88d|무역과 만�
 BUNDLEFILE=기타/기업공시 서식 별지 1.pdf|21031723|a67d36a7735c|조달의 공표와 복원 방법|별지 제24호 서식 증권발행실적보고서
 BUNDLEFILE=기타/기업공시 서식 별지 2.pdf|4634451|dacba90090f1|조달의 공표와 복원 방법|별지 제24호 서식 증권발행실적보고서
 BUNDLEFILE=기타/기업공시 작성기준 본문.pdf|3023200|69b8d7a8d69c|조달의 공표와 복원 방법|기업공시서식 작성기준
+BUNDLEFILE=기타/한국은행 경쟁입찰방식 스왑거래 실시 보도자료 - 2008-10-17 - 뉴스와이어 배포본.html|100583|b17a61e98688|중앙은행 대출 제도의 접근과 외화 유동성 라인의 공시|경쟁입찰방식 스왑거래 실시
 BUNDLEFILE=기타/한국은행 금융자산부채잔액표.pdf|390957|e7f2a2a14f43|중앙은행 운영과 자금순환과 증권화와 담보 규범|금융자산부채잔액표 요약
 BUNDLEFILE=증거금과 담보의 규범/Bank of England Level B Collateral Set.pdf|238455|6667d653beab|유동성 규제와 중앙은행 담보 정책|Bank of England Level B Collateral Set
 BUNDLEFILE=증거금과 담보의 규범/Bank of England Summary of Haircuts for Securities Eligible for The Bank's Lending Operations.pdf|169296|a351b8105472|유동성 규제와 중앙은행 담보 정책|Bank of England Summary of Haircuts for Securities Eligible for The Bank's Lending Operations
@@ -1335,6 +1346,35 @@ BUNDLEFILE=증거금과 담보의 규범/ISDA_new_york.pdf|901794|b511559f2d65|�
 | 직역연금 투자 규정 2005 | 영국 정부. SI 2005/3378 의 개정판이다. 27쪽 | E-101 |
 | 직역연금과 개인연금의 정보 공시 규정 2013 | 영국 정부. SI 2013/2734 의 제29A조를 포함한 개정판이다. 86쪽 | E-101 |
 | 2022년 12월 금융안정 보고서 | 영란은행. 부채 연계 투자 펀드의 복원력을 다룬 장을 든다. 108쪽 | E-101 |
+
+**구성원 합계를 드는 절은 이 조작이 고치지 않으며, 그 값이 앞 판의 셈이고 그 셈법의 정본이 검사 61 이다.**
+압축 대조 문단도 고치지 않으며, 이 판의 압축과의 대조는 압축의 파일 목록 절이 든다.
+
+---
+
+## 중앙은행 대출 제도의 접근과 외화 유동성 라인의 공시 (11편)
+
+`bypass2-11` 의 중도에 사용자가 뭉치의 압축과 따로 올린 압축으로 들어온 문면이며, 전량 뭉치 밖에서 들어와 이 목록에 올랐으므로
+구성원이다. 그 페이즈가 공적 풋 도달의 인자를 공개 자료로 추정할 길을 재려고 조달을 청한 편들이고, 중앙은행 대출 제도의 상대방
+자격을 정한 규범과 그 자격이나 사용을 기관 단위로 드는 면과 한 중앙은행의 연차 보고서와 낙인을 다룬 논문과 유동성 라인의 망을
+다룬 논문과 레포 제도의 질의응답과 한 중앙은행의 외화 공급 보도자료가 그 묶음이다. 파일 하나가 편 하나이며, 그 페이즈가 모두
+열어 추출 기록 넷을 세웠다. **이 파일들은 같은 페이즈의 중도에 다시 올라온 뭉치의 압축의 기타 디렉터리에 들었다.** 그 페이즈가
+압축과 블록을 맞대는 설비로 갈린 파일을 찾고, 그 파일마다 해시가 따로 올라온 압축의 파일과 같음을 잰 뒤에 이 무리와 편을 배정해
+압축의 파일 목록 블록에 줄을 더했다.
+
+| 편 | 발행 주체와 판 | 기록 |
+|---|---|---|
+| 일반 문서 지침 2015/510 | 유럽중앙은행. 유로시스템 통화정책 틀의 시행 지침이며 2026년 3월 30일 통합본이다. 법적 효력이 없는 문서화 도구라고 스스로 적는다 | E-105 |
+| 금융기관 목록 질의응답 | 유럽중앙은행. 통화금융기관 목록과 지급준비 대상 신용기관 목록을 다룬 면이며 날짜를 들지 않는다 | E-105 |
+| 할인창구 대출의 거래 자료와 정의 | 연방준비제도 이사회. 2026년 9월 30일에 갱신된 면이다 | E-105 |
+| 마스터 계정과 서비스 데이터베이스의 소개 | 연방준비제도 이사회. 2026년 8월 31일 자료를 기준으로 2026년 9월 18일에 갱신된 면이다 | E-105 |
+| 상설 레포 제도의 상대방 목록 | 뉴욕 연방준비은행. 2025년 8월 8일에 갱신된 면이다 | E-105 |
+| RTGS 결제 계정과 서비스의 접근 정책 | 영란은행. 2025년 4월에 발행되고 2026년 1월 30일에 갱신된 면이다 | E-105 |
+| 2022–23 공개시장조작 연차 보고서 | 영란은행. 2023년 7월 6일에 발행되었다 | E-105 |
+| Discount Window Stigma during the 2007–2008 Financial Crisis | Armantier · Ghysels · Sarkar · Shrader. 2015년 Journal of Financial Economics 118권 2호의 게재본이다 | E-106 |
+| The global network of liquidity lines | Bahaj · Fuchs · Reis. 2026년 Journal of International Economics 161권의 게재본이다 | E-107 |
+| 중앙은행 레포 제도 질의응답 | 유럽중앙은행. 확대된 그 제도의 면이며 날짜를 들지 않는다 | E-108 |
+| 경쟁입찰방식 스왑거래 실시 | 한국은행. 2008년 10월 17일의 보도자료이며 보도자료 배포망에 실린 판이다 | E-108 |
 
 **구성원 합계를 드는 절은 이 조작이 고치지 않으며, 그 값이 앞 판의 셈이고 그 셈법의 정본이 검사 61 이다.**
 압축 대조 문단도 고치지 않으며, 이 판의 압축과의 대조는 압축의 파일 목록 절이 든다.

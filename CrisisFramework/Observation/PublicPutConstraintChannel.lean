@@ -9,11 +9,15 @@
 담보의 판정에서 오므로 소스가 둘이며, 한 칸으로 접으면 한쪽에 소스가 있는 것이 다른 쪽의 결손을
 덮는다.
 
-**소스 없음을 경로마다 등재하고 전칭으로 등재하지 않는다.** 중앙은행 대출 제도의 상대방 자격을 드는
-문면은 한 중앙은행의 운영 참가 약관만 읽었고 그 약관이 참가와 개별 제도의 접근을 기밀로 두므로, 그 문면을
-읽는 경로가 접근을 보지 못한다는 것은 서도 어떤 경로도 그 칸을 내지 못한다는 단정은 읽지 않은 다른
-문면의 성질을 근거로 쓰는 것이 된다. 그 약관을 이 고리의 값으로 세우지 않았으며, 그 약관의 담보 부를
-열지 않아 자산 측 넓힘의 칸을 정할 재료가 없다.
+**접근과 적격성을 서로 다른 칸으로 받는다.** 한 중앙은행의 운영 참가 약관이 참가와 개별 제도의 접근을
+기밀로 두므로 실제 접근은 그 약관으로 서지 않는다(E-78 §2-4). 다른 관할권의 규범과 공시가 상대방 자격의
+요건과 그 일부를 기관 단위로 드는 목록을 공개하므로 적격성은 서나, 적격과 접근 사이에 운영 준비와 거래
+시점의 재량이 선다(E-105 §5-2). 그래서 적격성을 접근의 칸에 담지 않고 따로 받는다.
+
+**소스 없음을 경로마다 등재하고 전칭으로 등재하지 않는다.** 실제 접근을 기관 단위로 내는 공시는 읽은
+문면 어디에도 없으나, 어떤 경로도 그 칸을 내지 못한다는 단정은 읽지 않은 다른 문면의 성질을 근거로 쓰는
+것이 된다. 그 약관을 이 고리의 값으로 세우지 않았으며, 그 약관의 담보 부를 열지 않아 자산 측 넓힘의 칸을
+정할 재료가 없다.
 
 **주체의 타입을 매개변수로 받는다.** 넓힘의 정도를 드는 칸이 없으므로 이 파일에는 수 타입도 수치
 리터럴도 없다.
@@ -32,7 +36,8 @@ namespace CrisisFramework.Observation
 
 **대응 비형식 개념:** 어느 공시가 한 주체의 공적 유동성 풋 접근과 그 접근이 제약의 두 필드를
 넓히는지를 읽을 재료를 내는가. 넓힘이 부채 측과 자산 측에 각각 서고 그 두 넓힘의 소스가 서로 다른 데서
-나오므로 축을 따로 받는다.
+나오므로 축을 따로 받는다. 그 주체가 대출 제도에 닿는지와 그 제도의 상대방 자격을 충족하는지가 서로 다른
+관측이므로 둘도 따로 받는다.
 
 **이 정의가 배제하는 사례:**
 한 중앙은행의 적격 담보 목록 문서가 자기 말미에 적격 담보를 계속 검토하겠다고 적고 어떤 증권이든
@@ -54,6 +59,8 @@ namespace CrisisFramework.Observation
 structure PublicPutConstraintChannel (Entity : Type) where
   /-- 그 주체가 공적 유동성 풋에 닿는지를 이 경로가 보는가. -/
   coversAccess : Entity → Bool
+  /-- 그 주체가 대출 제도의 공개된 상대방 자격을 충족하는지를 이 경로가 보는가. 접근의 칸과 따로 선다. -/
+  coversEligibility : Entity → Bool
   /-- 이 경로가 그 접근이 부채 측 한도를 넓히는지를 가르는가. -/
   resolvesCapWidening : Bool
   /-- 이 경로가 그 접근이 자산 측 적격성을 넓히는지를 가르는가. -/
@@ -69,6 +76,7 @@ witness 인스턴스 (A-3).
 def PublicPutConstraintChannel.noSource {Entity : Type} :
     PublicPutConstraintChannel Entity where
   coversAccess := fun _ => false
+  coversEligibility := fun _ => false
   resolvesCapWidening := false
   resolvesEligibilityWidening := false
 
@@ -102,6 +110,7 @@ def PublicPutConstraintChannel.noSource {Entity : Type} :
 def eligibleCollateralDisclosurePutChannel {Entity : Type} :
     PublicPutConstraintChannel Entity where
   coversAccess := fun _ => false
+  coversEligibility := fun _ => false
   resolvesCapWidening := false
   resolvesEligibilityWidening := false
 
@@ -127,5 +136,55 @@ theorem eligibleCollateralDisclosurePutChannel_resolves_nothing {Entity : Type} 
     (eligibleCollateralDisclosurePutChannel (Entity := Entity)).resolvesEligibilityWidening
       = false := by
   exact ⟨fun _ => rfl, rfl, rfl⟩
+
+/--
+상대방 자격의 규칙과 기관 목록을 그 고리의 경로로 읽은 것.
+
+**대응 비형식 개념:** 중앙은행이 대출 제도의 상대방 자격 요건을 공개하고 그 요건의 일부를 기관 단위의
+목록으로 내는 문면을 공적 풋 접근을 보는 경로로 세운 것. 그 문면이 적격성을 내고 실제 접근은 내지
+않으며, 자격 요건과 기관 목록을 함께 공개하는 관할권의 주체에서만 그 적격성이 기관 단위로 선다. 유로지역은
+지급준비 대상 여부를 단 기관 목록을, 미국은 연준 서비스에 접근하는 기관의 등록부와 상설 레포 제도의
+상대방 목록을 공개한다(E-105 §2-5 · E-105 §3-3 · E-105 §3-4). 그 관할권에 드는지를 입력으로 받는다.
+
+**이 정의가 배제하는 사례:**
+한 관할권이 지준 계정의 자격 요건을 공개하면서 참가 기관의 수만 공개하고 이름은 공개하지 않는 것. 그
+관할권의 주체는 요건으로만 판정되고 기관 단위의 목록이 서지 않으므로, 이 경로는 그 주체의 적격성 칸을
+입력이 정하게 하고 스스로 참으로 두지 않는다.
+조달처: E-105 §4-3 「참가 기관의 수와 그 증감을 들고 이름을 들지 않는다」
+
+**기각한 대체 정의:**
+이 경로가 접근의 칸을 낸다고 두어 적격성을 그 칸에 담는 안. 칸을 늘리지 않으나 대리를 실측으로 읽게
+만든다. 적격과 접근 사이에 운영 준비와 거래 시점의 재량이 서므로(E-105 §5-2), 그 칸이 참이면 그 주체가
+닿는다는 판정이 공시에서 선 것처럼 읽힌다.
+
+**값을 담지 않는다.**
+-/
+-- DD:CF-5019
+def counterpartyEligibilityChannel {Entity : Type} (listed : Entity → Bool) :
+    PublicPutConstraintChannel Entity where
+  coversAccess := fun _ => false
+  coversEligibility := listed
+  resolvesCapWidening := false
+  resolvesEligibilityWidening := false
+
+/--
+상대방 자격의 문면은 적격성을 내되 접근을 내지 않는다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:**
+상대방 자격의 요건과 기관 목록을 드는 문면이 그 주체가 대출 제도에 실제로 닿는지를 함께 내거나, 목록을
+공개하는 관할권의 주체에서 적격성을 내지 못해야 한다. 그 문면이 운영 준비와 거래 시점의 재량을 들지 않고
+참가를 기밀로 두는 관할권도 있으므로, 앞의 관측은 공개된 문면이 적격과 접근을 함께 든다는 뜻이다.
+
+**가정을 두지 않는다.**
+
+**T-3 분류:** 기여다. 관측층에 등재되는 소스 없음이 이 프레임워크의 주요 산출물이며, 실재하는 공시가
+접근의 대리인 적격성만 내고 접근 자체는 내지 못한다는 것이 이 진술로 선다.
+-/
+-- DD:CF-5019
+theorem counterpartyEligibilityChannel_reads_eligibility_not_access {Entity : Type}
+    (listed : Entity → Bool) (e : Entity) :
+    (counterpartyEligibilityChannel listed).coversAccess e = false ∧
+    (counterpartyEligibilityChannel listed).coversEligibility e = listed e := by
+  exact ⟨rfl, rfl⟩
 
 end CrisisFramework.Observation

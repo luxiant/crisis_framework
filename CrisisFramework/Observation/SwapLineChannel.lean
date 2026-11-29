@@ -21,13 +21,10 @@
 가운데 하나만 덮는 발행자에서는 측정 소스 없음을 내므로, 그 갈림이 측정 가능성이 변수에 붙지 않고
 쌍에 붙는다는 사실을 타입으로 든다.
 
-**정리의 증명은 집행 증분이다.** 정리마다 미완 표지를 두고 그 자리를 집행이 채운다. 그 진술이
-증명 가능함을 결정 세션의 사전 검사가 확인했고 결론을 부정한 사본이 컴파일에 실패하는 것도 함께
-확인했으나, 쓴 전술은 싣지 않는다.
-
-**경로 전량을 훑는 판정을 목록 전칭이 아니라 목록 접기로 둔다.** 전칭으로 두면 목록 멤버십을 푸는
-증명이 명제 외연성을 끌어오는데 접기로 두면 계산으로 닫혀 공리가 비며, 관측층의 공리 기준선이
-비어 있으므로 그 차이가 기준선 초과를 가른다.
+**경로 전량을 훑는 판정을 목록 접기로 두고 진술을 `Bool` 의 등식으로 둔다.** 그 진술이 정의의 계산으로
+닫힌다. `bypass2-11` 이 빌드 타깃 밖의 사본에서 이 파일의 경로를 받는 목록 멤버십의 전칭과 부정 형태를
+판정 절차로 닫고 공리 출력을 재었을 때 둘 다 공리를 끌어오지 않았으므로, 전칭이 공리를 끌어온다는 것은 이
+선택의 사유가 아니다.
 
 원장: 선언마다 표지가 붙는다. 표지가 가리키는 항목의 정본은 `docs/decisions/` 다.
 -/
@@ -157,7 +154,7 @@ structure SwapLineChannel (Node : Type) where
 그 경로가 축을 하나라도 내는가.
 
 **대응 비형식 개념:** 그 공시가 이 물음에 대해 아무것도 내지 않는가. 축의 결손이 경로마다 다르므로
-전부 비는 경로를 가르는 자리가 따로 선다.
+전부 비는 경로를 가르는 자리가 따로 선다. 환위험의 두 면도 이 물음의 축이다.
 
 **이 정의가 배제하는 사례:**
 축을 하나도 내지 않는 경로를 목록에서 빼는 읽기. 한 발행자의 공시를 훑은 기록이 관측층에 등재되는
@@ -175,13 +172,16 @@ structure SwapLineChannel (Node : Type) where
 def SwapLineChannel.readsAnyFact {Node : Type} (c : SwapLineChannel Node) : Bool :=
   c.readsSuppliedCurrency || c.readsScheduledEnd || c.readsCap || c.readsReciprocity
     || c.readsAdmissionLocus || c.readsOnlendingEligibility || c.readsActivation
-    || c.readsDrawdownAvailability || c.readsTermination
+    || c.readsDrawdownAvailability || c.readsTermination || c.readsSupplierFxExposure
+    || c.readsRecipientFxExposure
 
 /--
 공급 중앙은행이 자기 상대방 표를 공표하는 경로.
 
 **대응 비형식 개념:** 공급하는 쪽이 자기 약정의 상대방과 그 조건을 표로 내는 공시. 한 발행자의
-정책 수단 면이 상대방을 열거하고 한도와 기간과 상호성의 칸을 각각 둔다.
+스왑 라인 공시가 상대방 표에 최대 차입 가능액과 만료일과 상호성의 칸을 두고, 본문이 약정의 결정 기준을
+열거한다(E-60 §2-1 · E-60 §3-1). 그 공시를 읽은 기록에 환위험의 문면이 없으므로 이 경로는 공급하는 쪽의
+노출을 내지 않는다.
 
 **이 정의가 배제하는 사례:**
 그 표가 약정의 모든 축을 낸다고 보는 읽기. 한 발행자의 공시를 훑은 기록이 한도와 기간과 상호성이
@@ -204,6 +204,47 @@ def supplierCounterpartyTable : SwapLineChannel Unit where
   readsCap := true
   readsReciprocity := true
   readsAdmissionLocus := true
+  readsOnlendingEligibility := false
+  readsActivation := false
+  readsDrawdownAvailability := false
+  readsTermination := false
+  readsSupplierFxExposure := false
+  readsRecipientFxExposure := false
+  granularity := some .pairLevel
+  recipient := .publicReader
+  provenance := .officialReport
+
+/--
+공급 중앙은행이 자기 약정을 질의응답으로 공표하는 경로.
+
+**대응 비형식 개념:** 공급하는 쪽이 자기 약정의 상대방과 공급 통화와 자기 쪽의 환율 노출을 묻고
+답하는 꼴로 내는 공시. 한 발행자의 질의응답이 상시 상대방과 임시 상대방을 열거하고, 달러의 공급과 외화의
+수취가 만기의 반대 거래와 같은 환율로 일어나므로 자기가 환율 변동에 노출되지 않는다고 적는다. 그
+질의응답은 상시 약정의 한도와 예정 종료일과 상호성과 결정 기준을 들지 않고, 재대출의 조건은 수취자가
+정해 공표한다고 적으며, 인출의 승인을 자기 재량으로 둔다(E-61 §2-2 · E-61 §5 · E-61 §6).
+
+**이 정의가 배제하는 사례:**
+그 질의응답이 환위험의 두 면을 다 낸다고 보는 읽기. 그 질의응답을 읽은 기록이 그 서술이 자기 쪽의 노출만
+들고 상대 쪽의 노출을 들지 않으며 같은 거래의 두 면이 두 문면에 나뉘어 있다고 적으므로, 두 면을 다
+낸다고 보면 환위험이 어느 주체의 장부에 서는지가 사라진다. 그래서 이 경로는 받는 쪽의 노출을 내지 않는다.
+조달처: E-61 §7 「그 서술이 자기 쪽의 노출을 들고 상대 쪽의 노출을 들지 않는다」
+
+**기각한 대체 정의:**
+공급자 표 경로를 공급하는 쪽의 공시 전량으로 넓혀 이 질의응답을 그 경로에 모으는 안. 경로가 하나 줄어드나,
+상대방 표와 결정 기준을 드는 공시와 공급하는 쪽 노출을 적은 이 질의응답은 발행자가 다르고(E-60 §2-1 · E-61 §7)
+한 공시가 어느 축을 내지 않을 때 다른 문면이 그것을 메운다고 보는 읽기를 경로 구조체의 배제 사례가 막는다.
+
+**값을 담지 않는다.**
+-/
+-- DD:CF-5020
+def supplierQuestionsAndAnswers : SwapLineChannel Unit where
+  coversSupplier := fun _ => true
+  coversRecipient := fun _ => true
+  readsSuppliedCurrency := true
+  readsScheduledEnd := false
+  readsCap := false
+  readsReciprocity := false
+  readsAdmissionLocus := false
   readsOnlendingEligibility := false
   readsActivation := false
   readsDrawdownAvailability := false
@@ -419,8 +460,8 @@ def confidentialBilateral : SwapLineChannel Unit where
 -/
 -- DD:CF-2976
 def publicChannels : List (SwapLineChannel Unit) :=
-  [supplierCounterpartyTable, recipientOnlendingTerms, macroStatisticsActivated,
-   reserveTemplateDerived, recipientAnnualAccounts]
+  [supplierCounterpartyTable, supplierQuestionsAndAnswers, recipientOnlendingTerms,
+   macroStatisticsActivated, reserveTemplateDerived, recipientAnnualAccounts]
 
 /--
 어느 공표 경로도 약정을 끝내는 통지를 내지 않는다.
@@ -433,11 +474,6 @@ def publicChannels : List (SwapLineChannel Unit) :=
 
 **T-3 분류:** 기여다. 관측층에 등재되는 소스 없음이 프레임워크의 주요 산출물 가운데 하나이므로
 그 영이 이 파일의 산출이고 기여 목록에 든다.
-
-**증명은 집행 증분이다.** 길은 목록을 접어 계산으로 닫는 것이다. 목록 멤버십의 전칭으로 두지 않는
-사유는 그 꼴이 명제 외연성을 끌어오는데 관측층의 공리 기준선이 비어 있다는 데 있다. 이 진술이 증명
-가능함을 결정 세션의 사전 검사가 확인했고 결론을 부정한 사본이 컴파일에 실패하는 것도 함께
-확인했으나, 쓴 전술은 싣지 않는다.
 -/
 -- DD:CF-2976
 theorem no_public_channel_reads_termination :
@@ -455,11 +491,6 @@ theorem no_public_channel_reads_termination :
 **가정을 두지 않는다.**
 
 **T-3 분류:** 기여다. 결손이 축의 부재가 아니라 공표 경계의 귀결임을 보이므로 기여 목록에 든다.
-
-**증명은 집행 증분이다.** 길은 그 경로의 두 칸을 계산으로 닫는 것이며, 수신자의 비동일을 부정
-형태가 아니라 판정의 거짓으로 적어 명제 외연성을 끌어오지 않게 한다. 이 진술이 증명 가능함을 결정
-세션의 사전 검사가 확인했고 결론을 부정한 사본이 컴파일에 실패하는 것도 함께 확인했으나, 쓴 전술은
-싣지 않는다.
 -/
 -- DD:CF-2976
 theorem termination_read_only_by_nonpublic :
@@ -482,11 +513,6 @@ theorem termination_read_only_by_nonpublic :
 
 **T-3 분류:** 기여다. 측정 가능성이 변수에 붙지 않고 경로에 붙는다는 것을 보이므로 기여 목록에
 든다.
-
-**증명은 집행 증분이다.** 길은 목록을 두 방향으로 접어 계산으로 닫는 것이다. 존재를 목록 멤버십으로
-적지 않고 접기로 적는 사유는 그 꼴이 공리를 끌어오지 않고 계산 가능성을 지킨다는 데 있다. 이 진술이
-증명 가능함을 결정 세션의 사전 검사가 확인했고 결론을 부정한 사본이 컴파일에 실패하는 것도 함께
-확인했으나, 쓴 전술은 싣지 않는다.
 -/
 -- DD:CF-2976
 theorem cap_splits_public_channels :
@@ -504,10 +530,6 @@ theorem cap_splits_public_channels :
 **가정을 두지 않는다.**
 
 **T-3 분류:** 기여다. 값의 성질을 담는 칸이 다른 칸으로 유도되지 않음을 보이므로 기여 목록에 든다.
-
-**증명은 집행 증분이다.** 길은 두 경로의 축 칸을 계산으로 닫고 성질의 비동일을 판정의 거짓으로
-적는 것이다. 이 진술이 증명 가능함을 결정 세션의 사전 검사가 확인했고 결론을 부정한 사본이
-컴파일에 실패하는 것도 함께 확인했으나, 쓴 전술은 싣지 않는다.
 -/
 -- DD:CF-2976
 theorem activation_read_by_both_provenances :
@@ -529,10 +551,6 @@ theorem activation_read_by_both_provenances :
 
 **T-3 분류:** 기여다. 소스 없음이 경로의 부재가 아니라 축의 거짓으로 선다는 설계가 목록 전량에서
 실제로 성립함을 보이므로 기여 목록에 든다.
-
-**증명은 집행 증분이다.** 길은 목록을 접어 계산으로 닫는 것이다. 이 진술이 증명 가능함을 결정
-세션의 사전 검사가 확인했고 결론을 부정한 사본이 컴파일에 실패하는 것도 함께 확인했으나, 쓴
-전술은 싣지 않는다.
 -/
 -- DD:CF-2976
 theorem every_public_channel_reads_something :
@@ -682,10 +700,6 @@ def noOnlending : Unit → OnlendingEligibility Unit Unit :=
 
 **T-3 분류:** 기여다. 답할 항이 정의 공백을 벗어났다는 주장이 이 자리와 다음 자리의 짝으로
 서므로 기여 목록에 든다.
-
-**증명은 집행 증분이다.** 길은 사상과 범위 술어를 전개하고 두 고리의 판정을 계산으로 닫는 것이다.
-이 진술이 증명 가능함을 결정 세션의 사전 검사가 확인했고 결론을 부정한 사본이 컴파일에 실패하는
-것도 함께 확인했으나, 쓴 전술은 싣지 않는다.
 -/
 -- DD:CF-2976
 theorem answer_holds_when_transparent :
@@ -704,10 +718,6 @@ theorem answer_holds_when_transparent :
 
 **T-3 분류:** 기여다. 소스 없음이 답 타입의 한 생성자로 실제로 서는 것을 보이므로 기여 목록에
 든다.
-
-**증명은 집행 증분이다.** 길은 사상을 전개하고 두 고리의 판정이 거짓임을 계산으로 닫는 것이다. 이
-진술이 증명 가능함을 결정 세션의 사전 검사가 확인했고 결론을 부정한 사본이 컴파일에 실패하는 것도
-함께 확인했으나, 쓴 전술은 싣지 않는다.
 -/
 -- DD:CF-2976
 theorem answer_undetermined_when_opaque :
@@ -727,11 +737,6 @@ theorem answer_undetermined_when_opaque :
 
 **T-3 분류:** 기여다. 측정 가능성이 변수에 붙지 않고 발행자에 붙는다는 주장이 이 자리에서 한
 진술로 선다.
-
-**증명은 집행 증분이다.** 길은 두 사상을 전개하고 두 칸의 비동일을 판정의 거짓으로 닫는 것이다.
-비동일을 부정 형태로 적지 않는 사유는 그 꼴이 명제 외연성을 끌어올 수 있는데 관측층의 공리 기준선이
-비어 있다는 데 있다. 이 진술이 증명 가능함을 결정 세션의 사전 검사가 확인했고 결론을 부정한 사본이
-컴파일에 실패하는 것도 함께 확인했으나, 쓴 전술은 싣지 않는다.
 -/
 -- DD:CF-2976
 theorem answer_splits_on_channels :
@@ -752,10 +757,6 @@ theorem answer_splits_on_channels :
 
 **T-3 분류:** 기여다. 두 고리가 곱으로 걸린다는 설계가 한 고리만 서는 자리에서 실제로 성립함을
 보이므로 기여 목록에 든다.
-
-**증명은 집행 증분이다.** 길은 사상을 전개하고 둘째 고리의 판정이 거짓임을 계산으로 닫는 것이다.
-이 진술이 증명 가능함을 결정 세션의 사전 검사가 확인했고 결론을 부정한 사본이 컴파일에 실패하는
-것도 함께 확인했으나, 쓴 전술은 싣지 않는다.
 -/
 -- DD:CF-2976
 theorem answer_undetermined_when_only_pair_covered :
@@ -775,10 +776,6 @@ theorem answer_undetermined_when_only_pair_covered :
 
 **T-3 분류:** 기여다. 앞 정리와 짝을 이루어 두 고리가 서로 갈음되지 않음을 보이므로 기여 목록에
 든다. 이 자리가 없으면 두 고리의 곱이 한 고리의 중복으로 읽힐 수 있다.
-
-**증명은 집행 증분이다.** 길은 사상을 전개하고 첫째 고리의 판정이 거짓임을 계산으로 닫는 것이다.
-이 진술이 증명 가능함을 결정 세션의 사전 검사가 확인했고 결론을 부정한 사본이 컴파일에 실패하는
-것도 함께 확인했으나, 쓴 전술은 싣지 않는다.
 -/
 -- DD:CF-2976
 theorem answer_undetermined_when_only_onlending_read :
@@ -897,11 +894,31 @@ theorem fx_sides_split_across_channels :
 -/
 -- DD:CF-3105
 theorem readsBothFxSides_pins_each_conjunct :
-    supplierCounterpartyTable.readsSupplierFxExposure = true
-      ∧ supplierCounterpartyTable.readsBothFxSides = false
+    supplierQuestionsAndAnswers.readsSupplierFxExposure = true
+      ∧ supplierQuestionsAndAnswers.readsBothFxSides = false
       ∧ confidentialBilateral.readsRecipientFxExposure = true
       ∧ confidentialBilateral.readsBothFxSides = false := by
   exact ⟨rfl, rfl, rfl, rfl⟩
+
+/--
+축을 하나라도 내는가의 판정에서 환위험의 두 면이 각각 홀로 그 값을 가른다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:**
+환위험의 한 면만 내고 다른 축을 하나도 내지 않는 경로가 아무것도 내지 않는 경로로 판정되어야 한다. 그
+관측은 그 판정이 그 면을 축으로 세지 않는다는 뜻이며, 그러면 그 면을 잇는 논리합을 논리곱으로 뒤집은
+변이가 같은 값을 내어 그 판정이 재어지지 않는다.
+
+**가정을 두지 않는다.**
+
+**T-3 분류:** 기여다. A-8 의 변이 검사가 논리 결합을 뒤집은 사본에서 실패하려면 각 항이 홀로 값을 가르는
+증거가 있어야 하며, 이 명제가 아무것도 내지 않는 경로에서 한 면만 바꾼 두 경로로 그 증거를 형식층에 둔다.
+-/
+-- DD:CF-5020
+theorem readsAnyFact_pins_fx_disjuncts :
+    ({ SwapLineChannel.trivial with readsSupplierFxExposure := true }).readsAnyFact = true
+      ∧ ({ SwapLineChannel.trivial with readsRecipientFxExposure := true }).readsAnyFact = true
+      ∧ SwapLineChannel.trivial.readsAnyFact = false := by
+  exact ⟨rfl, rfl, rfl⟩
 
 /--
 그 경로 목록이 그 발행자의 성립 조건 자리를 내는가.
