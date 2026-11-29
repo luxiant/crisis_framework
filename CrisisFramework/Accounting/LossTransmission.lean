@@ -17,8 +17,9 @@
 최소 연산 때문에 조건부로만 서므로, 한 정리로 묶으면 어느 가정이 어느 칸에 걸리는지가 진술문에서
 서지 않는다.
 
-**증명은 미완 표지로 둔다.** 진술과 타입과 문서화 문면이 결정 세션의 몫이고 증명과 전술과 `import`
-가 집행의 몫이므로, 이 파일의 각 정리는 그 표지를 달고 집행이 그 자리를 채운다.
+**첫 칸이 받는 것은 자기자본에 닿은 몫의 범위다.** 생존자 부담은 부도 뒤의 회수와 제3자의 보전 앞의
+몫이고 그 가운데 자기자본에 닿는 부분과 그 시점은 회계 체제와 회수와 보전에 따라 갈리므로, 첫 칸의
+정리가 닿은 몫을 영보다 크고 생존자 부담을 넘지 않는 값으로 받고 그 금액과 시점은 가르지 않는다.
 
 원장: 선언마다 표지가 붙는다. 표지가 가리키는 항목의 정본은 `docs/decisions/` 다.
 -/
@@ -36,8 +37,10 @@ open CrisisFramework.Definition
 생존자 부담의 금액.
 
 **대응 비형식 개념:** 어느 청구권의 의무자가 상환에 실패했을 때 그 부도난 쪽이 미리 낸 담보가 흡수한
-뒤에 살아남은 쪽의 자기자본이 지는 몫. 담보가 익스포저를 덮으면 살아남은 쪽이 지는 몫이 없고, 덮지
-못하면 그 차이가 그 몫이다.
+뒤에 살아남은 쪽의 재원으로 넘어가는 몫. 담보가 익스포저를 덮으면 넘어가는 몫이 없고, 덮지 못하면 그
+차이가 그 몫이다. 그 몫은 부도 뒤의 회수와 제3자의 보전 앞의 금액이며, 그 가운데 살아남은 쪽의
+자기자본에 닿는 부분과 그 시점은 회계 체제와 회수와 보전에 따라 갈린다(E-56 §14-2 · E-56 §14-3 ·
+E-56 §14-4).
 
 **이 정의가 배제하는 사례:**
 담보가 부도 시점에 그 금액으로 서지 않는 자리. 증거금 규범이 개시증거금을 상대방이 부도났을 때 포지션을
@@ -139,39 +142,81 @@ theorem survivorLossOf_eq_zero_of_le (exposure obligorCollateral : ℤ)
   rw [if_pos h]
 
 /--
-생존자 부담이 양이면 부채수용력 여지가 줄어든다.
+자기자본에 닿은 몫이 양이고 생존자 부담을 넘지 않으면, 부채수용력 여지가 줄되 생존자 부담 전량이 닿은
+여지보다 작아지지는 않는다.
 
-**이 명제가 거짓이려면 무엇이 관측되어야 하는가:** 생존자 부담이 양이고 레버리지 상한이 양인데 그
-부담만큼 줄어든 자기자본에서 그 여지가 줄지 않는 배치. 그 여지가 자기자본의 곱에서 부채 총계를 뺀
-값이므로 그런 배치는 그 곱이 자기자본에 대해 증가하지 않을 때에만 서고, 상한이 양이라는 가정이 그 자리를
-막는다.
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:** 레버리지 상한이 양이고 자기자본에 닿은 몫이 양이며
+생존자 부담을 넘지 않는데, 그 몫만큼 줄어든 자기자본에서 여지가 줄지 않거나 생존자 부담 전량이 빠진
+자기자본의 여지보다 작아지는 배치. 그 여지가 상한과 자기자본의 곱에서 부채 총계를 뺀 값이고 상한이
+양이면 그 곱이 자기자본에 대해 증가하므로 그런 배치가 설 수 없으며, 반증은 상한이 양이라는 가정이 빠진
+자리에서만 온다.
 
-**가정과 그 배제 사례(T-4·T-5):** 레버리지 상한이 양이고 생존자 부담이 양이라는 두 가정을 진술에
-명시한다. 앞의 가정이 배제하는 자리는 상한이 영이나 음인 배치이며 거기서는 자기자본의 감소가 그 여지를
-줄이지 않거나 늘린다. 뒤의 가정이 배제하는 자리는 담보가 익스포저를 덮는 배치이며 거기서 그 부담이
-영이다.
+**가정과 그 배제 사례(T-4·T-5):** 레버리지 상한이 양이라는 가정과 닿은 몫이 양이라는 가정과 닿은 몫이
+생존자 부담을 넘지 않는다는 가정을 진술에 명시한다. 첫째 가정이 배제하는 자리는 상한이 영이나 음인
+배치이며 거기서는 자기자본의 감소가 그 여지를 줄이지 않거나 늘린다. 둘째 가정이 배제하는 자리는 상환
+실패가 그 보유자의 자기자본에 아직 닿지 않은 배치이며, 담보가 익스포저를 덮어 생존자 부담이 영인 자리도
+여기에 든다. 셋째 가정이 배제하는 자리는 자기자본에서 빠지는 금액이 담보를 넘는 몫보다 큰 배치이며,
+담보가 처분에서 기재된 금액보다 적게 회수되는 자리가 그 부류다.
+
+**보조 논증 판정:** 주장은 상환 실패에서 의무자의 담보를 넘는 몫이 그 금액 그대로 살아남은 쪽의
+부채수용력이 딛는 자기자본에서 빠진다는 것이며, 그 자리는 증거금 규범의 생존자 부담과 감독 규범의
+레버리지 제약이 딛는 자기자본을 한 사슬로 잇는 이음이다. 이 주장이 거짓이려면 담보를 넘는 몫이 선 상환
+실패에서 그 보유자의 자기자본이 그 몫과 다른 금액만큼 줄거나 다른 시점에 주는 배치가 관측되어야 한다.
+이 판정을 원장의 `CF-5076` 이 받는다.
+- 인자 1 · 공표 실측 · 도산 사건에 든 의무자에 대한 청구가 그 의무자의 담보를 넘는 몫. 미국 연방 도산
+  절차의 청구 신고서가 사건이 열린 날 기준으로 채권자마다 청구액과 담보 재산의 가치와 담보된 몫과
+  담보되지 않은 몫을 들고(E-114 §2-2 · E-114 §5-1), 신고된 서식을 공중이 볼 수 있다(E-114 §5-3). 그
+  금액은 채권자가 신고한 값이고 제3자의 보전을 빼지 않는다
+- 인자 2 · 제한 실측 · 그 밖의 거래상대마다 담보와 보전을 뺀 노출. 바젤 프레임워크의 대규모 노출 틀이
+  기본자본의 10% 이상인 노출과 상위 스무 노출을 보전 적용 전과 뒤의 값으로 감독 당국에 보고하게 하고
+  (E-56 §14-1), 보전 뒤의 값은 담보와 보증을 함께 뺀 값이다(E-56 §14-2)
+- 인자 3 · 측정 불가 · 측정 소스 없음(`noMeasurementSource`). 그 몫 가운데 자기자본에 닿는 금액과
+  시점. 같은 프레임워크의 신용 품질 공시가 충당금과 상각을 반기마다 공시하게 하되 그 금액이 어느
+  거래상대의 상환 실패에서 왔는지를 들지 않고(E-56 §14-4), 부도 시 손실률이 담보를 넘는 몫의 일부가
+  회수된다고 전제하며(E-56 §14-3), 도산 절차의 기록은 허용과 분배의 금액을 들지 않는다
+  (E-114 §5-2 · E-114 §5-5)
+- 인자 4 · 공표 실측 · 그 자기자본이 부채수용력의 자기자본과 같은 계열에서 읽힌다. 레버리지 비율과 그
+  분해가 분기마다 공시되고 공표 재무제표의 총자산을 노출 측정치로 맞대는 표가 있으며(E-56 §10-1),
+  장부자본에서 규제 자기자본으로 가는 조정이 항목마다 공개로 선다(E-56 §12-4)
+- 결합 · 측정 불가
+- 우회 · 특징짓기 · 인자 3 · 자기자본에 닿은 몫을 영보다 크고 생존자 부담을 넘지 않는 값으로 받아,
+  구조가 그 몫의 부호와 범위를 가르고 금액과 시점은 가르지 않는다는 것을 진술로 세운다
+- 우회 뒤의 결합 · 제한 실측
 
 **T-3 분류:** 보조 보정이 아니다. 이 진술이 실현된 상환 실패를 보유자의 제약 인자에 잇는 사슬의 첫
-칸이고, 그 사슬이 서지 않는다는 것이 이 페이즈가 받은 구멍의 내용이다.
+칸이며, 그 사슬이 구조에서 나오지 않는다는 결손을 묻던 구멍은 `network-10` 이 이 사슬을 세우면서 절반
+해소로 폐기되었다(`CF-3947`). 자기자본에 닿은 몫의 범위를 구조 안의 명제로 드는 자리도 이 진술뿐이다.
 -/
--- DD:CF-3932
-theorem debtCapacityHeadroom_lt_of_survivorLoss_pos
-    (liabilityTotal cap equity exposure obligorCollateral : ℤ)
+-- DD:CF-5076
+theorem debtCapacityHeadroom_reached_between_of_le_survivorLoss
+    (liabilityTotal cap equity exposure obligorCollateral reachedLoss : ℤ)
     (hcap : 0 < cap)
-    (hloss : 0 < survivorLossOf exposure obligorCollateral) :
+    (hreached : 0 < reachedLoss)
+    (hle : reachedLoss ≤ survivorLossOf exposure obligorCollateral) :
     debtCapacityHeadroom liabilityTotal cap
         (equity - survivorLossOf exposure obligorCollateral)
-      < debtCapacityHeadroom liabilityTotal cap equity := by
-  -- 부담이 양이므로 줄어든 자기자본이 원래 자기자본보다 작고, 상한이 양이므로 곱이 그 순서를
-  -- 지킨다. `Int.mul_lt_mul_of_pos_left` 로 곱의 단조를 받고 같은 부채 총계를 뺀 비교를 `omega`
-  -- 로 닫는다. 전면 `simp` 와 `linarith` 를 쓰지 않는다.
-  have hLess : equity - survivorLossOf exposure obligorCollateral < equity := by omega
-  have hMul : creditSupply cap (equity - survivorLossOf exposure obligorCollateral)
-      < creditSupply cap equity :=
-    Int.mul_lt_mul_of_pos_left hLess hcap
-  show creditSupply cap (equity - survivorLossOf exposure obligorCollateral) - liabilityTotal
-      < creditSupply cap equity - liabilityTotal
-  omega
+      ≤ debtCapacityHeadroom liabilityTotal cap (equity - reachedLoss)
+      ∧ debtCapacityHeadroom liabilityTotal cap (equity - reachedLoss)
+        < debtCapacityHeadroom liabilityTotal cap equity := by
+  -- 닿은 몫이 생존자 부담을 넘지 않으므로 생존자 부담 전량이 빠진 자기자본이 닿은 몫만 빠진
+  -- 자기자본 이하이고, 닿은 몫이 양이므로 그 자기자본이 원래 자기자본보다 작다. 상한이 양이므로
+  -- 곱이 두 순서를 지킨다. `Int.mul_le_mul_of_nonneg_left` 와 `Int.mul_lt_mul_of_pos_left` 로 곱의
+  -- 단조를 받고 같은 부채 총계를 뺀 두 비교를 `omega` 로 닫는다. 전면 `simp` 와 `linarith` 를 쓰지
+  -- 않는다.
+  have hLe : equity - survivorLossOf exposure obligorCollateral ≤ equity - reachedLoss := by omega
+  have hLt : equity - reachedLoss < equity := by omega
+  have hMulLe : creditSupply cap (equity - survivorLossOf exposure obligorCollateral)
+      ≤ creditSupply cap (equity - reachedLoss) :=
+    Int.mul_le_mul_of_nonneg_left hLe (Int.le_of_lt hcap)
+  have hMulLt : creditSupply cap (equity - reachedLoss) < creditSupply cap equity :=
+    Int.mul_lt_mul_of_pos_left hLt hcap
+  refine ⟨?_, ?_⟩
+  · show creditSupply cap (equity - survivorLossOf exposure obligorCollateral) - liabilityTotal
+        ≤ creditSupply cap (equity - reachedLoss) - liabilityTotal
+    omega
+  · show creditSupply cap (equity - reachedLoss) - liabilityTotal
+        < creditSupply cap equity - liabilityTotal
+    omega
 
 /--
 담보 쪽이 물리면 그 여지의 감소가 실효 조달 한도를 줄이지 않는 배치가 있다.
@@ -237,8 +282,9 @@ theorem exists_failsRepayment_of_headroom_drop :
 
 **가정을 두지 않는다.** 존재 진술이므로 증인이 그 조건을 자기 값으로 들고 가정이 서지 않는다.
 
-**T-3 분류:** 보조 보정이 아니다. 이 진술이 이 페이즈가 받은 두 구멍 가운데 전파 규모를 묻는 쪽을
-처분하는 자리다.
+**T-3 분류:** 보조 보정이 아니다. 이 진술이 `network-10` 이 받은 두 구멍 가운데 전파 규모를 묻는 쪽을
+처분하는 자리다. 그 쪽을 든 항은 네트워크가 전파하는 것이 담보 가용성이라는 항이며, 이 진술이 비례의
+전칭을 반례 배치로 처분하면서 그 항이 절반 해소로 폐기되었다(`CF-3946`).
 -/
 -- DD:CF-3934
 theorem exists_headroom_lt_without_link :

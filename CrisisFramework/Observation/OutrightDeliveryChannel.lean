@@ -143,12 +143,14 @@ def conveyanceInventoryNote : OutrightDeliveryChannel Unit where
   provenance := MeasurementProvenance.officialReport
 
 /--
-자산 부담을 경제적 원칙으로 담는 감독 공시를 확정 인도의 경로로 읽은 것.
+자산 부담의 공개 공시를 확정 인도의 경로로 읽은 것.
 
-**대응 비형식 개념:** 자산 부담을 법적 형식이 아니라 경제적 원칙으로 정의하는 감독 규범의 공시를 확정
-인도의 경로로 세운 것. 그 경로가 부담을 진 자산과 지지 않은 자산의 잔액을 자산 범주로 들 뿐 이전을 들지
-않고, 적용 대상이 자본요구규정의 기관이어서 교역 주체에 닿지 않는다. 그 기관은 지금의 정의로 신용기관이고
-그 지침이 나온 때의 정의는 투자회사를 품었다(E-45 §9-3).
+**대응 비형식 개념:** 자산 부담을 공시하게 하는 감독 지침의 공시를 확정 인도의 경로로 세운 것. 그 경로가
+부담을 진 자산과 지지 않은 자산의 잔액을 자산 범주로 들 뿐 이전을 들지 않고, 적용 대상이 자본요구규정의
+기관이어서 교역 주체에 닿지 않는다. 그 기관은 지금의 정의로 신용기관이고 그 지침이 나온 때의 정의는
+투자회사를 품었다(E-45 §9-3). 그 공시는 자본요구규정 제8편의 공개 공시이고(E-45 §2-5), 자산 부담을 법적
+형식이 아니라 경제적 원칙으로 정의한다는 문장은 그 지침이 아니라 감독 보고의 이행기술기준 부속서에
+선다(E-45 §10-3).
 
 **이 정의가 배제하는 사례:**
 그 공시가 교역 주체의 인도까지 담는다고 보는 읽기. 자산 부담의 공시를 훑은 기록이 그 가이드라인의 적용
@@ -159,7 +161,9 @@ def conveyanceInventoryNote : OutrightDeliveryChannel Unit where
 **기각한 대체 정의:**
 이 경로가 당사자나 종류의 축을 낸다고 두는 안. 그 서식이 자산을 범주로 가르되 상품과 재고자산이 자기
 행을 갖지 않고 담보를 받은 상대방을 들지 않으므로, 낸다고 두면 사슬을 잇는 데 필요한 것이 공시에 있는
-것으로 선다.
+것으로 선다. 받는 쪽을 감독 당국으로 두는 안도 기각했다. 그 공시가 자본요구규정 제8편의 공개 공시이므로
+감독 당국으로 두면 공개로 서는 잔액이 감독 보고의 값으로 읽히고, 경제적 원칙의 문장이 선 감독 보고와 그
+공시가 한 경로로 접힌다.
 
 **값을 담지 않는다.**
 -/
@@ -168,7 +172,7 @@ def conveyanceEncumbranceReport : OutrightDeliveryChannel Unit where
   readsConveyingParties := false
   readsConveyedKind := false
   reportsTransfers := false
-  recipient := DisclosureRecipient.supervisor
+  recipient := DisclosureRecipient.publicReader
   provenance := MeasurementProvenance.officialReport
 
 /--

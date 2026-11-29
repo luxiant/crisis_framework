@@ -1279,6 +1279,8 @@ BUNDLEFILE=기타/OFAC Revised Guidance on Entities Owned by Persons Whose Prope
 BUNDLEFILE=기타/OFAC_data_specification.txt|15153|8fc7ea2019b5|제재의 문면|특별지정국민 및 차단대상자 목록의 자료 명세
 BUNDLEFILE=기타/OFAC_XML_Schema.xsd|85050|83c7addeee93|제재의 문면|그 목록의 진보된 XML 스키마
 BUNDLEFILE=기타/Official Comment of ALI NCCUSL.html|20984|cbdfb52bf2c9|통화 교환 약정의 이력과 매수인 조문의 주석과 증권화 노출의 공시|통일상법전 제1편의 공식 주석 면
+BUNDLEFILE=기타/Official_Form_204.pdf|26887|83da5e8355b6|도산 절차의 청구 기록을 정한 서식과 규칙|Official Form 204
+BUNDLEFILE=기타/Official_Form_410.pdf|316267|0c315d9ecfea|도산 절차의 청구 기록을 정한 서식과 규칙|Official Form 410
 BUNDLEFILE=기타/OFSI UK Financial Sanctions General Guidance - 12 May 2026.html|341625|bf10a1994507|소유와 지배의 셈|영국 금융 제재 일반 지침
 BUNDLEFILE=기타/Poultry in Motion A Study of International Trade Finance Practices.pdf|1080136|6866a61f9577|교역 금융과 결제 방식|Poultry in Motion: A Study of International Trade Finance Practices
 BUNDLEFILE=기타/PRA Securitisation Chapter 5 Annex XV ABCP Information - effective 2024-11-01.pdf|1885724|1717d1e8a5c2|자산유동화 기업어음의 공시 서식|자산유동화 기업어음 증권화의 내부정보와 중대사건 정보
@@ -1286,6 +1288,7 @@ BUNDLEFILE=기타/PRA Securitisation Chapter 6 Annex XV ABCP Template - effectiv
 BUNDLEFILE=기타/Reporting guidelines for the BIS international banking statistics.pdf|698728|bd6a22740031|부문 분류와 보유자 통계의 기준|국제은행통계 보고 지침
 BUNDLEFILE=기타/Restrictive measures (Sanctions) - Update of the EU Best Practices for the effective implementation of restrictive measures 10572 22.pdf|515311|efe897423315|소유와 지배의 판정 지침|같은 문면의 직전판
 BUNDLEFILE=기타/Restrictive measures (Sanctions) - Update of the EU Best Practices for the effective implementation of restrictive measures.pdf|484638|a56521b481f0|소유와 지배의 판정 지침|제한 조치의 실효적 집행을 위한 최선 관행
+BUNDLEFILE=기타/Rule_5003.html|35954|a18a476d321c|도산 절차의 청구 기록을 정한 서식과 규칙|연방 도산 절차 규칙 제5003조
 BUNDLEFILE=기타/SC Legislature — Session 113 H 4161.html|1122029|68001c45792e|중앙은행 운영과 자금순환과 증권화와 담보 규범|사우스캐롤라이나 법안 4161 의 웹 페이지
 BUNDLEFILE=기타/sdn_advanced.xml|129071029|0d217ae9abb9|제재와 식별과 법령 문면|특별지정국민 목록의 진보된 XML 자료
 BUNDLEFILE=기타/SEC Form N-1A - Investment Objectives and Fund Registration - effective 2023-12-11.pdf|960165|9205b0b324cb|보유자의 위임과 부채 대응 위임의 제약을 정한 문면|Form N-1A
@@ -1455,6 +1458,26 @@ BUNDLEFILE=증거금과 담보의 규범/ISDA_new_york.pdf|901794|b511559f2d65|�
 |---|---|---|
 | 머니마켓펀드 규칙 | 미국 증권거래위원회. 17 CFR 270.2a-7 의 eCFR 판이며 2026년 11월 25일 현재의 문면이다. 20쪽 | E-113 |
 | Form N-MFP | 미국 증권거래위원회. 머니마켓펀드의 월간 포트폴리오 보유 보고 서식의 참조 사본이며 2024년 12월에 작성되었고 승인 만료일이 2026년 12월 31일이다. 19쪽 | E-113 |
+
+**구성원 합계를 드는 절은 이 조작이 고치지 않으며, 그 값이 앞 판의 셈이고 그 셈법의 정본이 검사 61 이다.**
+압축 대조 문단도 고치지 않으며, 이 판의 압축과의 대조는 압축의 파일 목록 절이 든다.
+
+---
+
+## 도산 절차의 청구 기록을 정한 서식과 규칙 (3편)
+
+`bypass2-14` 의 중도에 사용자가 따로 올린 파일 셋으로 들어온 문면이며, 전량 뭉치 밖에서 들어와 이 목록에 올랐으므로 구성원이다.
+그 페이즈가 손실 전달 사슬의 귀속이 도산 절차의 청구 기록에서 읽히는지를 재려고 조달을 청한 편들이다. 미국 연방 도산 절차에서
+법원 서기가 두는 기록을 정한 절차 규칙과, 제11장과 제9장 사건의 무담보 청구액 상위 스무 채권자 목록 서식과, 청구 신고서 서식과
+그 지침이 그 묶음이다. 파일 하나가 편 하나이며, 그 페이즈가 셋 다 열어 추출 기록 하나를 세웠다. **이 파일들은 결정 세션이 지닌
+뭉치의 기타 디렉터리에 넣었다.** 올라온 파일의 이름에서 올리기의 접두를 뗀 이름을 쓰고, 그 페이즈가 앞 압축의 파일 전량에 이
+셋을 더해 압축을 세운 뒤 압축과 블록을 맞대는 설비로 갈린 파일을 찾아 이 무리와 편을 배정해 압축의 파일 목록 블록에 줄을 더했다.
+
+| 편 | 발행 주체와 판 | 기록 |
+|---|---|---|
+| 연방 도산 절차 규칙 제5003조 | 미국 연방 도산 절차 규칙. 코넬 로스쿨 법률정보연구소의 웹 판이며, 2024년 4월 2일에 고쳐 2024년 12월 1일부터 시행된 문면과 1983년부터 2024년까지의 자문위원회 주석을 든다 | E-114 |
+| Official Form 204 | 미국 연방 도산 공식 서식. 제11장과 제9장 사건의 무담보 청구액 상위 스무 채권자 목록이며 판 표기가 12/15 다. 2쪽 | E-114 |
+| Official Form 410 | 미국 연방 도산 공식 서식. 청구 신고서와 그 위원회 주석과 지침이며 판 표기가 12/24 다. 위원회 주석이 고쳤다고 적는 첫째 부의 한 줄이 고치기 전의 문면으로 남아 있고, 셋째 쪽 여백에 고침 표지 하나가 남아 있다. 6쪽 | E-114 |
 
 **구성원 합계를 드는 절은 이 조작이 고치지 않으며, 그 값이 앞 판의 셈이고 그 셈법의 정본이 검사 61 이다.**
 압축 대조 문단도 고치지 않으며, 이 판의 압축과의 대조는 압축의 파일 목록 절이 든다.
