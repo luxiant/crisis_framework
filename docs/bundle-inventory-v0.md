@@ -102,7 +102,7 @@
 | Exports and Financial Shocks | Amiti·Weinstein 2011 (QJE) | E-32. 신용장 거래를 청구권의 사슬로 서술한다. 결제 위에 금융이 얹히는 구조 |
 | The Financial Channel of the Exchange Rate and Global Trade | Ma·Schmidt-Eisenlohr 2023 | E-31(부분 추출). 결제 정보를 가진 세관 자료의 나라(터키 · 칠레 · 콜롬비아). 달러의 금융 경로는 `claim-6` 쪽 재료다 |
 | UCP600: An Exercise in International Private Sector Self Regulation | Byrne 2007 (International Commerce & Law Review 36) | E-34. OCR 층을 얹은 판이다. 개설의뢰인의 정의, 서류 아닌 조건과 보증채무, 사기 예외 |
-| Exporter Guide to Documentary Credits under UCP 600 | Collyer Consulting 2009 | 실무 안내이며 새 구조가 없어 추출 기록을 세우지 않았다 미추출 |
+| Exporter Guide to Documentary Credits under UCP 600 | Collyer Consulting 2009 | E-115. 실무 안내다. 하자의 갈래로 한 서류 안과 다른 요구 서류와 신용장 사이의 자료의 저촉을 들고, 서류마다의 요건과 기간의 점검이 저촉과 따로 선다. 조건변경의 거절은 들지 않는다. 새 구조가 없다고 보아 기록을 세우지 않았던 편을 `bypass2-15` 가 열어 기록을 세웠다 |
 
 **zip 밖 구성원.**
 
