@@ -25,13 +25,10 @@
 결손이 재야 할 것이 정해지지 않은 데서 오지 않고 그것을 내는 자리가 없는 데서 온다. 그 결손은 차단의
 축 가운데 자료의 공백이며 이 프로젝트가 푸는 정의 공백이 아니다.
 
-**경로 전량을 훑는 판정을 목록 전칭이 아니라 목록 접기로 둔다.** 전칭으로 두면 목록 멤버십을 푸는
-증명이 명제 외연성을 끌어오는데 접기로 두면 계산으로 닫혀 공리가 비며, 관측층의 공리 기준선이 비어
-있으므로 그 차이가 기준선 초과를 가른다.
-
-**정리의 증명과 적재 선언은 집행 증분이다.** 정리마다 미완 표지를 두고 그 자리를 집행이 채우며, 이
-파일이 딛는 적재 선언도 집행이 쓴다. 그 진술이 증명 가능함을 결정 세션의 사전 검사가 확인했고 결론을
-부정한 사본이 컴파일에 실패하는 것도 함께 확인했으나, 쓴 전술은 싣지 않는다.
+**경로 전량을 훑는 판정을 목록 접기로 두고 진술을 `Bool` 의 등식으로 둔다.** 그 진술이 정의의 계산으로
+닫힌다. `bypass2-12` 가 빌드 타깃 밖의 사본에서 이 파일의 경로 목록을 받는 목록 멤버십의 전칭을 판정
+절차로 닫고 공리 출력을 재었을 때 공리를 끌어오지 않았으므로, 전칭이 공리를 끌어온다는 것은 이 선택의
+사유가 아니다.
 
 원장: 선언마다 표지가 붙는다. 표지가 가리키는 항목의 정본은 `docs/decisions/` 다.
 -/
@@ -133,7 +130,7 @@ def documentaryCreditIssue : BasketBindingChannel where
   readsLegCurrency := true
   readsLegAmount := true
   readsObligationIdentity := false
-  recipient := DisclosureRecipient.supervisor
+  recipient := DisclosureRecipient.contractParty
   provenance := MeasurementProvenance.officialReport
 
 /--
@@ -160,7 +157,7 @@ def commercialInvoiceSet : BasketBindingChannel where
   readsLegCurrency := true
   readsLegAmount := true
   readsObligationIdentity := false
-  recipient := DisclosureRecipient.publicReader
+  recipient := DisclosureRecipient.contractParty
   provenance := MeasurementProvenance.officialReport
 
 /--
@@ -176,8 +173,8 @@ def commercialInvoiceSet : BasketBindingChannel where
 조달처: E-42 §3-2 「그러므로 관측 명세를 소스 단위로 색인하면 이 갈림이 사라진다」
 
 **기각한 대체 정의:**
-수취인으로 걸러 일반 관측자에게 가는 것만 목록에 두는 안. 두 경로의 수취인이 갈려 그 거르기가 지금
-하나를 걸러 내는데, 걸러 내면 감독 당국에게만 가는 자리에서도 묶음이 읽히지 않는다는 사실이 목록에서
+수취인으로 걸러 일반 관측자에게 가는 것만 목록에 두는 안. 두 경로 다 계약 당사자에게만 가서 그
+거르기가 목록을 비우는데, 비우면 계약 당사자에게 가는 자리에서도 묶음이 읽히지 않는다는 사실이 목록에서
 사라지고 그 결손이 공표의 재량에서 온 것으로 읽힌다.
 
 **값을 담지 않는다.**
@@ -200,7 +197,7 @@ def basketBindingChannels : List BasketBindingChannel :=
 
 **기각한 대체 정의:**
 읽을 자리가 없을 때 구조가 그 대상을 담지 않는다는 까닭을 내는 안. 그 까닭이 형식층의 결손을 드는
-자리인데 이 페이즈가 그 묶음을 정의층에 세우므로 담는 대상이 있으며, 그러면 조달로 풀리는 결손이
+자리인데 `network-6` 이 그 묶음을 정의층에 세우므로 담는 대상이 있으며, 그러면 조달로 풀리는 결손이
 구조의 결손으로 적힌다. 귀속이 유일하지 않다는 까닭을 내는 안도 기각했다. 그 까닭은 자료가 있어도 값이
 하나로 정해지지 않는 자리인데 여기서는 그 자료 자체가 공시에 서지 않는다.
 
@@ -272,9 +269,6 @@ def basketCurrencyWeightObserved (chs : List BasketBindingChannel) : ObservedTru
 **T-3 분류:** 기여다. 통화가 필수 필드로 읽히는데도 그 묶음이 답되지 않는다는 것이 이 파일의 산출이고,
 관측층에 등재되는 소스 없음이 주요 산출물이라는 요구가 이 자리에서 축의 갈림으로 서므로 기여 목록에
 든다.
-
-**진술의 꼴.** 목록 멤버십의 전칭으로 두지 않는 사유는 그 꼴이 명제 외연성을 끌어오는데 관측층의
-공리 기준선이 비어 있다는 데 있다.
 -/
 -- DD:CF-3770
 theorem no_channel_answers_basket_binding :
@@ -332,13 +326,13 @@ theorem basket_binding_answer_pins_each_conjunct :
 그 묶음의 관측이 측정 소스 없음으로 선다.
 
 **이 명제가 거짓이려면 무엇이 관측되어야 하는가:**
-그 경로 목록에서 답이 성립으로 서야 한다. 그 관측은 그 묶음이 공시에서 재어진다는 뜻이며, 그러면 이
-아크가 정의층에 세운 사상이 관측층에서 값을 갖고 그 결손이 기록될 자리가 없다.
+그 경로 목록에서 답이 성립으로 서야 한다. 그 관측은 그 묶음이 공시에서 재어진다는 뜻이며, 그러면
+`network` 아크가 정의층에 세운 사상이 관측층에서 값을 갖고 그 결손이 기록될 자리가 없다.
 
 **가정을 두지 않는다.**
 
-**T-3 분류:** 기여다. 관측층에 등재되는 소스 없음이 타입으로 서는 것을 보이고, 그 등재가 이 페이즈가
-정의층에 세운 사상에서 실제로 선다는 것이 이 정리의 산출이므로 기여 목록에 든다.
+**T-3 분류:** 기여다. 관측층에 등재되는 소스 없음이 타입으로 서는 것을 보이고, 그 등재가
+`network-6` 이 정의층에 세운 사상에서 실제로 선다는 것이 이 정리의 산출이므로 기여 목록에 든다.
 -/
 -- DD:CF-3770
 theorem basket_binding_observed_undetermined :
@@ -379,8 +373,8 @@ theorem currency_weight_answer_pins_each_conjunct :
 
 **가정을 두지 않는다.**
 
-**T-3 분류:** 기여다. 그 몫을 이 아크가 받지 않고 관측층의 소스 없음으로 등재하기로 한 판정이 이
-자리에서 실물로 서고, 그 결손이 재야 할 것이 정해지지 않은 데서 오지 않는다는 것이 이 정리의 산출이므로
+**T-3 분류:** 기여다. 그 몫을 `network` 아크가 받지 않고 관측층의 소스 없음으로 등재하기로 한 판정이
+이 자리에서 실물로 서고, 그 결손이 재야 할 것이 정해지지 않은 데서 오지 않는다는 것이 이 정리의 산출이므로
 기여 목록에 든다.
 -/
 -- DD:CF-3771

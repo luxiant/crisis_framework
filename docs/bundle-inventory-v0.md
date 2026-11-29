@@ -929,6 +929,8 @@ BUNDLEFILE=Zoltan Pozsar/The Nonbank-Bank Nexus and the Shadow Banking System.pd
 BUNDLEFILE=Zoltan Pozsar/The Rise and Fall of the Shadow Banking System.pdf|222756|656ba4f3dc41|O-2 배관 — 신용중개 연쇄·화폐성 위계·담보|The Rise and Fall of the Shadow Banking System
 BUNDLEFILE=기타/(EU) 2020 1225 of 29 October 2019.html|897930|192b2bf3b8d8|자산유동화 기업어음의 공시 서식|증권화 정보의 서식과 표준 양식을 정한 실행기술기준
 BUNDLEFILE=기타/12 USC 1823 Corporation Monies - Systemic Risk Exception c4G - 2023 Edition.pdf|195759|525535265e86|당국의 재량으로 덮은 액면가 약속|공사의 자금을 정한 미국 법전 제12편 제1823조
+BUNDLEFILE=기타/17 CFR 240.15c3-1 (up to date as of 11-25-2026).pdf|377586|2ad88f281ff6|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|브로커와 딜러의 순자본 요건 규칙
+BUNDLEFILE=기타/17 CFR 270.18f-4 (up to date as of 11-25-2026).pdf|106906|50013dc75b0c|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|등록투자회사의 파생 사용 규칙
 BUNDLEFILE=기타/28 2–403 Power to transfer good faith purchase of goods entrusting.html|20526|1b1defede4eb|통화 교환 약정의 이력과 매수인 조문의 주석과 증권화 노출의 공시|컬럼비아 특별구 법령 제28:2-403조의 면
 BUNDLEFILE=기타/Activation of revaluation clause in Belgian Swap arrangement.pdf|162232|10dcc6c58c41|통화 교환 약정의 이력과 매수인 조문의 주석과 증권화 노출의 공시|벨기에 스왑 약정의 평가절상 조항 발동 메모
 BUNDLEFILE=기타/ADDENDUM I bij Leidraad Financiële Sanctieregelgeving Veelgestelde vragen i.v.m. territoriale integriteit Oekraïne, Versie [6 maart] 2023.pdf|283342|a90048a7503b|소유와 지배의 판정 지침|금융 제재 규칙 지침의 부록 1
@@ -948,10 +950,26 @@ BUNDLEFILE=기타/Discount Window Stigma during the 2007–2008 Financial Crisis
 BUNDLEFILE=기타/ECB EUREP Eurosystem Repo Facility for Central Banks FAQ - 2026-07-24.html|104484|935f55194975|중앙은행 대출 제도의 접근과 외화 유동성 라인의 공시|중앙은행 레포 제도 질의응답
 BUNDLEFILE=기타/ECB FAQs on MFI Lists and Minimum Reserve Requirements.html|105132|3947db80e62c|중앙은행 대출 제도의 접근과 외화 유동성 라인의 공시|금융기관 목록 질의응답
 BUNDLEFILE=기타/ECB Guideline EU 2015-510 General Documentation - consolidated 2026-03-30.pdf|1835600|6eba1bae0989|중앙은행 대출 제도의 접근과 외화 유동성 라인의 공시|일반 문서 지침 2015/510
+BUNDLEFILE=기타/EU AIFMD Directive 2011-61-EU - consolidated 2026-04-16.pdf|1101351|5a99b1752c8e|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|대체투자펀드 운용자 지침
+BUNDLEFILE=기타/EU IFR Regulation 2019-2033 - consolidated 2024-01-09.pdf|877034|a7ee347f6089|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|투자회사 건전성 규정
+BUNDLEFILE=기타/EU UCITS Directive 2009-65-EC - consolidated 2026-04-16.pdf|1294333|ae25ea55c9a9|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|UCITS 지침
+BUNDLEFILE=기타/FCA MIFIDPRU Prudential Sourcebook for MiFID Investment Firms - 2026-11-29.pdf|5408132|9a8b00c78ebf|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|MIFIDPRU 건전성 규정집
 BUNDLEFILE=기타/Federal Reserve Discount Window Lending - Quarterly Transaction Data and Definitions.html|107384|eaa8549fa558|중앙은행 대출 제도의 접근과 외화 유동성 라인의 공시|할인창구 대출의 거래 자료와 정의
 BUNDLEFILE=기타/Federal Reserve Master Account and Services Database - About.html|81827|9a7c3b8d01e8|중앙은행 대출 제도의 접근과 외화 유동성 라인의 공시|마스터 계정과 서비스 데이터베이스의 소개
+BUNDLEFILE=기타/IMF Policy Paper 2022-020 - Review of the Method of Valuation of the SDR.pdf|2286579|90c3b0fd9143|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|정책 문서 2022/020
+BUNDLEFILE=기타/IMF Policy Paper 2022-038 - SDR Valuation Amendment to Rule O‑1.pdf|143405|5c8bb279a2ea|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|정책 문서 2022/038
+BUNDLEFILE=기타/IMF Press Release 22-281 - New Currency Amounts for SDR Valuation Basket - 2022-07-29.html|301196|458f6f3c23ed|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|보도자료 22/281
+BUNDLEFILE=기타/IMF Selected Decisions 2024 - includes 17247-22-44 and 17312-22-73.pdf|5133154|51c92706a137|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|선택 결정과 선택 문서 제44집
+BUNDLEFILE=기타/Investment Company Act of 1940 COMPS-1879 - amended through 2025-07-18.pdf|404353|d184a894428d|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|1940년 투자회사법
 BUNDLEFILE=기타/New York Fed Standing Repo Facility Counterparties List - 2025-08-08.html|4227|a61cdf326336|중앙은행 대출 제도의 접근과 외화 유동성 라인의 공시|상설 레포 제도의 상대방 목록
+BUNDLEFILE=기타/SEC CFTC Form PF Adopting Release - 76 FR 71128 - 2011-11-16.pdf|6946094|aa43d95134f4|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|Form PF 채택 릴리스
+BUNDLEFILE=기타/SEC Form N-PORT - effective 2023-12-11.pdf|283472|f953af594dee|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|Form N-PORT
+BUNDLEFILE=기타/SEC Press Release 2008-230 - End of Consolidated Supervised Entities Program.html|66243|34e6810c53d9|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|통합감독 대상 프로그램의 종료를 알린 보도자료
+BUNDLEFILE=기타/SEC Rule 17a-5 Broker Dealer Reports - eCFR 2026-11-25.html|267982|15c0fc5d2b79|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|브로커와 딜러의 보고 규칙
+BUNDLEFILE=기타/SEC Rule 18f-4 Adopting Release - FR 2020-24781 - 2020-12-21.pdf|2830357|2cb0db10bf63|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|파생 사용 규칙의 채택 릴리스
 BUNDLEFILE=기타/The global network of liquidity lines.pdf|2615713|a1b4abe13fab|중앙은행 대출 제도의 접근과 외화 유동성 라인의 공시|The global network of liquidity lines
+BUNDLEFILE=기타/World Bank First SDR Bond Issuer in China - 2016-08-12 - Asian Banker republication.html|427185|8f09314c80c2|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|중국 첫 특별인출권 채권 발행자 승인 보도자료
+BUNDLEFILE=기타/[별표 10의2] 1종 금융투자업자에 대한 적기시정조치 기준(제3-26조제1항 제3-27조제1항 제3-28조제1항 관련)(금융투자업규정).pdf|103528|d8b467087e2c|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|금융투자업규정 별표 10의2
 BUNDLEFILE=기타/citi Group 2007 Annual Report on Form 10K.pdf|2472494|919f5bc8832c|통화 교환 약정의 이력과 매수인 조문의 주석과 증권화 노출의 공시|시티그룹 2007년 연차 보고서 Form 10-K
 BUNDLEFILE=기타/Citi Sub-Prime Related Exposure in Securities and Banking - 4 November 2007.html|1309306|6433321e1186|증권화 노출의 공시와 의회 조사|증권·은행 부문의 서브프라임 관련 노출에 관한 발표
 BUNDLEFILE=기타/commision consolidated faqs on the implementation of council regulation no 833 2014 and council regulation no 269 2014.pdf|3274855|915992d4001d|소유와 지배의 판정 지침|두 규정의 집행에 관한 통합 문항 묶음
@@ -1308,6 +1326,7 @@ BUNDLEFILE=기타/Understanding Trade Finance Theory and Evidence from Transacti
 BUNDLEFILE=기타/Velocity of Pledged Collateral Analysis and Implications.pdf|773007|070fd7d979ef|담보 속도와 재담보의 계량|Velocity of Pledged Collateral: Analysis and Implications
 BUNDLEFILE=기타/Wall Street and the Financial Crisis Anatomy of a Financial Collapse.pdf|5730350|3dec3dfa6938|증권화 노출의 공시와 의회 조사|월가와 금융위기에 관한 상원 상설조사소위원회 보고서
 BUNDLEFILE=기타/Ödeme Şekli Kodları.xlsx|15897|eba8c8b9c88d|무역과 만기 보고의 서식|결제 방식 부호표
+BUNDLEFILE=기타/금융투자업규정(금융위원회고시)(제2026-38호)(20260915)_부칙추가 시행일 수정.pdf|2291214|bfba316670ae|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|금융투자업규정
 BUNDLEFILE=기타/기업공시 서식 별지 1.pdf|21031723|a67d36a7735c|조달의 공표와 복원 방법|별지 제24호 서식 증권발행실적보고서
 BUNDLEFILE=기타/기업공시 서식 별지 2.pdf|4634451|dacba90090f1|조달의 공표와 복원 방법|별지 제24호 서식 증권발행실적보고서
 BUNDLEFILE=기타/기업공시 작성기준 본문.pdf|3023200|69b8d7a8d69c|조달의 공표와 복원 방법|기업공시서식 작성기준
@@ -1375,6 +1394,44 @@ BUNDLEFILE=증거금과 담보의 규범/ISDA_new_york.pdf|901794|b511559f2d65|�
 | The global network of liquidity lines | Bahaj · Fuchs · Reis. 2026년 Journal of International Economics 161권의 게재본이다 | E-107 |
 | 중앙은행 레포 제도 질의응답 | 유럽중앙은행. 확대된 그 제도의 면이며 날짜를 들지 않는다 | E-108 |
 | 경쟁입찰방식 스왑거래 실시 | 한국은행. 2008년 10월 17일의 보도자료이며 보도자료 배포망에 실린 판이다 | E-108 |
+
+**구성원 합계를 드는 절은 이 조작이 고치지 않으며, 그 값이 앞 판의 셈이고 그 셈법의 정본이 검사 61 이다.**
+압축 대조 문단도 고치지 않으며, 이 판의 압축과의 대조는 압축의 파일 목록 절이 든다.
+
+---
+
+## 자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면 (19편)
+
+`bypass2-12` 의 중도에 사용자가 뭉치의 압축과 따로 올린 압축으로 들어온 문면이며, 전량 뭉치 밖에서 들어와 이 목록에 올랐으므로
+구성원이다. 그 페이즈가 자본 보유 규제의 배정을 현행 규범으로 다시 재고 바스켓 의무 묶음의 가중치 정당화를 재려고 조달을 청한
+편들이다. 미국의 브로커딜러 순자본 규칙과 투자회사법과 등록펀드의 파생 사용 규칙과 그 채택 릴리스와 투자은행 지주회사의 자발적
+감독을 끝낸 보도자료와, 딜러와 사모펀드와 등록펀드의 보고 규범과, 유럽연합과 영국과 한국의 펀드 레버리지 한도와 투자회사 자본
+규제의 문면과, 국제통화기금의 특별인출권 평가 문서와 세계은행의 특별인출권 표시 채권 보도자료가 그 묶음이다. 파일 하나가 편
+하나이며, 그 페이즈가 모두 열어 추출 기록 넷을 세웠다. **이 파일들은 같은 페이즈의 중도에 다시 올라온 뭉치의 기타 디렉터리
+압축에 들었다.** 그 페이즈가 압축과 블록을 맞대는 설비로 갈린 파일을 찾고, 그 파일마다 해시가 따로 올라온 압축의 파일과 같음을
+잰 뒤에 이 무리와 편을 배정해 압축의 파일 목록 블록에 줄을 더했다.
+
+| 편 | 발행 주체와 판 | 기록 |
+|---|---|---|
+| 브로커와 딜러의 순자본 요건 규칙 | 미국 증권거래위원회. 17 CFR 240.15c3-1 의 eCFR 판이며 2026년 11월 25일 현재의 문면이다. 38쪽 | E-109 |
+| 1940년 투자회사법 | 미국 의회. 정부출판국의 편집본이며 2025년 7월 18일에 제정된 공법까지의 개정을 반영한다. 115쪽 | E-109 |
+| 등록투자회사의 파생 사용 규칙 | 미국 증권거래위원회. 17 CFR 270.18f-4 의 eCFR 판이며 2026년 11월 25일 현재의 문면이다. 8쪽 | E-109 |
+| 파생 사용 규칙의 채택 릴리스 | 미국 증권거래위원회. 2020년 12월 21일 연방관보에 실린 판이다. 137쪽 | E-109 |
+| 통합감독 대상 프로그램의 종료를 알린 보도자료 | 미국 증권거래위원회. 보도자료 2008-230 이며 2008년 9월 26일에 냈다 | E-109 |
+| 브로커와 딜러의 보고 규칙 | 미국 증권거래위원회. 17 CFR 240.17a-5 의 eCFR 판이며 2026년 11월 25일 현재의 문면이다 | E-110 |
+| Form PF 채택 릴리스 | 미국 증권거래위원회와 상품선물거래위원회. 2011년 11월 16일 연방관보에 실린 판이다. 112쪽 | E-110 |
+| Form N-PORT | 미국 증권거래위원회. 2023년 12월 11일에 발효한 판의 참조 사본이다. 19쪽 | E-110 |
+| 대체투자펀드 운용자 지침 | 유럽 의회와 이사회. 지침 2011/61/EU 의 2026년 4월 16일 통합본이다. 125쪽 | E-111 |
+| UCITS 지침 | 유럽 의회와 이사회. 지침 2009/65/EC 의 2026년 4월 16일 통합본이다. 136쪽 | E-111 |
+| 투자회사 건전성 규정 | 유럽 의회와 이사회. 규정 2019/2033 의 2024년 1월 9일 통합본이다. 86쪽 | E-111 |
+| MIFIDPRU 건전성 규정집 | 영국 금융행위감독청. 2026년 7월에 마지막으로 갱신된 판이다. 521쪽 | E-111 |
+| 금융투자업규정 | 금융위원회. 고시 제2026-38호이며 2026년 9월 9일부터 시행된 판이다. 162쪽 | E-111 |
+| 금융투자업규정 별표 10의2 | 금융위원회. 1종 금융투자업자에 대한 적기시정조치 기준이다. 1쪽 | E-111 |
+| 보도자료 22/281 | 국제통화기금. 2022년 7월 29일에 냈다 | E-112 |
+| 선택 결정과 선택 문서 제44집 | 국제통화기금. 2024년 12월 31일 기준의 판이다. 1132쪽 | E-112 |
+| 정책 문서 2022/038 | 국제통화기금. 2022년 7월 29일의 직원 보고서다. 4쪽 | E-112 |
+| 정책 문서 2022/020 | 국제통화기금. 2022년 5월 16일에 낸 묶음이며 보도자료 22/153 과 직원 보고서를 든다. 62쪽 | E-112 |
+| 중국 첫 특별인출권 채권 발행자 승인 보도자료 | 세계은행. 2016년 8월 12일의 보도자료이며 The Asian Banker 가 재배포한 판이다 | E-112 |
 
 **구성원 합계를 드는 절은 이 조작이 고치지 않으며, 그 값이 앞 판의 셈이고 그 셈법의 정본이 검사 61 이다.**
 압축 대조 문단도 고치지 않으며, 이 판의 압축과의 대조는 압축의 파일 목록 절이 든다.
