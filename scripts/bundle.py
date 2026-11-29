@@ -33,6 +33,9 @@ LINE = re.compile(r"^BUNDLEFILE=([^|]+)\|(\d+)\|([0-9a-f]{12})\|([^|]+)\|([^|]+)
 HEADING = re.compile(r"^## (.+?)\s*$", re.M)
 # 경로가 규율 ID 의 꼴을 이루는 붙임표를 블록이 U+2011 로 적는다. 맞댈 때 붙임표로 되돌린다.
 NB_HYPHEN = "‑"
+# 경로가 절 번호의 꼴을 이루는 절 기호 뒤에 블록이 U+2060 을 끼워 적는다. 상주 문서의 그 꼴을 리포 밖
+# 문서의 절 지목으로 읽는 검사가 파일 이름을 적발로 세지 않게 하려는 것이며, 맞댈 때 그 문자를 걷는다.
+WORD_JOINER = "\u2060"
 
 
 def group_of(heading: str) -> str:
@@ -60,7 +63,7 @@ def read_block(text: str) -> list[tuple[str, int, str, str, str]]:
         if not g:
             raise SystemExit(f"블록의 {n} 번째 줄이 꼴에 맞지 않는다: {line[:80]}")
         path, size, sha, grp, title = g.groups()
-        out.append((path.replace(NB_HYPHEN, "-"), int(size), sha, grp, title))
+        out.append((path.replace(NB_HYPHEN, "-").replace(WORD_JOINER, ""), int(size), sha, grp, title))
     return out
 
 

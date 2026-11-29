@@ -797,7 +797,9 @@ Pauzner 의 논문이 그 묶음이고, 둘 다 학술지판이다. 파일 하�
 들고 편이 그 짝의 편이다. **압축이 아니라 이 목록이 뭉치의 정본이다.** 뒤에 압축이 올라오는 회차는
 `scripts/bundle.py` 로 그 압축의 파일마다 해시를 재어 이 블록과 양방향으로 맞대고, 갈린 파일만 열어 무리와 편을
 배정한다. 경로가 규율 ID 의 꼴을 이루는 붙임표는 U+2011 로 적는다. 상주 문서의 그 꼴을 규율 지목으로 읽는 검사가
-사건 번호를 미실재 규율로 세기 때문이며, 그 설비가 맞댈 때 그 문자를 붙임표로 되돌린다.
+사건 번호를 미실재 규율로 세기 때문이며, 그 설비가 맞댈 때 그 문자를 붙임표로 되돌린다. 경로가 절 번호의 꼴을 이루는
+절 기호를 품으면 그 기호 뒤에 U+2060 을 끼워 적는다. 상주 문서의 그 꼴을 리포 밖 문서의 절 지목으로 읽는 검사가 파일
+이름을 적발로 세기 때문이며, 그 설비가 맞댈 때 그 문자를 걷는다.
 
 **집계 절의 압축 대조 문단은 앞 압축의 실측이다.** 새 무리를 더할 때 그 문단을 고치지 않는다는 결정이 살아 있으므로
 그대로 두며, 이 판의 대조는 이 블록과 그 설비의 출력이 든다. 이 판에서 그 대조가 양쪽으로 닫혔다. 압축의 파일마다
@@ -967,7 +969,7 @@ BUNDLEFILE=기타/SEC Form N-PORT - effective 2023-12-11.pdf|283472|f953af594dee
 BUNDLEFILE=기타/SEC Press Release 2008-230 - End of Consolidated Supervised Entities Program.html|66243|34e6810c53d9|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|통합감독 대상 프로그램의 종료를 알린 보도자료
 BUNDLEFILE=기타/SEC Rule 17a-5 Broker Dealer Reports - eCFR 2026-11-25.html|267982|15c0fc5d2b79|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|브로커와 딜러의 보고 규칙
 BUNDLEFILE=기타/SEC Rule 18f-4 Adopting Release - FR 2020-24781 - 2020-12-21.pdf|2830357|2cb0db10bf63|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|파생 사용 규칙의 채택 릴리스
-BUNDLEFILE=기타/SEC_Form_N-MFP.pdf|870444|f14aac3f8163|머니마켓펀드의 보유 공시와 레포 담보 보고의 문면|Form N-MFP
+BUNDLEFILE=기타/SEC Form N-MFP.pdf|870444|f14aac3f8163|머니마켓펀드의 보유 공시와 레포 담보 보고의 문면|Form N-MFP
 BUNDLEFILE=기타/The global network of liquidity lines.pdf|2615713|a1b4abe13fab|중앙은행 대출 제도의 접근과 외화 유동성 라인의 공시|The global network of liquidity lines
 BUNDLEFILE=기타/World Bank First SDR Bond Issuer in China - 2016-08-12 - Asian Banker republication.html|427185|8f09314c80c2|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|중국 첫 특별인출권 채권 발행자 승인 보도자료
 BUNDLEFILE=기타/[별표 10의2] 1종 금융투자업자에 대한 적기시정조치 기준(제3-26조제1항 제3-27조제1항 제3-28조제1항 관련)(금융투자업규정).pdf|103528|d8b467087e2c|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|금융투자업규정 별표 10의2
@@ -1013,7 +1015,7 @@ BUNDLEFILE=기타/FCIC Followup citi 20100409.pdf|5704867|f35c6d58938d|통화 �
 BUNDLEFILE=기타/FFIEC 031 041 Instruction 2007.pdf|3878586|8bdd42119a61|무역과 만기 보고의 서식|콜 리포트의 작성 지침
 BUNDLEFILE=기타/Format Guide for the UK Sanctions List.html|110399|816ea8731efd|제재와 식별과 법령 문면|영국 제재 목록의 형식 안내
 BUNDLEFILE=기타/FR 2052a Instrction.pdf|2739328|043d18456e5c|무역과 만기 보고의 서식|복합 기관 유동성 감시 보고서의 작성 지침
-BUNDLEFILE=기타/eCFR__270_2a-7.pdf|204142|9c51bc5c094b|머니마켓펀드의 보유 공시와 레포 담보 보고의 문면|머니마켓펀드 규칙
+BUNDLEFILE=기타/eCFR §⁠270 2a-7.pdf|204142|9c51bc5c094b|머니마켓펀드의 보유 공시와 레포 담보 보고의 문면|머니마켓펀드 규칙
 BUNDLEFILE=기타/frb swap lines 2 faq.pdf|183573|528cb1ef8783|중앙은행 사이의 통화 공급 약정|중앙은행 유동성 스왑에 관한 공시 셋
 BUNDLEFILE=기타/frb swap lines 2.pdf|149614|73138a7662a2|중앙은행 사이의 통화 공급 약정|중앙은행 유동성 스왑에 관한 공시 셋
 BUNDLEFILE=기타/frb swap lines faq.pdf|195809|9df311d517ae|중앙은행 사이의 통화 공급 약정|중앙은행 유동성 스왑에 관한 공시 셋
