@@ -229,7 +229,7 @@ Circle Annual Report 2025 (2026년 묶음 조달분, E-57)
 
 ## 전파 아크의 재료 — 현 아크의 판별선 밖, 보관 (1편)
 
-Liquidity risk and contagion (Cifuentes·Ferrucci·Shin, Bank of England WP 264)
+Liquidity risk and contagion (2005, Cifuentes·Ferrucci·Shin, Bank of England WP 264, E-116)
 
 ## 예측 — 재유입 범위 밖, 보관 (2편)
 
