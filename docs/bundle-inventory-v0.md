@@ -791,7 +791,7 @@ Pauzner 의 논문이 그 묶음이고, 둘 다 학술지판이다. 파일 하�
 
 ## 압축의 파일 목록
 
-뭉치의 압축 가운데 `bypass2-9` 의 초입에 올라온 판의 파일 전량을 아래 블록이 든다. 줄마다 압축 안의 경로와 바이트와 sha256 앞머리
+뭉치의 압축 가운데 `structure1-1` 의 초입에 올라온 판에서 뭉치에 든 파일 전량을 아래 블록이 든다. 줄마다 압축 안의 경로와 바이트와 sha256 앞머리
 열두 자리와 그 파일이 속한 무리와 편을 세로 막대로 가른다. 무리는 이 문서의 `##` 절 제목에서 괄호를 걷은 꼴이고,
 편은 그 무리의 표의 행이나 나열 문단이 드는 제목을 그대로 옮긴 꼴이다. 해시가 같은 사본의 왼쪽은 무리를 「중복」으로
 들고 편이 그 짝의 편이다. **압축이 아니라 이 목록이 뭉치의 정본이다.** 뒤에 압축이 올라오는 회차는
@@ -802,8 +802,8 @@ Pauzner 의 논문이 그 묶음이고, 둘 다 학술지판이다. 파일 하�
 이름을 적발로 세기 때문이며, 그 설비가 맞댈 때 그 문자를 걷는다.
 
 **집계 절의 압축 대조 문단은 앞 압축의 실측이다.** 새 무리를 더할 때 그 문단을 고치지 않는다는 결정이 살아 있으므로
-그대로 두며, 이 판의 대조는 이 블록과 그 설비의 출력이 든다. 이 판에서 그 대조가 양쪽으로 닫혔다. 압축의 파일마다
-무리와 편이 섰고, 이 문서의 구성원 가운데 압축에 파일이 없는 것은 그 무리의 절 제목이 zip 밖으로 든 행뿐이다.
+그대로 두며, 이 판의 대조는 이 블록과 그 설비의 출력이 든다. 이 판에서 그 대조는 끝이 잘려 뭉치에 넣지 않은 교역 표시 특집의 웹 판 인쇄본이 압축에만 남는 것을 빼면 양쪽으로 닫혔다.
+그 파일을 뺀 압축의 파일마다 무리와 편이 섰고, 이 문서의 구성원 가운데 압축에 파일이 없는 것은 그 무리의 절 제목이 zip 밖으로 든 행뿐이다.
 
 <!-- BUNDLEFILES:BEGIN -->
 ```text
@@ -1287,8 +1287,8 @@ BUNDLEFILE=기타/OFAC Revised Guidance on Entities Owned by Persons Whose Prope
 BUNDLEFILE=기타/OFAC_data_specification.txt|15153|8fc7ea2019b5|제재의 문면|특별지정국민 및 차단대상자 목록의 자료 명세
 BUNDLEFILE=기타/OFAC_XML_Schema.xsd|85050|83c7addeee93|제재의 문면|그 목록의 진보된 XML 스키마
 BUNDLEFILE=기타/Official Comment of ALI NCCUSL.html|20984|cbdfb52bf2c9|통화 교환 약정의 이력과 매수인 조문의 주석과 증권화 노출의 공시|통일상법전 제1편의 공식 주석 면
-BUNDLEFILE=기타/Official_Form_204.pdf|26887|83da5e8355b6|도산 절차의 청구 기록을 정한 서식과 규칙|Official Form 204
-BUNDLEFILE=기타/Official_Form_410.pdf|316267|0c315d9ecfea|도산 절차의 청구 기록을 정한 서식과 규칙|Official Form 410
+BUNDLEFILE=기타/Official Form 204.pdf|26887|83da5e8355b6|도산 절차의 청구 기록을 정한 서식과 규칙|Official Form 204
+BUNDLEFILE=기타/Official Form 410.pdf|316267|0c315d9ecfea|도산 절차의 청구 기록을 정한 서식과 규칙|Official Form 410
 BUNDLEFILE=기타/OFSI UK Financial Sanctions General Guidance - 12 May 2026.html|341625|bf10a1994507|소유와 지배의 셈|영국 금융 제재 일반 지침
 BUNDLEFILE=기타/Poultry in Motion A Study of International Trade Finance Practices.pdf|1080136|6866a61f9577|교역 금융과 결제 방식|Poultry in Motion: A Study of International Trade Finance Practices
 BUNDLEFILE=기타/PRA Securitisation Chapter 5 Annex XV ABCP Information - effective 2024-11-01.pdf|1885724|1717d1e8a5c2|자산유동화 기업어음의 공시 서식|자산유동화 기업어음 증권화의 내부정보와 중대사건 정보
@@ -1296,7 +1296,7 @@ BUNDLEFILE=기타/PRA Securitisation Chapter 6 Annex XV ABCP Template - effectiv
 BUNDLEFILE=기타/Reporting guidelines for the BIS international banking statistics.pdf|698728|bd6a22740031|부문 분류와 보유자 통계의 기준|국제은행통계 보고 지침
 BUNDLEFILE=기타/Restrictive measures (Sanctions) - Update of the EU Best Practices for the effective implementation of restrictive measures 10572 22.pdf|515311|efe897423315|소유와 지배의 판정 지침|같은 문면의 직전판
 BUNDLEFILE=기타/Restrictive measures (Sanctions) - Update of the EU Best Practices for the effective implementation of restrictive measures.pdf|484638|a56521b481f0|소유와 지배의 판정 지침|제한 조치의 실효적 집행을 위한 최선 관행
-BUNDLEFILE=기타/Rule_5003.html|35954|a18a476d321c|도산 절차의 청구 기록을 정한 서식과 규칙|연방 도산 절차 규칙 제5003조
+BUNDLEFILE=기타/Rule 5003.html|35954|a18a476d321c|도산 절차의 청구 기록을 정한 서식과 규칙|연방 도산 절차 규칙 제5003조
 BUNDLEFILE=기타/SC Legislature — Session 113 H 4161.html|1122029|68001c45792e|중앙은행 운영과 자금순환과 증권화와 담보 규범|사우스캐롤라이나 법안 4161 의 웹 페이지
 BUNDLEFILE=기타/sdn_advanced.xml|129071029|0d217ae9abb9|제재와 식별과 법령 문면|특별지정국민 목록의 진보된 XML 자료
 BUNDLEFILE=기타/SEC Form N-1A - Investment Objectives and Fund Registration - effective 2023-12-11.pdf|960165|9205b0b324cb|보유자의 위임과 부채 대응 위임의 제약을 정한 문면|Form N-1A

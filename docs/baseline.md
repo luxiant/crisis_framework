@@ -781,7 +781,7 @@ ubuntu-26.04 의 20261116.202.1 판이고, 같은 로그에서 전량 재빌드 
 수를 옮긴다. 처음 값은 이 블록이 설 때 그 설비의 처음 심기 모드가 그때의 네 파일에서 심었다.
 
 <!-- LEDGERFIX:BEGIN -->
-LEDGERFIX=decisions|3653|4202383|598525df86b6
+LEDGERFIX=decisions|3654|4209632|494d8044c898
 LEDGERFIX=deferred|287|381656|706f36fe8354
 LEDGERFIX=retirements|390|586543|49ad56cd0976
 LEDGERFIX=rejected|877|1036264|e72cd0052ec7
