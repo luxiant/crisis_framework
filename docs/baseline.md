@@ -37,7 +37,7 @@
 | 회계층 | `ℤ` | `[propext, Quot.sound]` | `bypass2-20` (2026-11-30, `774c30b`) |
 | 회계층 | `ℚ` | `[propext, Classical.choice, Quot.sound]` | `holder-4` (2026-11-04, `849b1d1`) |
 | 정의층 | 무차원 + `ℕ` | `[propext, Quot.sound]` | `bypass2-19` (2026-11-30, `ec77dab`) |
-| 관측층 | 무차원 | `[]` | `bypass2-19` (2026-11-30, `ec77dab`) |
+| 관측층 | 무차원 | `[]` | `bypass2-22` (2026-12-01, `49bb4cc`) |
 | 용어집 | 없음 | `[]` | `bypass2-12` (2026-11-29, `a92a36d`) |
 | 동학층 | `ℝ` | **미측정** | |
 
@@ -781,7 +781,7 @@ ubuntu-26.04 의 20261116.202.1 판이고, 같은 로그에서 전량 재빌드 
 수를 옮긴다. 처음 값은 이 블록이 설 때 그 설비의 처음 심기 모드가 그때의 네 파일에서 심었다.
 
 <!-- LEDGERFIX:BEGIN -->
-LEDGERFIX=decisions|3652|4200107|608deb4ff2f7
+LEDGERFIX=decisions|3653|4202383|598525df86b6
 LEDGERFIX=deferred|287|381656|706f36fe8354
 LEDGERFIX=retirements|390|586543|49ad56cd0976
 LEDGERFIX=rejected|877|1036264|e72cd0052ec7

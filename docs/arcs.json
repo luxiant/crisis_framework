@@ -1437,9 +1437,9 @@
           ]
         }
       ],
-      "status": "open",
+      "status": "closed",
       "opened": "2026-11-28",
-      "closed": null,
+      "closed": "2026-12-01",
       "holes": [
         "CF-4898",
         "CF-4912",
