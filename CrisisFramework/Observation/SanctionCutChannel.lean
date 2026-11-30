@@ -10,9 +10,21 @@
 이 파일은 수를 한 번도 쓰지 않는다. 각 경로가 어느 축을 내는가만 `Bool` 로 들고, 시점과 주체는
 매개변수로 받아 구체 타입을 박지 않는다.
 
-**이 파일이 세우는 것은 제재의 문면 자체를 읽는 경로다.** 앞 아크가 망의 색인을 읽는 경로를 세웠고
+**이 파일이 세우는 것은 제재의 문면 자체를 읽는 경로다.** `network-5` 가 망의 색인을 읽는 경로를 세웠고
 그 경로가 어느 쌍이 이어지는지를 묻는 데 비해, 이 파일의 경로는 그 문면이 어느 주체를 어느 시점에
 어느 갈래에서 자르는지를 묻는다.
+
+**조립이 열거된 주체와 번져 걸린 주체를 가른다.** 다섯 경로가 내는 주체는 열거된 주체이고, 해외자산통제실과
+산업안보국과 영국의 당국은 소유로 걸린 주체를 목록으로 내지 않으며 읽는 쪽이 지분에서 셈해야 한다고
+적는다(E-94 §2-1 · E-94 §3-4 · E-94 §4-5). 대리와 지시의 관계는 사안마다 정황으로 판정되고 그 판정이 공표되지
+않는다(E-93 §2-5 · E-93 §3-3). 그래서 조립이 열거의 구성원임과 그 시점에 그 종류를 자르는 조치가 있는가를
+받아, 열거된 주체이거나 번진 주체를 내는 경로가 있을 때만 절단의 값을 참거짓으로 낸다. 열거되지 않은
+주체에서는 그 종류를 자르는 조치가 없으면 거짓을 내고, 있으면 측정 소스 없음을 낸다.
+
+**측정 소스 없음은 조달로 풀리는 까닭이고 잘림과 잘리지 않음의 두 쪽이 갈린다.** 잘리지 않았다고 답하려면
+대리와 지배를 배제해야 하는데 그 관계를 내는 자리가 없다. 잘렸다고 답하는 쪽에는 공표된 소유 자료가
+열거와 함께 번진 주체의 잘림을 아래 경계로 정할 수 있는 자리가 있으나(E-86 §3-2 · E-86 §3-3) 이 조립이 그
+자리를 읽지 않으며, 그 결손을 구멍 `CF-5139` 가 든다.
 
 **이 파일의 산출은 그 셋을 한 자리에서 내는 경로가 없다는 것이다.** 조달된 조문에서 주체의 열거는
 부속서에 있고 시점은 세 자리에 흩어지며 금지되는 거래의 갈래는 조의 본문에 있다. 셋을 다 내는 경로가
@@ -38,26 +50,19 @@
 근거로 쓰지 말라는 요구가 그 자리에 걸린다. 문면의 자기 서술로 두면 두 값이 전량 조달된 문면에서
 유도된다.
 
-**앞 아크가 세운 조립을 그대로 두고 이 페이즈의 조립을 그 옆에 둔다.** 앞의 것이 망의 색인을 읽는
+**`network-5` 가 세운 조립을 그대로 두고 `sanction-6` 의 조립을 그 옆에 둔다.** 앞의 것이 망의 색인을 읽는
 경로에 미정을 걸고 이 파일의 것이 제재의 문면을 읽는 경로에 그것을 걸므로, 둘이 같은 항의 답을 다른
 측정 결손에 매단다. 하나로 접으면 어느 결손이 그 미정을 낳았는지가 답에서 사라진다.
 
-**경로 구조체에 쓰지 않는 타입 매개변수를 두지 않는다.** 앞 아크의 경로 구조체가 노드 타입을 받으면서
+**경로 구조체에 쓰지 않는 타입 매개변수를 두지 않는다.** `network-5` 의 경로 구조체가 노드 타입을 받으면서
 어느 칸도 그것을 쓰지 않는데 그 자리를 받는 판정 함수가 그 타입 위에서 일반적이어서 그 꼴이 섰다. 이
 파일의 판정은 경로의 칸만 보고 주체 타입을 쓰지 않으므로 그 매개변수가 쓰이는 자리가 없으며, 선례와
 갈리는 자리가 여기 하나다.
 
-**경로 전량을 훑는 판정을 목록 전칭이 아니라 목록 접기로 둔다.** 전칭으로 두면 목록 멤버십을 푸는
-증명이 명제 외연성을 끌어오는데 접기로 두면 계산으로 닫혀 공리가 비며, 관측층의 공리 기준선이 비어
-있으므로 그 차이가 기준선 초과를 가른다.
-
-**정리의 증명은 집행 증분이다.** 정리마다 미완 표지를 두고 그 자리를 집행이 채우며, 그 진술이 증명
-가능함을 결정 세션의 사전 검사가 확인했고 결론을 부정한 사본이 컴파일에 실패하는 것도 함께 확인했으나,
-쓴 전술은 싣지 않는다.
-
-**적재 선언은 진술이 딛는 것만 이 파일이 들고 증명이 더 요구하는 것은 집행이 더한다.** 진술과 타입을
-결정 세션이 쓰므로 그 진술이 이름을 해소하는 데 필요한 적재가 이 파일의 몫이고, 전술이 더 요구하는
-적재는 그 전술을 쓰는 쪽의 몫이다.
+**경로 전량을 훑는 판정을 목록 접기로 두고 진술을 `Bool` 의 등식으로 둔다.** 그 진술이 정의의 계산으로
+닫힌다. `bypass2-19` 가 빌드 타깃 밖의 사본에서 이 파일의 경로 목록을 받는 목록 멤버십의 전칭과 존재와 부정
+형태를 판정 절차로 닫고 공리 출력을 재었을 때 전부 공리를 끌어오지 않았으므로, 전칭이 공리를 끌어온다는
+것은 이 선택의 사유가 아니다.
 
 원장: 선언마다 표지가 붙는다. 표지가 가리키는 항목의 정본은 `docs/decisions/` 다.
 -/
@@ -75,7 +80,8 @@ open CrisisFramework.Definition
 제재의 문면을 읽는 공표 경로.
 
 **대응 비형식 개념:** 한 공표가 제재의 문면에서 어느 축을 내는가. 주체와 시점과 금지되는 거래의
-갈래가 서로 다른 자리에 실리므로 축마다 칸을 두고, 그 셋을 한 자리에서 내는지를 따로 묻는다.
+갈래가 서로 다른 자리에 실리므로 축마다 칸을 두고, 그 셋을 한 자리에서 내는지를 따로 묻는다. 주체의 축은
+열거된 주체와 소유나 지배나 대리로 번져 걸린 주체로 갈린다.
 
 **이 정의가 배제하는 사례:**
 세 축을 내는 경로가 있으면 그 셋이 한 자리에서 읽힌다고 보는 읽기. 그 조문을 훑은 기록이 주체의
@@ -87,14 +93,19 @@ open CrisisFramework.Definition
 세 축을 한 칸으로 접고 그 세 축을 다 내는 경로만 참으로 두는 안. 칸이 줄어드나 두 축만 내는 경로와 어느
 축도 내지 않는 경로가 같은 값으로 서고, 그 갈림이 이 파일의 산출을 받치는 자리이므로 접으면 결손의
 꼴이 사라진다. 경로가 내는 값이 정본의 사본인지를 칸으로 두는 안도 기각했다. 그렇게 적지 않은 경로에
-대해 그 성질을 지어내게 되고, 읽지 않은 편의 성질을 근거로 쓰지 말라는 요구가 그 자리에 걸린다.
+대해 그 성질을 지어내게 되고, 읽지 않은 편의 성질을 근거로 쓰지 말라는 요구가 그 자리에 걸린다. 주체의
+칸 하나로 열거된 주체와 번져 걸린 주체를 함께 내는 안도 기각했다. 다섯 경로가 내는 주체가 열거된 주체이고
+당국이 번진 주체를 목록으로 내지 않으므로(E-94 §3-4), 한 칸에 두면 그 칸이 참인 경로가 번진 주체도 내는
+것으로 읽혀 답이 공표 경로 없이 참거짓으로 선다.
 
 **값을 담지 않는다.**
 -/
--- DD:CF-4428
+-- DD:CF-5135
 structure SanctionCutChannel where
-  /-- 그 경로가 어느 주체가 금지의 안에 서는지를 내는가. -/
+  /-- 그 경로가 열거된 주체를 내는가. -/
   readsEntity : Bool
+  /-- 그 경로가 소유나 지배나 대리로 번져 걸린 주체를 내는가. -/
+  readsPropagatedEntity : Bool
   /-- 그 경로가 그 금지가 어느 시점에 걸리는지를 내는가. -/
   readsTime : Bool
   /-- 그 경로가 금지되는 거래의 갈래를 내는가. -/
@@ -113,6 +124,7 @@ structure SanctionCutChannel where
 -- DD:CF-4428
 def SanctionCutChannel.trivial : SanctionCutChannel where
   readsEntity := false
+  readsPropagatedEntity := false
   readsTime := false
   readsDealKind := false
   readsAllInOnePlace := false
@@ -142,6 +154,7 @@ def SanctionCutChannel.trivial : SanctionCutChannel where
 -- DD:CF-4428
 def consolidatedRegulationText : SanctionCutChannel where
   readsEntity := true
+  readsPropagatedEntity := false
   readsTime := true
   readsDealKind := true
   readsAllInOnePlace := false
@@ -169,6 +182,7 @@ def consolidatedRegulationText : SanctionCutChannel where
 -- DD:CF-4428
 def designationAnnexTable : SanctionCutChannel where
   readsEntity := true
+  readsPropagatedEntity := false
   readsTime := true
   readsDealKind := false
   readsAllInOnePlace := false
@@ -197,6 +211,7 @@ def designationAnnexTable : SanctionCutChannel where
 -- DD:CF-4428
 def sanctionsListFlatFile : SanctionCutChannel where
   readsEntity := true
+  readsPropagatedEntity := false
   readsTime := false
   readsDealKind := false
   readsAllInOnePlace := false
@@ -226,6 +241,7 @@ def sanctionsListFlatFile : SanctionCutChannel where
 -- DD:CF-4428
 def sanctionsListAdvancedSchema : SanctionCutChannel where
   readsEntity := true
+  readsPropagatedEntity := false
   readsTime := true
   readsDealKind := false
   readsAllInOnePlace := false
@@ -259,6 +275,7 @@ def sanctionsListAdvancedSchema : SanctionCutChannel where
 -- DD:CF-4796
 def ukSanctionsListPublication : SanctionCutChannel where
   readsEntity := true
+  readsPropagatedEntity := false
   readsTime := true
   readsDealKind := false
   readsAllInOnePlace := false
@@ -345,10 +362,11 @@ def readsThreeAxesInOnePlace (chs : List SanctionCutChannel) : Bool :=
 **가정을 두지 않는다.**
 
 **T-3 분류:** 기여다. 제재가 어느 주체를 어느 망에서 자르는지를 한 자리에서 읽는 경로가 없다는 것이
-이 아크의 산출이고, 그 결손이 소스의 부재와 다른 사실임을 함께 보이므로 기여 목록에 든다.
+`sanction` 아크의 산출이고, 그 결손이 소스의 부재와 다른 사실임을 함께 보이므로 기여 목록에 든다.
 
-**진술의 꼴.** 목록 멤버십의 전칭으로 두지 않는 사유는 그 꼴이 명제 외연성을 끌어오는데 관측층의
-공리 기준선이 비어 있다는 데 있다.
+**진술의 꼴.** 목록 접기의 등식으로 두어 같은 파일의 판정이 `Bool` 을 돌려주는 꼴을 따른다. `bypass2-19` 가
+빌드 타깃 밖의 사본에서 이 진술을 목록 멤버십의 존재와 그 부정으로 두고 판정 절차로 닫았을 때 공리를
+끌어오지 않았으므로, 공리는 이 꼴을 고른 사유가 아니다.
 -/
 -- DD:CF-4429
 theorem three_axes_read_but_not_in_one_place :
@@ -370,8 +388,9 @@ theorem three_axes_read_but_not_in_one_place :
 **T-3 분류:** 기여다. 그 셋을 내는 값의 성질이 갈린다는 것을 보이고, 그 성질이 소스의 부재와 다른
 사실임을 드는 자리가 여기뿐이므로 기여 목록에 든다.
 
-**진술의 꼴.** 성질의 비동일을 부정 형태가 아니라 접기의 값으로 적는 사유는 그 꼴이 명제 외연성을
-끌어오지 않는다는 데 있다.
+**진술의 꼴.** 성질의 비동일을 칸의 값으로 적어 같은 파일의 진술과 꼴을 맞춘다. `bypass2-19` 가 빌드
+타깃 밖의 사본에서 그 비동일을 부정 형태로 두었을 때 판정 절차로 닫으면 공리를 끌어오지 않았고 `simp only`
+로 닫으면 명제 외연성을 끌어왔으므로, 공리의 기댐은 전술에 매이고 진술의 꼴을 가르지 않는다.
 -/
 -- DD:CF-4429
 theorem three_axes_only_from_edited_text :
@@ -418,40 +437,120 @@ theorem reads_three_axes_pins_each_conjunct :
   exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /--
-답할 항을 경로 목록과 절단의 술어에 걸어 조립한다.
+그 경로 목록이 번져 걸린 주체와 시점과 갈래를 한 경로에서 내는가.
 
-**대응 비형식 개념:** 제재의 문면이 한 주체를 한 망에서 자르는지를 묻는 물음의 답이 그 문면을 읽는
-공표에 걸린다는 사실. 세 축을 다 내는 자리가 서면 절단의 값을 참거짓으로 내고 서지 않으면 측정 소스
-없음을 낸다.
+**대응 비형식 개념:** 어느 경로가 소유나 지배나 대리로 번져 걸린 주체를 그 금지의 시점과 금지되는 거래의
+갈래와 함께 내는가. 셋을 다 내는 경로가 있으면 열거되지 않은 주체의 답도 참거짓으로 설 수 있다.
 
 **이 정의가 배제하는 사례:**
-그 답의 측정 가능성이 망의 종류에 붙는다고 보는 읽기. 그 조문을 훑은 기록이 주체의 열거와 시점과 갈래가
-각각 다른 자리에 실린다고 적으므로, 종류에 붙는다고 보면 세 축 가운데 어느 축이 비어 그 답이 서지
-않는지가 구조에서 사라진다.
-조달처: E-68 §4-1 「주체의 열거는 부속서에 있고 시점은 세 자리에 흩어지며 망 종류는 조의 본문에 있다」
+열거된 주체를 내는 경로가 번진 주체도 낸다고 보는 읽기. 영국의 일반 지침이 소유되거나 지배되는 주체가
+목록에 이름이 오르지 않을 수 있으나 같은 제한을 받는다고 적으므로, 그렇게 보면 목록에 오르지 않은 주체의
+답이 목록을 읽어 서는 것으로 둔갑한다.
+조달처: E-94 §4-5 「그런 주체가 목록에 이름이 오르지 않을 수 있으나 같은 제한을 받고」
 
 **기각한 대체 정의:**
-세 축을 한 자리에서 내는 경로가 없으면 답을 내지 않는 안. 이 물음이 한 주체가 잘렸는지를 묻고 그 셋이
-한 문면에 함께 실렸는지를 묻지 않으므로, 요구하면 답이 서는 자리가 과하게 좁아지고 맞춤의 비용이 답의
-부재로 둔갑한다. 앞 아크의 조립을 고쳐 이 경로 목록을 받게 하는 안도 기각했다. 그 조립이 망의 색인을
-읽는 경로에 미정을 걸고 이 조립이 제재의 문면을 읽는 경로에 그것을 걸므로 둘이 다른 결손을 드러내며,
-하나로 접으면 어느 결손이 그 미정을 낳았는지가 답에서 사라진다.
+번진 주체를 내는 칸만 묻고 시점과 갈래를 묻지 않는 안. 세 축을 다 내는 판정이 한 경로가 셋을 함께 내야
+한다고 두는데, 번진 주체에서만 그 요구를 풀면 축마다 다른 경로가 낸 값을 모아 답을 세우게 된다.
 
 **값을 담지 않는다.**
 -/
--- DD:CF-4440
+-- DD:CF-5135
+def readsPropagatedAxes (chs : List SanctionCutChannel) : Bool :=
+  chs.any (fun c => c.readsPropagatedEntity && c.readsTime && c.readsDealKind)
+
+/--
+다섯 경로 가운데 어느 것도 번져 걸린 주체를 내지 않는다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:**
+그 목록의 어느 경로가 소유나 지배나 대리로 번져 걸린 주체를 시점과 갈래와 함께 내야 한다. 그 관측은 당국이나
+공표의 꼴이 번짐의 결과를 열거한다는 뜻이며, 그러면 열거되지 않은 주체의 답을 측정 소스 없음으로 내는
+분기가 그 경로에서 무너진다.
+
+**가정을 두지 않는다.**
+
+**T-3 분류:** 기여다. 증명은 칸의 값을 계산하면 닫히나, 조달된 공표가 열거된 주체만 내고 번진 주체를 내지
+않는다는 것을 구조 안의 명제로 드는 유일한 자리이고 조립의 측정 소스 없음 분기가 이 사실을 딛는다.
+-/
+-- DD:CF-5135
+theorem propagated_axes_not_read : readsPropagatedAxes sanctionCutChannels = false := by
+  -- 다섯 경로의 칸이 모두 리터럴이므로 접기가 계산으로 닫힌다.
+  rfl
+
+/--
+번져 걸린 주체의 판정이 각 인자에서 홀로 갈린다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:**
+그 판정이 세 칸 가운데 하나만 거짓인 경로에서 참을 내야 한다. 그 관측은 그 판정이 논리곱이 아니라는 뜻이며,
+그러면 번진 주체만 내고 시점이나 갈래를 내지 않는 경로가 답을 세우는 것으로 세어진다.
+
+**가정을 두지 않는다.**
+
+**T-3 분류:** 보조 보정이다. 그 진술이 판정의 정의를 넘어 드는 몫을 갖지 않고 A-8 이 요구하는 증거를 드는
+자리다. 목록의 경로가 전량 번진 주체를 내지 않으므로 그 자리를 경로 하나의 칸을 갱신 문법으로 바꾼 리터럴로
+든다.
+-/
+-- DD:CF-5135
+theorem reads_propagated_axes_pins_each_conjunct :
+    readsPropagatedAxes [{ consolidatedRegulationText with readsPropagatedEntity := true }] = true
+      ∧ readsPropagatedAxes [consolidatedRegulationText] = false
+      ∧ readsPropagatedAxes
+          [{ consolidatedRegulationText with readsPropagatedEntity := true, readsTime := false }]
+        = false
+      ∧ readsPropagatedAxes
+          [{ consolidatedRegulationText with readsPropagatedEntity := true, readsDealKind := false }]
+        = false := by
+  -- 한 원소 목록 위의 접기가 그 경로의 칸의 곱으로 계산되므로 네 등식이 계산으로 닫힌다.
+  exact ⟨rfl, rfl, rfl, rfl⟩
+
+/--
+답할 항을 경로 목록과 열거의 구성원임과 조치의 갈래와 절단의 술어에 걸어 조립한다.
+
+**대응 비형식 개념:** 제재의 문면이 한 주체를 한 망에서 자르는지를 묻는 물음의 답이 그 문면을 읽는 공표에
+걸린다는 사실. 세 축을 다 내는 자리가 서고 그 주체가 열거되었거나 번진 주체를 내는 경로가 있으면 절단의
+값을 참거짓으로 낸다. 열거되지 않은 주체에서는 그 시점에 그 종류를 자르는 조치가 없으면 거짓을 내고, 있으면
+측정 소스 없음을 낸다. 세 축을 다 내는 자리가 서지 않으면 측정 소스 없음을 낸다.
+
+**이 정의가 배제하는 사례:**
+열거되지 않은 주체를 잘리지 않은 것으로 답하는 읽기. 유럽연합 사법재판소가 2026년 3월의 판결에서 자산동결이
+법인의 사슬을 거친 간접의 보유에도 미친다고 했으므로, 열거되지 않았다는 것만으로 거짓을 내면 그 판결이 동결에
+넣은 주체가 잘리지 않은 것으로 선다.
+조달처: E-85 §4-1 「그 사슬의 법인이 스스로 열거될 필요가 없다고 적는다」
+
+**기각한 대체 정의:**
+열거되지 않은 주체를 언제나 측정 소스 없음으로 내는 안. 그 시점에 어느 조치도 그 종류를 자르지 않으면 누구도
+그 종류에서 잘리지 않는 것이 절단의 정의에서 따라 나오므로, 그 자리에서 서는 거짓의 답이 사라진다. 관측층의
+번짐 명세를 조립에 넣어 그 칸에서 답의 까닭을 고르는 안도 기각했다. 비운 칸을 판정 불가의 까닭으로 옮길
+규칙이 따로 서야 하고, 그 규칙이 묻지 않은 칸을 두면서 까닭에 묻지 않음을 더하지 않기로 한 판정과 부딪힌다.
+세 축을 한 자리에서 내는 경로가 없으면 답을 내지 않는 안도 기각했다. 이 물음이 한 주체가 잘렸는지를 묻고 그
+셋이 한 문면에 함께 실렸는지를 묻지 않으므로, 요구하면 답이 서는 자리가 과하게 좁아지고 맞춤의 비용이 답의
+부재로 둔갑한다. `network-5` 의 조립을 고쳐 이 경로 목록을 받게 하는 안도 기각했다. 그 조립이 망의 색인을
+읽는 경로에 미정을 걸고 이 조립이 제재의 문면을 읽는 경로에 그것을 걸므로 둘이 다른 결손을 드러내며, 하나로
+접으면 어느 결손이 그 미정을 낳았는지가 답에서 사라진다.
+
+**조치의 목록이 그 시점에 효력이 있는 조치를 다 든다는 것은 입력의 계약이다.** 그 종류를 자르는 조치가 없을
+때 거짓을 내는 분기가 그 계약에 기대고, 그 계약 아래에서 그 거짓이 절단의 값과 맞는다는 것을 정리로 든다.
+절단이 그 종류를 자르는 조치를 곱으로 품으므로 그 계약은 정의층의 조치 목록이 조달된 조문의 조치를 빠짐없이
+드는가로 재어진다.
+
+**값을 담지 않는다.**
+-/
+-- DD:CF-5135
 def sanctionCutVia {Time Entity : Type} (chs : List SanctionCutChannel)
+    (listed : Entity → Time → Bool) (kindCut : Time → NetworkKind → Bool)
     (cut : Entity → Time → NetworkKind → Bool) :
     CQ.SanctionTextCut Time Entity (fun _ => NetworkKind) where
   answer := fun e t k =>
     if readsThreeAxes chs then
-      (if cut e t k then ObservedTruth.holds else ObservedTruth.fails)
+      (if listed e t || readsPropagatedAxes chs then
+        (if cut e t k then ObservedTruth.holds else ObservedTruth.fails)
+      else if kindCut t k then ObservedTruth.undetermined UndeterminedReason.noMeasurementSource
+      else ObservedTruth.fails)
     else ObservedTruth.undetermined UndeterminedReason.noMeasurementSource
 
 /--
 어느 주체도 어느 시점에도 어느 종류에서도 자르지 않는 절단.
 
-**대응 비형식 개념:** 절단이 외생이라는 것을 증거에서 드러내는 값이며, 정리 둘이 이 값을 딛는다.
+**대응 비형식 개념:** 절단이 외생이라는 것을 증거에서 드러내는 값이며, 아래 정리들이 이 값을 딛는다.
 
 **이 정의가 배제하는 사례:**
 절단의 값이 답의 갈림을 낳는다고 보는 자리. 이 값이 어느 자리에서도 거짓을 내는데 아래 정리가 경로
@@ -471,23 +570,124 @@ def sanctionCutVia {Time Entity : Type} (chs : List SanctionCutChannel)
 def noLegalCut {Time Entity : Type} : Entity → Time → NetworkKind → Bool := fun _ _ _ => false
 
 /--
-세 축을 다 내는 자리가 있으면 답이 참거짓으로 선다.
+열거된 주체에서는 세 축을 다 내는 자리가 있으면 답이 절단의 값을 따른다.
 
 **이 명제가 거짓이려면 무엇이 관측되어야 하는가:**
-그 목록 아래에서 답이 측정 소스 없음으로 서야 한다. 그 관측은 세 축을 다 내는 자리가 있어도 답이
-서지 않는다는 뜻이며, 그러면 이 아크가 내리는 항이 정의 공백을 벗어나지 못한다.
+그 목록 아래에서 열거된 주체의 답이 절단의 값과 다르거나 측정 소스 없음으로 서야 한다. 그 관측은 목록에 오른
+주체의 답이 그 목록을 읽어 서지 않는다는 뜻이며, 그러면 `sanction` 아크가 내린 항이 열거된 주체에서도 정의
+공백을 벗어나지 못한다.
 
 **가정을 두지 않는다.**
 
-**T-3 분류:** 기여다. 이 아크가 내리는 항의 답이 실제로 서는 자리를 드는 유일한 명제이고, 그 답이
-절단의 값에서 오고 경로의 구성이 그 문턱을 준다는 것을 함께 보이므로 기여 목록에 든다.
+**T-3 분류:** 기여다. 그 항의 답이 실제로 참거짓으로 서는 자리를 드는 명제이고, 그 답이 절단의 값에서 오고
+경로의 구성과 열거의 구성원임이 그 문턱을 준다는 것을 함께 보이므로 기여 목록에 든다.
 -/
--- DD:CF-4440
-theorem sanction_answer_determined_with_three_axes :
-    (sanctionCutVia sanctionCutChannels (noLegalCut (Time := Unit) (Entity := Unit))).answer ()
-        () NetworkKind.financialMessaging = ObservedTruth.fails := by
-  -- 경로 목록이 세 축을 다 내므로 조건식이 절단의 값으로 계산되고, 절단이 거짓이어서 답이 거짓이다.
+-- DD:CF-5135
+theorem sanction_answer_follows_cut_for_listed :
+    (sanctionCutVia sanctionCutChannels (fun (_ : Unit) (_ : Unit) => true) (fun _ _ => true)
+        noLegalCut).answer () () NetworkKind.financialMessaging = ObservedTruth.fails
+      ∧ (sanctionCutVia sanctionCutChannels (fun (_ : Unit) (_ : Unit) => true) (fun _ _ => true)
+        (fun _ _ _ => true)).answer () () NetworkKind.financialMessaging = ObservedTruth.holds := by
+  -- 경로 목록이 세 축을 다 내고 그 주체가 열거되었으므로 조건식이 절단의 값으로 계산된다.
+  exact ⟨rfl, rfl⟩
+
+/--
+열거되지 않은 주체가 실제로 잘린 자리에서도 답이 측정 소스 없음으로 선다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:**
+그 목록 아래에서 열거되지 않았고 그 종류를 자르는 조치가 있는 주체의 답이 참거짓으로 서야 한다. 그 관측은
+번져 걸린 주체를 읽는 공표 경로 없이 답이 선다는 뜻이며, 그러면 절단의 값이 참인 자리에서 그 값을 내는 자리가
+없는데도 답이 그 값을 말하게 된다.
+
+**가정을 두지 않는다.**
+
+**T-3 분류:** 기여다. 소유나 대리로 번져 걸린 주체에 공표 경로가 없다는 결손이 그 항의 답에서 측정 소스 없음으로
+서는 것을 보이고, 절단이 참인 자리에서도 그 답이 바뀌지 않음을 드는 유일한 자리다.
+-/
+-- DD:CF-5135
+theorem sanction_answer_undetermined_for_unlisted_cut :
+    (sanctionCutVia sanctionCutChannels (fun (_ : Unit) (_ : Unit) => false) (fun _ _ => true)
+        (fun _ _ _ => true)).answer () () NetworkKind.financialMessaging
+      = ObservedTruth.undetermined UndeterminedReason.noMeasurementSource := by
+  -- 세 축은 서나 그 주체가 열거되지 않았고 번진 주체를 내는 경로가 없으며, 그 종류를 자르는 조치가 있어
+  -- 조건식이 측정 소스 없음으로 계산된다.
   rfl
+
+/--
+열거되지 않은 주체에서 조립이 거짓을 내면 입력의 계약 아래에서 절단이 실제로 거짓이다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:**
+조치의 목록이 그 시점에 그 종류를 자르는 조치를 빠짐없이 드는데 조립이 거짓을 낸 주체가 그 종류에서 잘려야
+한다. 그 관측은 그 종류를 자르는 조치가 없는 자리에서 거짓을 내는 분기가 절단의 값과 어긋난다는 뜻이다.
+
+**가정과 그 배제 사례(T-4·T-5):** 그 시점에 그 종류에서 잘린 주체가 있으면 그 종류를 자르는 조치가 있다는 계약과,
+세 축이 서고 그 주체가 열거되지 않았으며 번진 주체를 내는 경로가 없다는 것을 진술문의 인자로 둔다. 계약이
+배제하는 것은 정의층의 조치 목록이 조달된 조문의 어느 조치를 빠뜨린 자리이며, 거기서는 빠진 조치가 자르는
+종류에서 조립이 거짓을 낼 수 있다.
+
+**T-3 분류:** 기여다. 거짓의 분기가 기대는 입력의 계약을 진술문의 가정으로 드러내고, 그 계약 아래에서 그 답이
+건전하다는 것을 구조 안의 명제로 드는 유일한 자리다.
+-/
+-- DD:CF-5135
+theorem cut_eq_false_of_sanction_answer_fails {Time Entity : Type} (chs : List SanctionCutChannel)
+    (listed : Entity → Time → Bool) (kindCut : Time → NetworkKind → Bool)
+    (cut : Entity → Time → NetworkKind → Bool) (e : Entity) (t : Time) (k : NetworkKind)
+    (hcontract : ∀ f : Entity, cut f t k = true → kindCut t k = true)
+    (hl : listed e t = false) (hp : readsPropagatedAxes chs = false)
+    (hans : (sanctionCutVia chs listed kindCut cut).answer e t k = ObservedTruth.fails) :
+    cut e t k = false := by
+  -- 그 종류를 자르는 조치가 있으면 조립이 측정 소스 없음을 내어 가정과 어긋나고, 없으면 계약이 절단을
+  -- 거짓으로 묶는다. 조건식을 펼쳐 열거와 번진 경로와 조치의 값을 넣고 세 축의 값으로 나누면 계산으로
+  -- 닫히며, 생성자가 다른 두 값의 등식은 생성자의 구별로 배제한다.
+  cases hk : kindCut t k with
+  | true =>
+    have hu : (sanctionCutVia chs listed kindCut cut).answer e t k
+        = ObservedTruth.undetermined UndeterminedReason.noMeasurementSource := by
+      show (if readsThreeAxes chs then
+          (if listed e t || readsPropagatedAxes chs then
+            (if cut e t k then ObservedTruth.holds else ObservedTruth.fails)
+          else if kindCut t k then ObservedTruth.undetermined UndeterminedReason.noMeasurementSource
+          else ObservedTruth.fails)
+        else ObservedTruth.undetermined UndeterminedReason.noMeasurementSource) = _
+      rw [hl, hp, hk]
+      cases readsThreeAxes chs <;> rfl
+    exact ObservedTruth.noConfusion (hans.symm.trans hu)
+  | false =>
+    cases hc : cut e t k with
+    | false => rfl
+    | true =>
+      have h := hcontract e hc
+      rw [hk] at h
+      exact Bool.noConfusion h
+
+/--
+조립의 갈림이 열거의 구성원임과 번진 주체를 내는 경로에서 홀로 갈린다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:**
+열거되지 않았고 번진 주체를 내는 경로도 없는 주체의 답이 절단의 값으로 서거나, 둘 가운데 하나만 선 주체의 답이
+측정 소스 없음으로 서야 한다. 그 관측은 그 갈림이 두 인자의 논리합이 아니라는 뜻이다.
+
+**가정을 두지 않는다.**
+
+**T-3 분류:** 보조 보정이다. 그 진술이 조립의 정의를 넘어 드는 몫을 갖지 않고 A-8 이 요구하는 증거를 드는
+자리다. 둘 다 거짓인 자리를 그 종류를 자르는 조치의 유무로 둘 들어, 측정 소스 없음과 거짓의 분기가 따로
+갈리는 것도 함께 든다.
+-/
+-- DD:CF-5135
+theorem sanction_answer_pins_each_disjunct :
+    (sanctionCutVia sanctionCutChannels (fun (_ : Unit) (_ : Unit) => true) (fun _ _ => true)
+        noLegalCut).answer () () NetworkKind.financialMessaging = ObservedTruth.fails
+      ∧ (sanctionCutVia [consolidatedRegulationText,
+          { consolidatedRegulationText with readsPropagatedEntity := true }]
+          (fun (_ : Unit) (_ : Unit) => false) (fun _ _ => true)
+          noLegalCut).answer () () NetworkKind.financialMessaging = ObservedTruth.fails
+      ∧ (sanctionCutVia sanctionCutChannels (fun (_ : Unit) (_ : Unit) => false) (fun _ _ => true)
+          noLegalCut).answer () () NetworkKind.financialMessaging
+        = ObservedTruth.undetermined UndeterminedReason.noMeasurementSource
+      ∧ (sanctionCutVia sanctionCutChannels (fun (_ : Unit) (_ : Unit) => false) (fun _ _ => false)
+          noLegalCut).answer () () NetworkKind.financialMessaging = ObservedTruth.fails := by
+  -- 경로의 칸과 두 함수가 상수이므로 네 등식이 계산으로 닫힌다.
+  exact ⟨rfl, rfl, rfl, rfl⟩
 
 /--
 세 축을 다 내는 자리가 없으면 답이 측정 소스 없음으로 선다.
@@ -498,14 +698,13 @@ theorem sanction_answer_determined_with_three_axes :
 
 **가정을 두지 않는다.**
 
-**T-3 분류:** 기여다. 관측층에 등재되는 소스 없음이 타입으로 서는 것을 보이고, 그 등재가 이 아크가
-내리는 항의 답에서 실제로 선다는 것이 이 정리의 산출이므로 기여 목록에 든다.
+**T-3 분류:** 기여다. 관측층에 등재되는 소스 없음이 타입으로 서는 것을 보이고, 열거된 주체에서도 그 등재가
+그 항의 답에서 실제로 선다는 것이 이 정리의 산출이므로 기여 목록에 든다.
 -/
--- DD:CF-4440
+-- DD:CF-5135
 theorem sanction_answer_undetermined_without_three_axes :
-    (sanctionCutVia [sanctionsListFlatFile]
-          (noLegalCut (Time := Unit) (Entity := Unit))).answer () ()
-        NetworkKind.financialMessaging
+    (sanctionCutVia [sanctionsListFlatFile] (fun (_ : Unit) (_ : Unit) => true) (fun _ _ => true)
+          noLegalCut).answer () () NetworkKind.financialMessaging
       = ObservedTruth.undetermined UndeterminedReason.noMeasurementSource := by
   -- 경로 목록이 세 축을 다 내지 않으므로 조건식이 측정 소스 없음으로 계산된다.
   rfl
