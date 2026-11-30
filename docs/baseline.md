@@ -780,10 +780,10 @@ ubuntu-26.04 의 20261116.202.1 판이고, 같은 로그에서 전량 재빌드 
 수를 옮긴다. 처음 값은 이 블록이 설 때 그 설비의 처음 심기 모드가 그때의 네 파일에서 심었다.
 
 <!-- LEDGERFIX:BEGIN -->
-LEDGERFIX=decisions|3630|4134451|34613ea80dfb
-LEDGERFIX=deferred|282|367415|a2affaf500e2
-LEDGERFIX=retirements|374|562009|55c00fcc121f
-LEDGERFIX=rejected|868|1018409|fe99bc0c3b1a
+LEDGERFIX=decisions|3634|4150678|e1de4b5c6127
+LEDGERFIX=deferred|283|371148|b445171bf307
+LEDGERFIX=retirements|375|563290|5723938e6635
+LEDGERFIX=rejected|869|1020327|6bbd0f081604
 <!-- LEDGERFIX:END -->
 
 ## 13. 면제의 등록
@@ -835,7 +835,7 @@ EXEMPT=제목 유사도 문턱|50|허용 오차
 ## 14. 구멍 등재 구절의 계수 (R-7)
 
 <!-- HOLECLAIM:BEGIN -->
-HOLECLAIM_UNCITED=2
+HOLECLAIM_UNCITED=0
 <!-- HOLECLAIM:END -->
 
 `HOLECLAIM` 블록은 형식층 파일의 주석 블록에서 결손이 구멍으로 등재되었거나 남아 있다고 적는 구절이 선 문단 가운데
