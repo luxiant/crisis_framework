@@ -309,4 +309,76 @@ theorem answersCarryingAmount_eq_false_on_all_channels
   · simp only [ShareChannel.answersCarryingAmount, eligibleSecuritiesListChannel]
     rw [Bool.and_false]
 
+/--
+그 경로가 한 주체의 적격 보유를 보는가.
+
+**대응 비형식 개념:** 이 공시로 「그 주체가 담보로 내놓지 않은 그 자산을 제약의 자산 측 적격성을
+통과하게 보유하는가」를 읽을 수 있는가. 담보로 내놓지 않은 적격 보유도 그 자산의 가치가 떨어졌을 때 그
+주체가 빌릴 수 있는 양이 줄어드는 자리에 들므로(`CF-5162`), 담보에 걸린 부채수용력을 묻는 항의 답
+조립이 이 판정을 받는다. 적격성을 확정하고 보유자별 몫을 들며 등록되지 않은 보관분과 보세창고를 덮고
+그 자산을 특정해야 선다. 보관 장소를 가리지 않는 것을 요구하는 것은 그 조립이 보유가 없다는 것을 이
+경로가 보는 자리에서만 성립하지 않음을 내야 하기 때문이다.
+
+**이 정의가 배제하는 사례:**
+상품을 항구의 보세창고로 보내 창고증권을 받는 구조에서 보세창고에 있는 상품. 보세창고를 덮지 않는
+경로는 그 상품의 보유를 보지 않으므로 보유가 없다고 읽어도 그 자리를 보지 않은 것이며, 이 판정이 그
+경로를 적격 보유를 보는 경로로 받지 않는다(Tang · Zhu 2016).
+조달처: E-46 §2-1 「상품을 항구의 보세창고로 보내 창고증권을 받는다」
+
+**기각한 대체 정의:**
+보유자별 몫과 적격성만 요구하는 안. 그 경로가 등록되지 않은 보관분이나 보세창고를 덮지 않으면 그 밖에
+둔 보유가 빠져, 보유가 없다는 답이 보지 않은 자리를 함께 덮는다. 기재값을 함께 요구하는 안도 기각했다.
+이 판정이 묻는 것은 보유가 있는가이고 그 금액이 아니므로, 금액의 입력은 기재값을 적격성으로 가려 읽는
+판정이 따로 든다.
+
+**값을 담지 않는다.** 다섯 칸의 논리곱이며 수 타입을 언급하지 않는다.
+-/
+-- DD:CF-5163
+def ShareChannel.answersEligibleHolding {Asset : Type}
+    (ch : ShareChannel Asset) (a : Asset) : Bool :=
+  ch.reportsEligibility && ch.reportsHolderShare && ch.coversUnregistered && ch.coversBonded
+    && ch.resolvesAsset a
+
+/--
+적격 보유 판정의 다섯 칸이 각각 홀로 값을 가른다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:** 다섯 칸이 다 참인 경로에서 그 판정이 거짓을 내거나,
+한 칸만 거짓인 경로에서 참을 내는 것. 여섯 경로가 그 조합을 자기 값으로 들므로 그런 배치가 설 수 없고,
+반증은 그 곱이 합으로 바뀐 구현에서만 온다.
+
+**가정을 두지 않는다.** 경로가 다 자기 값을 들고 자산의 타입이 `Unit` 이어서 가정이 서지 않는다.
+
+**T-3 분류:** 보조 보정이 아니다. 논리 결합을 세우는 자리마다 각 인자가 홀로 값을 가르는 경로를
+증거로 들라는 요구가 이 자리에 걸리고, 그 증거가 없으면 그 결합을 뒤집은 변이가 통과한다.
+-/
+-- DD:CF-5163
+theorem answersEligibleHolding_pins_each_conjunct :
+    ({ (ShareChannel.noSource : ShareChannel Unit) with
+        reportsHolderShare := true, coversUnregistered := true, coversBonded := true,
+        resolvesAsset := fun _ => true, reportsEligibility := true } :
+        ShareChannel Unit).answersEligibleHolding () = true ∧
+      ({ (ShareChannel.noSource : ShareChannel Unit) with
+          reportsHolderShare := true, coversUnregistered := true, coversBonded := true,
+          resolvesAsset := fun _ => true } :
+          ShareChannel Unit).answersEligibleHolding () = false ∧
+      ({ (ShareChannel.noSource : ShareChannel Unit) with
+          coversUnregistered := true, coversBonded := true,
+          resolvesAsset := fun _ => true, reportsEligibility := true } :
+          ShareChannel Unit).answersEligibleHolding () = false ∧
+      ({ (ShareChannel.noSource : ShareChannel Unit) with
+          reportsHolderShare := true, coversBonded := true,
+          resolvesAsset := fun _ => true, reportsEligibility := true } :
+          ShareChannel Unit).answersEligibleHolding () = false ∧
+      ({ (ShareChannel.noSource : ShareChannel Unit) with
+          reportsHolderShare := true, coversUnregistered := true,
+          resolvesAsset := fun _ => true, reportsEligibility := true } :
+          ShareChannel Unit).answersEligibleHolding () = false ∧
+      ({ (ShareChannel.noSource : ShareChannel Unit) with
+          reportsHolderShare := true, coversUnregistered := true, coversBonded := true,
+          reportsEligibility := true } :
+          ShareChannel Unit).answersEligibleHolding () = false := by
+  -- 다섯 칸이 다 참인 경로와 한 칸씩만 거짓인 경로 다섯을 아무것도 들지 않는 경로의 갱신으로 든다.
+  -- 칸이 전부 고정값이고 자산의 특정이 `Unit` 위의 상수 함수이므로 판정이 계산되어 `rfl` 로 닫힌다.
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+
 end CrisisFramework.Observation

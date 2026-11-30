@@ -245,7 +245,7 @@ HEADING=값을 담지 않는다|L-14|값을 담지 않는다.
 HEADING=배타적|V-8|* 분할의 모든 쌍이 배타적이다.
 HEADING=배타적|V-8|* 분할에 배타적이지 않은 쌍이 있다.
 HEADING=겹치되|V-9|* 쌍이 겹치되 어느 쪽도 다른 쪽을 포함하지 않는다.
-HEADING=보조 논증|CF-4965|보조 논증 판정:
+HEADING=보조 논증|T-7|보조 논증 판정:
 <!-- HEADING:END -->
 
 <!-- DOCFORM:BEGIN -->
@@ -302,7 +302,7 @@ ID 다. 면제를 두는 까닭은 원장이 수정 불가여서 이미 실린 �
 <!-- POINTER:BEGIN -->
 POINTER_COMMENT=34
 POINTER_EPHEMERAL=57
-POINTER_SECTION=336
+POINTER_SECTION=335
 <!-- POINTER:END -->
 
 `POINTER` 블록은 리포의 영구 문면이 리포 밖에서만 뜻을 갖는 식별자를 지목하는지 보는 검사가
@@ -352,7 +352,7 @@ MIRROR_GHOST=2
 고쳐 통과시키지 않는다.** 그 값은 이 검사가 처음 설 때 이 검사 자신이 낸 것이다.
 
 <!-- CLAUSEMUT:BEGIN -->
-CLAUSEMUT_UNCOVERED=40
+CLAUSEMUT_UNCOVERED=38
 <!-- CLAUSEMUT:END -->
 
 `CLAUSEMUT` 블록은 정의층과 관측층의 판정 반환 함수 본문에서 논리 결합을 하나씩 뒤집은 사본의
@@ -411,7 +411,7 @@ Lean docstring 의 문단 머리말 가운데 **예약 낱말**을 든 것은 �
 | 관측층의 값 금지 | `값을 담지 않는다` | `값을 담지 않는다.` | L-14 |
 | 분할의 모든 쌍이 배타적일 때 | `배타적` | `<무엇> 분할의 모든 쌍이 배타적이다.` | V-8 |
 | 배타적이지 않은 쌍이 있을 때 | `배타적` | `<무엇> 분할에 배타적이지 않은 쌍이 있다.` | V-8 |
-| 보조 논증의 판정 | `보조 논증` | `보조 논증 판정:` | CF-4965 |
+| 보조 논증의 판정 | `보조 논증` | `보조 논증 판정:` | T-7 |
 
 **배타성 문단의 둘째 형은 쌍을 들지 않는다.** 어느 쌍이 배타적이지 않은지는 그 문단의 본문이
 들고 머리말은 두 꼴 가운데 어느 것인지만 가른다. 가변 구간을 하나로 두는 것이 위 표의 다른 행과
@@ -589,6 +589,7 @@ SESSIONCLAUSE=T-3
 SESSIONCLAUSE=T-4
 SESSIONCLAUSE=T-5
 SESSIONCLAUSE=T-6
+SESSIONCLAUSE=T-7
 SESSIONCLAUSE=V-1
 SESSIONCLAUSE=V-2
 SESSIONCLAUSE=V-4
@@ -780,10 +781,10 @@ ubuntu-26.04 의 20261116.202.1 판이고, 같은 로그에서 전량 재빌드 
 수를 옮긴다. 처음 값은 이 블록이 설 때 그 설비의 처음 심기 모드가 그때의 네 파일에서 심었다.
 
 <!-- LEDGERFIX:BEGIN -->
-LEDGERFIX=decisions|3634|4150678|e1de4b5c6127
-LEDGERFIX=deferred|283|371148|b445171bf307
-LEDGERFIX=retirements|375|563290|5723938e6635
-LEDGERFIX=rejected|869|1020327|6bbd0f081604
+LEDGERFIX=decisions|3652|4200107|608deb4ff2f7
+LEDGERFIX=deferred|287|381656|706f36fe8354
+LEDGERFIX=retirements|390|586543|49ad56cd0976
+LEDGERFIX=rejected|877|1036264|e72cd0052ec7
 <!-- LEDGERFIX:END -->
 
 ## 13. 면제의 등록

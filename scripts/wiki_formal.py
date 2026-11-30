@@ -13,6 +13,7 @@ from wiki_common import (
     COUNT_KO_TENS,
     COUNT_KO_UNIT,
     DocDecl,
+    EXTRACTION_POINTER,
     HISTORY_PATHS,
     ID_FORM,
     Ledger,
@@ -1129,6 +1130,299 @@ def check_66(led: Ledger) -> Report:
     return r
 
 
+
+# ------------------------------------------------------------ 검사 67 · 보조 논증의 판정 문단
+#
+# 판정 문단은 머리말이 값 정본의 머리말 블록이 예약 낱말 `보조 논증` 에 둔 형인 문단이다. 그 형을 이 단위가
+# 상수로 들지 않고 그 블록에서 꺼낸다. 문단은 「주장은」 으로 시작하는 산문과 목록의 항으로 서고, 한 선언이
+# 주장을 둘 이상 들면 「주장은」 으로 시작하는 줄에서 산문과 항이 되풀이된다.
+#
+# **등급과 자리와 우회의 꼴의 낱말은 박아 둔 값이 아니라 단언이 지키는 값이다.** 그 낱말을 정한 원장 항목의
+# 문면에 낱말이 실재하는지를 검사가 재고, 원장이 수정되지 않으므로 그 문면은 구조적으로 바뀌지 않는다.
+# 판정 불가 까닭의 생성자 목록은 이 단위가 들지 않고 관측층 소스에서 뽑는다.
+JUDGMENT_WORD = "보조 논증"
+JUDGMENT_GRADES = ("공표 실측", "제한 실측", "대리 추정", "측정 불가")
+JUDGMENT_SITES = ("이음", "넓힘", "정당화", "행태 전제")
+JUDGMENT_FORMS = ("특징짓기", "물음 밖", "외생 입력", "기존 규율의 흡수", "범위 밖", "쓰는 자리의 단언")
+JUDGMENT_WORDS_FROM = ((JUDGMENT_GRADES, "CF-4961"), (JUDGMENT_SITES, "CF-4960"),
+                       (JUDGMENT_FORMS, "CF-4873"))
+JUDGMENT_REASON_FILE = "CrisisFramework/Observation/CompetencyQuestion.lean"
+JUDGMENT_REASON_BLOCK = re.compile(r"inductive UndeterminedReason where\n(.*?)\n\s*deriving", re.S)
+JUDGMENT_REASON_CTOR = re.compile(r"^\s*\|\s*(\w+)\s*$", re.M)
+JUDGMENT_ITEM = re.compile(r"^- (인자 (\d+)|결합|우회 뒤의 결합|우회|새 구멍) · (.*)$", re.S)
+JUDGMENT_RECEIVER = re.compile(r"이 판정을 원장의 `?(CF-\d+)`? (?:이|가) 받는다")
+JUDGMENT_CF = re.compile(r"\bCF-\d+\b")
+JUDGMENT_BACKTICK = re.compile(r"`([^`]+)`")
+
+
+class JudgmentCtx:
+    """판정이 딛는 리포의 실물. 원장과 추출 기록과 판정 불가 까닭의 생성자와 머리말의 형이다.
+
+    **실물을 세우지 못한 사유를 단언으로 터뜨리지 않고 `problems` 에 모은다.** 검사가 그 사유를 실패로
+    내야 검증기의 다른 검사가 그대로 돌기 때문이다.
+    """
+
+    def __init__(self, led: Ledger):
+        self.led = led
+        self.problems: list[str] = []
+        _since, forms = heading_rules(led)
+        fs = forms.get(JUDGMENT_WORD) or []
+        self.form = fs[0] if len(fs) == 1 else None
+        if self.form is None:
+            self.problems.append(f"docs/baseline.md 의 HEADING 블록에서 예약 낱말 `{JUDGMENT_WORD}` 의 형이 "
+                                 f"하나로 서지 않는다: {fs}")
+        for words, src in JUDGMENT_WORDS_FROM:
+            e = led.by_id.get(src)
+            if e is None:
+                self.problems.append(f"낱말을 정한 원장 항목 {src} 가 없다")
+                continue
+            text = (e.get("statement") or "") + (e.get("basis") or "")
+            missing = [w for w in words if w not in text]
+            if missing:
+                self.problems.append(f"원장 항목 {src} 의 문면에 낱말이 없다: {missing}")
+        f = led.root / JUDGMENT_REASON_FILE
+        m = JUDGMENT_REASON_BLOCK.search(f.read_text(encoding="utf-8")) if f.is_file() else None
+        self.reasons = set(JUDGMENT_REASON_CTOR.findall(m.group(1))) if m else set()
+        if not self.reasons:
+            self.problems.append(f"{JUDGMENT_REASON_FILE} 에서 판정 불가 까닭의 생성자를 찾지 못했다")
+        self._secs: dict[int, dict[str, str]] = {}
+
+    def lands(self, n: int, sec: str) -> bool:
+        if n not in self._secs:
+            f = extraction_record(self.led, n)
+            self._secs[n] = extraction_sections(f) if f is not None else {}
+        return sec in self._secs[n]
+
+    def live(self, reg: str, cid: str) -> bool:
+        return any(e.get("id") == cid for e in self.led.reg[reg]) and cid not in self.led.dead
+
+
+def judgment_blocks(body: str) -> list[tuple[str, list[tuple[str, str | None, str]]]]:
+    """본문을 주장의 묶음으로 가른다. 묶음은 (산문, [(항의 갈래, 인자 번호, 설명)]) 이다."""
+    blocks: list[list] = []
+    cur_items: list[list] | None = None
+    for raw in body.split("\n"):
+        ln = raw.strip()
+        if not ln:
+            continue
+        if ln.startswith("주장은") and (not blocks or cur_items):
+            blocks.append([ln, []])
+            cur_items = blocks[-1][1]
+            continue
+        if not blocks:
+            blocks.append([ln, []])
+            cur_items = blocks[-1][1]
+            continue
+        if ln.startswith("- "):
+            m = JUDGMENT_ITEM.match(ln)
+            if m:
+                kind = "인자" if m.group(1).startswith("인자") else m.group(1)
+                cur_items.append([kind, m.group(2), m.group(3)])
+            else:
+                cur_items.append(["?", None, ln])
+            continue
+        if cur_items:
+            cur_items[-1][2] += " " + ln
+        else:
+            blocks[-1][0] += " " + ln
+    return [(fold(p), [(k, n, fold(t)) for k, n, t in items]) for p, items in blocks]
+
+
+def _judgment_grade_min(gs: list[str]) -> str | None:
+    return max(gs, key=JUDGMENT_GRADES.index) if gs else None
+
+
+def judgment_findings(text: str, ctx: JudgmentCtx) -> list[str]:
+    """판정 문단 하나의 적발.
+
+    재는 것은 셋이다. 산문이 「주장은」 으로 시작하고 「그 자리는」 이 든 문장이 자리의 낱말 넷 가운데 하나만
+    들며 「이 주장이 거짓이려면」 이 서고, 첫 묶음이 판정을 받는 결정을 들며 그 항목이 살아 있는가. 인자의 항이
+    `- 인자 <번호> · <등급> · <설명>` 이고 번호가 하나부터 이어지며, 측정 불가가 아닌 등급은 실재하는 기록의
+    실재하는 절을 지목하고 대리 추정은 전제를 들며 측정 불가는 판정 불가 까닭의 생성자를 하나 백틱으로 드는가.
+    결합이 인자의 가장 낮은 등급과 같고, 결합이 측정 불가이면 측정 불가인 인자마다 우회나 새 구멍이 서며, 우회의
+    꼴과 우회 뒤의 결합이 맞고 새 구멍의 항목이 살아 있는가.
+    """
+    out: list[str] = []
+    head = para_heading(text)
+    if head != ctx.form:
+        return [f"머리말이 형 `{ctx.form}` 와 다르다: {head!r}"]
+    body = text.split("**", 2)[2] if text.count("**") >= 2 else ""
+    blocks = judgment_blocks(body)
+    if not blocks:
+        return ["본문이 없다"]
+    for bi, (prose, items) in enumerate(blocks, 1):
+        tag = f"주장 {bi}"
+        if not prose.startswith("주장은"):
+            out.append(f"{tag}: 산문이 「주장은」 으로 시작하지 않는다")
+        sents = [s for s in re.split(r"(?<=다)\.\s*", prose) if "그 자리는" in s]
+        if len(sents) != 1:
+            out.append(f"{tag}: 「그 자리는」 이 든 문장이 하나가 아니다")
+        else:
+            hit = [w for w in JUDGMENT_SITES if w in sents[0]]
+            if len(hit) != 1:
+                out.append(f"{tag}: 그 자리의 낱말이 하나가 아니다: {hit!r}")
+        if "이 주장이 거짓이려면" not in prose:
+            out.append(f"{tag}: 「이 주장이 거짓이려면」 이 없다")
+        if bi == 1:
+            m = JUDGMENT_RECEIVER.search(prose)
+            if not m:
+                out.append(f"{tag}: 판정을 받는 원장 항목이 없다")
+            elif not ctx.live("decisions", m.group(1)):
+                out.append(f"{tag}: 판정을 받는 {m.group(1)} 가 결정 레지스터에 살아 있지 않다")
+        factors: dict[int, str] = {}
+        order: list[int] = []
+        combined: list[str] = []
+        after: list[str] = []
+        bypassed: dict[int, list[str]] = {}
+        for kind, num, desc in items:
+            parts = [x.strip() for x in desc.split(" · ")]
+            if kind == "인자":
+                n = int(num)
+                order.append(n)
+                g = parts[0]
+                if g not in JUDGMENT_GRADES:
+                    out.append(f"{tag} 인자 {n}: 등급 {g!r} 이 넷 가운데 하나가 아니다")
+                    continue
+                factors[n] = g
+                rest = desc[len(g):]
+                if g != "측정 불가":
+                    ptrs = EXTRACTION_POINTER.findall(rest)
+                    if not ptrs:
+                        out.append(f"{tag} 인자 {n}: 추출 기록의 지목이 없다")
+                    for rn, sec in ptrs:
+                        if not ctx.lands(int(rn), sec):
+                            out.append(f"{tag} 인자 {n}: 지목 E-{rn} §{sec} 이 닿지 않는다")
+                    if g == "대리 추정" and "전제" not in rest:
+                        out.append(f"{tag} 인자 {n}: 대리 추정이 전제를 들지 않는다")
+                else:
+                    ctors = [c for c in JUDGMENT_BACKTICK.findall(rest) if c in ctx.reasons]
+                    if len(ctors) != 1:
+                        out.append(f"{tag} 인자 {n}: 판정 불가 까닭의 생성자가 하나가 아니다: "
+                                   f"{JUDGMENT_BACKTICK.findall(rest)!r}")
+            elif kind == "결합":
+                combined.append(parts[0])
+            elif kind == "우회 뒤의 결합":
+                after.append(parts[0])
+            elif kind in ("우회", "새 구멍"):
+                if len(parts) < 3 or not re.fullmatch(r"인자 \d+", parts[1]):
+                    out.append(f"{tag} {kind}: 꼴이 `<꼴이나 원장 번호> · 인자 <번호> · <설명>` 이 아니다")
+                    continue
+                n = int(parts[1].split()[1])
+                if kind == "우회":
+                    if parts[0] not in JUDGMENT_FORMS:
+                        out.append(f"{tag} 우회: 꼴 {parts[0]!r} 이 여섯 가운데 하나가 아니다")
+                    bypassed.setdefault(n, []).append("우회")
+                else:
+                    cid = parts[0].strip("`")
+                    if not JUDGMENT_CF.fullmatch(cid) or not ctx.live("deferred", cid):
+                        out.append(f"{tag} 새 구멍: {parts[0]!r} 가 이연 레지스터에 살아 있지 않다")
+                    bypassed.setdefault(n, []).append("새 구멍")
+            else:
+                out.append(f"{tag}: 꼴을 알 수 없는 항: {desc[:60]!r}")
+        if not order:
+            out.append(f"{tag}: 인자의 항이 없다")
+        elif order != list(range(1, len(order) + 1)):
+            out.append(f"{tag}: 인자의 번호가 하나부터 이어지지 않는다: {order!r}")
+        want = _judgment_grade_min(list(factors.values()))
+        if len(combined) != 1:
+            out.append(f"{tag}: 결합의 항이 하나가 아니다")
+        elif want is not None and combined[0] != want:
+            out.append(f"{tag}: 결합 {combined[0]!r} 이 인자의 가장 낮은 등급 {want!r} 과 다르다")
+        for n in bypassed:
+            if n not in factors:
+                out.append(f"{tag}: 우회나 새 구멍이 없는 인자 {n} 을 가리킨다")
+        detour = {n for n, ks in bypassed.items() if "우회" in ks}
+        for n in detour:
+            if factors.get(n) not in (None, "측정 불가"):
+                out.append(f"{tag}: 측정 불가가 아닌 인자 {n} 에 우회를 걸었다")
+        if want == "측정 불가":
+            for n, g in factors.items():
+                if g == "측정 불가" and n not in bypassed:
+                    out.append(f"{tag}: 측정 불가인 인자 {n} 에 우회도 새 구멍도 없다")
+        elif detour:
+            out.append(f"{tag}: 결합이 측정 불가가 아닌데 우회가 섰다")
+        if detour:
+            rest_min = _judgment_grade_min([g for n, g in factors.items() if n not in detour])
+            if len(after) != 1:
+                out.append(f"{tag}: 우회 뒤의 결합의 항이 하나가 아니다")
+            elif rest_min is None or after[0] != rest_min:
+                out.append(f"{tag}: 우회 뒤의 결합 {after[0]!r} 이 남은 인자의 가장 낮은 등급 "
+                           f"{rest_min!r} 과 다르다")
+        elif after:
+            out.append(f"{tag}: 우회가 없는데 우회 뒤의 결합이 섰다")
+    return out
+
+
+def judgment_paragraphs(led: Ledger) -> list[tuple[str, str, str]]:
+    """형식층 선언의 문서화 문면에서 머리말이 예약 낱말 `보조 논증` 을 든 문단. (파일, 선언, 문단) 이다."""
+    out = []
+    for d in led.doc_decls():
+        for p in d.paras:
+            h = para_heading(p)
+            if h is not None and JUDGMENT_WORD in h:
+                out.append((d.rel, d.full, p))
+    return out
+
+
+def check_67(led: Ledger) -> Report:
+    r = Report("67", "wiki67-judgment-paragraph",
+               "형식층 선언의 판정 문단마다 꼴이 맞고, 판정을 받는 결정과 새 구멍의 항목이 살아 있으며, "
+               "인자가 지목한 추출 기록의 절이 실재하는가", "fail")
+    ctx = JudgmentCtx(led)
+    if ctx.problems:
+        for p in ctx.problems:
+            r.bad(p)
+        return r
+    rows = judgment_paragraphs(led)
+    # 판정 문단이 하나도 없으면 통과가 아니라 실패다. 머리말의 형이 바뀌어 수집이 비면 이 검사가 공허하게
+    # 통과하며, 검사 34 와 38 이 블록이 비었을 때 같은 요구를 둔다.
+    if not rows:
+        r.bad(f"머리말이 예약 낱말 `{JUDGMENT_WORD}` 을 든 판정 문단이 하나도 없다")
+        return r
+    found = 0
+    for rel, full, p in rows:
+        for g in judgment_findings(p, ctx):
+            found += 1
+            r.bad(f"{rel} {full}: {g}")
+    r.note(f"판정 문단 {len(rows)} · 그 문단이 선 선언 {len({d for _f, d, _p in rows})} · 적발 {found}")
+    return r
+
+
+# ------------------------------------------------------------ 검사 68 · 형식층 문면의 폐기된 번호
+#
+# 유니버스는 형식층 파일의 줄 전량에서 표지 줄을 뺀 것이다. 표지 줄은 검사 10 과 13 이 보고, 구멍 등재의 구절이
+# 선 문단은 검사 66 이 보며, 원장 안의 지목은 검사 10 이 본다. 그 밖의 문면이 폐기된 항목을 드는 자리를 보는
+# 검사가 없어 구멍이 폐기되어도 그 번호를 든 문장이 그대로 남았다. 폐기 레코드 자신의 번호와 대체 항목의
+# 번호는 폐기된 번호가 아니므로 받는다.
+
+
+def formal_retired_refs(led: Ledger) -> tuple[int, list[tuple[str, int, str]]]:
+    """형식층 파일의 표지 줄 밖 문면이 드는 원장 번호의 수와, 그 가운데 폐기 레코드의 대상인 것."""
+    dd = {(f, ln) for f, ln, _ref in led.dd_markers()}
+    n = 0
+    out: list[tuple[str, int, str]] = []
+    for f in led.lean_files:
+        rel = str(f.relative_to(led.root))
+        for i, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            if (f, i) in dd:
+                continue
+            for m in CF_TOKEN.finditer(line):
+                n += 1
+                if m.group(0) in led.dead:
+                    out.append((rel, i, m.group(0)))
+    return n, out
+
+
+def check_68(led: Ledger) -> Report:
+    r = Report("68", "wiki68-formal-retired-ref",
+               "형식층 파일의 표지 줄 밖 문면이 폐기 레코드의 대상인 원장 번호를 들지 않는가", "fail")
+    n, hits = formal_retired_refs(led)
+    for rel, i, cid in hits:
+        r.bad(f"{rel}:{i}: 표지 줄 밖 문면이 폐기된 {cid} 를 든다. 그 폐기 레코드({led.retired_by.get(cid)})나 "
+              "대체 항목으로 고친다")
+    r.note(f"형식층 파일 {len(led.lean_files)} · 표지 줄 밖 원장 번호 {n} · 폐기된 번호 {len(led.dead)}")
+    return r
+
 # 이 단위가 드는 검사. 러너가 이 목록을 이어 붙여 손 열거를 걷는다.
 CHECKS = (
     check_10,
@@ -1144,4 +1438,6 @@ CHECKS = (
     check_60,
     check_62,
     check_66,
+    check_67,
+    check_68,
 )

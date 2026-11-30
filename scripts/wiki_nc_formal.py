@@ -791,6 +791,99 @@ def inj_66_hypothetical_kept(root):
     return _inj_66_put(root, "그 관계를 등재하면 그 결손이 구멍으로 올라간다.")
 
 
+
+# ------------------------------------------------------------------ 검사 67 · 68
+
+def _live_last(root, reg: str) -> str:
+    """사본의 그 레지스터에서 마지막 살아 있는 항목의 번호. 박아 두면 그 항목이 폐기되는 회차마다 깨진다."""
+    dead = {q["target"] for q in load(root, "retirements")["retirements"] if q.get("target")}
+    for e in reversed(load(root, reg)[reg]):
+        if e.get("id") and e["id"] not in dead:
+            return e["id"]
+    raise SystemExit(f"{reg} 레지스터에 살아 있는 항목이 없어 주입이 조건을 만들지 못한다")
+
+
+def _first_section(root) -> tuple[int, str]:
+    """번호가 가장 작은 추출 기록과 그 첫 절. 지목이 닿는 자리를 사본에서 고른다."""
+    led = wiki_common.Ledger(root)
+    for n in range(1, 1000):
+        f = wiki_common.extraction_record(led, n)
+        if f is None:
+            continue
+        secs = wiki_formal.extraction_sections(f)
+        if secs:
+            return n, next(iter(secs))
+    raise SystemExit("절을 가진 추출 기록이 없어 주입이 조건을 만들지 못한다")
+
+
+def _inj_67_put(root, recv: str | None = None, hole: str | None = None,
+                sec: str | None = None, swap: tuple[str, str] | None = None) -> str:
+    """꼴에 맞는 판정 문단을 짓고, 주어진 자리를 바꾸어 수집기가 낸 첫 선언의 docstring 말미에 더한다.
+
+    받는 결정과 새 구멍과 지목은 사본에서 고른다. 주입마다 그 가운데 하나만 어긋나게 바꾼다."""
+    n, first = _first_section(root)
+    recv = recv or _live_last(root, "decisions")
+    hole = hole or _live_last(root, "deferred")
+    para = (f"**{wiki_formal.JUDGMENT_WORD} 판정:** 주장은 음성 대조가 넣은 문단의 주장이며, 그 자리는 이음이다. "
+            "이 주장이 거짓이려면\n그 문단이 그리는 관측이 서야 한다. "
+            f"이 판정을 원장의 `{recv}` 이 받는다.\n"
+            f"- 인자 1 · 공표 실측 · 음성 대조의 지목(E-{n} §{sec or first})\n"
+            "- 인자 2 · 측정 불가 · 반사실 미평가(`counterfactualUnevaluated`). 얻지 않은 조달의 액수를 요구한다\n"
+            "- 결합 · 측정 불가\n"
+            "- 우회 · 특징짓기 · 인자 2 · 주장을 상한으로 약하게 한다\n"
+            "- 우회 뒤의 결합 · 공표 실측\n"
+            f"- 새 구멍 · `{hole}` · 인자 2 · 음성 대조가 넣은 남는 독해")
+    if swap is not None:
+        assert para.count(swap[0]) == 1, swap[0]
+        para = para.replace(swap[0], swap[1], 1)
+    return _inj_66_put(root, para)
+
+
+def inj_67_combined(root):
+    """결합을 인자의 가장 낮은 등급과 다르게 둔 문단을 넣는다."""
+    return _inj_67_put(root, swap=("- 결합 · 측정 불가", "- 결합 · 공표 실측"))
+
+
+def inj_67_receiver(root):
+    """없는 원장 번호를 판정을 받는 항목으로 든 문단을 넣는다. 원장의 가장 큰 번호 다음 번호를 쓴다."""
+    top = max(id_no(e.get("id")) for reg in wiki_common.REGISTERS for e in load(root, reg)[reg])
+    return _inj_67_put(root, recv=f"CF-{top + 1}")
+
+
+def inj_67_dead_hole(root):
+    """폐기된 이연을 새 구멍으로 든 문단을 넣는다. 번호가 가장 작은 폐기된 이연을 고른다."""
+    dead = {q["target"] for q in load(root, "retirements")["retirements"] if q.get("target")}
+    holes = [e["id"] for e in load(root, "deferred")["deferred"] if e.get("id") in dead]
+    if not holes:
+        raise SystemExit("폐기된 이연 항목이 없어 주입이 조건을 만들지 못한다")
+    return _inj_67_put(root, hole=min(holes, key=id_no))
+
+
+def inj_67_section(root):
+    """실재하지 않는 절을 지목한 인자를 든 문단을 넣는다."""
+    return _inj_67_put(root, sec="999-1")
+
+
+def inj_67_ok_kept(root):
+    """꼴에 맞는 문단을 넣는다. 적발이 늘지 않아야 한다."""
+    return _inj_67_put(root)
+
+
+def inj_68_dead(root):
+    """폐기된 원장 번호를 든 문장을 넣는다. 번호가 가장 작은 폐기 대상을 고른다."""
+    rets = load(root, "retirements")["retirements"]
+    dead = min((q["target"] for q in rets if q.get("target")), key=id_no)
+    return _inj_66_put(root, f"그 결손을 `{dead}` 가 든다.")
+
+
+def inj_68_kept(root):
+    """폐기 레코드의 번호와 살아 있는 번호를 든 문장을 넣는다. 적발이 늘지 않아야 한다."""
+    rets = load(root, "retirements")["retirements"]
+    if not rets:
+        raise SystemExit("폐기 레코드가 없어 주입이 조건을 만들지 못한다")
+    last = max(rets, key=lambda q: id_no(q.get("id")))
+    return _inj_66_put(root, f"그 처분은 `{last['id']}` 가 들고 대체는 `{_live_last(root, 'decisions')}` 다.")
+
 CASES = [
     ("10", "wiki10-ghost-ref", "폐기된 id 를 related 에 넣는다", inj_10, None),
     ("13", "wiki13-dd-target", "없는 id 를 줄 주석에 적는다", inj_13, None),
@@ -823,6 +916,13 @@ CASES = [
     ("66", "wiki66-hole-claim", "구멍과 조사를 띄어 쓴 등재 구절을 번호 없이 넣는다", inj_66_spaced, None),
     ("66", "wiki66-hole-claim", "구멍으로 남아 있다고 적는 구절을 번호 없이 넣는다", inj_66_remaining, None),
     ("66", "wiki66-hole-claim", "등재하면 결손이 구멍으로 올라간다는 가정문을 넣는다", inj_66_hypothetical_kept, None, "nocatch"),
+    ("67", "wiki67-judgment-paragraph", "결합을 인자의 가장 낮은 등급과 다르게 둔 문단을 넣는다", inj_67_combined, None),
+    ("67", "wiki67-judgment-paragraph", "없는 원장 번호를 판정을 받는 항목으로 든 문단을 넣는다", inj_67_receiver, None),
+    ("67", "wiki67-judgment-paragraph", "폐기된 이연을 새 구멍으로 든 문단을 넣는다", inj_67_dead_hole, None),
+    ("67", "wiki67-judgment-paragraph", "실재하지 않는 절을 지목한 인자를 든 문단을 넣는다", inj_67_section, None),
+    ("67", "wiki67-judgment-paragraph", "꼴에 맞는 문단을 넣는다", inj_67_ok_kept, None, "nocatch"),
+    ("68", "wiki68-formal-retired-ref", "폐기된 원장 번호를 든 문장을 넣는다", inj_68_dead, None),
+    ("68", "wiki68-formal-retired-ref", "폐기 레코드의 번호와 살아 있는 번호를 든 문장을 넣는다", inj_68_kept, None, "nocatch"),
     ("10", "wiki10-ghost-ref", "역사 기록인 종료 문서에 폐기된 원장 ID 를 적는다", inj_10_history_kept, None, "nocatch"),
     ("10", "wiki10-ghost-ref", "역사 기록이 아닌 상주 문서에 폐기된 원장 ID 를 적는다", inj_10_history_neighbor, None),
     ("10", "wiki10-ghost-ref", "폐기된 결정 항목의 related 에 폐기된 id 를 넣는다", inj_10_dead_owner_kept, None, "nocatch"),

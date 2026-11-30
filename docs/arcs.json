@@ -1457,6 +1457,16 @@
         "CF-5159"
       ],
       "cq": []
+    },
+    {
+      "name": "structure1",
+      "discriminator": null,
+      "phases": [],
+      "status": "reserved",
+      "opened": null,
+      "closed": null,
+      "holes": [],
+      "cq": []
     }
   ],
   "patches": [

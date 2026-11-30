@@ -56,14 +56,16 @@ inductive FinanceLinkage where
 교역 금융의 공시 경로.
 
 **대응 비형식 개념:** 밖의 관측자가 교역을 금융한 청구권을 보는 자리. 경로는 어느 교역을 보는지와,
-청구권을 교역에 무엇으로 잇는지와, CQ-fin-2 의 축 가운데 무엇을 따로 가르는지를 선언한다. 알려진
-경로가 드는 칸은 다음과 같다.
+청구권을 교역에 무엇으로 잇는지와, CQ-fin-2 의 축 가운데 무엇을 따로 가르는지를 선언한다. 교역을 보는
+칸은 그 교역을 금융한 청구권 **전부**를 보는가를 묻는다(`CF-5164`). 그 항의 답이 한 거래에 붙은 금융
+청구권을 모두 세므로(E-24 §3-2), 일부 청구권만 보는 경로는 그 칸이 거짓이다. 알려진 경로가 드는 칸은
+다음과 같다.
 
 | 경로 | 대응의 입도 | 통화 | 품목 | 나라 쌍 |
 |---|---|---|---|---|
 | SWIFT MT 700 | 거래 | ISO 4217 전부. 32B 가 필수다 | 아니오. 45A 가 선택이고 자유 서술이다 | 아니오. 당사자가 이름과 주소의 자유 텍스트다 |
 | 콜롬비아 세관 신고 | 거래 | **확인되지 않았다.** 품목과 상대국과 결제 방식은 든다 | 10자리 품목 코드 | 수출국 |
-| 튀르키예 세관 신고 | 거래 | 송장 통화. 22번 칸이 든다. 28번 칸의 결제 방식이 신용장일 때 신용장에서 생긴 청구권의 통화와 같다 | 12자리 품목 코드 | 목적국과 발송국 |
+| 튀르키예 세관 신고 | 거래 | 송장 통화. 22번 칸이 든다. 28번 칸의 결제 방식이 신용장일 때 신용장에서 생긴 청구권의 통화와 같다. 그 신고가 보는 것은 신용장에서 생긴 청구권뿐이어서 그 교역을 금융한 청구권 전부를 보지 않는다 | 12자리 품목 코드 | 목적국과 발송국 |
 | 콜롬비아 신용등록부 | 차입자 | 외화와 자국통화 둘 | 아니오 | 아니오 |
 | 국제투자대조표 | 나라 총계 | SDR 다섯과 자국통화와 기타 묶음 | 아니오 | 아니오 |
 
@@ -81,7 +83,8 @@ inductive FinanceLinkage where
 -/
 -- DD:CF-694
 structure TradeFinanceChannel (Country Commodity Currency : Type) where
-  /-- 보내는 나라와 받는 나라와 품목의 교역을 금융한 청구권을 이 경로가 보는가. -/
+  /-- 보내는 나라와 받는 나라와 품목의 교역을 금융한 청구권 전부를 이 경로가 보는가. 일부 청구권만
+      보는 경로는 이 칸이 거짓이다. -/
   covers : Country → Country → Commodity → Bool
   /-- 이 경로가 청구권을 교역에 잇는 입도. -/
   linkage : FinanceLinkage
@@ -140,8 +143,12 @@ def TradeFinanceChannel.answers {Country Commodity Currency : Type}
 /--
 공시 경로의 판독으로 교역 금융의 통화별 금액을 낸다.
 
-**대응 비형식 개념:** 경로가 그 자리에서 답을 낼 수 있으면 금액을 내고, 그렇지 않으면 소스 없음으로
-접는다. 금액을 읽는 함수는 매개변수로 받으며 관측층이 그 값을 담지 않는다(L-14).
+**대응 비형식 개념:** 경로가 그 자리에서 답을 낼 수 있으면 금액을 내고, 그렇지 않으면 판정 불가로
+접는다. 경로가 그 교역을 금융한 청구권 전부를 보되 대응이 거래 단위가 아니면 귀속이 유일하지 않음을
+낸다. 대응이 차입자 단위이거나 나라 총계인 경로에서는 돈이 대체 가능해 어느 대출이 어느 선적을
+금융했는지가 끊기므로(E-40 §2-3 · E-40 §3-1), 자료가 있어도 그 값이 하나로 정해지지 않고 조달로 풀리지
+않는다. 그래서 그 경로가 축을 가르지 못해도 그 까닭을 낸다. 그 밖에서 답이 서지 않는 자리는 측정 소스
+없음으로 접는다(`CF-5165`). 금액을 읽는 함수는 매개변수로 받으며 관측층이 그 값을 담지 않는다(L-14).
 
 결정을 돕는 대응은 다음과 같다. 각 대응은 그 문헌의 표본이나 모형에서 선 방향이며, 이 조립이 보는
 교역에서 같은 대응이 서는지를 이 프레임워크가 주장하지 않는다. 저자들은 교역을 대부분 수출자가
@@ -151,16 +158,19 @@ E-31 §8-4). 수입 쪽에서는 콜롬비아 기업 가운데 외화부채의 �
 수출은 줄이지 않았다(Casas · Meleshchuk · Timmer 2022, E-40 §2-6).
 
 **이 정의가 배제하는 사례:**
-신용장 칸에서는 신용장에서 생긴 청구권의 통화가 송장 통화와 같으므로(UCP 600 제18조 a) 세관 경로가
-송장 통화와 결제 방식을 담으면 그 청구권의 통화가 품목과 상대국과 함께 선다. 튀르키예의 세관 신고가
-22번 칸에 송장의 통화를 담고 28번 칸에 결제 방식을 담아(E-74 §2-1 · §2-2) 그 다리가 신용장 신고에서
-놓이며, 이 조립은 경로가 든 칸만 보고 그 다리를 스스로 놓지 않으므로 그 다리는 경로 선언이 든다.
-그러나 그 다리가 닿는 것은 신용장에서 생긴 청구권까지이고 그 신고의 칸이 대출을 들지
-않는데(E-74 §1), 이 조립이 채우는 답은 한 거래에 붙은 금융 청구권을 모두 센다(E-24 §3-2). 그래서
-신용장을 담보로 한 대출처럼 그 교역을 금융한 그 밖의 청구권이 빠져 그 경로로도 답이 서지 않는다. 이
-조립이 경로가 그 청구권의 일부만 보는지를 가르지 못하고 귀속이 끊기는 자리를 소스 없음으로 접는
-결손은 구멍으로 등재되어 있다(`CF-5001`). 유럽연합의 단일 행정 문서는 송장의 통화를 담되 결제 방식의
-칸을 연합 차원에서 두지 않아 그 다리가 놓이지 않는다(E-75 §2-2).
+튀르키예의 세관 신고로 그 교역의 금융 통화를 읽는 자리. 그 신고가 22번 칸에 송장의 통화를 담고 28번 칸에
+결제 방식을 담아 신용장에서 생긴 청구권의 통화가 품목과 상대국과 함께 서나, 그 신고의 칸이 그 교역을
+금융한 대출을 들지 않으므로 그 경로는 그 교역을 금융한 청구권 전부를 보지 않는다. 그래서 그 경로에서
+답이 서지 않고 측정 소스 없음으로 접히며, 그 까닭이 남은 청구권을 내는 자리가 없다는 것이어서 그 까닭의
+뜻과 맞는다.
+조달처: E-74 §1 「결제 방식과 송장 통화와 품목과 나라 쌍과 시점이 한 신고서에 칸으로 선다」
+
+**신용장 칸의 다리는 경로 선언이 든다.** 신용장 칸에서는 신용장에서 생긴 청구권의 통화가 송장 통화와
+같으므로(UCP 600 제18조 a) 세관 경로가 송장 통화와 결제 방식을 담으면 그 청구권의 통화가 품목과 상대국과
+함께 선다(E-74 §2-1 · E-74 §2-2). 이 조립은 경로가 든 칸만 보고 그 다리를 스스로 놓지 않는다. 그 다리가
+닿는 것은 신용장에서 생긴 청구권까지이고(E-74 §1), 이 조립이 채우는 답은 한 거래에 붙은 금융 청구권을
+모두 센다(E-24 §3-2). 유럽연합의 단일 행정 문서는 송장의 통화를 담되 결제 방식의 칸을 연합 차원에서 두지
+않아 그 다리가 놓이지 않는다(E-75 §2-2).
 
 신용장 발행 메시지가 신용장 금액에 더해 보장하는 추가 금액. 미국의 감독 보고가 상업 신용장을 미결제이자
 미사용인 금액과 그 액면으로 받으므로 신용장 경로의 판독이 내는 수가 액면이고, 허용 편차는 제시가
@@ -171,15 +181,18 @@ E-31 §8-4). 수입 쪽에서는 콜롬비아 기업 가운데 외화부채의 �
 여러 경로를 받아 합치는 안. 경로마다 칸이 달라 합치는 규칙이 판정을 요구한다. 결제 방식의 조립에서
 같은 이유로 미뤘고 여기서도 미룬다.
 통화 일치를 조립 안에 박아 세관 경로의 송장 통화를 청구권 통화로 읽는 안. 그러면 확인되지 않은 칸을
-있는 것으로 적게 된다.
+있는 것으로 적게 된다. 대응이 거래 단위가 아닌 경로에서 답이 서지 않는 자리를 측정 소스 없음으로 접는
+안도 기각했다. 자료가 있어도 값이 하나로 정해지지 않는 자리를 조달로 풀리는 자리로 적게 된다.
 -/
--- DD:CF-694
+-- DD:CF-5165
 def tradeFinanceAmountFrom {Time Country Commodity Currency Amount : Type}
     (ch : TradeFinanceChannel Country Commodity Currency)
     (amount : Country → Country → Commodity → Currency → Time → Amount) :
     Country → Country → Commodity → Currency → Time → ObservedValue Amount :=
   fun x y k c t =>
     if ch.answers x y k c then .value (amount x y k c t)
+    else if ch.covers x y k && !(ch.linkage == FinanceLinkage.transaction) then
+      .undetermined .attributionNotUnique
     else .undetermined .noMeasurementSource
 
 /--
@@ -189,10 +202,10 @@ def tradeFinanceAmountFrom {Time Country Commodity Currency Amount : Type}
 
 **이 정의가 배제하는 사례:**
 알려진 경로 가운데 네 축을 모두 가르는 것은 튀르키예의 세관 신고가 튀르키예가 한쪽인 교역의 신용장
-신고에서 드는 것뿐이나, 그 경로도 그 교역을 금융한 청구권 전부를 보지 않아 답이 서지 않는다. 그
-경로를 이 조립에 넣으면 그 밖의 청구권이 빠진 값이 답으로 나오고(`CF-5001`), 그 밖의 경로를 넣으면
-답이 소스 없음으로 접힌다. 접히는 자리가 어디인지는 경로 선언이 칸으로 들고 있으므로, 접힘이 공백이
-아니라 **어느 칸이 비어 접혔는지의 기록**이 된다.
+신고에서 드는 것뿐이나, 그 경로도 그 교역을 금융한 청구권 전부를 보지 않아 보는 칸이 거짓이고(`CF-5164`)
+그 경로를 이 조립에 넣어도 답이 측정 소스 없음으로 접힌다. 대응이 거래 단위가 아닌 경로가 그 교역을 금융한
+청구권 전부를 보면 답이 귀속이 유일하지 않음으로 접힌다(`CF-5165`). 접히는 자리가 어디인지는 경로 선언이
+칸으로 들고 있으므로, 접힘이 공백이 아니라 **어느 칸이 비어 접혔는지의 기록**이 된다.
 
 **기각한 대체 정의:**
 답 함수의 본문을 고정 선언의 파일에 두는 안. 그 파일은 서명을 고정하는 자리이고 아무것도 import 하지
@@ -204,5 +217,48 @@ def tradeFinanceCurrencyFrom {Time Country Commodity Currency Amount : Type}
     (amount : Country → Country → Commodity → Currency → Time → Amount) :
     CQ.TradeFinanceCurrency Time Country Commodity Currency Amount where
   answer := tradeFinanceAmountFrom ch amount
+
+/--
+답 조립의 귀속 갈래가 교역을 보는 칸과 대응의 입도에서 각각 홀로 갈린다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:** 그 교역을 금융한 청구권 전부를 보고 대응이 차입자
+단위인 경로에서 귀속이 유일하지 않음이 아닌 답이 나오거나, 그 교역을 보지 않는 경로나 대응이 거래
+단위인데 축을 가르지 못하는 경로에서 측정 소스 없음이 아닌 답이 나오거나, 네 축을 다 가르는 거래 단위
+경로에서 값이 아닌 답이 나오는 것. 네 경로가 그 조합을 자기 값으로 들므로 그런 배치가 설 수 없고, 반증은
+조건의 곱과 합이 뒤바뀐 구현에서만 온다.
+
+**가정을 두지 않는다.** 경로가 다 자기 값을 들고 다섯 타입이 `Unit` 이어서 가정이 서지 않는다.
+
+**T-3 분류:** 보조 보정이 아니다. 판정을 내는 조립의 논리 결합마다 각 인자가 홀로 값을 가르는 자리를
+증거로 들라는 요구가 이 자리에 걸리고, 그 증거가 없으면 그 결합을 뒤집은 구현이 드러나지 않는다.
+-/
+-- DD:CF-5165
+theorem tradeFinanceAmountFrom_pins_attribution_branch :
+    tradeFinanceAmountFrom (Time := Unit)
+        ({ (TradeFinanceChannel.noSource : TradeFinanceChannel Unit Unit Unit) with
+            covers := fun _ _ _ => true, linkage := .borrower } :
+          TradeFinanceChannel Unit Unit Unit)
+        (fun _ _ _ _ _ => ()) () () () () ()
+        = .undetermined .attributionNotUnique ∧
+      tradeFinanceAmountFrom (Time := Unit)
+        ({ (TradeFinanceChannel.noSource : TradeFinanceChannel Unit Unit Unit) with
+            linkage := .borrower } : TradeFinanceChannel Unit Unit Unit)
+        (fun _ _ _ _ _ => ()) () () () () ()
+        = .undetermined .noMeasurementSource ∧
+      tradeFinanceAmountFrom (Time := Unit)
+        ({ (TradeFinanceChannel.noSource : TradeFinanceChannel Unit Unit Unit) with
+            covers := fun _ _ _ => true, linkage := .transaction } :
+          TradeFinanceChannel Unit Unit Unit)
+        (fun _ _ _ _ _ => ()) () () () () ()
+        = .undetermined .noMeasurementSource ∧
+      tradeFinanceAmountFrom (Time := Unit)
+        ({ covers := fun _ _ _ => true, linkage := .transaction,
+            resolvesCurrency := fun _ => true, resolvesCommodity := true,
+            resolvesCountryPair := true } : TradeFinanceChannel Unit Unit Unit)
+        (fun _ _ _ _ _ => ()) () () () () ()
+        = .value () := by
+  -- 네 경로가 다 고정값을 들고 금액이 상수이므로 두 조건이 계산되어 답이 생성자로 서고, 각 항이 정의적
+  -- 동등으로 닫힌다.
+  exact ⟨rfl, rfl, rfl, rfl⟩
 
 end CrisisFramework.Observation

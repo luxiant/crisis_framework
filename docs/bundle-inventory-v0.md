@@ -991,12 +991,14 @@ BUNDLEFILE=기타/CRS IF12378 Bank Failures - FDIC Systemic Risk Exception - 202
 BUNDLEFILE=기타/Curia C‑72 11 Afrasiabi and Others 2011-12-21.pdf|180891|a0f7db5cc132|제재와 식별과 법령 문면|아프라시아비 외 사건의 판결
 BUNDLEFILE=기타/Curia C‑84 24 EM System Judgment 2026-03-12.html|99870|4c88e6324c35|제재와 식별과 법령 문면|EM 시스템 사건의 판결
 BUNDLEFILE=기타/D26110063.pdf|1023576|08134620fb68|중앙은행 운영과 자금순환과 증권화와 담보 규범|통화금융통계 보도자료
+BUNDLEFILE=기타/dataset_2026-11-30T13_27_30.296999825Z_DEFAULT_INTEGRATION_IMF.STA_COFER_7.0.1.csv|1504608|752cf82e897f|공적 준비통화와 교역 표시통화의 구성 통계|외환보유액 통화 구성 통계의 내려받은 자료
 BUNDLEFILE=기타/Demand Deposit Contracts and the Probability of Bank Runs.pdf|295401|c32cd94bc697|인출 사태의 문턱을 내는 모형|Demand–Deposit Contracts and the Probability of Bank Runs
 BUNDLEFILE=기타/Don't Throw in the Towel, Throw in Trade Credit!.pdf|649529|52f06af44aa2|교역 금융과 결제 방식|Don't throw in the towel, throw in trade credit!
 BUNDLEFILE=기타/EBA C 66.01 Maturity Ladder Template - Annex XXII - December 2021.xlsx|39697|41947df4602b|무역과 만기 보고의 서식|만기 사다리 서식 C 66.01
 BUNDLEFILE=기타/EBA Instructions for Completing the Maturity Ladder Template - Annex XXIII - December 2021.pdf|333605|fa19cc89b27d|무역과 만기 보고의 서식|만기 사다리 서식의 작성 지침
 BUNDLEFILE=기타/ECB Guide to the Internal Capital Adequacy Assessment Process (ICAAP).pdf|879910|9475f095e612|부문 분류와 보유자 통계의 기준|내부자본적정성평가 지침
 BUNDLEFILE=기타/ECB Swap lines.pdf|389299|3008af710559|중앙은행 사이의 통화 공급 약정|스왑 라인 공시
+BUNDLEFILE=기타/ECB The International Role of the Euro.pdf|2054411|80b2401a642e|공적 준비통화와 교역 표시통화의 구성 통계|The international role of the euro
 BUNDLEFILE=기타/Economic and Regulatory Capital in Banking What is the Difference.pdf|345760|942bda336ddc|부문 분류와 보유자 통계의 기준|경제적 자본과 규제자본의 차이를 다룬 문헌
 BUNDLEFILE=기타/ECOS 금융거래표 세부 부문 (2009~).csv|806851|fcef7976138a|중앙은행 운영과 자금순환과 증권화와 담보 규범|금융거래표 세부 부문 판
 BUNDLEFILE=기타/ECOS 금융자산부채잔액표 세부 부문 (2008~).csv|890664|17f0df2ccbe1|중앙은행 운영과 자금순환과 증권화와 담보 규범|금융자산부채잔액표 세부 부문 판
@@ -1007,6 +1009,8 @@ BUNDLEFILE=기타/EU Joint Practical Guide 2015.pdf|643967|15432a87afa2|제재�
 BUNDLEFILE=기타/EU Regulation 833 2014.pdf|8666177|86f5e45849bc|제재의 문면|러시아의 행위에 관한 제한 조치 규칙
 BUNDLEFILE=기타/EU Solvency II Directive 2009-138-EC - Articles 100 101 132 - Original 2009.pdf|3807116|6f708f2d24bd|보유자의 위임과 부채 대응 위임의 제약을 정한 문면|지침 2009/138/EC 의 지급여력과 투자의 조
 BUNDLEFILE=기타/European Commission Guidance for EU operators Implementing enhanced due diligence to shield against Russia sanctions circumvention.pdf|263512|3e7d48333086|제재와 식별과 법령 문면|러시아 제재 회피를 막는 강화된 실사의 지침
+BUNDLEFILE=기타/Eurostat - Extra-EU Trade by Invoicing Currency - April 2026.pdf|55559|5e2f689b5a9a|공적 준비통화와 교역 표시통화의 구성 통계|Extra-EU trade by invoicing currency
+BUNDLEFILE=기타/Eurostat ext_tic_sims - Trade by Invoicing Currency Reference Metadata.html|219032|9f1bbc54ff2b|공적 준비통화와 교역 표시통화의 구성 통계|교역 표시 통화 통계의 참조 메타자료
 BUNDLEFILE=기타/Evolution of Bilateral Swap Lines.pdf|1239442|58d2b1825540|중앙은행 운영과 자금순환과 증권화와 담보 규범|Evolution of Bilateral Swap Lines
 BUNDLEFILE=기타/Exporter Guide to Documentary Credits under UCP 600.pdf|406070|4c64ed5b069e|교역 금융과 결제 방식|Exporter Guide to Documentary Credits under UCP 600
 BUNDLEFILE=기타/Exports and Financial Shocks.pdf|249538|7803ab3e8e69|교역 금융과 결제 방식|Exports and Financial Shocks
@@ -1028,6 +1032,10 @@ BUNDLEFILE=기타/Golden Fetters The Gold Standard and the Great Depression, 191
 BUNDLEFILE=기타/GUIDANCE FOR STAFF ON THE RECORDING OF CENTRAL BANK FX LIQUIDITY LINES IN IMF STAFF REPORTS.pdf|663518|609f47c2d07b|중앙은행 사이의 통화 공급 약정|중앙은행 외화 유동성 라인의 기재에 관한 직원 지침
 BUNDLEFILE=기타/Gümrük Beyannamesi Kullanma Talimatı.doc|1574400|9290224b9bc8|무역과 만기 보고의 서식|세관 신고서 사용 지침
 BUNDLEFILE=기타/Häufig gestellte Fragen zum Thema Finanzsanktionen, Stand Juni 2026.pdf|608353|db22a835fda4|소유와 지배의 판정 지침|금융 제재에 관한 자주 묻는 문항
+BUNDLEFILE=기타/IMF COFER - Currency Composition of Official Foreign Exchange Reserves Dataset.html|369266|3fe89f9f079c|공적 준비통화와 교역 표시통화의 구성 통계|외환보유액 통화 구성 통계의 자료 면
+BUNDLEFILE=기타/IMF Data Brief - COFER World Aggregates 2026 Q2 - 2026-09-30.html|483028|6af81d5f0028|공적 준비통화와 교역 표시통화의 구성 통계|외환보유액 통화 구성 통계의 2026년 2분기 자료 해설
+BUNDLEFILE=기타/IMF TNM 2025-14 - Improving the Analytical Usefulness of the IMF COFER Data.pdf|1494320|53c99f20fd49|공적 준비통화와 교역 표시통화의 구성 통계|Improving the Analytical Usefulness of the IMF’s COFER Data
+BUNDLEFILE=기타/IMF WP 25-178 - Patterns of Invoicing Currency in Global Trade in a Fragmenting World Economy.pdf|1541414|0a8e13727f4d|공적 준비통화와 교역 표시통화의 구성 통계|Patterns of Invoicing Currency in Global Trade in a Fragmenting World Economy
 BUNDLEFILE=기타/Implications of the Qingdao metals scandal for commodity repurchase agreements.pdf|2016359|5f0a454a1cda|상품 담보 금융|Implications of the Qingdao Metals Scandal for Commodity Repurchase Agreements
 BUNDLEFILE=기타/International Reserves and Foreign Currency Liquidity Guidelines for a Data Template.pdf|3345635|9fefba2295d1|중앙은행 운영과 자금순환과 증권화와 담보 규범|준비자산과 외화 유동성 템플릿 지침
 BUNDLEFILE=기타/ISBP_821.md|204617|69f77282f5bd|교역 금융과 결제 방식|ISBP 821 국제표준은행관행
@@ -1478,6 +1486,34 @@ BUNDLEFILE=증거금과 담보의 규범/ISDA_new_york.pdf|901794|b511559f2d65|�
 | 연방 도산 절차 규칙 제5003조 | 미국 연방 도산 절차 규칙. 코넬 로스쿨 법률정보연구소의 웹 판이며, 2024년 4월 2일에 고쳐 2024년 12월 1일부터 시행된 문면과 1983년부터 2024년까지의 자문위원회 주석을 든다 | E-114 |
 | Official Form 204 | 미국 연방 도산 공식 서식. 제11장과 제9장 사건의 무담보 청구액 상위 스무 채권자 목록이며 판 표기가 12/15 다. 2쪽 | E-114 |
 | Official Form 410 | 미국 연방 도산 공식 서식. 청구 신고서와 그 위원회 주석과 지침이며 판 표기가 12/24 다. 위원회 주석이 고쳤다고 적는 첫째 부의 한 줄이 고치기 전의 문면으로 남아 있고, 셋째 쪽 여백에 고침 표지 하나가 남아 있다. 6쪽 | E-114 |
+
+**구성원 합계를 드는 절은 이 조작이 고치지 않으며, 그 값이 앞 판의 셈이고 그 셈법의 정본이 검사 61 이다.**
+압축 대조 문단도 고치지 않으며, 이 판의 압축과의 대조는 압축의 파일 목록 절이 든다.
+
+---
+
+## 공적 준비통화와 교역 표시통화의 구성 통계 (8편)
+
+`bypass2-22` 의 중도에 사용자가 따로 올린 압축 둘로 들어온 문면이며, 전량 뭉치 밖에서 들어와 이 목록에 올랐으므로 구성원이다.
+그 페이즈가 달러와 유로의 등급 족이 공적 준비와 교역 표시의 역할에서 으뜸을 어느 통화로 두는지가 공개 자료로 재어지는지를 보려고
+조달을 청한 편들이다. 국제통화기금의 외환보유액 통화 구성 통계의 자료 면과 그 통계를 내려받은 자료와 2026년 2분기 자료 해설과 그
+통계의 방법을 고친 기술 보고가 한 묶음이고, 유럽연합 통계청의 역외 교역 표시 통화 해설과 그 통계의 참조 메타자료가 다른 묶음이며,
+교역 표시 통화를 세계 범위로 모은 국제통화기금 연구 보고와 유럽중앙은행의 유로의 국제적 역할 보고서가 각각 한 편이다. 파일 하나가
+편 하나이며, 그 페이즈가 여덟 편을 다 열어 추출 기록 넷을 세웠다. 두 번째 압축이 함께 든 교역 표시 특집의 웹 판 인쇄본은 파일의
+끝이 잘려 열리지 않고 그 문면을 보고서 전문이 다 들므로 뭉치에 넣지 않았다. **이 파일들은 결정 세션이 지닌 뭉치의 기타 디렉터리에
+넣었다.** 올라온 압축 안의 파일 이름을 그대로 쓰고, 그 페이즈가 앞 압축의 파일 전량에 이 여덟을 더해 압축을 세운 뒤 압축과 블록을
+맞대는 설비로 갈린 파일을 찾아 이 무리와 편을 배정해 압축의 파일 목록 블록에 줄을 더했다.
+
+| 편 | 발행 주체와 판 | 기록 |
+|---|---|---|
+| 외환보유액 통화 구성 통계의 자료 면 | 국제통화기금. 그 통계의 자료 면을 웹 판으로 저장한 것이다 | E-117 |
+| 외환보유액 통화 구성 통계의 내려받은 자료 | 국제통화기금. 그 통계를 2026년 11월 30일에 내려받은 쉼표 구분 파일이며, 2026년 9월 30일에 공표한 판이다 | E-117 |
+| 외환보유액 통화 구성 통계의 2026년 2분기 자료 해설 | 국제통화기금. 2026년 9월 30일의 자료 해설을 웹 판으로 저장한 것이다 | E-117 |
+| Improving the Analytical Usefulness of the IMF’s COFER Data | 국제통화기금. 기술 노트 2025/14 이며 2025년 11월에 냈다. 29쪽 | E-117 |
+| Extra-EU trade by invoicing currency | 유럽연합 통계청. 통계 해설을 2026년 4월에 추출한 판이며 그 해설을 PDF 로 내보낸 것이다. 3쪽 | E-118 |
+| 교역 표시 통화 통계의 참조 메타자료 | 유럽연합 통계청. 그 통계의 참조 메타자료를 웹 판으로 저장한 것이며 2025년 12월 3일에 마지막으로 고친 판이다 | E-118 |
+| Patterns of Invoicing Currency in Global Trade in a Fragmenting World Economy | 국제통화기금. 연구 보고 25/178 이며 2025년 9월에 냈다. 64쪽 | E-119 |
+| The international role of the euro | 유럽중앙은행. 2025년 6월 판이다. 63쪽 | E-120 |
 
 **구성원 합계를 드는 절은 이 조작이 고치지 않으며, 그 값이 앞 판의 셈이고 그 셈법의 정본이 검사 61 이다.**
 압축 대조 문단도 고치지 않으며, 이 판의 압축과의 대조는 압축의 파일 목록 절이 든다.

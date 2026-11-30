@@ -12,13 +12,14 @@
 **경로를 법적 형식으로 색인한다.** 같은 기능을 담보권 설정으로도 소유권 이전으로도 짤 수 있고
 공시가 그 둘을 함께 담지 않으므로, 어느 형식을 담는지가 답이 서는지를 가른다.
 
-**답이 참 쪽으로만 선다.** 담보로 내놓지 않은 보유는 정의층과 회계층이 담으나 이 파일의 답 조립이 그
-보유의 판정과 그것을 보는 경로를 받지 않으므로, 제공이 없다는 것을 의존이 없다는 것으로 싣지 않고
-구조가 대상을 담지 않는 것으로 접는다. 그 대상은 보유 자체가 아니라 보유를 이 답으로 받는 관측층의
-자리이며, 그 자리를 세우는 일은 구멍으로 등재되어 있다(`CF-4988`).
+**답의 거짓 쪽이 두 경로가 다 볼 때만 선다.** 답 조립이 담보 제공의 경로와 외부 자산의 몫을 보는
+경로를 함께 받아(`CF-5163`), 내놓은 담보나 내놓지 않은 적격 보유가 보이면 성립을 내고 두 경로가 그
+주체와 상품을 다 보는데 둘 다 없으면 성립하지 않음을 낸다. 알려진 몫 공시 경로가 적격성을 확정하지
+않으므로 지금은 그 거짓 쪽이 서지 않으며, 이 파일의 마지막 정리가 그것을 든다.
 
 **조립이 구조의 판정을 함수로 받는다.** 그래서 이 파일이 정의층을 `import` 하지 않고 `open` 도
-두지 않으며, 호출하는 쪽이 구조의 술어를 넣을 수도 공시에서 읽은 값을 넣을 수도 있다.
+두지 않으며, 호출하는 쪽이 구조의 술어를 넣을 수도 공시에서 읽은 값을 넣을 수도 있다. 외부 자산의
+몫을 보는 경로는 같은 층의 몫 경로 파일이 들고 이 파일이 그것을 `import` 한다.
 
 시점과 주체와 상품의 타입은 전부 매개변수로 받는다. 금액을 드는지는 판정으로만 두고 금액
 자체를 담지 않는다.
@@ -26,6 +27,7 @@
 원장: 선언마다 표지가 붙는다. 표지가 가리키는 항목의 정본은 `docs/decisions/` 다.
 -/
 import CrisisFramework.Observation.CompetencyQuestion
+import CrisisFramework.Observation.OwnershipChannel
 
 namespace CrisisFramework.Observation
 
@@ -82,9 +84,9 @@ inductive PledgeLegalForm where
 뜻을 유지하는지 전수로 확인해야 한다. 시점 축의 칸을 두지 않는 안도 기각했다. 감독 공시의 값이
 분기 자료의 이동 중위값이라 어느 시점의 값도 아니므로, 시점을 인자로 받는 물음과 단위가 갈린다.
 **제공하지 않은 자산을 가르는가와 약정 사항을 드는가를 칸으로 두는 안도 기각했다.** 규범에서는
-그 둘이 갈리나 아래의 어느 판정도 그 칸을 읽지 않는다. 담보로 내놓지 않은 보유는 형식층이 담으나
-이 경로를 받는 답 조립이 보유의 판정을 받지 않아 그 칸을 읽는 쪽이 없고, 약정 사항은 금융자산에만
-걸려 상품을 묻는 이 물음에 닿지 않는다. 어느 검사도 읽지 않는 필드를 두지 않는 것이 이 프로젝트의
+그 둘이 갈리나 아래의 어느 판정도 그 칸을 읽지 않는다. 담보로 내놓지 않은 보유는 답 조립이 외부
+자산의 몫을 보는 경로로 따로 받으므로 이 구조에 그 칸을 두어도 읽는 쪽이 없고, 약정 사항은
+금융자산에만 걸려 상품을 묻는 이 물음에 닿지 않는다. 어느 검사도 읽지 않는 필드를 두지 않는 것이 이 프로젝트의
 원칙이며(J-34), 그 둘이 드는 사실은 경로 값의 docstring 과 원장이 받는다.
 
 **값을 담지 않는다**(L-14). 모든 칸이 판정이거나 열거이며 금액을 들지 않는다.
@@ -132,9 +134,9 @@ def CollateralizedBorrowingChannel.noSource {Entity Commodity : Type} :
 **기각한 대체 정의:**
 법적 형식 가운데 하나만 담으면 서는 것으로 두는 안. 소유권을 넘기는 구조로 한 금융이 담보 제공
 공시에서 사라지므로, 한쪽만 보는 경로는 의존의 일부를 조용히 빠뜨린 채 참을 낸다. 제공하지 않은
-여력을 이 판정의 조건에 넣는 안도 기각했다. 이 판정을 받는 답 조립이 보유의 판정을 받지 않아 그
-조건을 읽는 쪽이 없고, 그 조건을 넣으면 상품별 담보 제공을 보는 경로에서도 이 판정이 거짓을 내어
-참 쪽의 답까지 측정 소스 없음으로 접힌다.
+여력을 이 판정의 조건에 넣는 안도 기각했다. 답 조립이 내놓지 않은 보유를 외부 자산의 몫을 보는
+경로로 따로 받으므로 그 조건은 그 경로의 판정이 들고, 그 조건을 이 판정에 넣으면 상품별 담보 제공을
+보는 경로에서도 이 판정이 거짓을 내어 참 쪽의 답까지 측정 소스 없음으로 접힌다.
 -/
 -- DD:CF-913
 def CollateralizedBorrowingChannel.answersDependence {Entity Commodity : Type}
@@ -146,39 +148,47 @@ def CollateralizedBorrowingChannel.answersDependence {Entity Commodity : Type}
     && ch.coversLegalForm PledgeLegalForm.titleTransfer
 
 /--
-`CQ-fin-4` 의 답 자리를 공시 경로 하나의 판독으로 채운다.
+`CQ-fin-4` 의 답 자리를 담보 제공의 공시 경로와 외부 자산의 몫을 보는 공시 경로의 판독으로 채운다.
 
-**대응 비형식 개념:** 경로가 의존 판정의 입력을 낼 수 있으면 구조가 낸 판정을 그대로 싣고,
-내지 못하면 소스 없음으로 접는다. **구조가 거짓을 낼 때 그것을 거짓으로 싣지 않는다.** 받는 판정이
-담보로 낸 자리만 물으므로 제공이 없다는 것이 의존이 없다는 뜻이 아니다. 내놓지 않은 보유는
-정의층과 회계층이 담으나 이 조립이 그 판정과 그것을 보는 경로를 받지 않으므로, 그 자리는 구조가
-대상을 담지 않는 것으로 접는다. 그 대상은 보유 자체가 아니라 보유를 이 답으로 받는 관측층의 자리이며,
-그 자리를 세우는 일은 구멍으로 등재되어 있다(`CF-4988`).
+**대응 비형식 개념:** 그 주체의 부채수용력이 그 상품의 담보 가치에 걸려 있는가를 내놓은 담보와 내놓지
+않은 적격 보유로 함께 잰다(`CF-5162`). 담보 제공의 경로가 의존 판정의 입력을 내는 자리에서 구조가 낸
+담보 제공의 판정이 참이거나, 몫을 보는 경로가 적격 보유의 입력을 내는 자리에서 구조가 낸 적격 보유의
+판정이 참이면 성립을 낸다. 두 경로가 그 주체와 그 상품을 다 보는데 두 판정이 다 거짓이면 성립하지
+않음을 내고, 그 밖에서는 측정 소스 없음으로 접는다. 담보 제공의 판정은 정의층의 의존 판정이 들고, 적격
+보유의 판정은 정의층 몫 집합의 종류 술어와 제약의 자산 측 적격성으로 짓는다(`CF-973` · `CF-1878`).
+담보 쪽 상한에 조달이 실제로 닿는지는 이 물음이 묻지 않는다.
 
-**이 물음의 답이 참 쪽으로만 선다.** 그 비대칭의 근거가 둘이다. 형식층 쪽에서는 이 조립이 보유의
-판정을 받는 자리가 없고, 공시 쪽에서는 보유자별 몫을 상품으로 가르는 경로가 없으며 제공하지 않은
-자산을 가르는 경로가 교역 주체를 보지 않는다. 기준 설정 주체 자신이 그 구별이 서지 않는다고 적었다.
+**거짓 쪽이 두 경로가 다 볼 때만 선다.** 한 경로만 보는 자리에서는 보지 않는 쪽에 의존이 있을 수
+있으므로 성립하지 않음을 내지 않는다. 알려진 몫 공시 경로가 다 적격성을 확정하지 않으므로 지금은 그
+쪽이 서지 않으며, 아래 정리가 그것을 든다. 공시 쪽에서는 보유자별 몫을 상품으로 가르는 경로가 없고
+제공하지 않은 자산을 가르는 경로가 교역 주체를 보지 않으며, 기준 설정 주체 자신이 그 구별이 서지
+않는다고 적었다.
 
 **이 정의가 배제하는 사례:**
-2014년 산둥성 두 항구에서 같은 금속에 여러 창고증권이 발급되어 은행 스물다섯 곳이 걸린 것
-(Minko 2016 §3). 그 사실이 다른 사건의 수사 과정에서 드러났고 정기 공시가 아니므로, 경로가 든
-칸만 보는 이 조립에 그런 자리가 없다.
+산둥성 두 항구에 보관된 금속에 중복 창고증권이 발급되어 중국 은행 열여덟 곳과 국제 은행 일곱 곳이 걸린
+것. 그 사실이 다른 사건의 수사 과정에서 드러났고 정기 공시가 아니므로, 경로가 든 칸만 보는 이 조립에
+그런 자리가 없다(Minko 2016).
+조달처: E-46 §2-5 「산둥성 두 항구에 보관된 금속에 대해」
 
 **기각한 대체 정의:**
 구조의 판정을 이 조립이 직접 계산하는 안. 관측층은 사상의 명세를 담고 계산을 담지 않으므로
 (L-14) 판정을 함수로 받으며, 그렇게 하면 호출하는 쪽이 구조의 술어를 넣을 수도 공시에서 읽은
-값을 넣을 수도 있어 둘을 맞댈 자리가 열린다. 구조가 거짓을 낼 때 그대로 거짓을 싣는 안도
-기각했다. 제공이 없다는 것과 의존이 없다는 것이 다르므로, 그 둘을 한 칸에 두면 답이 거짓을
-낸 자리에서 무엇이 확인된 것인지가 사라진다.
+값을 넣을 수도 있어 둘을 맞댈 자리가 열린다. 담보 제공의 경로 하나만 받아 담보 제공의 판정이 거짓인
+자리를 구조가 대상을 담지 않음으로 접는 안도 기각했다. 그 꼴에서는 답의 거짓 쪽이 어디서도 서지 않고,
+내놓지 않은 적격 보유가 의존에 든다는 판정과 어긋난다. 한 경로만 보는 자리에서 성립하지 않음을 내는
+안도 기각했다. 보지 않는 쪽의 의존을 없는 것으로 적게 된다.
 -/
--- DD:CF-931
+-- DD:CF-5163
 def debtCapacityCollateralDependenceFrom {Time Entity Commodity : Type}
-    (ch : CollateralizedBorrowingChannel Entity Commodity)
-    (depends : Entity → Commodity → Time → Bool) :
+    (pledge : CollateralizedBorrowingChannel Entity Commodity)
+    (share : ShareChannel Commodity)
+    (pledges : Entity → Commodity → Time → Bool)
+    (holdsEligible : Entity → Commodity → Time → Bool) :
     CQ.DebtCapacityCollateralDependence Time Entity Commodity where
   answer := fun m k t =>
-    if ch.answersDependence m k then
-      (if depends m k t then .holds else .undetermined .structureLacksTarget)
+    if share.answersEligibleHolding k && holdsEligible m k t
+        || pledge.answersDependence m k && pledges m k t then .holds
+    else if share.answersEligibleHolding k && pledge.answersDependence m k then .fails
     else .undetermined .noMeasurementSource
 
 /--
@@ -288,5 +298,111 @@ theorem supervisoryEncumbranceChannel_answers_when_resolved
   simp only [CollateralizedBorrowingChannel.answersDependence,
     supervisoryEncumbranceChannel, hm]
   rfl
+
+/--
+알려진 몫 공시 경로 넷 가운데 어느 것을 받아도 그 답이 성립하지 않음을 내지 않는다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:** 소스가 전무한 경로나 거래소 창고 경로나 재무제표 몫
+경로나 적격 증권 목록 경로를 받은 답이 어느 주체와 상품과 시점에서 성립하지 않음을 내는 것. 그러려면 그
+경로가 적격 보유를 보아야 하는데 네 경로가 다 적격성을 확정하지 않으므로 그 자리가 서지 않는다. 반증은
+그 경로들의 적격성 칸이 바뀌는 회차에서 온다.
+
+**가정을 두지 않는다.** 담보 제공의 경로와 두 판정과 자산의 특정은 임의이며 진술이 그것을 전칭으로 받는다.
+
+**T-3 분류:** 보조 보정이 아니다. 이 진술이 답 조립의 거짓 쪽이 지금 어느 알려진 경로에서도 서지
+않는다는 관측층의 산출을 구조 안의 명제로 드는 유일한 자리이며, 그 까닭이 공시가 적격성을 확정하지 않는
+것임을 든다.
+-/
+-- DD:CF-5163
+theorem debtCapacityCollateralDependence_never_fails_on_known_share_channels
+    {Time Entity Commodity : Type}
+    (pledge : CollateralizedBorrowingChannel Entity Commodity)
+    (pledges holdsEligible : Entity → Commodity → Time → Bool)
+    (resolves : Commodity → Bool) (m : Entity) (k : Commodity) (t : Time) :
+    (debtCapacityCollateralDependenceFrom pledge ShareChannel.noSource pledges
+        holdsEligible).answer m k t ≠ .fails ∧
+      (debtCapacityCollateralDependenceFrom pledge (exchangeWarehouseChannel resolves) pledges
+        holdsEligible).answer m k t ≠ .fails ∧
+      (debtCapacityCollateralDependenceFrom pledge financialStatementShareChannel pledges
+        holdsEligible).answer m k t ≠ .fails ∧
+      (debtCapacityCollateralDependenceFrom pledge (eligibleSecuritiesListChannel resolves) pledges
+        holdsEligible).answer m k t ≠ .fails := by
+  -- 네 경로의 적격성 칸이 거짓이어서 적격 보유 판정의 첫 항이 거짓이고, 논리곱이 그 자리에서 계산되어
+  -- 둘째 갈래의 조건이 거짓으로 접힌다. 첫 갈래의 조건을 담보 제공 쪽의 값으로 갈라 두 경우마다 답이
+  -- 성립이나 측정 소스 없음으로 계산되므로 그 답과 성립하지 않음의 상등이 생성자의 어긋남으로 닫힌다.
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+  · show (if _ then _ else _) ≠ _
+    cases pledge.answersDependence m k && pledges m k t <;> exact fun h => nomatch h
+
+/--
+답 조립의 세 갈래가 각 경로와 각 판정에서 홀로 갈린다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:** 두 경로를 다 보는 자리에서 두 판정이 거짓인데 성립하지
+않음이 아닌 답이 나오거나, 한 경로만 보는 자리에서 그 경로의 판정이 거짓인데 측정 소스 없음이 아닌 답이
+나오거나, 어느 한 경로의 판정만 참인데 성립이 아닌 답이 나오는 것. 일곱 배치가 그 조합을 자기 값으로 들므로
+그런 배치가 설 수 없고, 반증은 조건의 곱과 합이 뒤바뀐 구현에서만 온다.
+
+**가정을 두지 않는다.** 경로가 다 자기 값을 들고 세 타입이 `Unit` 이어서 가정이 서지 않는다.
+
+**T-3 분류:** 보조 보정이 아니다. 판정을 내는 조립의 논리 결합마다 각 인자가 홀로 값을 가르는 자리를
+증거로 들라는 요구가 이 자리에 걸리고, 그 증거가 없으면 그 결합을 뒤집은 구현이 드러나지 않는다.
+-/
+-- DD:CF-5163
+theorem debtCapacityCollateralDependence_pins_each_branch :
+    (debtCapacityCollateralDependenceFrom (Time := Unit)
+        ({ (CollateralizedBorrowingChannel.noSource : CollateralizedBorrowingChannel Unit Unit) with
+            coversEntity := fun _ => true, coversLegalForm := fun _ => true,
+            reportsPledgedAmount := true, resolvesCommodity := fun _ => true,
+            pointInTime := true } : CollateralizedBorrowingChannel Unit Unit)
+        ShareChannel.noSource (fun _ _ _ => true) (fun _ _ _ => false)).answer () () ()
+        = .holds ∧
+      (debtCapacityCollateralDependenceFrom (Time := Unit)
+        ({ (CollateralizedBorrowingChannel.noSource : CollateralizedBorrowingChannel Unit Unit) with
+            coversEntity := fun _ => true, coversLegalForm := fun _ => true,
+            reportsPledgedAmount := true, resolvesCommodity := fun _ => true,
+            pointInTime := true } : CollateralizedBorrowingChannel Unit Unit)
+        ShareChannel.noSource (fun _ _ _ => false) (fun _ _ _ => false)).answer () () ()
+        = .undetermined .noMeasurementSource ∧
+      (debtCapacityCollateralDependenceFrom (Time := Unit) CollateralizedBorrowingChannel.noSource
+        ({ (ShareChannel.noSource : ShareChannel Unit) with
+            reportsHolderShare := true, coversUnregistered := true, coversBonded := true,
+            resolvesAsset := fun _ => true, reportsEligibility := true } : ShareChannel Unit)
+        (fun _ _ _ => false) (fun _ _ _ => true)).answer () () () = .holds ∧
+      (debtCapacityCollateralDependenceFrom (Time := Unit) CollateralizedBorrowingChannel.noSource
+        ({ (ShareChannel.noSource : ShareChannel Unit) with
+            reportsHolderShare := true, coversUnregistered := true, coversBonded := true,
+            resolvesAsset := fun _ => true, reportsEligibility := true } : ShareChannel Unit)
+        (fun _ _ _ => false) (fun _ _ _ => false)).answer () () ()
+        = .undetermined .noMeasurementSource ∧
+      (debtCapacityCollateralDependenceFrom (Time := Unit)
+        ({ (CollateralizedBorrowingChannel.noSource : CollateralizedBorrowingChannel Unit Unit) with
+            coversEntity := fun _ => true, coversLegalForm := fun _ => true,
+            reportsPledgedAmount := true, resolvesCommodity := fun _ => true,
+            pointInTime := true } : CollateralizedBorrowingChannel Unit Unit)
+        ({ (ShareChannel.noSource : ShareChannel Unit) with
+            reportsHolderShare := true, coversUnregistered := true, coversBonded := true,
+            resolvesAsset := fun _ => true, reportsEligibility := true } : ShareChannel Unit)
+        (fun _ _ _ => false) (fun _ _ _ => false)).answer () () () = .fails ∧
+      (debtCapacityCollateralDependenceFrom (Time := Unit)
+        ({ (CollateralizedBorrowingChannel.noSource : CollateralizedBorrowingChannel Unit Unit) with
+            coversEntity := fun _ => true, coversLegalForm := fun _ => true,
+            reportsPledgedAmount := true, resolvesCommodity := fun _ => true,
+            pointInTime := true } : CollateralizedBorrowingChannel Unit Unit)
+        ({ (ShareChannel.noSource : ShareChannel Unit) with
+            reportsHolderShare := true, coversUnregistered := true, coversBonded := true,
+            resolvesAsset := fun _ => true, reportsEligibility := true } : ShareChannel Unit)
+        (fun _ _ _ => false) (fun _ _ _ => true)).answer () () () = .holds ∧
+      (debtCapacityCollateralDependenceFrom (Time := Unit)
+        ({ (CollateralizedBorrowingChannel.noSource : CollateralizedBorrowingChannel Unit Unit) with
+            coversEntity := fun _ => true, coversLegalForm := fun _ => true,
+            reportsPledgedAmount := true, resolvesCommodity := fun _ => true,
+            pointInTime := true } : CollateralizedBorrowingChannel Unit Unit)
+        ({ (ShareChannel.noSource : ShareChannel Unit) with
+            reportsHolderShare := true, coversUnregistered := true, coversBonded := true,
+            resolvesAsset := fun _ => true, reportsEligibility := true } : ShareChannel Unit)
+        (fun _ _ _ => true) (fun _ _ _ => false)).answer () () () = .holds := by
+  -- 일곱 배치가 다 고정값의 경로와 상수 판정을 받으므로 두 조건이 계산되어 답이 생성자로 서고, 각 항이
+  -- 정의적 동등으로 닫힌다.
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 end CrisisFramework.Observation
