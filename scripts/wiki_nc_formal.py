@@ -884,6 +884,208 @@ def inj_68_kept(root):
     last = max(rets, key=lambda q: id_no(q.get("id")))
     return _inj_66_put(root, f"그 처분은 `{last['id']}` 가 들고 대체는 `{_live_last(root, 'decisions')}` 다.")
 
+
+# ------------------------------------------------------------ 검사 69 ~ 73 · 소스 문면만 읽어 서는 검사
+
+def _layer_files(root: Path, top: str) -> list[Path]:
+    files = sorted((root / "CrisisFramework" / top).glob("*.lean"))
+    if not files:
+        raise SystemExit(f"CrisisFramework/{top}/ 에 형식층 파일이 없어 주입할 자리가 없다")
+    return files
+
+
+def _module_of(root: Path, f: Path) -> str:
+    return ".".join(f.relative_to(root).with_suffix("").parts)
+
+
+def _add_import(f: Path, line: str) -> None:
+    """마지막 import 줄 뒤에 한 줄을 더한다. import 줄이 없으면 주입할 자리가 없다."""
+    lines = f.read_text(encoding="utf-8").split("\n")
+    idx = [i for i, ln in enumerate(lines) if ln.startswith("import ")]
+    if not idx:
+        raise SystemExit(f"{f.name} 에 import 줄이 없어 주입할 자리가 없다")
+    lines.insert(idx[-1] + 1, line)
+    f.write_text("\n".join(lines), encoding="utf-8")
+
+
+def _append(f: Path, code: str) -> None:
+    f.write_text(f.read_text(encoding="utf-8").rstrip("\n") + "\n\n" + code + "\n", encoding="utf-8")
+
+
+def _glossary(root: Path) -> Path:
+    f = root / wiki_formal.GLOSSARY_DIR / "Core.lean"
+    if not f.is_file():
+        raise SystemExit("용어집 파일이 없어 주입할 자리가 없다")
+    return f
+
+
+def inj_69_upward(root):
+    """정의층 파일에 회계층 모듈을 들이는 줄을 넣는다."""
+    target = _module_of(root, _layer_files(root, "Accounting")[0])
+    _add_import(_layer_files(root, "Definition")[0], f"import {target}")
+
+
+def inj_69_glossary(root):
+    """용어집에 정의층 모듈을 들이는 줄을 넣는다.
+
+    용어집 파일이 import 줄을 들지 않으므로 파일의 맨 앞에 둔다. Lean 이 import 를 파일의 첫 명령으로만
+    받으므로 그 자리가 실제로 그 줄이 설 수 있는 자리다.
+    """
+    f = _glossary(root)
+    f.write_text(f"import {_module_of(root, _layer_files(root, 'Definition')[0])}\n"
+                 + f.read_text(encoding="utf-8"), encoding="utf-8")
+
+
+def inj_69_outside(root):
+    """층 디렉터리 밖에 형식층 파일을 둔다."""
+    (root / "CrisisFramework" / "InjectedStray.lean").write_text(
+        "import Mathlib.Data.Nat.Notation\n\ndef injectedStray : ℕ := 0\n", encoding="utf-8")
+
+
+def inj_69_kept(root):
+    """정의층 파일에 같은 층의 import 와 회계층 모듈을 든 주석 줄을 넣는다. 잡히지 않아야 한다."""
+    defs = _layer_files(root, "Definition")
+    if len(defs) < 2:
+        raise SystemExit("정의층 파일이 둘보다 적어 같은 층의 import 를 만들 수 없다")
+    upper = _module_of(root, _layer_files(root, "Accounting")[0])
+    _add_import(defs[0], f"import {_module_of(root, defs[1])}\n-- import {upper}")
+
+
+def inj_70_prop_def(root):
+    """용어집에 개념을 받아 명제를 내는 정의를 넣는다."""
+    _append(_glossary(root), "def injectedConceptProp (c : Concept) : Prop := True")
+
+
+def inj_70_theorem(root):
+    """용어집에 정리를 넣는다."""
+    _append(_glossary(root), "theorem injectedGlossaryTheorem : True := trivial")
+
+
+def inj_70_bool_ctor(root):
+    """참거짓을 받는 생성자를 든 귀납 타입을 용어집에 넣는다."""
+    _append(_glossary(root), "inductive InjectedFlag where\n  | flag (b : Bool)")
+
+
+def inj_70_kept(root):
+    """주석에 정리의 낱말을 적고 인자 없는 생성자를 든 귀납 타입을 더한다. 잡히지 않아야 한다."""
+    _append(_glossary(root), "-- theorem injected : Prop\n/- lemma instance structure Bool → -/\n"
+            "inductive InjectedTag where\n  | tagA\n  | tagB\n  deriving DecidableEq, Repr")
+
+
+def _relation_type(root: Path) -> tuple[Path, str, str]:
+    m = None
+    for ln in wiki_common._baseline_block(wiki_common.Ledger(root), wiki_formal.RELATIONS_BLOCK).splitlines():
+        m = wiki_formal.RELATION_TYPE_LINE.match(ln) or m
+    if m is None:
+        raise SystemExit("RELATIONS 블록에서 관계 타입을 읽지 못해 주입할 자리가 없다")
+    f = _glossary(root)
+    head = f"inductive {m.group(1)} where\n"
+    src = f.read_text(encoding="utf-8")
+    if src.count(head) != 1:
+        raise SystemExit("관계 타입의 머리 줄이 한 번 서지 않아 주입할 자리가 없다")
+    return f, src, head
+
+
+def inj_71_extra(root):
+    """관계 타입에 다섯째 생성자를 넣는다."""
+    f, src, head = _relation_type(root)
+    f.write_text(src.replace(head, head + "  | injectedRel (a b : Concept)\n"), encoding="utf-8")
+
+
+def inj_71_missing(root):
+    """관계 타입의 생성자 하나를 지운다. 블록의 마지막 관계를 고른다."""
+    f, src, head = _relation_type(root)
+    led = wiki_common.Ledger(root)
+    names = [m.group(1) for ln in wiki_common._baseline_block(led, wiki_formal.RELATIONS_BLOCK).splitlines()
+             for m in [wiki_formal.RELATION_LINE.match(ln)] if m]
+    i = src.index(head)
+    body = src[i:]
+    m = re.search(r"^[ \t]+\|[ \t]*" + re.escape(names[-1]) + r"\b[^\n]*\n", body, re.M)
+    if m is None:
+        raise SystemExit("지울 생성자가 관계 타입에 서지 않는다")
+    f.write_text(src[:i] + body[:m.start()] + body[m.end():], encoding="utf-8")
+
+
+def inj_71_newtype(root):
+    """개념을 인자로 받는 생성자를 든 새 귀납 타입을 넣는다."""
+    _append(_glossary(root), "inductive InjectedPair where\n  | pair (a b : Concept)")
+
+
+def inj_71_kept(root):
+    """주석에 다섯째 관계를 적고 개념의 열거에 인자 없는 생성자를 더한다. 잡히지 않아야 한다."""
+    f = _glossary(root)
+    src = f.read_text(encoding="utf-8")
+    head = "inductive Concept where\n"
+    if src.count(head) != 1:
+        raise SystemExit("개념의 열거 머리 줄이 한 번 서지 않아 주입할 자리가 없다")
+    src = src.replace(head, head + "  | injectedConcept\n")
+    f.write_text(src.rstrip("\n") + "\n\n-- | fifthRelation (a b : Concept)\n", encoding="utf-8")
+
+
+def _simp_target(root: Path) -> Path:
+    return _layer_files(root, "Accounting")[0]
+
+
+def inj_72_simp(root):
+    """only 없는 simp 를 넣는다."""
+    _append(_simp_target(root), "example : True := by simp")
+
+
+def inj_72_norm_num(root):
+    """보조정리를 더한 norm_num 을 넣는다."""
+    _append(_simp_target(root), "example : (2 : ℤ) + 2 = 4 := by norm_num [Int.add_comm]")
+
+
+def inj_72_linarith(root):
+    """linarith 를 넣는다. 피하는 꼴이 없는 전술이다."""
+    _append(_simp_target(root), "example (a : ℤ) (h : a ≤ 1) : a ≤ 2 := by linarith only [h]")
+
+
+def inj_72_field_simp(root):
+    """방출기를 주지 않은 field_simp 를 넣는다."""
+    _append(_simp_target(root), "example : True := by field_simp")
+
+
+def inj_72_kept(root):
+    """only 를 든 simp 와 설정 괄호 뒤의 only 와 방출기를 준 field_simp 와 simp 속성을 넣는다.
+
+    잡히지 않아야 한다. 설정 괄호와 속성의 괄호를 건너뛰지 않는 꼴이면 이 항이 적발로 선다.
+    """
+    _append(_simp_target(root),
+            "example : True := by simp only [and_self]\n"
+            "example : True := by simp (config := { decide := true }) +arith only []\n"
+            "example : True := by field_simp (disch := assumption)\n"
+            "example : True := by aesop (config := { enableSimp := false })\n"
+            "attribute [simp] Int.add_comm\n"
+            "@[simp] theorem injectedSimpAttr : True := trivial")
+
+
+def _stem_target(root: Path) -> Path:
+    return _layer_files(root, "Definition")[0]
+
+
+def inj_73_def(root):
+    """어간을 이름으로 든 정의를 넣는다."""
+    _append(_stem_target(root), "def liquidity : ℕ := 0")
+
+
+def inj_73_binder(root):
+    """어간을 이름으로 든 바인더를 넣는다."""
+    _append(_stem_target(root), "def injectedFn (capital : ℕ) : ℕ := capital")
+
+
+def inj_73_index(root):
+    """어간에 첨자를 붙인 존재 변수를 넣는다."""
+    _append(_stem_target(root), "theorem injectedEx : ∃ margin₁ : ℕ, margin₁ = margin₁ := ⟨0, rfl⟩")
+
+
+def inj_73_kept(root):
+    """한정어를 든 식별자와 어간을 든 주석과 import 줄을 넣는다. 잡히지 않아야 한다."""
+    f = _stem_target(root)
+    _add_import(f, "import CrisisFramework.Definition.Collateral")
+    _append(f, "-- capital money\n/- liquidity collateral -/\n"
+            "def liquidityBalanceSheetCapacity : ℕ := 0")
+
 CASES = [
     ("10", "wiki10-ghost-ref", "폐기된 id 를 related 에 넣는다", inj_10, None),
     ("13", "wiki13-dd-target", "없는 id 를 줄 주석에 적는다", inj_13, None),
@@ -923,6 +1125,27 @@ CASES = [
     ("67", "wiki67-judgment-paragraph", "꼴에 맞는 문단을 넣는다", inj_67_ok_kept, None, "nocatch"),
     ("68", "wiki68-formal-retired-ref", "폐기된 원장 번호를 든 문장을 넣는다", inj_68_dead, None),
     ("68", "wiki68-formal-retired-ref", "폐기 레코드의 번호와 살아 있는 번호를 든 문장을 넣는다", inj_68_kept, None, "nocatch"),
+    ("69", "wiki69-import-direction", "정의층 파일에 회계층 모듈을 들이는 줄을 넣는다", inj_69_upward, None),
+    ("69", "wiki69-import-direction", "용어집에 정의층 모듈을 들이는 줄을 넣는다", inj_69_glossary, None),
+    ("69", "wiki69-import-direction", "층 디렉터리 밖에 형식층 파일을 둔다", inj_69_outside, None),
+    ("69", "wiki69-import-direction", "정의층 파일에 같은 층의 import 와 회계층 모듈을 든 주석 줄을 넣는다", inj_69_kept, None, "nocatch"),
+    ("70", "wiki70-glossary-property", "용어집에 개념을 받아 명제를 내는 정의를 넣는다", inj_70_prop_def, None),
+    ("70", "wiki70-glossary-property", "용어집에 정리를 넣는다", inj_70_theorem, None),
+    ("70", "wiki70-glossary-property", "참거짓을 받는 생성자를 넣는다", inj_70_bool_ctor, None),
+    ("70", "wiki70-glossary-property", "주석에 정리의 낱말을 적고 인자 없는 생성자를 든 귀납 타입을 더한다", inj_70_kept, None, "nocatch"),
+    ("71", "wiki71-glossary-relation", "관계 타입에 다섯째 생성자를 넣는다", inj_71_extra, None),
+    ("71", "wiki71-glossary-relation", "관계 타입의 생성자 하나를 지운다", inj_71_missing, None),
+    ("71", "wiki71-glossary-relation", "개념을 인자로 받는 생성자를 든 새 귀납 타입을 넣는다", inj_71_newtype, None),
+    ("71", "wiki71-glossary-relation", "주석에 다섯째 관계를 적고 개념의 열거에 생성자를 더한다", inj_71_kept, None, "nocatch"),
+    ("72", "wiki72-default-simp", "only 없는 simp 를 넣는다", inj_72_simp, None),
+    ("72", "wiki72-default-simp", "보조정리를 더한 norm_num 을 넣는다", inj_72_norm_num, None),
+    ("72", "wiki72-default-simp", "linarith 를 넣는다", inj_72_linarith, None),
+    ("72", "wiki72-default-simp", "방출기를 주지 않은 field_simp 를 넣는다", inj_72_field_simp, None),
+    ("72", "wiki72-default-simp", "only 를 든 simp 와 설정 괄호 뒤의 only 와 방출기를 준 field_simp 와 simp 속성을 넣는다", inj_72_kept, None, "nocatch"),
+    ("73", "wiki73-stem-standalone", "어간을 이름으로 든 정의를 넣는다", inj_73_def, None),
+    ("73", "wiki73-stem-standalone", "어간을 이름으로 든 바인더를 넣는다", inj_73_binder, None),
+    ("73", "wiki73-stem-standalone", "어간에 첨자를 붙인 존재 변수를 넣는다", inj_73_index, None),
+    ("73", "wiki73-stem-standalone", "한정어를 든 식별자와 어간을 든 주석과 import 줄을 넣는다", inj_73_kept, None, "nocatch"),
     ("10", "wiki10-ghost-ref", "역사 기록인 종료 문서에 폐기된 원장 ID 를 적는다", inj_10_history_kept, None, "nocatch"),
     ("10", "wiki10-ghost-ref", "역사 기록이 아닌 상주 문서에 폐기된 원장 ID 를 적는다", inj_10_history_neighbor, None),
     ("10", "wiki10-ghost-ref", "폐기된 결정 항목의 related 에 폐기된 id 를 넣는다", inj_10_dead_owner_kept, None, "nocatch"),

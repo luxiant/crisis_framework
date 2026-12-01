@@ -1423,6 +1423,350 @@ def check_68(led: Ledger) -> Report:
     r.note(f"형식층 파일 {len(led.lean_files)} · 표지 줄 밖 원장 번호 {n} · 폐기된 번호 {len(led.dead)}")
     return r
 
+
+# ------------------------------------------------------------ 검사 69 ~ 73 · 소스 문면만 읽어 서는 검사
+#
+# 다섯 검사가 함께 쓰는 보조. 주석과 문서화 문면은 공용 설비의 `_lean_code` 가 걷고, 그 함수가 남기는
+# 문자열 리터럴은 이 자리가 덮는다. 리터럴 안의 낱말이 전술이나 식별자로 세어지지 않아야 하기 때문이다.
+STRING_LITERAL = re.compile(r'"(?:\\.|[^"\\\n])*"')
+
+
+def code_only(src: str) -> str:
+    """주석과 문서화 문면과 문자열 리터럴의 안쪽을 걷어낸 코드. 자리 수와 줄 수가 그대로다."""
+    return STRING_LITERAL.sub(lambda m: '"' + " " * (len(m.group(0)) - 2) + '"', _lean_code(src))
+
+
+def line_of(code: str, pos: int) -> int:
+    return code.count("\n", 0, pos) + 1
+
+
+# 형식층의 층 디렉터리와 L-9 의 의존 방향이 정하는 순위. 순위가 작을수록 아래 층이다. **이 값은 박아 둔
+# 값이 아니라 구조적으로 불변인 값이다.** L-9 가 관측층에서 동학층과 회계층을 거쳐 정의층으로 가는 한
+# 방향을 고정하고 L-11 이 층을 디렉터리로 가르므로, 그 둘이 바뀌지 않는 한 이 표가 바뀌지 않는다. 용어집은
+# 층이 아니라 네 층 전체의 선행 조건이어서 순위를 갖지 않는다. 회계층 아래의 유리수 디렉터리는 L-15 가 층을
+# 새로 세우지 않는다고 적으므로 회계층의 순위를 받는다.
+LAYER_RANK = {"Definition": 0, "Accounting": 1, "Dynamics": 2, "Observation": 3}
+GLOSSARY_TOP = "Glossary"
+IMPORT_LINE = re.compile(
+    r"^[ \t]*(?:(?:public|private|meta)[ \t]+)*import[ \t]+(?:all[ \t]+)?([^\n]*)$", re.M)
+REPO_MODULE = re.compile(r"^CrisisFramework\.([A-Za-z0-9_]+)\.")
+
+
+def formal_top(led: Ledger, f: Path) -> str | None:
+    """형식층 파일이 선 층 디렉터리의 이름. 층 디렉터리 밖이면 `None` 이다."""
+    parts = f.relative_to(led.root / "CrisisFramework").parts
+    if len(parts) < 2 or (parts[0] not in LAYER_RANK and parts[0] != GLOSSARY_TOP):
+        return None
+    return parts[0]
+
+
+def repo_imports(code: str) -> list[tuple[int, str]]:
+    """코드의 import 줄이 드는 리포의 모듈. (줄, 모듈 이름) 이다. 한 줄이 여럿을 들 수 있다."""
+    out: list[tuple[int, str]] = []
+    for m in IMPORT_LINE.finditer(code):
+        for mod in m.group(1).split():
+            if mod == "CrisisFramework" or mod.startswith("CrisisFramework."):
+                out.append((line_of(code, m.start()), mod))
+    return out
+
+
+def check_69(led: Ledger) -> Report:
+    r = Report("69", "wiki69-import-direction",
+               "형식층 파일이 리포의 모듈을 들일 때 그 대상의 층이 자기 층과 같거나 L-9 의 의존 방향에서 "
+               "아래에 있고, 용어집이 리포의 모듈을 들이지 않으며, 층 디렉터리 밖의 형식층 파일이 없는가", "fail")
+    if not led.lean_files:
+        r.bad("CrisisFramework/ 에서 형식층 파일을 하나도 찾지 못했다")
+        return r
+    pairs: dict[tuple[str, str], int] = {}
+    n = 0
+    for f in led.lean_files:
+        rel = str(f.relative_to(led.root))
+        top = formal_top(led, f)
+        if top is None:
+            r.bad(f"{rel} 이 층 디렉터리 밖에 있어 층이 서지 않는다")
+            continue
+        for line, mod in repo_imports(code_only(f.read_text(encoding="utf-8"))):
+            n += 1
+            m = REPO_MODULE.match(mod)
+            tgt = m.group(1) if m else None
+            if tgt not in LAYER_RANK and tgt != GLOSSARY_TOP:
+                r.bad(f"{rel}:{line}: `{mod}` 은 층 디렉터리 밖의 모듈이다")
+                continue
+            pairs[(top, tgt)] = pairs.get((top, tgt), 0) + 1
+            if top == GLOSSARY_TOP:
+                r.bad(f"{rel}:{line}: 용어집이 리포의 모듈 `{mod}` 을 들인다")
+            elif tgt != GLOSSARY_TOP and LAYER_RANK[tgt] > LAYER_RANK[top]:
+                r.bad(f"{rel}:{line}: {top} 층이 그 위의 {tgt} 층 모듈 `{mod}` 을 들인다")
+    # 유니버스가 비면 어느 import 도 적발되지 않아 0 으로 난다. 검사 58 과 59 와 60 이 같은 요구를 둔다.
+    if n == 0:
+        r.bad("형식층 파일에서 리포의 모듈을 들이는 import 를 하나도 찾지 못했다")
+    r.note(f"형식층 파일 {len(led.lean_files)} · 리포의 모듈을 들이는 import {n}")
+    r.note("층의 쌍: " + " · ".join(f"{a}→{b} {c}" for (a, b), c in sorted(pairs.items())))
+    return r
+
+
+# 용어집 파일의 최상위 선언과 귀납 타입의 생성자. 용어집의 선언은 열 영에서 서므로 그 자리만 받는다.
+GLOSSARY_DIR = "CrisisFramework/Glossary"
+GLOSSARY_DECL = re.compile(
+    r"^(?:@\[[^\]\n]*\][ \t]*)*((?:(?:private|protected|noncomputable|partial|unsafe|nonrec)[ \t]+)*)"
+    r"(theorem|lemma|example|instance|class|structure|abbrev|opaque|axiom|def|inductive|deriving[ \t]+instance)"
+    r"\b[ \t]*([^\s:({\[]*)", re.M)
+GLOSSARY_STOP = re.compile(
+    r"^(?:@\[|(?:(?:private|protected|noncomputable|partial|unsafe|nonrec)[ \t]+)*"
+    r"(?:theorem|lemma|example|instance|class|structure|abbrev|opaque|axiom|def|inductive|deriving|namespace|end|section|open|variable|set_option|universe|attribute)\b)",
+    re.M)
+GLOSSARY_FORBIDDEN_KIND = ("theorem", "lemma", "example", "instance", "class", "structure",
+                           "abbrev", "opaque", "axiom", "deriving instance")
+# 명제와 참거짓과 함수를 드는 낱말. 화살표와 전칭이 함수 타입이고, 바인더를 든 정의도 함수다.
+PROPERTY_TYPE = re.compile(r"(?<![\w.'])(?:Prop|Bool)(?![\w'])|→|->|∀|Π")
+GLOSSARY_CTOR = re.compile(r"^[ \t]+\|[ \t]*([^\s:({\[]+)([^\n]*)$", re.M)
+
+
+def glossary_decls(led: Ledger) -> list[tuple[str, int, str, str, str]]:
+    """용어집 파일의 최상위 선언. (경로, 줄, 갈래, 이름, 그 선언의 본문) 이다."""
+    out: list[tuple[str, int, str, str, str]] = []
+    for f in led.lean_files:
+        rel = str(f.relative_to(led.root))
+        if not rel.startswith(GLOSSARY_DIR + "/"):
+            continue
+        code = code_only(f.read_text(encoding="utf-8"))
+        heads = list(GLOSSARY_DECL.finditer(code))
+        for h in heads:
+            stop = GLOSSARY_STOP.search(code, h.end())
+            body = code[h.start():stop.start() if stop else len(code)]
+            kind = re.sub(r"\s+", " ", h.group(2))
+            out.append((rel, line_of(code, h.start()), kind, h.group(3), body))
+    return out
+
+
+def split_header(body: str) -> tuple[str, str]:
+    """선언의 머리를 바인더 쪽과 타입 쪽으로 가른다. 괄호 밖의 첫 콜론이 그 경계다.
+
+    머리는 `:=` 와 `where` 와 줄 머리의 `|` 가운데 먼저 오는 자리에서 끝난다.
+    """
+    ends = [x for x in (body.find(":="), body.find(" where"), body.find("\n  |"), body.find("\n|"))
+            if x >= 0]
+    head = body[:min(ends)] if ends else body
+    depth = 0
+    for i, c in enumerate(head):
+        if c in "([{⦃⟨":
+            depth += 1
+        elif c in ")]}⦄⟩":
+            depth -= 1
+        elif c == ":" and depth == 0:
+            return head[:i], head[i + 1:]
+    return head, ""
+
+
+def check_70(led: Ledger) -> Report:
+    r = Report("70", "wiki70-glossary-property",
+               "용어집 파일의 최상위 선언이 귀납 타입과 데이터를 드는 정의뿐이고, 정의의 타입과 바인더와 생성자의 "
+               "인자와 귀납 타입의 머리에 명제나 참거짓이나 함수가 서지 않는가", "fail")
+    decls = glossary_decls(led)
+    if not decls:
+        r.bad(f"{GLOSSARY_DIR}/ 에서 최상위 선언을 하나도 찾지 못했다")
+        return r
+    n_ctor = 0
+    for rel, line, kind, name, body in decls:
+        where = f"{rel}:{line}: `{name}`" if name else f"{rel}:{line}"
+        if kind in GLOSSARY_FORBIDDEN_KIND:
+            r.bad(f"{where} 이 {kind} 선언이다. 용어집은 개념의 존재와 관계만 든다(V-1)")
+            continue
+        binders, typ = split_header(body.split("\n", 1)[0] if kind == "inductive" else body)
+        if kind == "def":
+            if re.search(r"[(\[{⦃]", binders[len(kind):]):
+                r.bad(f"{where} 이 바인더를 받는 정의다. 개념을 받아 값을 내는 함수는 성질이다(V-1)")
+            if PROPERTY_TYPE.search(typ):
+                r.bad(f"{where} 의 타입이 명제나 참거짓이나 함수를 든다(V-1)")
+        elif kind == "inductive":
+            if PROPERTY_TYPE.search(typ):
+                r.bad(f"{where} 의 머리가 명제나 참거짓이나 함수를 든다(V-1)")
+            for c in GLOSSARY_CTOR.finditer(body):
+                n_ctor += 1
+                if PROPERTY_TYPE.search(c.group(2)):
+                    r.bad(f"{rel}:{line_of(body, c.start()) + line - 1}: `{name}.{c.group(1)}` 의 인자가 "
+                          "명제나 참거짓이나 함수를 든다(V-1)")
+    kinds: dict[str, int] = {}
+    for _rel, _line, kind, _name, _body in decls:
+        kinds[kind] = kinds.get(kind, 0) + 1
+    r.note(f"용어집의 최상위 선언 {len(decls)} · 생성자 {n_ctor} · 갈래 "
+           + " · ".join(f"{k} {v}" for k, v in sorted(kinds.items())))
+    return r
+
+
+RELATIONS_BLOCK = re.compile(r"<!-- RELATIONS:BEGIN -->\n(.*?)<!-- RELATIONS:END -->", re.S)
+RELATION_TYPE_LINE = re.compile(r"^RELATION_TYPE=(\w+)$")
+RELATION_LINE = re.compile(r"^RELATION=(\w+)$")
+
+
+def check_71(led: Ledger) -> Report:
+    r = Report("71", "wiki71-glossary-relation",
+               "용어집의 관계 타입의 생성자가 값 정본의 RELATIONS 블록이 든 관계와 양방향으로 맞고, 그 밖의 귀납 "
+               "타입이 인자를 받는 생성자를 들지 않는가", "fail")
+    rtype, names, bad_lines = None, [], []
+    for ln in _baseline_block(led, RELATIONS_BLOCK).splitlines():
+        if not ln.strip():
+            continue
+        m = RELATION_TYPE_LINE.match(ln)
+        if m and rtype is None:
+            rtype = m.group(1)
+            continue
+        m = RELATION_LINE.match(ln)
+        if m:
+            names.append(m.group(1))
+        else:
+            bad_lines.append(ln)
+    for ln in bad_lines:
+        r.bad(f"RELATIONS 블록의 줄 `{ln}` 이 꼴에 맞지 않는다")
+    if rtype is None or not names:
+        r.bad("docs/baseline.md 의 RELATIONS 블록에서 관계 타입과 관계의 이름을 읽지 못했다")
+        return r
+    found = False
+    n_ind = 0
+    for rel, line, kind, name, body in glossary_decls(led):
+        if kind != "inductive":
+            continue
+        n_ind += 1
+        ctors = [(c.group(1), c.group(2).strip()) for c in GLOSSARY_CTOR.finditer(body)]
+        if name == rtype:
+            found = True
+            got = [c for c, _sig in ctors]
+            for c in sorted(set(got) - set(names)):
+                r.bad(f"{rel}:{line}: 관계 타입 `{rtype}` 의 생성자 `{c}` 가 RELATIONS 블록에 없다(V-2)")
+            for c in sorted(set(names) - set(got)):
+                r.bad(f"RELATIONS 블록의 관계 `{c}` 가 `{rtype}` 의 생성자로 서지 않는다(V-2)")
+            continue
+        for c, sig in ctors:
+            takes = sig and not (sig.startswith(":") and not PROPERTY_TYPE.search(sig))
+            if takes:
+                r.bad(f"{rel}:{line}: `{name}.{c}` 가 인자를 받는다. 관계 타입 밖에서 관계를 세우지 않는다(V-2)")
+    if not found:
+        r.bad(f"{GLOSSARY_DIR}/ 에서 관계 타입 `{rtype}` 을 찾지 못했다")
+    r.note(f"관계 {len(names)} · 용어집의 귀납 타입 {n_ind}")
+    return r
+
+
+# 기본 simp 집합에 닿는 전술과 그 집합을 피하는 꼴. 값 정본의 DEFAULTSIMP 블록이 든다.
+DEFAULTSIMP_BLOCK = re.compile(r"<!-- DEFAULTSIMP:BEGIN -->\n(.*?)<!-- DEFAULTSIMP:END -->", re.S)
+DEFAULTSIMP_LINE = re.compile(r"^DEFAULTSIMP=([A-Za-z_][\w]*)\|(only|disch|nosimp|none)$")
+DEFAULTSIMP_DIRS = ("CrisisFramework/Definition", "CrisisFramework/Accounting",
+                    "CrisisFramework/Observation")
+# 속성의 괄호. `@[simp]` 와 `attribute [simp]` 의 낱말은 전술의 호출이 아니다.
+ATTRIBUTE_SPAN = re.compile(r"@\[[^\]]*\]|\battribute[ \t]*\[[^\]]*\]")
+CONFIG_SHORT = re.compile(r"[+-][A-Za-z_][\w.]*")
+
+
+def _balanced(code: str, i: int) -> int:
+    """`code[i]` 의 여는 괄호에 짝이 되는 닫는 괄호 다음 자리."""
+    depth = 0
+    for j in range(i, len(code)):
+        if code[j] == "(":
+            depth += 1
+        elif code[j] == ")":
+            depth -= 1
+            if depth == 0:
+                return j + 1
+    return len(code)
+
+
+def tactic_tail(code: str, j: int) -> tuple[list[str], str]:
+    """전술 이름 뒤의 설정 괄호와 더하기와 빼기의 설정을 건너뛴다. (괄호들, 그 뒤의 문면) 이다."""
+    groups: list[str] = []
+    while True:
+        k = j
+        while k < len(code) and code[k] in " \t\n":
+            k += 1
+        if k < len(code) and code[k] == "(":
+            e = _balanced(code, k)
+            groups.append(code[k:e])
+            j = e
+            continue
+        m = CONFIG_SHORT.match(code, k)
+        if m:
+            j = m.end()
+            continue
+        return groups, code[k:k + 40]
+
+
+def escaped(escape: str, groups: list[str], rest: str) -> bool:
+    if escape == "only":
+        return re.match(r"only\b", rest) is not None
+    if escape == "disch":
+        return any(re.match(r"\(\s*(?:disch|discharger)\s*:=", g) for g in groups)
+    if escape == "nosimp":
+        return any("enableSimp:=false" in re.sub(r"\s+", "", g) for g in groups)
+    return False
+
+
+def check_72(led: Ledger) -> Report:
+    r = Report("72", "wiki72-default-simp",
+               "정의층과 회계층과 관측층에서 값 정본의 DEFAULTSIMP 블록이 든 전술이 그 집합을 피하는 꼴 없이 "
+               "호출되지 않는가. example 도 대상이다", "fail")
+    rows: dict[str, str] = {}
+    for ln in _baseline_block(led, DEFAULTSIMP_BLOCK).splitlines():
+        if not ln.strip():
+            continue
+        m = DEFAULTSIMP_LINE.match(ln)
+        if m is None or m.group(1) in rows:
+            r.bad(f"DEFAULTSIMP 블록의 줄 `{ln}` 이 꼴에 맞지 않거나 이름이 겹친다")
+            continue
+        rows[m.group(1)] = m.group(2)
+    if not rows:
+        r.bad("docs/baseline.md 의 DEFAULTSIMP 블록에서 전술을 하나도 읽지 못했다")
+        return r
+    names = sorted(rows, key=len, reverse=True)
+    token = re.compile(r"(?<![\w.'])(" + "|".join(re.escape(x) for x in names) + r")([?!%]*)(?![\w'])")
+    files = [f for f in led.lean_files
+             if any(str(f.relative_to(led.root)).startswith(d + "/") for d in DEFAULTSIMP_DIRS)]
+    if not files:
+        r.bad("정의층과 회계층과 관측층에서 형식층 파일을 하나도 찾지 못했다")
+        return r
+    seen, hit = 0, 0
+    for f in files:
+        rel = str(f.relative_to(led.root))
+        code = ATTRIBUTE_SPAN.sub(lambda m: " " * len(m.group(0)), code_only(f.read_text(encoding="utf-8")))
+        for m in token.finditer(code):
+            seen += 1
+            groups, rest = tactic_tail(code, m.end())
+            if escaped(rows[m.group(1)], groups, rest):
+                continue
+            hit += 1
+            r.bad(f"{rel}:{line_of(code, m.start())}: `{m.group(0)}` 이 기본 simp 집합에 닿는다(C-9)")
+    r.note(f"블록의 전술 {len(rows)} · 대상 파일 {len(files)} · 그 이름의 등장 {seen} · 그 집합을 피하는 꼴 "
+           f"{seen - hit} · 적발 {hit}")
+    return r
+
+
+STEMS_BLOCK = re.compile(r"<!-- STEMS:BEGIN -->\n(.*?)<!-- STEMS:END -->", re.S)
+IDENT_TOKEN = re.compile(r"(?<![\w'])\.?[^\W\d][\w'!?]*(?:\.[^\W\d][\w'!?]*)*")
+# 마디 끝의 첨자. 같은 이름의 두 사례를 가를 뿐 어느 분기인지를 들지 않으므로 떼고 맞댄다.
+INDEX_SUFFIX = re.compile(r"[\d'!?₀-₉]+$")
+
+
+def check_73(led: Ledger) -> Report:
+    r = Report("73", "wiki73-stem-standalone",
+               "형식층의 식별자 가운데 점으로 가른 마지막 마디가 끝의 첨자를 떼고 값 정본의 STEMS 블록이 든 어간과 "
+               "대소문자 없이 같은 것이 없는가. import 줄의 모듈 이름은 그 밖이다", "fail")
+    stems = {ln.strip().lower() for ln in _baseline_block(led, STEMS_BLOCK).splitlines() if ln.strip()}
+    if not stems:
+        r.bad("docs/baseline.md 의 STEMS 블록에서 어간을 하나도 읽지 못했다")
+        return r
+    if not led.lean_files:
+        r.bad("CrisisFramework/ 에서 형식층 파일을 하나도 찾지 못했다")
+        return r
+    n = 0
+    for f in led.lean_files:
+        rel = str(f.relative_to(led.root))
+        code = IMPORT_LINE.sub(lambda m: " " * len(m.group(0)), code_only(f.read_text(encoding="utf-8")))
+        for m in IDENT_TOKEN.finditer(code):
+            n += 1
+            last = m.group(0).lstrip(".").split(".")[-1]
+            if INDEX_SUFFIX.sub("", last).lower() in stems:
+                r.bad(f"{rel}:{line_of(code, m.start())}: `{m.group(0)}` 이 오염 어간을 한정어 없이 쓴다(D-5)")
+    r.note(f"형식층 파일 {len(led.lean_files)} · 식별자 토큰 {n} · 어간 {len(stems)}")
+    return r
+
+
 # 이 단위가 드는 검사. 러너가 이 목록을 이어 붙여 손 열거를 걷는다.
 CHECKS = (
     check_10,
@@ -1440,4 +1784,9 @@ CHECKS = (
     check_66,
     check_67,
     check_68,
+    check_69,
+    check_70,
+    check_71,
+    check_72,
+    check_73,
 )

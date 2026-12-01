@@ -161,6 +161,13 @@ C-8이 정하며 세 가지다. 분류의 판정은 결정 세션이 하고 Clau
 끝의 두 어간은 v5에서 추가됐다. Plantin·Sapra·Shin과 Morris·Shin이 같은 기호 `δ`로 서로 다른
 대상을 가리키는 것이 확인됐기 때문이다.
 
+**금지가 걸리는 식별자의 범위.** 형식층 파일에서 주석과 문서화 문면과 문자열을 걷어낸 변의 식별자
+토큰 전량이 대상이고, 선언의 이름과 생성자와 필드와 함수 인자와 전칭 변수와 존재 변수와 쓰는 자리가
+함께 든다. 식별자를 점으로 가른 마지막 마디에서 끝의 아래 첨자와 숫자와 프라임과 느낌표와 물음표를 떼고
+어간과 대소문자 없이 맞대며, 같으면 단독 사용이다. 밑줄로 이은 정리 이름의 마디는 마디 전체가 어간과
+같지 않으므로 걸리지 않는다. import 줄의 모듈 이름은 그 밖이다(CF-746). 원장 검증기의 검사 73 이 §5 의
+`STEMS` 블록을 읽어 이 범위를 잰다.
+
 ---
 
 ## 4. 이 파일을 고칠 때
@@ -668,7 +675,7 @@ QUEUEMARK_SPENT=소진
 더하는 조작이 처방 없이 적발된다.
 
 <!-- RULEDOC:BEGIN -->
-RULEDOC_OVER_BYTES_SI=27498
+RULEDOC_OVER_BYTES_SI=27280
 RULEDOC_OVER_BYTES_APPENDIX=0
 RULEDOC_IMPL_BYTES_SI=0
 RULEDOC_REASON_BYTES_SI=1413
@@ -781,8 +788,8 @@ ubuntu-26.04 의 20261116.202.1 판이고, 같은 로그에서 전량 재빌드 
 수를 옮긴다. 처음 값은 이 블록이 설 때 그 설비의 처음 심기 모드가 그때의 네 파일에서 심었다.
 
 <!-- LEDGERFIX:BEGIN -->
-LEDGERFIX=decisions|3654|4209632|494d8044c898
-LEDGERFIX=deferred|287|381656|706f36fe8354
+LEDGERFIX=decisions|3665|4228784|6428ff20ac4b
+LEDGERFIX=deferred|288|383827|d1ff188c32f9
 LEDGERFIX=retirements|390|586543|49ad56cd0976
 LEDGERFIX=rejected|877|1036264|e72cd0052ec7
 <!-- LEDGERFIX:END -->
@@ -846,3 +853,64 @@ HOLECLAIM_UNCITED=0
 지금의 상태로 고쳐진 것이고, 늘어나는 것은 번호 없는 구절이 새로 선 것이다. **그 값을 고쳐 통과시키지
 않는다.** 그 값은 이 블록을 읽는 검사가 처음 설 때 그 검사 자신이 낸 것이다. 폐기된 번호를 든 문단은
 계수와 별개로 실패다.
+
+---
+
+## 15. 기본 simp 집합에 닿는 전술 (C-9)
+
+`DEFAULTSIMP` 블록은 핀된 판에서 기본 simp 집합에 닿는 전술의 이름과 그 집합을 피하는 꼴을 든다.
+원장 검증기의 검사 72 가 읽고, 정의층과 회계층과 관측층에서 그 이름에 물음표와 느낌표와 퍼센트가 붙은
+꼴을 함께 찾으며 example 도 대상이다. 피하는 꼴은 넷이다. `only` 는 이름 뒤의 설정 괄호와 더하기와
+빼기의 설정을 지나 only 가 서는 것이고, `disch` 는 방출기를 따로 주는 괄호가 서는 것이며, `nosimp` 는
+설정이 simp 를 끄는 것이고, `none` 은 피하는 꼴이 없는 것이다.
+
+**목록은 핀된 소스에서 잰 값이다.** 기본 집합을 문맥에 넣는 함수와 그 함수를 부르는 문맥 구성 함수의
+호출부를 찾고, 그 호출부를 정교화로 쓰는 전술 구문과 그 구문을 전술 인용으로 펼치는 전술을 한 단계 더
+따라가 모았다. 그래서 그보다 깊은 사슬로 닿는 전술과 종료 증명처럼 소스에 이름이 서지 않는 전술은 이
+목록 밖에 남을 수 있다. 핀을 갱신하면 새 핀의 소스에서 다시 잰다.
+
+**이름이 형식층의 식별자와 같은 전술은 블록에 두지 않는다.** 검사가 낱말로 재므로 그 식별자가 거짓
+양성으로 서기 때문이다. `bound` 가 그 자리이며, 그 규칙 집합의 norm_num 규칙이 기본 집합에 닿으나
+정의층의 한 생성자와 이름이 같다.
+
+<!-- DEFAULTSIMP:BEGIN -->
+DEFAULTSIMP=simp|only
+DEFAULTSIMP=simp_all|only
+DEFAULTSIMP=dsimp|only
+DEFAULTSIMP=simpa|only
+DEFAULTSIMP=simp_arith|only
+DEFAULTSIMP=simp_all_arith|only
+DEFAULTSIMP=norm_num|only
+DEFAULTSIMP=simp_intro|only
+DEFAULTSIMP=bdsimp|only
+DEFAULTSIMP=field_simp|disch
+DEFAULTSIMP=field|disch
+DEFAULTSIMP=aesop|nosimp
+DEFAULTSIMP=linarith|none
+DEFAULTSIMP=nlinarith|none
+DEFAULTSIMP=cancel_denoms|none
+DEFAULTSIMP=nontriviality|none
+DEFAULTSIMP=compute_degree|none
+DEFAULTSIMP=continuity|none
+DEFAULTSIMP=measurability|none
+DEFAULTSIMP=cfc_tac|none
+DEFAULTSIMP=cfc_cont_tac|none
+DEFAULTSIMP=cfc_zero_tac|none
+<!-- DEFAULTSIMP:END -->
+
+---
+
+## 16. 용어집의 관계 (V-2)
+
+`RELATIONS` 블록은 용어집의 관계 타입의 이름과 V-2 가 허용하는 관계 넷의 생성자 이름을 든다. 원장
+검증기의 검사 71 이 읽고, 그 타입의 생성자 집합을 이 블록과 양방향으로 맞대며 그 밖의 귀납 타입이 인자를
+받는 생성자를 들면 실패시킨다. 관계의 이름은 V-2 가 고정한 값이고, 관계 타입의 이름은 용어집 파일의
+선언이 정한다.
+
+<!-- RELATIONS:BEGIN -->
+RELATION_TYPE=ConceptRel
+RELATION=refines
+RELATION=excludes
+RELATION=partitions
+RELATION=measuredBy
+<!-- RELATIONS:END -->

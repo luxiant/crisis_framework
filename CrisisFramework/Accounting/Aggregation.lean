@@ -29,9 +29,7 @@ J-9의 첫 형식화 대상.
 -/
 
 import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.Ring
-import Mathlib.Tactic.NormNum
 import CrisisFramework.Definition.Constraint
 
 open Finset
@@ -182,24 +180,21 @@ example :
     aggregationError (Finset.univ : Finset (Fin 2))
       (fun i => if i = 0 then 2 else 3)
       (fun i => if i = 0 then 1 else 2) ≠ 0 := by
-  unfold aggregationError
-  norm_num [Fin.sum_univ_two]
+  decide
 
 /-- 제약이 같으면 규모가 달라도 오차가 0이다. -/
 example :
     aggregationError (Finset.univ : Finset (Fin 2))
       (fun _ => 2)
       (fun i => if i = 0 then 1 else 2) = 0 := by
-  unfold aggregationError
-  norm_num [Fin.sum_univ_two]
+  decide
 
 /-- 규모가 같으면 제약이 달라도 오차가 0이다. -/
 example :
     aggregationError (Finset.univ : Finset (Fin 2))
       (fun i => if i = 0 then 2 else 3)
       (fun _ => 1) = 0 := by
-  unfold aggregationError
-  norm_num [Fin.sum_univ_two]
+  decide
 
 end Witness
 

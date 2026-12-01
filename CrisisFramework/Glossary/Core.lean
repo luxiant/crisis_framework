@@ -94,7 +94,7 @@ inductive Concept where
   /-- 화폐성. 청구권이 액면가를 약속하는 모양이며 아래 셋의 상위 개념이다. -/
   | moneyness
   /-- 화폐. 요구 시 액면가를 약속한다. -/
-  | money
+  | onDemandMoney
   /-- 화폐 유사. 만기 시 액면가를 약속하며 명시된 만기가 익일 초과 1년 미만이다. -/
   | moneyLike
   /-- 그 밖의 청구권. 위 둘 가운데 어느 것도 들지 않는다. -/
@@ -1193,9 +1193,9 @@ def registry : List ConceptRel :=
   , .excludes .heldAssetShare .pledgedAssetShare
   , .measuredBy .heldAssetShare .exchangeWarehouseReport
   , .measuredBy .pledgedAssetShare .encumberedAssetNote
-  , .partitions .moneyness [.money, .moneyLike, .nonMoney]
-  , .excludes .money .moneyLike
-  , .excludes .money .nonMoney
+  , .partitions .moneyness [.onDemandMoney, .moneyLike, .nonMoney]
+  , .excludes .onDemandMoney .moneyLike
+  , .excludes .onDemandMoney .nonMoney
   , .excludes .moneyLike .nonMoney
   , .refines .publicMoney .parPromiseStrength
   , .refines .insuredMoney .parPromiseStrength

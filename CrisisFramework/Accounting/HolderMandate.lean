@@ -196,9 +196,9 @@ def satisfiesLiquidityAxis (liabilityCap liabilityTotal : ℤ) : Bool :=
 받는다(E-102 §2-3). 그 체제마다의 판정은 정의층의 자본 분모 술어가 든다.
 -/
 -- DD:CF-2192
-def bindsUnderMandate (m : HolderMandate) (capital riskWeighted multiple : ℤ)
+def bindsUnderMandate (m : HolderMandate) (denominatorCapital riskWeighted multiple : ℤ)
     (allAssetsEligible : Bool) : Bool :=
-  (m.bindsCapitalDenominator && decide (capital < multiple * riskWeighted))
+  (m.bindsCapitalDenominator && decide (denominatorCapital < multiple * riskWeighted))
     || (m.bindsAssetEligibility && !allAssetsEligible)
 
 /--
@@ -226,16 +226,16 @@ def bindsUnderMandate (m : HolderMandate) (capital riskWeighted multiple : ℤ)
 -/
 -- DD:CF-2192
 theorem exists_mandate_reverses_constraintBinding :
-    ∃ capital₁ riskWeighted₁ multiple₁ capital₂ riskWeighted₂ multiple₂ : ℤ,
+    ∃ denominatorCapital₁ riskWeighted₁ multiple₁ denominatorCapital₂ riskWeighted₂ multiple₂ : ℤ,
       ∃ eligible₁ eligible₂ : Bool,
         bindsUnderMandate HolderMandate.benchmarkBeating
-            capital₁ riskWeighted₁ multiple₁ eligible₁ = true
+            denominatorCapital₁ riskWeighted₁ multiple₁ eligible₁ = true
         ∧ bindsUnderMandate HolderMandate.lossAvoidance
-            capital₁ riskWeighted₁ multiple₁ eligible₁ = false
+            denominatorCapital₁ riskWeighted₁ multiple₁ eligible₁ = false
         ∧ bindsUnderMandate HolderMandate.benchmarkBeating
-            capital₂ riskWeighted₂ multiple₂ eligible₂ = false
+            denominatorCapital₂ riskWeighted₂ multiple₂ eligible₂ = false
         ∧ bindsUnderMandate HolderMandate.lossAvoidance
-            capital₂ riskWeighted₂ multiple₂ eligible₂ = true := by
+            denominatorCapital₂ riskWeighted₂ multiple₂ eligible₂ = true := by
   -- 첫 배치는 자본이 영이고 자산이 전부 적격이어서 기준 초과 위임만 물린다. 둘째 배치는 배수가
   -- 영이어서 자본 분모가 물리지 않고 적격하지 않은 자산이 있어 손실 회피 위임만 물린다. 네 항이
   -- 전부 정수 리터럴과 `Bool` 의 비교이므로 커널 평가로 닫고 전면 `simp` 를 쓰지 않는다.

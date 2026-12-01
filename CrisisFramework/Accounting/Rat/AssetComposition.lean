@@ -31,7 +31,7 @@ L-12 가 금지한 자리가 서지 않는다. 통화별 족은 그것을 쓰는
 -/
 
 import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 import CrisisFramework.Definition.AssetComposition
 
 namespace CrisisFramework.Accounting
@@ -517,8 +517,19 @@ theorem quarterBranch_le_max_of_other_branches (b : CompositionBook) :
           (b.adjusted.level2B
             - (15 / 85) * (b.adjusted.level1 + b.adjusted.level2A)) := by
   rcases le_total ((5 / 12) * b.adjusted.level1) b.adjusted.level2A with h | h
-  · exact le_max_of_le_left (by linarith)
-  · exact le_max_of_le_right (by linarith)
+  · refine le_max_of_le_left ?_
+    have e : b.adjusted.level2B - (15 / 60) * b.adjusted.level1
+        = (b.adjusted.level2A + b.adjusted.level2B - (2 / 3) * b.adjusted.level1)
+          + ((5 / 12) * b.adjusted.level1 - b.adjusted.level2A) := by ring
+    rw [e]
+    exact add_le_of_nonpos_right (sub_nonpos.mpr h)
+  · refine le_max_of_le_right ?_
+    have e : b.adjusted.level2B - (15 / 60) * b.adjusted.level1
+        = (b.adjusted.level2B - (15 / 85) * (b.adjusted.level1 + b.adjusted.level2A))
+          - (15 / 85) * ((5 / 12) * b.adjusted.level1 - b.adjusted.level2A) := by ring
+    rw [e]
+    exact sub_le_self _
+      (mul_nonneg (div_nonneg (Nat.ofNat_nonneg 15) (Nat.ofNat_nonneg 85)) (sub_nonneg.mpr h))
 
 /--
 규범이 적은 두 꼴은 같은 총량을 낸다.
@@ -589,7 +600,7 @@ theorem exists_composition_changed_at_constant_total :
   have h1 : (⟨1, 0, 0, 0⟩ : HqlaTierAmounts).assetTotal
       = (⟨0, 1, 0, 0⟩ : HqlaTierAmounts).assetTotal := by
     show (1 : ℚ) + 0 + 0 + 0 = 0 + 1 + 0 + 0
-    linarith
+    ring
   have h2 : (⟨1, 0, 0, 0⟩ : HqlaTierAmounts) ≠ ⟨0, 1, 0, 0⟩ := fun h =>
     one_ne_zero (congrArg HqlaTierAmounts.level1 h)
   unfold compositionChangeOf

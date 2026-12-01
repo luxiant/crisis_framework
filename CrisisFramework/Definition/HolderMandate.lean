@@ -94,9 +94,9 @@ inductive HolderMandate where
 -- DD:CF-2184
 inductive ConstraintAxis where
   /-- 지급능력 축. 자기자본의 부호가 걸린다. -/
-  | solvency
+  | solvencyAxis
   /-- 유동성 축. 조달의 접근이 걸린다. -/
-  | liquidity
+  | liquidityAxis
   deriving DecidableEq, Repr
 
 /--
