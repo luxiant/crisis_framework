@@ -791,7 +791,7 @@ Pauzner 의 논문이 그 묶음이고, 둘 다 학술지판이다. 파일 하�
 
 ## 압축의 파일 목록
 
-뭉치의 압축 가운데 `structure1-1` 의 초입에 올라온 판에서 뭉치에 든 파일 전량을 아래 블록이 든다. 줄마다 압축 안의 경로와 바이트와 sha256 앞머리
+뭉치의 압축 가운데 `structure1-1` 의 초입에 올라온 판에서 뭉치에 든 파일 전량에 그 페이즈의 중도에 사용자가 따로 올린 압축의 파일을 더한 것을 아래 블록이 든다. 줄마다 압축 안의 경로와 바이트와 sha256 앞머리
 열두 자리와 그 파일이 속한 무리와 편을 세로 막대로 가른다. 무리는 이 문서의 `##` 절 제목에서 괄호를 걷은 꼴이고,
 편은 그 무리의 표의 행이나 나열 문단이 드는 제목을 그대로 옮긴 꼴이다. 해시가 같은 사본의 왼쪽은 무리를 「중복」으로
 들고 편이 그 짝의 편이다. **압축이 아니라 이 목록이 뭉치의 정본이다.** 뒤에 압축이 올라오는 회차는
@@ -802,7 +802,7 @@ Pauzner 의 논문이 그 묶음이고, 둘 다 학술지판이다. 파일 하�
 이름을 적발로 세기 때문이며, 그 설비가 맞댈 때 그 문자를 걷는다.
 
 **집계 절의 압축 대조 문단은 앞 압축의 실측이다.** 새 무리를 더할 때 그 문단을 고치지 않는다는 결정이 살아 있으므로
-그대로 두며, 이 판의 대조는 이 블록과 그 설비의 출력이 든다. 이 판에서 그 대조는 끝이 잘려 뭉치에 넣지 않은 교역 표시 특집의 웹 판 인쇄본이 압축에만 남는 것을 빼면 양쪽으로 닫혔다.
+그대로 두며, 이 판의 대조는 이 블록과 그 설비의 출력이 든다. 이 판과 그 페이즈의 중도에 더한 파일에서 그 대조는 끝이 잘려 뭉치에 넣지 않은 교역 표시 특집의 웹 판 인쇄본이 압축에만 남는 것을 빼면 양쪽으로 닫혔다.
 그 파일을 뺀 압축의 파일마다 무리와 편이 섰고, 이 문서의 구성원 가운데 압축에 파일이 없는 것은 그 무리의 절 제목이 zip 밖으로 든 행뿐이다.
 
 <!-- BUNDLEFILES:BEGIN -->
@@ -941,6 +941,8 @@ BUNDLEFILE=기타/Akoma Ntoso Naming Convention Version 1.0 - OASIS Standard 21 
 BUNDLEFILE=기타/ALI PEB Commentary No 32.pdf|194035|8017c6cf935b|통화 교환 약정의 이력과 매수인 조문의 주석과 증권화 노출의 공시|PEB 해설 제32호
 BUNDLEFILE=기타/Asset freeze and prohibition to make funds and economic resources available Related provision Council Regulation 269 2014 Frequently asked questions as of 25 September 2026.pdf|330522|d3bcaf252e71|소유와 지배의 판정 지침|자산 동결과 자금·경제적 자원 제공 금지의 문항 묶음
 BUNDLEFILE=기타/Asset Freeze and Prohibition to Make Funds and Economic Resources Available.pdf|330522|d3bcaf252e71|중복|자산 동결과 자금·경제적 자원 제공 금지의 문항 묶음
+BUNDLEFILE=기타/BIS 2015 - Enhanced Data to Analyse International Banking.pdf|229431|1555c6702239|국적별 소재지 통계의 보고 구조와 그 강화|Enhanced data to analyse international banking
+BUNDLEFILE=기타/BIS Locational Banking Statistics - Data Structure Definition - June 2020.pdf|279046|14a6b219dc20|국적별 소재지 통계의 보고 구조와 그 강화|BIS Locational Banking Statistics Data Structure Definition
 BUNDLEFILE=기타/Bank of England Financial Stability Report December 2022 - LDI Resilience.pdf|3012787|6008e0219da7|보유자의 위임과 부채 대응 위임의 제약을 정한 문면|2022년 12월 금융안정 보고서
 BUNDLEFILE=기타/BIS - One Year Suspension of Affiliates Rule - 90 FR 50857 - 2025-11-12.pdf|211179|86aacb65d3c9|소유와 지배의 셈|계열사 규칙의 효력을 멈추는 최종 규칙
 BUNDLEFILE=기타/BIS Affiliates Rule Suspension Extension 2026-11-09.pdf|235744|f1d032624efa|소유와 지배의 셈|계열사 규칙의 효력 정지를 늘리는 최종 규칙
@@ -948,6 +950,8 @@ BUNDLEFILE=기타/BIS Expansion of End-User Controls to Cover Affiliates of Cert
 BUNDLEFILE=기타/Bank of England RTGS Access Policy April 2025.html|123282|49022248eae8|중앙은행 대출 제도의 접근과 외화 유동성 라인의 공시|RTGS 결제 계정과 서비스의 접근 정책
 BUNDLEFILE=기타/Bank of England SMF Official Market Operations Annual Report 2022-23.pdf|426108|b057f17460f0|중앙은행 대출 제도의 접근과 외화 유동성 라인의 공시|2022–23 공개시장조작 연차 보고서
 BUNDLEFILE=기타/Citi Details ABCP CDO Exposures.html|158538|fe63d8cdfe4e|통화 교환 약정의 이력과 매수인 조문의 주석과 증권화 노출의 공시|시티그룹의 ABCP 와 CDO 노출을 다룬 기사
+BUNDLEFILE=기타/Companies House PSC02 v4 - Notice of Relevant Legal Entity with Significant Control.pdf|264141|1ead076aec5a|영국 회사 등록소의 중대한 지배력을 가진 사람 기록|PSC02
+BUNDLEFILE=기타/Companies House Public Data API - PSC List Resource Specification.html|50895|fde67554adc6|영국 회사 등록소의 중대한 지배력을 가진 사람 기록|중대한 지배력을 가진 사람 목록 자원 명세
 BUNDLEFILE=기타/Discount Window Stigma during the 2007–2008 Financial Crisis.pdf|687639|7b426a1d3a1b|중앙은행 대출 제도의 접근과 외화 유동성 라인의 공시|Discount Window Stigma during the 2007–2008 Financial Crisis
 BUNDLEFILE=기타/ECB EUREP Eurosystem Repo Facility for Central Banks FAQ - 2026-07-24.html|104484|935f55194975|중앙은행 대출 제도의 접근과 외화 유동성 라인의 공시|중앙은행 레포 제도 질의응답
 BUNDLEFILE=기타/ECB FAQs on MFI Lists and Minimum Reserve Requirements.html|105132|3947db80e62c|중앙은행 대출 제도의 접근과 외화 유동성 라인의 공시|금융기관 목록 질의응답
@@ -971,6 +975,9 @@ BUNDLEFILE=기타/SEC Rule 17a-5 Broker Dealer Reports - eCFR 2026-11-25.html|26
 BUNDLEFILE=기타/SEC Rule 18f-4 Adopting Release - FR 2020-24781 - 2020-12-21.pdf|2830357|2cb0db10bf63|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|파생 사용 규칙의 채택 릴리스
 BUNDLEFILE=기타/SEC Form N-MFP.pdf|870444|f14aac3f8163|머니마켓펀드의 보유 공시와 레포 담보 보고의 문면|Form N-MFP
 BUNDLEFILE=기타/The global network of liquidity lines.pdf|2615713|a1b4abe13fab|중앙은행 대출 제도의 접근과 외화 유동성 라인의 공시|The global network of liquidity lines
+BUNDLEFILE=기타/UK Companies Act 2006 - Schedule 1A - Persons with Significant Control - accessed 2026-12-01.pdf|394125|68d56e8bc814|영국 회사 등록소의 중대한 지배력을 가진 사람 기록|회사법 2006 부칙 1A 의 인쇄본
+BUNDLEFILE=기타/UK Companies Act 2006 - Schedule 1A - Persons with Significant Control.html|126992|8f25b9854068|영국 회사 등록소의 중대한 지배력을 가진 사람 기록|회사법 2006 부칙 1A 의 웹 판
+BUNDLEFILE=기타/UK PSC - Statutory Guidance on Significant Influence or Control - February 2026.pdf|268567|4b693d125717|영국 회사 등록소의 중대한 지배력을 가진 사람 기록|중대한 영향력이나 지배의 뜻을 정한 법정 지침
 BUNDLEFILE=기타/World Bank First SDR Bond Issuer in China - 2016-08-12 - Asian Banker republication.html|427185|8f09314c80c2|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|중국 첫 특별인출권 채권 발행자 승인 보도자료
 BUNDLEFILE=기타/[별표 10의2] 1종 금융투자업자에 대한 적기시정조치 기준(제3-26조제1항 제3-27조제1항 제3-28조제1항 관련)(금융투자업규정).pdf|103528|d8b467087e2c|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|금융투자업규정 별표 10의2
 BUNDLEFILE=기타/citi Group 2007 Annual Report on Form 10K.pdf|2472494|919f5bc8832c|통화 교환 약정의 이력과 매수인 조문의 주석과 증권화 노출의 공시|시티그룹 2007년 연차 보고서 Form 10-K
@@ -1274,6 +1281,8 @@ BUNDLEFILE=기타/ISO BIC All Countries/YT.json|285|a53fff7c8be7|금융 전문 �
 BUNDLEFILE=기타/ISO BIC All Countries/ZA.json|93386|cf0eb6d6b640|금융 전문 체계의 식별 부호|은행 식별 부호의 나라별 공개 명부
 BUNDLEFILE=기타/ISO BIC All Countries/ZM.json|10357|4974739bbaa5|금융 전문 체계의 식별 부호|은행 식별 부호의 나라별 공개 명부
 BUNDLEFILE=기타/ISO BIC All Countries/ZW.json|12230|e1710c191ac3|금융 전문 체계의 식별 부호|은행 식별 부호의 나라별 공개 명부
+BUNDLEFILE=기타/psc_descriptions.yml|45963|aa3cbd08129b|영국 회사 등록소의 중대한 지배력을 가진 사람 기록|지배의 성질 열거 파일
+BUNDLEFILE=기타/van Bekkum Gabarro Irani 2018 - Does a Larger Menu Increase Appetite - Collateral Eligibility and Credit Supply.pdf|1234586|eb1e7aa12861|담보 적격성의 외생 변화와 대출 공급의 식별|Does a Larger Menu Increase Appetite? Collateral Eligibility and Credit Supply
 BUNDLEFILE=기타/İhracat Genelgesi.pdf|287227|2bcd84617eb7|무역과 만기 보고의 서식|수출 대금 반입 회람
 BUNDLEFILE=기타/Lignes directrices conjointes de la Direction générale du Trésor et de l’Autorité de contrôle prudentiel et de résolution sur la mise en œuvre des mesures de gel des avoirs, version mise à jour le 16 mars 2026.pdf|1064630|de0a962ed5a8|소유와 지배의 판정 지침|자산 동결 조치의 집행에 관한 공동 지침
 BUNDLEFILE=기타/Maine Legislature 119 LD 2245.doc|1383936|17872b9b7f11|통화 교환 약정의 이력과 매수인 조문의 주석과 증권화 노출의 공시|메인주 법안 LD 2245
@@ -1514,6 +1523,64 @@ BUNDLEFILE=증거금과 담보의 규범/ISDA_new_york.pdf|901794|b511559f2d65|�
 | 교역 표시 통화 통계의 참조 메타자료 | 유럽연합 통계청. 그 통계의 참조 메타자료를 웹 판으로 저장한 것이며 2025년 12월 3일에 마지막으로 고친 판이다 | E-118 |
 | Patterns of Invoicing Currency in Global Trade in a Fragmenting World Economy | 국제통화기금. 연구 보고 25/178 이며 2025년 9월에 냈다. 64쪽 | E-119 |
 | The international role of the euro | 유럽중앙은행. 2025년 6월 판이다. 63쪽 | E-120 |
+
+**구성원 합계를 드는 절은 이 조작이 고치지 않으며, 그 값이 앞 판의 셈이고 그 셈법의 정본이 검사 61 이다.**
+압축 대조 문단도 고치지 않으며, 이 판의 압축과의 대조는 압축의 파일 목록 절이 든다.
+
+---
+
+## 담보 적격성의 외생 변화와 대출 공급의 식별 (1편)
+
+`structure1-1` 의 중도에 사용자가 따로 올린 압축 하나로 들어온 문면이며, 전량 뭉치 밖에서 들어와 이 목록에 올랐으므로 구성원이다.
+그 페이즈가 담보 쪽 상한에 실제 조달이 닿는지를 재는 구멍이 기다리는 자료 가운데, 담보 적격성의 외생 변화가 실제 조달이나
+대출을 바꾸는지를 식별한 편으로 조달을 청한 것이다. 파일 하나가 편 하나이며, 그 페이즈는 판을 확인하는 데까지만 열고
+구조를 뽑지 않았다. 그 구멍을 받는 `structure1-8` 이 읽고 추출 기록을 세운다. **이 파일은 결정 세션이 지닌 뭉치의 기타 디렉터리에 넣었다.** 올라온 압축 안의 파일 이름을 그대로 쓰고, 그 페이즈가 앞 압축의 파일 전량에 그 압축의 파일을 더해 압축을 세운 뒤 압축과 블록을 맞대는 설비로 갈린 파일을 찾아 이 무리와 편을 배정해 압축의 파일 목록 블록에 줄을 더했다.
+
+| 편 | 발행 주체와 판 | 기록 |
+|---|---|---|
+| Does a Larger Menu Increase Appetite? Collateral Eligibility and Credit Supply | Van Bekkum · Gabarro · Irani 2018. Review of Financial Studies 31권 3호 943–979쪽의 게재본이다. 37쪽 | 미추출 |
+
+**구성원 합계를 드는 절은 이 조작이 고치지 않으며, 그 값이 앞 판의 셈이고 그 셈법의 정본이 검사 61 이다.**
+압축 대조 문단도 고치지 않으며, 이 판의 압축과의 대조는 압축의 파일 목록 절이 든다.
+
+---
+
+## 국적별 소재지 통계의 보고 구조와 그 강화 (2편)
+
+`structure1-1` 의 중도에 사용자가 따로 올린 압축 하나로 들어온 문면이며, 전량 뭉치 밖에서 들어와 이 목록에 올랐으므로 구성원이다.
+그 페이즈가 국적별 소재지 통계의 공표 계열이 국적과 통화의 교차를 드는지를 가리려고 조달을 청한 편들이다. 국제결제은행의
+2015년 9월 분기보고서 글과 소재지 통계의 자료 구조 정의 문서가 그 묶음이고, 뒤의 것은 그 구조가 보고 당국에서
+국제결제은행으로 가는 제출에만 쓰인다고 스스로 적는다. 파일 하나가 편 하나이며, 그 페이즈는 판을 확인하는 데까지만 열고
+구조를 뽑지 않았다. 그 구멍을 받는 `structure1-10` 이 읽고 추출 기록을 세운다. **이 파일들은 결정 세션이 지닌 뭉치의 기타 디렉터리에 넣었다.** 올라온 압축 안의 파일 이름을 그대로 쓰고, 그 페이즈가 앞 압축의 파일 전량에 그 압축의 파일을 더해 압축을 세운 뒤 압축과 블록을 맞대는 설비로 갈린 파일을 찾아 이 무리와 편을 배정해 압축의 파일 목록 블록에 줄을 더했다.
+
+| 편 | 발행 주체와 판 | 기록 |
+|---|---|---|
+| Enhanced data to analyse international banking | 국제결제은행. Avdjiev · McGuire · Wooldridge 가 2015년 9월 분기보고서에 낸 글이다. 16쪽 | 미추출 |
+| BIS Locational Banking Statistics Data Structure Definition | 국제결제은행. 2020년 6월 판이다. 10쪽 | 미추출 |
+
+**구성원 합계를 드는 절은 이 조작이 고치지 않으며, 그 값이 앞 판의 셈이고 그 셈법의 정본이 검사 61 이다.**
+압축 대조 문단도 고치지 않으며, 이 판의 압축과의 대조는 압축의 파일 목록 절이 든다.
+
+---
+
+## 영국 회사 등록소의 중대한 지배력을 가진 사람 기록 (6편)
+
+`structure1-1` 의 중도에 사용자가 따로 올린 압축 하나로 들어온 문면이며, 전량 뭉치 밖에서 들어와 이 목록에 올랐으므로 구성원이다.
+그 페이즈가 제재 문면의 절단을 묻는 항의 조립이 공표된 소유 자료로 잘렸다는 쪽의 아래 경계를 세우지 못하는 구멍을 위해
+조달을 청한 편들이다. 회사법 2006 의 부칙 1A 의 웹 판과 인쇄본과, 회사 등록소 공개 자료 API 의 중대한 지배력을 가진 사람
+목록 자원 명세와 지배의 성질 열거 파일과, 관련 법인의 신고 서식과, 지배의 뜻을 정한 법정 지침이 그 묶음이다. 부칙의 두
+판은 같은 문면을 두 꼴로 들고, 인쇄본의 첫 쪽이 그 법에 아직 반영되지 않은 개정이 있다고 알린다. 열거 파일은 회사
+등록소가 깃허브에 두는 저장소의 기본 가지에서 받은 파일과 바이트가 같다. 파일 하나가 편 하나이며, 그 페이즈는 판을
+확인하는 데까지만 열고 구조를 뽑지 않았다. 그 구멍을 받는 `structure1-11` 이 읽고 추출 기록을 세운다. **이 파일들은 결정 세션이 지닌 뭉치의 기타 디렉터리에 넣었다.** 올라온 압축 안의 파일 이름을 그대로 쓰고, 그 페이즈가 앞 압축의 파일 전량에 그 압축의 파일을 더해 압축을 세운 뒤 압축과 블록을 맞대는 설비로 갈린 파일을 찾아 이 무리와 편을 배정해 압축의 파일 목록 블록에 줄을 더했다.
+
+| 편 | 발행 주체와 판 | 기록 |
+|---|---|---|
+| 회사법 2006 부칙 1A 의 웹 판 | 영국 회사법 2006 의 부칙 1A 를 legislation.gov.uk 의 웹 판으로 저장한 것이다 | 미추출 |
+| 회사법 2006 부칙 1A 의 인쇄본 | 같은 부칙을 legislation.gov.uk 가 2026년 11월 30일에 PDF 로 생성한 것이다. 11쪽 | 미추출 |
+| 중대한 지배력을 가진 사람 목록 자원 명세 | 영국 회사 등록소. 공개 자료 API 의 목록 자원 명세를 웹 판으로 저장한 것이다 | 미추출 |
+| 지배의 성질 열거 파일 | 영국 회사 등록소. 깃허브 저장소 api-enumerations 의 psc_descriptions.yml 이며 2026년 12월 1일에 받은 판이다 | 미추출 |
+| PSC02 | 영국 회사 등록소. 중대한 지배력을 가진 관련 법인의 신고 서식이며 판 표기가 11/25 Version 4.0 이다. 4쪽 | 미추출 |
+| 중대한 영향력이나 지배의 뜻을 정한 법정 지침 | 영국 기업통상부. 2026년 2월 판이다. 20쪽이며 그 가운데 셋은 빈 쪽이다 | 미추출 |
 
 **구성원 합계를 드는 절은 이 조작이 고치지 않으며, 그 값이 앞 판의 셈이고 그 셈법의 정본이 검사 61 이다.**
 압축 대조 문단도 고치지 않으며, 이 판의 압축과의 대조는 압축의 파일 목록 절이 든다.
