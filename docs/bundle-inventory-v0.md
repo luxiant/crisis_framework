@@ -968,12 +968,15 @@ BUNDLEFILE=기타/IMF Press Release 22-281 - New Currency Amounts for SDR Valuat
 BUNDLEFILE=기타/IMF Selected Decisions 2024 - includes 17247-22-44 and 17312-22-73.pdf|5133154|51c92706a137|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|선택 결정과 선택 문서 제44집
 BUNDLEFILE=기타/Investment Company Act of 1940 COMPS-1879 - amended through 2025-07-18.pdf|404353|d184a894428d|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|1940년 투자회사법
 BUNDLEFILE=기타/New York Fed Standing Repo Facility Counterparties List - 2025-08-08.html|4227|a61cdf326336|중앙은행 대출 제도의 접근과 외화 유동성 라인의 공시|상설 레포 제도의 상대방 목록
+BUNDLEFILE=기타/Repo_Runs_Evidence_from_the_Tri_Party_Repo_Market.pdf|669827|39a1387097ed|위기의 레포 시장의 대주와 차입자|Repo Runs: Evidence from the Tri-Party Repo Market
 BUNDLEFILE=기타/SEC CFTC Form PF Adopting Release - 76 FR 71128 - 2011-11-16.pdf|6946094|aa43d95134f4|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|Form PF 채택 릴리스
 BUNDLEFILE=기타/SEC Form N-PORT - effective 2023-12-11.pdf|283472|f953af594dee|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|Form N-PORT
 BUNDLEFILE=기타/SEC Press Release 2008-230 - End of Consolidated Supervised Entities Program.html|66243|34e6810c53d9|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|통합감독 대상 프로그램의 종료를 알린 보도자료
 BUNDLEFILE=기타/SEC Rule 17a-5 Broker Dealer Reports - eCFR 2026-11-25.html|267982|15c0fc5d2b79|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|브로커와 딜러의 보고 규칙
 BUNDLEFILE=기타/SEC Rule 18f-4 Adopting Release - FR 2020-24781 - 2020-12-21.pdf|2830357|2cb0db10bf63|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|파생 사용 규칙의 채택 릴리스
 BUNDLEFILE=기타/SEC Form N-MFP.pdf|870444|f14aac3f8163|머니마켓펀드의 보유 공시와 레포 담보 보고의 문면|Form N-MFP
+BUNDLEFILE=기타/Securitized_banking_and_the_run_on_repo.pdf|1723557|a4c92231133d|위기의 레포 시장의 대주와 차입자|Securitized banking and the run on repo
+BUNDLEFILE=기타/Sizing_Up_Repo.pdf|712386|347ee6499a1a|위기의 레포 시장의 대주와 차입자|Sizing Up Repo
 BUNDLEFILE=기타/The global network of liquidity lines.pdf|2615713|a1b4abe13fab|중앙은행 대출 제도의 접근과 외화 유동성 라인의 공시|The global network of liquidity lines
 BUNDLEFILE=기타/UK Companies Act 2006 - Schedule 1A - Persons with Significant Control - accessed 2026-12-01.pdf|394125|68d56e8bc814|영국 회사 등록소의 중대한 지배력을 가진 사람 기록|회사법 2006 부칙 1A 의 인쇄본
 BUNDLEFILE=기타/UK Companies Act 2006 - Schedule 1A - Persons with Significant Control.html|126992|8f25b9854068|영국 회사 등록소의 중대한 지배력을 가진 사람 기록|회사법 2006 부칙 1A 의 웹 판
@@ -1581,6 +1584,26 @@ BUNDLEFILE=증거금과 담보의 규범/ISDA_new_york.pdf|901794|b511559f2d65|�
 | 지배의 성질 열거 파일 | 영국 회사 등록소. 깃허브 저장소 api-enumerations 의 psc_descriptions.yml 이며 2026년 12월 1일에 받은 판이다 | 미추출 |
 | PSC02 | 영국 회사 등록소. 중대한 지배력을 가진 관련 법인의 신고 서식이며 판 표기가 11/25 Version 4.0 이다. 4쪽 | 미추출 |
 | 중대한 영향력이나 지배의 뜻을 정한 법정 지침 | 영국 기업통상부. 2026년 2월 판이다. 20쪽이며 그 가운데 셋은 빈 쪽이다 | 미추출 |
+
+**구성원 합계를 드는 절은 이 조작이 고치지 않으며, 그 값이 앞 판의 셈이고 그 셈법의 정본이 검사 61 이다.**
+압축 대조 문단도 고치지 않으며, 이 판의 압축과의 대조는 압축의 파일 목록 절이 든다.
+
+---
+
+## 위기의 레포 시장의 대주와 차입자 (3편)
+
+`structure1-4` 의 중도에 사용자가 따로 올린 파일 셋으로 들어온 문면이며, 전량 뭉치 밖에서 들어와 이 목록에 올랐으므로 구성원이다.
+그 페이즈가 용어집의 제약 분할의 V-4 사례를 뭉치 밖까지 찾게 한 연구가 꼽은 편들로 조달을 청한 것이다. 2007 년부터 2009 년까지의
+레포 시장을 삼자간 레포와 양자간 레포로 갈라 본 학술지 게재본 셋이 그 묶음이다. 파일 하나가 편 하나이며, 그 페이즈가 셋 다 열어
+추출 기록 하나를 세웠다. **이 파일들은 결정 세션이 지닌 뭉치의 기타 디렉터리에 넣었다.** 올라온 파일의 이름에서 올리기의 접두를 뗀
+이름을 쓰고, 그 페이즈가 앞 압축의 파일 전량에 이 셋을 더해 압축을 세운 뒤 압축과 블록을 맞대는 설비로 갈린 파일을 찾아 이 무리와
+편을 배정해 압축의 파일 목록 블록에 줄을 더했다.
+
+| 편 | 발행 주체와 판 | 기록 |
+|---|---|---|
+| Sizing Up Repo | Krishnamurthy · Nagel · Orlov 2014. Journal of Finance 69권 6호 2381–2417쪽의 게재본이다. 37쪽 | E-121 |
+| Repo Runs: Evidence from the Tri-Party Repo Market | Copeland · Martin · Walker 2014. Journal of Finance 69권 6호 2343–2380쪽의 게재본이다. 38쪽 | E-121 |
+| Securitized banking and the run on repo | Gorton · Metrick 2012. Journal of Financial Economics 104권 3호 425–451쪽의 게재본이다. 27쪽 | E-121 |
 
 **구성원 합계를 드는 절은 이 조작이 고치지 않으며, 그 값이 앞 판의 셈이고 그 셈법의 정본이 검사 61 이다.**
 압축 대조 문단도 고치지 않으며, 이 판의 압축과의 대조는 압축의 파일 목록 절이 든다.

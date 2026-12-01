@@ -253,6 +253,8 @@ HEADING=배타적|V-8|* 분할의 모든 쌍이 배타적이다.
 HEADING=배타적|V-8|* 분할에 배타적이지 않은 쌍이 있다.
 HEADING=겹치되|V-9|* 쌍이 겹치되 어느 쪽도 다른 쪽을 포함하지 않는다.
 HEADING=보조 논증|T-7|보조 논증 판정:
+HEADING=선행 등록을 받|D-7|용어집의 선행 등록을 받는다.
+HEADING=선행 등록을 받|D-7|용어집의 선행 등록을 받지 않는다.
 <!-- HEADING:END -->
 
 <!-- DOCFORM:BEGIN -->
@@ -419,6 +421,8 @@ Lean docstring 의 문단 머리말 가운데 **예약 낱말**을 든 것은 �
 | 분할의 모든 쌍이 배타적일 때 | `배타적` | `<무엇> 분할의 모든 쌍이 배타적이다.` | V-8 |
 | 배타적이지 않은 쌍이 있을 때 | `배타적` | `<무엇> 분할에 배타적이지 않은 쌍이 있다.` | V-8 |
 | 보조 논증의 판정 | `보조 논증` | `보조 논증 판정:` | T-7 |
+| 용어집의 선행 등록을 받을 때 | `선행 등록을 받` | `용어집의 선행 등록을 받는다.` | D-7 |
+| 용어집의 선행 등록을 받지 않을 때 | `선행 등록을 받` | `용어집의 선행 등록을 받지 않는다.` | D-7 |
 
 **배타성 문단의 둘째 형은 쌍을 들지 않는다.** 어느 쌍이 배타적이지 않은지는 그 문단의 본문이
 들고 머리말은 두 꼴 가운데 어느 것인지만 가른다. 가변 구간을 하나로 두는 것이 위 표의 다른 행과
@@ -675,7 +679,7 @@ QUEUEMARK_SPENT=소진
 더하는 조작이 처방 없이 적발된다.
 
 <!-- RULEDOC:BEGIN -->
-RULEDOC_OVER_BYTES_SI=20853
+RULEDOC_OVER_BYTES_SI=20851
 RULEDOC_OVER_BYTES_APPENDIX=0
 RULEDOC_IMPL_BYTES_SI=0
 RULEDOC_REASON_BYTES_SI=1413
@@ -788,7 +792,7 @@ ubuntu-26.04 의 20261116.202.1 판이고, 같은 로그에서 전량 재빌드 
 수를 옮긴다. 처음 값은 이 블록이 설 때 그 설비의 처음 심기 모드가 그때의 네 파일에서 심었다.
 
 <!-- LEDGERFIX:BEGIN -->
-LEDGERFIX=decisions|3673|4242185|85b158588cc8
+LEDGERFIX=decisions|3681|4254816|e3b432e9c283
 LEDGERFIX=deferred|288|383827|d1ff188c32f9
 LEDGERFIX=retirements|390|586543|49ad56cd0976
 LEDGERFIX=rejected|881|1040709|24e2c15a06cb
@@ -833,9 +837,12 @@ EXEMPT=폐기된 항목 자신의 지목|10|구조상 요구를 채울 수 없�
 EXEMPT=폐기 전 지목|10|소급하지 않음
 EXEMPT=점 꼴 지목|48·49|구조상 요구를 채울 수 없음
 EXEMPT=조달처 경계|48|소급하지 않음
-EXEMPT=머리말 경계|33·34|소급하지 않음
+EXEMPT=머리말 경계|33·34·75·76|소급하지 않음
 EXEMPT=닫힌 아크|45|소급하지 않음
 EXEMPT=제목 유사도 문턱|50|허용 오차
+EXEMPT=D-2 소급 목록|75|소급하지 않음
+EXEMPT=선행 등록 경계|77|소급하지 않음
+EXEMPT=V-4 소급 목록|78|소급하지 않음
 <!-- EXEMPT:END -->
 
 ---
@@ -936,3 +943,40 @@ TIMELESS=CrisisFramework.Definition.ShareArith|몫의 판정에 쓰는 산술의
 TIMELESS=CrisisFramework.Definition.TradeFinanceLink|청구권과 교역 한 건씩의 대응이어서 그 건의 시점이 그 건에 붙는다
 TIMELESS=CrisisFramework.Definition.TradeTerms|교역 한 건의 결제 조건이며 송장 통화를 시점 족으로 여는 안을 그 문서화 문면이 기각했다
 <!-- TIMELESS:END -->
+
+## 18. 문서화 문면의 요구에서 소급하지 않는 목록과 선행 등록의 경계 (D-2 · D-7 · V-4)
+
+`D2LEGACY` 블록은 머리말의 경계 안에서 정리가 아니고 witness 도 상수 족 함수도 아닌 선언 가운데 D-2 의 세 항목을
+다 들지 않는 받은 판의 선언을 전체 이름과 사유로 든다. 원장 검증기의 검사 75 가 읽고 그 이름을 소급하지 않음의
+면제로 빼며, 블록이 든 선언이 세 항목을 다 들게 되면 그 줄을 걷으라고 실패시킨다. **이 블록의 줄은 줄어들 수만
+있다.** 이름은 형식층의 최상위 이름공간을 뗀 꼴이다.
+
+`PREREG` 블록은 D-7 의 선행 등록 판정 문단을 요구하는 경계를 든다. 검사 77 이 읽고, 그 번호 이상의 `DD:` 표지를
+가진 형식층의 구조체와 귀납 타입마다 판정 문단 하나를 요구한다. 경계는 그 요구를 세운 결정의 번호다.
+
+`V4LEGACY` 블록은 조달처 줄을 들지 않는 V-4 사례 문단을 가진 받은 판의 분할을 생성자 이름으로 든다. 검사 78 이
+읽고 그 분할을 소급하지 않음의 면제로 빼며, 블록이 든 분할의 사례 문단이 조달처 줄을 들게 되면 그 줄을 걷으라고
+실패시킨다. **이 블록의 줄도 줄어들 수만 있다.**
+
+<!-- D2LEGACY:BEGIN -->
+D2LEGACY=Definition.ExtCheck.ext|외생 확인의 두 생성자에서 신호의 색인을 꺼내는 보조 함수이며 witness 도 상수 족 함수도 아니다
+D2LEGACY=Observation.transparentChannels|판정 정리가 입력으로 쓰는 증거 배치이나 witness 의 표지를 들지 않는다
+D2LEGACY=Observation.opaqueChannels|판정 정리가 입력으로 쓰는 증거 배치이나 witness 의 표지를 들지 않는다
+D2LEGACY=Observation.onlyPairChannels|판정 정리가 입력으로 쓰는 증거 배치이나 witness 의 표지를 들지 않는다
+D2LEGACY=Observation.onlyOnlendingChannels|판정 정리가 입력으로 쓰는 증거 배치이나 witness 의 표지를 들지 않는다
+D2LEGACY=Observation.sampleLine|판정 정리가 입력으로 쓰는 증거 배치이나 witness 의 표지를 들지 않는다
+D2LEGACY=Observation.noOnlending|판정 정리가 입력으로 쓰는 증거 배치이나 witness 의 표지를 들지 않는다
+<!-- D2LEGACY:END -->
+
+<!-- PREREG:BEGIN -->
+PREREG_SINCE=5237
+<!-- PREREG:END -->
+
+<!-- V4LEGACY:BEGIN -->
+V4LEGACY=signal
+V4LEGACY=tradePaymentMethod
+V4LEGACY=pledgeableAsset
+V4LEGACY=moneyness
+V4LEGACY=pledge
+V4LEGACY=assetPartitionRegime
+<!-- V4LEGACY:END -->

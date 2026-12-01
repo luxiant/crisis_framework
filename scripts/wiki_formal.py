@@ -1767,6 +1767,461 @@ def check_73(led: Ledger) -> Report:
     return r
 
 
+# 검사 74 부터 78 이 함께 쓰는 선언 읽기. 선언의 갈래를 그 줄의 머리에서 읽는다. `DocDecl` 이 갈래를 들지
+# 않으므로 그 자리를 하나로 두고, 검사마다 따로 읽으면 한쪽만 고쳐질 때 두 검사가 같은 선언을 다른 갈래로
+# 본다.
+_DECL_KIND: dict[tuple[str, int], str] = {}
+
+
+def decl_kind(led: Ledger, d: DocDecl) -> str:
+    """그 선언의 갈래. `TOP_DECL` 의 첫 무리이며 `def` 와 `theorem` 과 `inductive` 와 `structure` 와 `abbrev` 다."""
+    key = (d.rel, d.line)
+    if key not in _DECL_KIND:
+        line = (led.root / d.rel).read_text(encoding="utf-8").splitlines()[d.line - 1]
+        m = TOP_DECL.match(line)
+        _DECL_KIND[key] = m.group(1) if m else ""
+    return _DECL_KIND[key]
+
+
+def comment_spans(src: str) -> list[tuple[int, int, bool]]:
+    """주석 블록마다 (여는 자리, 닫는 자리의 끝, 문서화 문면인가). 중첩은 바깥 블록 하나로 센다.
+
+    `_lean_code` 와 같은 깊이 셈으로 블록을 가르고, 줄 주석 안의 `/-` 는 블록을 열지 않는다. 문서화 문면은
+    여는 자리가 `/--` 인 블록이다.
+    """
+    out: list[tuple[int, int, bool]] = []
+    i, depth, start, n = 0, 0, 0, len(src)
+    while i < n:
+        if depth == 0 and src.startswith("--", i):
+            j = src.find("\n", i)
+            i = n if j < 0 else j
+            continue
+        if src.startswith("/-", i):
+            if depth == 0:
+                start = i
+            depth += 1
+            i += 2
+            continue
+        if depth and src.startswith("-/", i):
+            depth -= 1
+            i += 2
+            if depth == 0:
+                out.append((start, i, src.startswith("/--", start)))
+            continue
+        i += 1
+    return out
+
+
+def check_74(led: Ledger) -> Report:
+    r = Report("74", "wiki74-docstring-present",
+               "형식층과 용어집의 최상위 선언마다 그 선언 바로 앞에 문서화 문면이 붙어 있는가. 사이에는 빈 줄과 "
+               "줄 주석만 설 수 있고, 앞 선언의 필드 문면이나 일반 주석 블록은 그 선언의 문서화 문면으로 세지 않는다",
+               "fail")
+    if not led.lean_files:
+        r.bad("CrisisFramework/ 에서 형식층 파일을 하나도 찾지 못했다")
+        return r
+    n = n_doc = 0
+    for f in led.lean_files:
+        rel = str(f.relative_to(led.root))
+        src = f.read_text(encoding="utf-8")
+        lines = src.splitlines()
+        starts = [0]
+        for ln in lines:
+            starts.append(starts[-1] + len(ln) + 1)
+        ends = {}
+        for a, b, is_doc in comment_spans(src):
+            # 닫는 자리가 선 줄의 번호. 그 줄에서 끝나는 블록 가운데 마지막 것이 그 줄의 블록이다.
+            k = max(i for i in range(len(starts)) if starts[i] <= b - 1)
+            ends[k] = (a, is_doc)
+        for i, ln in enumerate(lines):
+            m = TOP_DECL.match(ln)
+            if not m:
+                continue
+            n += 1
+            # 거슬러 오르며 빈 줄과 줄 주석을 건너뛴다. 표지 줄이 그 사이에 서는 것이 받은 판의 꼴이다.
+            j = i - 1
+            while j >= 0 and (not lines[j].strip() or lines[j].lstrip().startswith("--")):
+                j -= 1
+            got = ends.get(j) if j >= 0 and lines[j].rstrip().endswith("-/") else None
+            if got is None:
+                r.bad(f"{rel}:{i + 1}: `{m.group(2)}` 의 바로 앞에 문서화 문면이 없다(D-1)")
+                continue
+            if not got[1]:
+                r.bad(f"{rel}:{i + 1}: `{m.group(2)}` 의 바로 앞에 선 블록이 문서화 문면이 아니라 일반 주석이다(D-1)")
+                continue
+            n_doc += 1
+    r.note(f"형식층 파일 {len(led.lean_files)} · 최상위 선언 {n} · 문서화 문면이 바로 앞에 붙은 것 {n_doc}")
+    return r
+
+
+# 검사 75 와 76 이 읽는 D-2 와 T-2 의 예약 낱말. 형은 `HEADING` 블록이 들고 검사가 그 낱말이 블록에
+# 실재함을 단언한다. 낱말을 이 자리에 두는 까닭은 블록의 줄이 조항을 칸으로 들어도 한 조항의 형이 여럿일 수
+# 있어, 조항 ID 로 형을 고르면 그 가운데 어느 것이 요구인지가 갈리지 않기 때문이다.
+D2_WORDS = ("대응 비형식 개념", "배제하는 사례", "기각한 대체 정의")
+T2_WORD = "거짓이려면"
+WITNESS_WORD = "증거"
+D2LEGACY_BLOCK = re.compile(r"<!-- D2LEGACY:BEGIN -->\n(.*?)<!-- D2LEGACY:END -->", re.S)
+D2LEGACY_LINE = re.compile(r"^D2LEGACY=([^|\s]+)\|(.+)$")
+# 상수 족 함수의 꼴. 이름의 마지막 마디가 `constant` 이고 명시 인자 하나를 받아 그 인자를 쓰지 않는 함수로
+# 값을 둔다(D-8).
+CONSTANT_BODY = re.compile(r":=\s*fun\s+_\s*=>")
+
+
+def _block_lines(led: Ledger, pattern: re.Pattern) -> list[str] | None:
+    """값 정본의 그 블록의 빈 줄 아닌 줄. 블록의 두 표지가 서지 않으면 None 이다."""
+    p = led.root / "docs" / "baseline.md"
+    m = pattern.search(p.read_text(encoding="utf-8")) if p.is_file() else None
+    return None if m is None else [ln for ln in m.group(1).splitlines() if ln.strip()]
+
+
+def _para_body(para: str) -> str:
+    """머리말을 뗀 문단의 본문. 공백을 접는다."""
+    m = re.match(r"^\*\*(.+?)\*\*", para, re.S)
+    return re.sub(r"\s+", " ", para[m.end():] if m else para).strip()
+
+
+def _heading_count(paras: list[str], form: str) -> tuple[int, int]:
+    """머리말이 그 형과 같은 문단의 수와 그 가운데 본문이 빈 것의 수."""
+    hit = [p for p in paras if (para_heading(p) or "") == form]
+    return len(hit), sum(1 for p in hit if not _para_body(p))
+
+
+def decl_source(led: Ledger, d: DocDecl) -> str:
+    """선언의 줄부터 다음 최상위 선언이나 빈 줄 앞까지의 코드."""
+    lines = (led.root / d.rel).read_text(encoding="utf-8").splitlines()
+    out = []
+    for k in range(d.line - 1, len(lines)):
+        if k > d.line - 1 and (not lines[k].strip() or TOP_DECL.match(lines[k])):
+            break
+        out.append(lines[k])
+    return "\n".join(out)
+
+
+def explicit_binders(sig: str) -> int:
+    """서명에서 깊이 0 의 둥근 괄호 바인더의 수. 결과 타입 앞까지만 센다."""
+    depth, n, i = 0, 0, 0
+    while i < len(sig):
+        c = sig[i]
+        if c in "({[⦃⟨":
+            if depth == 0 and c == "(":
+                n += 1
+            depth += 1
+        elif c in ")}]⦄⟩":
+            depth -= 1
+        elif c == ":" and depth == 0 and not sig.startswith(":=", i):
+            break
+        i += 1
+    return n
+
+
+def is_witness(d: DocDecl, witness_form: str) -> bool:
+    """D-8 의 첫 부류. 첫 문단이 `witness` 로 열거나 무엇을 증거하는가의 형을 머리말로 든 문단이 선다."""
+    first = re.sub(r"\s+", " ", d.paras[0]).strip() if d.paras else ""
+    return first.startswith("witness") or any((para_heading(p) or "") == witness_form for p in d.paras)
+
+
+def is_constant_family(led: Ledger, d: DocDecl) -> bool:
+    """D-8 의 둘째 부류. 이름의 마지막 마디와 명시 인자의 수와 본문의 꼴로 읽는다."""
+    if d.full.split(".")[-1] != "constant" or decl_kind(led, d) not in ("def", "abbrev"):
+        return False
+    src = decl_source(led, d)
+    head = src.split(":=", 1)[0]
+    sig = re.sub(r"^(def|abbrev)\s+\S+", "", head, count=1)
+    return explicit_binders(sig) == 1 and CONSTANT_BODY.search(src) is not None
+
+
+def check_75(led: Ledger) -> Report:
+    r = Report("75", "wiki75-d2-items",
+               "머리말의 경계 안에서 정리가 아닌 선언마다 D-2 의 머리말이 항목별로 본문을 든 문단으로 서고 겹쳐 서지 "
+               "않는가. witness 와 상수 족 함수는 그 대상이 아니고 D2LEGACY 블록이 든 선언은 소급하지 않는다", "fail")
+    since, forms = heading_rules(led)
+    if since is None:
+        r.bad("docs/baseline.md 의 HEADING 블록에 HEADING_SINCE 가 없다")
+        return r
+    for w in D2_WORDS + (WITNESS_WORD,):
+        if len(forms.get(w, [])) != 1:
+            r.bad(f"docs/baseline.md 의 HEADING 블록에서 예약 낱말 `{w}` 의 형이 하나가 아니다")
+    rows = _block_lines(led, D2LEGACY_BLOCK)
+    if rows is None:
+        r.bad("docs/baseline.md 에 D2LEGACY 블록이 없다")
+    if r.violations:
+        return r
+    legacy: dict[str, str] = {}
+    for ln in rows:
+        m = D2LEGACY_LINE.match(ln)
+        if m is None or m.group(1) in legacy:
+            r.bad(f"D2LEGACY 블록의 줄 `{ln}` 이 꼴에 맞지 않거나 이름이 겹친다")
+            continue
+        legacy[m.group(1)] = m.group(2)
+    d2forms = [forms[w][0] for w in D2_WORDS]
+    wform = forms[WITNESS_WORD][0]
+    seen_legacy: set[str] = set()
+    n_in = n_wit = n_const = n_leg = n_ok = outside = 0
+    for d in led.doc_decls():
+        if decl_kind(led, d) == "theorem":
+            continue
+        name = d.full.removeprefix("CrisisFramework.")
+        inside = d.no >= since or not exempt("머리말 경계")
+        if not inside:
+            if not all(_heading_count(d.paras, f)[0] for f in d2forms):
+                outside += 1
+            continue
+        n_in += 1
+        if is_witness(d, wform):
+            n_wit += 1
+            continue
+        if is_constant_family(led, d):
+            n_const += 1
+            continue
+        counts = [_heading_count(d.paras, f) for f in d2forms]
+        full = all(c == 1 and e == 0 for c, e in counts)
+        if name in legacy and exempt("D-2 소급 목록"):
+            seen_legacy.add(name)
+            n_leg += 1
+            if full:
+                r.bad(f"{d.rel}:{d.line}: D2LEGACY 블록이 든 `{name}` 이 D-2 의 세 항목을 다 들었으므로 그 줄을 "
+                      f"걷는다")
+            continue
+        for w, f, (c, e) in zip(D2_WORDS, d2forms, counts):
+            if c == 0:
+                r.bad(f"{d.rel}:{d.line}: `{name}` 에 머리말 `{f}` 를 든 문단이 없다(D-2)")
+            elif c > 1:
+                r.bad(f"{d.rel}:{d.line}: `{name}` 에 머리말 `{f}` 를 든 문단이 {c} 개다. 하나여야 한다(D-2)")
+            elif e:
+                r.bad(f"{d.rel}:{d.line}: `{name}` 의 머리말 `{f}` 를 든 문단에 본문이 없다(D-2)")
+        if full:
+            n_ok += 1
+    for name in sorted(set(legacy) - seen_legacy):
+        if exempt("D-2 소급 목록"):
+            r.bad(f"D2LEGACY 블록이 든 `{name}` 이 머리말의 경계 안에서 정리가 아니고 witness 도 상수 족 함수도 "
+                  f"아닌 선언으로 서지 않는다")
+    r.note(f"경계 안의 정리 아닌 선언 {n_in} · witness {n_wit} · 상수 족 함수 {n_const} · 소급 목록 {n_leg} "
+           f"· 세 항목을 다 든 것 {n_ok} · 경계 HEADING_SINCE={since}")
+    r.note(f"경계 밖에서 세 항목 가운데 하나라도 들지 않는 정리 아닌 선언 {outside} "
+           f"(소급하지 않기로 한 미정리분의 크기이며 실패가 아니라 보고다)")
+    return r
+
+
+def check_76(led: Ledger) -> Report:
+    r = Report("76", "wiki76-t2-falsification",
+               "머리말의 경계 안의 정리마다 반증 조건의 머리말을 든 문단이 본문과 함께 서고 겹쳐 서지 않는가", "fail")
+    since, forms = heading_rules(led)
+    if since is None:
+        r.bad("docs/baseline.md 의 HEADING 블록에 HEADING_SINCE 가 없다")
+        return r
+    if len(forms.get(T2_WORD, [])) != 1:
+        r.bad(f"docs/baseline.md 의 HEADING 블록에서 예약 낱말 `{T2_WORD}` 의 형이 하나가 아니다")
+        return r
+    form = forms[T2_WORD][0]
+    n_in = n_ok = outside = 0
+    for d in led.doc_decls():
+        if decl_kind(led, d) != "theorem":
+            continue
+        c, e = _heading_count(d.paras, form)
+        if not (d.no >= since or not exempt("머리말 경계")):
+            if c != 1 or e:
+                outside += 1
+            continue
+        n_in += 1
+        name = d.full.removeprefix("CrisisFramework.")
+        if c == 0:
+            r.bad(f"{d.rel}:{d.line}: 정리 `{name}` 에 머리말 `{form}` 를 든 문단이 없다(T-2)")
+        elif c > 1:
+            r.bad(f"{d.rel}:{d.line}: 정리 `{name}` 에 그 머리말을 든 문단이 {c} 개다. 하나여야 한다(T-2)")
+        elif e:
+            r.bad(f"{d.rel}:{d.line}: 정리 `{name}` 의 반증 조건 문단에 본문이 없다(T-2)")
+        else:
+            n_ok += 1
+    r.note(f"경계 안의 정리 {n_in} · 반증 조건 문단이 선 것 {n_ok} · 경계 HEADING_SINCE={since}")
+    r.note(f"경계 밖에서 반증 조건 문단이 없거나 어긋난 정리 {outside} "
+           f"(소급하지 않기로 한 미정리분의 크기이며 실패가 아니라 보고다)")
+    return r
+
+
+# 검사 77 이 읽는 D-7 의 선행 등록 판정. 예약 낱말과 경계는 값 정본이 들고, 개념의 생성자는 용어집의
+# 개념 열거에서 읽는다. 받는다고 적은 문단이 개념을 드는 꼴은 `Concept.<생성자>` 하나로 고정한다.
+PREREG_WORD = "선행 등록을 받"
+PREREG_BLOCK = re.compile(r"<!-- PREREG:BEGIN -->\n(.*?)<!-- PREREG:END -->", re.S)
+PREREG_SINCE_LINE = re.compile(r"^PREREG_SINCE=(\d+)$")
+PREREG_CONCEPT = re.compile(r"`Concept\.(\w+)`")
+CONCEPT_ENUM = re.compile(r"^inductive Concept where\n(.*?)\n\s*deriving", re.S | re.M)
+CONCEPT_CTOR = re.compile(r"^\s*\|\s*(\w+)\s*$", re.M)
+PREREG_DIRS = ("CrisisFramework/Definition/", "CrisisFramework/Accounting/",
+               "CrisisFramework/Dynamics/", "CrisisFramework/Observation/")
+
+
+def concept_ctors(led: Ledger) -> set[str]:
+    """용어집의 개념 열거의 생성자 이름."""
+    src = (led.root / "CrisisFramework" / "Glossary" / "Core.lean").read_text(encoding="utf-8")
+    m = CONCEPT_ENUM.search(src)
+    return set(CONCEPT_CTOR.findall(_lean_code(m.group(1)))) if m else set()
+
+
+def check_77(led: Ledger) -> Report:
+    r = Report("77", "wiki77-d7-preregistration",
+               "선행 등록의 경계 안에서 형식층의 구조체와 귀납 타입마다 용어집의 선행 등록을 받는지를 판정한 문단이 "
+               "하나 서고, 받는다고 적은 문단이 든 개념이 용어집의 개념 열거에 실재하는가", "fail")
+    _since, forms = heading_rules(led)
+    pforms = forms.get(PREREG_WORD, [])
+    yes = [f for f in pforms if "받지" not in f]
+    no = [f for f in pforms if "받지" in f]
+    if len(yes) != 1 or len(no) != 1:
+        r.bad(f"docs/baseline.md 의 HEADING 블록에서 예약 낱말 `{PREREG_WORD}` 의 형이 받는 것과 받지 않는 것 "
+              f"하나씩으로 서지 않는다")
+        return r
+    rows = _block_lines(led, PREREG_BLOCK) or []
+    ms = [m for m in map(PREREG_SINCE_LINE.match, rows) if m]
+    if len(ms) != 1:
+        r.bad("docs/baseline.md 의 PREREG 블록에 PREREG_SINCE 가 하나로 서지 않는다")
+        return r
+    since = int(ms[0].group(1))
+    ctors = concept_ctors(led)
+    if not ctors:
+        r.bad("용어집의 개념 열거에서 생성자를 하나도 읽지 못했다")
+        return r
+    n_in = n_yes = n_no = outside = 0
+    for d in led.doc_decls():
+        if decl_kind(led, d) not in ("structure", "inductive") or not d.rel.startswith(PREREG_DIRS):
+            continue
+        heads = [(p, para_heading(p) or "") for p in d.paras]
+        hit = [(p, h) for p, h in heads if PREREG_WORD in h]
+        if not (d.no >= since or not exempt("선행 등록 경계")):
+            if len(hit) != 1:
+                outside += 1
+            continue
+        n_in += 1
+        name = d.full.removeprefix("CrisisFramework.")
+        if len(hit) != 1:
+            r.bad(f"{d.rel}:{d.line}: `{name}` 에 선행 등록의 판정 문단이 {len(hit)} 개다. 하나여야 한다(D-7)")
+            continue
+        p, h = hit[0]
+        body = _para_body(p)
+        if h == yes[0]:
+            names = PREREG_CONCEPT.findall(body)
+            if not names:
+                r.bad(f"{d.rel}:{d.line}: `{name}` 의 판정 문단이 받는다고 적고 `Concept.<생성자>` 를 들지 않는다")
+            for c in names:
+                if c not in ctors:
+                    r.bad(f"{d.rel}:{d.line}: `{name}` 의 판정 문단이 든 `Concept.{c}` 이 용어집의 개념 열거에 없다")
+            n_yes += 1
+        elif h == no[0]:
+            if not body:
+                r.bad(f"{d.rel}:{d.line}: `{name}` 의 판정 문단이 받지 않는다고 적고 사유를 들지 않는다")
+            n_no += 1
+        else:
+            r.bad(f"{d.rel}:{d.line}: `{name}` 의 머리말 `{h}` 가 선행 등록의 두 형 가운데 어느 것과도 맞지 않는다")
+    r.note(f"경계 안의 구조체와 귀납 타입 {n_in} · 받는다 {n_yes} · 받지 않는다 {n_no} · 개념 {len(ctors)} "
+           f"· 경계 PREREG_SINCE={since}")
+    r.note(f"경계 밖에서 판정 문단이 하나로 서지 않는 구조체와 귀납 타입 {outside} "
+           f"(소급하지 않기로 한 미정리분의 크기이며 실패가 아니라 보고다)")
+    return r
+
+
+# 검사 78 이 읽는 V-4 의 소급 목록. 조달처 줄을 들지 않는 받은 판의 분할을 이름으로 든다.
+V4_WORD = "V-4 사례"
+V4LEGACY_BLOCK = re.compile(r"<!-- V4LEGACY:BEGIN -->\n(.*?)<!-- V4LEGACY:END -->", re.S)
+V4LEGACY_LINE = re.compile(r"^V4LEGACY=(\w+)$")
+
+
+def check_78(led: Ledger) -> Report:
+    r = Report("78", "wiki78-v4-cases",
+               "등록 관계가 든 분할마다 그 이름으로 시작하는 V-4 사례 문단이 하나 서고, V4LEGACY 블록 밖의 분할은 그 "
+               "문단이 조달처 줄을 들며 줄마다 지목이 실재하는 절에 닿고 구절이 최소 길이를 넘어 그 절 안에 서는가",
+               "fail")
+    _since, forms = heading_rules(led)
+    if len(forms.get(V4_WORD, [])) != 1 or forms[V4_WORD][0].count("*") != 1:
+        r.bad(f"docs/baseline.md 의 HEADING 블록에서 예약 낱말 `{V4_WORD}` 의 형이 가변 구간 하나를 둔 하나로 "
+              f"서지 않는다")
+        return r
+    form = forms[V4_WORD][0]
+    _s, minlen = sourcing_rules(led)
+    if minlen is None:
+        r.bad("docs/baseline.md 의 SOURCING 블록에 SOURCING_MINLEN 이 없다")
+        return r
+    rows = _block_lines(led, V4LEGACY_BLOCK)
+    if rows is None:
+        r.bad("docs/baseline.md 에 V4LEGACY 블록이 없다")
+        return r
+    legacy: list[str] = []
+    for ln in rows:
+        m = V4LEGACY_LINE.match(ln)
+        if m is None or m.group(1) in legacy:
+            r.bad(f"V4LEGACY 블록의 줄 `{ln}` 이 꼴에 맞지 않거나 이름이 겹친다")
+            continue
+        legacy.append(m.group(1))
+    got = excl_registry(led)
+    if got is None:
+        r.bad(f"등록 관계를 드는 선언 `{EXCL_DECL}` 이 리포 소스에 없다")
+        return r
+    decl, parts, _excl = got
+    labels = concept_labels(led, decl.rel)
+    for name in legacy:
+        if name not in parts:
+            r.bad(f"V4LEGACY 블록의 `{name}` 을 분할로 드는 partitions 행이 `{EXCL_DECL}` 에 없다")
+    # 사례 문단을 분할에 맺는다. 가변 구간이 그 이름으로 시작하는 분할 가운데 이름이 가장 긴 것에 맺어,
+    # 한 이름이 다른 이름의 앞머리일 때 두 분할이 같은 문단을 함께 갖지 않게 한다.
+    owner: dict[str, list[str]] = {}
+    for p in decl.paras:
+        head = para_heading(p)
+        if head is None or V4_WORD not in head:
+            continue
+        fill = heading_fill(form, head)
+        if fill is None:
+            r.bad(f"{decl.rel}:{decl.line}: 머리말 `{head}` 가 예약 낱말 `{V4_WORD}` 을 드는데 그 형과 맞지 않는다")
+            continue
+        cand = [nm for nm in parts if labels.get(nm) and fill.startswith(labels[nm])]
+        if not cand:
+            r.bad(f"{decl.rel}:{decl.line}: 사례 문단 `{head}` 가 이름으로 시작하는 분할이 없다")
+            continue
+        owner.setdefault(max(cand, key=lambda nm: len(labels[nm])), []).append(p)
+    cache: dict[int, dict[str, str]] = {}
+
+    def secs(n: int) -> dict[str, str]:
+        if n not in cache:
+            f = extraction_record(led, n)
+            cache[n] = extraction_sections(f) if f is not None else {}
+        return cache[n]
+
+    n_src = n_leg = n_lines = 0
+    for name in sorted(parts):
+        label = labels.get(name)
+        if not label:
+            r.bad(f"분할 `{name}` 의 한국어 이름을 그 생성자의 docstring 에서 읽을 수 없다")
+            continue
+        ps = owner.get(name, [])
+        if len(ps) != 1:
+            r.bad(f"{decl.rel}:{decl.line}: 분할 `{name}`(`{label}`) 의 V-4 사례 문단이 {len(ps)} 개다. 하나여야 한다")
+            continue
+        found = [m for m in (SOURCING_LINE.match(ln.strip()) for ln in ps[0].splitlines()) if m]
+        if name in legacy and exempt("V-4 소급 목록"):
+            n_leg += 1
+            if found:
+                r.bad(f"V4LEGACY 블록이 든 `{name}` 의 사례 문단이 조달처 줄을 들었으므로 그 줄을 걷는다")
+            continue
+        n_src += 1
+        if not found:
+            r.bad(f"{decl.rel}:{decl.line}: 분할 `{name}`(`{label}`) 의 사례 문단이 조달처 줄을 들지 않는다(V-4)")
+            continue
+        for m in found:
+            n_lines += 1
+            n, sec, phrase = int(m.group(1)), m.group(2), fold(m.group(3))
+            if extraction_record(led, n) is None:
+                r.bad(f"분할 `{name}` 의 조달처 `E-{n:02d} §{sec}` 의 번호에 해당하는 추출 기록이 없다")
+                continue
+            if sec not in secs(n):
+                r.bad(f"분할 `{name}` 의 조달처 `E-{n:02d} §{sec}` 의 절이 그 기록에 없다")
+                continue
+            if len(phrase) < minlen:
+                r.bad(f"분할 `{name}` 의 조달처 구절의 길이 {len(phrase)} 가 최소 길이 {minlen} 보다 짧다")
+                continue
+            if phrase not in fold(secs(n)[sec]):
+                r.bad(f"분할 `{name}` 의 조달처 구절이 지목한 `E-{n:02d} §{sec}` 안에 없다")
+    r.note(f"분할 {len(parts)} · 조달처를 요구받은 것 {n_src} · 그 조달처 줄 {n_lines} · 소급 목록 {n_leg} "
+           f"· 구절의 최소 길이 SOURCING_MINLEN={minlen}")
+    return r
+
+
+
 # 이 단위가 드는 검사. 러너가 이 목록을 이어 붙여 손 열거를 걷는다.
 CHECKS = (
     check_10,
@@ -1789,4 +2244,9 @@ CHECKS = (
     check_71,
     check_72,
     check_73,
+    check_74,
+    check_75,
+    check_76,
+    check_77,
+    check_78,
 )

@@ -1086,6 +1086,270 @@ def inj_73_kept(root):
     _append(f, "-- capital money\n/- liquidity collateral -/\n"
             "def liquidityBalanceSheetCapacity : ℕ := 0")
 
+# 검사 74 부터 78 의 주입이 사본에 세우는 프로브 파일. 리포의 어느 판에도 들어가지 않는다.
+NCDOC_FILE = ("CrisisFramework", "Definition", "NcDocProbe.lean")
+
+
+def _ncdoc_plant(root: Path, body: str) -> str:
+    """정의층에 프로브 파일을 세우고 그 이름공간 안에 선언 문면을 둔다."""
+    f = root.joinpath(*NCDOC_FILE)
+    f.write_text("/-\n정의층 — 음성 대조의 문서화 문면 프로브\n\n"
+                 "이 파일은 음성 대조가 사본에만 세우는 것이며 리포의 어느 판에도 들어가지 않는다.\n-/\n\n"
+                 "namespace CrisisFramework.Definition\n\n" + body.rstrip("\n") + "\n\n"
+                 "end CrisisFramework.Definition\n", encoding="utf-8")
+    return "/".join(NCDOC_FILE)
+
+
+def _d2_doc(skip: str = "", dup: str = "", empty: str = "") -> str:
+    """D-2 의 세 머리말을 든 문서화 문면. 낱말을 주면 그 문단을 빼거나 겹치거나 비운다."""
+    items = [("대응 비형식 개념", "**대응 비형식 개념:** 음성 대조가 세운 개념이다."),
+             ("배제하는 사례", "**이 정의가 배제하는 사례:** 음성 대조가 세운 사례이며 리포의 어느 판에도 들지 않는다."),
+             ("기각한 대체 정의", "**기각한 대체 정의:** 기각한 것이 없다.")]
+    out = ["음성 대조가 세운 선언."]
+    for w, para in items:
+        if w == skip:
+            continue
+        out.append(para.split("**", 2)[0] + "**" + para.split("**")[1] + "**" if w == empty else para)
+        if w == dup:
+            out.append(para)
+    out.append("**수 체계를 받지 않는다.**")
+    return "/--\n" + "\n\n".join(out) + "\n-/"
+
+
+def _heading_since(root: Path) -> int:
+    since, _forms = wiki_common.heading_rules(wiki_common.Ledger(root))
+    if since is None:
+        raise SystemExit("HEADING 블록에 경계가 없어 주입 대상이 없다")
+    return since
+
+
+def inj_74_missing(root):
+    """문서화 문면이 없는 선언을 넣는다."""
+    return _ncdoc_plant(root, "-- DD:CF-1\ndef ncNoDoc : Bool := true")
+
+
+def inj_74_plain(root):
+    """문서화 문면 자리에 일반 주석 블록을 둔 선언을 넣는다."""
+    return _ncdoc_plant(root, "/- 일반 주석이다. -/\n-- DD:CF-1\ndef ncPlainComment : Bool := true")
+
+
+def inj_74_after_field(root):
+    """구조체의 필드 뒤에 바로 선 선언을 넣는다. 필드 문면을 그 선언의 문서화 문면으로 세지 않아야 한다."""
+    return _ncdoc_plant(root, "/-- 음성 대조가 세운 구조체. -/\n-- DD:CF-1\nstructure NcFieldHost where\n"
+                              "  /-- 필드의 문면. -/\n  x : Bool\ndef ncAfterField : Bool := true")
+
+
+def inj_74_kept(root):
+    """문서화 문면과 선언 사이에 줄 주석을 더한다. 잡히지 않아야 한다."""
+    return _ncdoc_plant(root, "/-- 음성 대조가 세운 선언. -/\n-- 줄 주석이다.\n\n-- DD:CF-1\n"
+                              "def ncCommentBetween : Bool := true")
+
+
+def _ncd2(root, **kw) -> str:
+    return _ncdoc_plant(root, _d2_doc(**kw) + f"\n-- DD:CF-{_heading_since(root)}\ndef ncD2Probe : Bool := true")
+
+
+def inj_75_drop(root):
+    """경계 안의 정의에서 대응 비형식 개념의 문단을 지운다."""
+    return _ncd2(root, skip="대응 비형식 개념")
+
+
+def inj_75_dup(root):
+    """같은 머리말의 문단을 겹쳐 든다."""
+    return _ncd2(root, dup="기각한 대체 정의")
+
+
+def inj_75_empty(root):
+    """머리말만 두고 본문을 비운다."""
+    return _ncd2(root, empty="대응 비형식 개념")
+
+
+def inj_75_d8_kept(root):
+    """witness 와 상수 족 함수를 세 항목 없이 넣는다. 잡히지 않아야 한다."""
+    since = _heading_since(root)
+    return _ncdoc_plant(root,
+        f"/-- witness (A-3). 음성 대조가 세운 증거다. -/\n-- DD:CF-{since}\ndef ncWitnessProbe : Bool := true\n\n"
+        f"/-- 한 값을 모든 시점에 두는 족. -/\n-- DD:CF-{since}\n"
+        f"def NcProbeFamily.constant (b : Bool) : ℕ → Bool := fun _ => b")
+
+
+def _d2legacy(root: Path) -> list[str]:
+    rows = wiki_formal._block_lines(wiki_common.Ledger(root), wiki_formal.D2LEGACY_BLOCK) or []
+    return [m.group(1) for m in map(wiki_formal.D2LEGACY_LINE.match, rows) if m]
+
+
+def _decl_of(root: Path, name: str):
+    led = wiki_common.Ledger(root)
+    d = next((x for x in led.doc_decls() if x.full.removeprefix("CrisisFramework.") == name), None)
+    if d is None:
+        raise SystemExit(f"`{name}` 을 사본에서 찾지 못했다")
+    return d
+
+
+def inj_75_legacy_kept(root):
+    """소급 목록의 선언의 문서화 문면에 문단을 더한다. 잡히지 않아야 한다."""
+    names = _d2legacy(root)
+    if not names:
+        raise SystemExit("D2LEGACY 블록이 비어 주입 대상이 없다")
+    _append_para(root, _decl_of(root, names[0]), "음성 대조가 더한 문단이다.")
+    return names[0]
+
+
+def inj_75_legacy_full(root):
+    """소급 목록의 선언에 세 항목을 다 채운다. 그 줄을 걷으라는 실패가 서야 한다."""
+    names = _d2legacy(root)
+    if not names:
+        raise SystemExit("D2LEGACY 블록이 비어 주입 대상이 없다")
+    d = _decl_of(root, names[0])
+    for para in ("**대응 비형식 개념:** 음성 대조가 채운 항목이다.",
+                 "**이 정의가 배제하는 사례:** 음성 대조가 채운 항목이다.",
+                 "**기각한 대체 정의:** 음성 대조가 채운 항목이다."):
+        _append_para(root, _decl_of(root, names[0]), "\n" + para)
+    return names[0]
+
+
+def _nct2(root, doc: str, no: int | None = None) -> str:
+    n = _heading_since(root) if no is None else no
+    return _ncdoc_plant(root, doc + f"\n-- DD:CF-{n}\ntheorem ncT2Probe : True := trivial")
+
+
+def inj_76_drop(root):
+    """경계 안의 정리에서 반증 조건의 문단을 지운다."""
+    return _nct2(root, "/--\n음성 대조가 세운 정리.\n\n**가정을 두지 않는다.**\n-/")
+
+
+def inj_76_body_only(root):
+    """그 낱말을 머리말이 아닌 본문으로만 든다."""
+    return _nct2(root, "/--\n음성 대조가 세운 정리. 이 명제가 거짓이려면 무엇이 관측되어야 하는가를 본문에만 든다.\n\n"
+                       "**가정을 두지 않는다.**\n-/")
+
+
+def inj_76_dup(root):
+    """반증 조건의 문단을 겹쳐 든다."""
+    p = "**이 명제가 거짓이려면 무엇이 관측되어야 하는가:** 음성 대조가 세운 조건이다."
+    return _nct2(root, f"/--\n음성 대조가 세운 정리.\n\n{p}\n\n{p}\n\n**가정을 두지 않는다.**\n-/")
+
+
+def inj_76_boundary_kept(root):
+    """경계 밖의 표지를 단 정리를 반증 조건 없이 넣는다. 잡히지 않아야 한다."""
+    return _nct2(root, "/--\n음성 대조가 세운 정리.\n\n**가정을 두지 않는다.**\n-/", _heading_since(root) - 1)
+
+
+def _prereg_since(root: Path) -> int:
+    rows = wiki_formal._block_lines(wiki_common.Ledger(root), wiki_formal.PREREG_BLOCK) or []
+    ms = [m for m in map(wiki_formal.PREREG_SINCE_LINE.match, rows) if m]
+    if len(ms) != 1:
+        raise SystemExit("PREREG 블록에 경계가 없어 주입 대상이 없다")
+    return int(ms[0].group(1))
+
+
+def _nc77(root, paras: list[str], no: int | None = None) -> str:
+    n = _prereg_since(root) if no is None else no
+    doc = "/--\n" + "\n\n".join(["음성 대조가 세운 구조체."] + paras) + "\n-/"
+    return _ncdoc_plant(root, doc + f"\n-- DD:CF-{n}\nstructure NcPreregProbe where\n  /-- 필드. -/\n  x : Bool")
+
+
+def inj_77_missing(root):
+    """경계 안의 표지를 단 구조체를 판정 문단 없이 넣는다."""
+    return _nc77(root, [])
+
+
+def inj_77_ghost(root):
+    """받는다고 적고 실재하지 않는 생성자를 든다."""
+    return _nc77(root, ["**용어집의 선행 등록을 받는다.** `Concept.ncNoSuchConcept` 를 받는다."])
+
+
+def inj_77_both(root):
+    """두 형을 겹쳐 든다."""
+    return _nc77(root, ["**용어집의 선행 등록을 받는다.** `Concept.constraint` 를 받는다.",
+                        "**용어집의 선행 등록을 받지 않는다.** 음성 대조가 세운 사유다."])
+
+
+def inj_77_boundary_kept(root):
+    """경계 밖의 표지를 단 구조체를 판정 문단 없이 넣는다. 잡히지 않아야 한다."""
+    return _nc77(root, [], _prereg_since(root) - 1)
+
+
+def _v4_material(root: Path):
+    """(용어집 파일, 분할마다의 사례 문단, 소급 목록). 고르는 쪽을 검증기의 함수로 한다."""
+    led = wiki_common.Ledger(root)
+    got = wiki_formal.excl_registry(led)
+    if got is None:
+        raise SystemExit("등록 관계를 드는 선언이 없어 주입 대상이 없다")
+    decl, parts, _excl = got
+    labels = wiki_formal.concept_labels(led, decl.rel)
+    form = wiki_common.heading_rules(led)[1][wiki_formal.V4_WORD][0]
+    paras = {}
+    for p in decl.paras:
+        fill = wiki_formal.heading_fill(form, wiki_common.para_heading(p) or "")
+        if fill is None:
+            continue
+        cand = [nm for nm in parts if labels.get(nm) and fill.startswith(labels[nm])]
+        if cand:
+            paras[max(cand, key=lambda nm: len(labels[nm]))] = p
+    rows = wiki_formal._block_lines(led, wiki_formal.V4LEGACY_BLOCK) or []
+    legacy = [m.group(1) for m in map(wiki_formal.V4LEGACY_LINE.match, rows) if m]
+    return root / decl.rel, paras, legacy
+
+
+def _v4_sourced(root: Path):
+    f, paras, legacy = _v4_material(root)
+    for name, p in sorted(paras.items()):
+        if name not in legacy and any(wiki_formal.SOURCING_LINE.match(ln.strip()) for ln in p.splitlines()):
+            return f, name, p
+    raise SystemExit("조달처 줄을 든 블록 밖 분할의 사례 문단이 없어 주입 대상이 없다")
+
+
+def _v4_replace(f: Path, old: str, new: str) -> None:
+    text = f.read_text(encoding="utf-8")
+    if text.count(old) != 1:
+        raise SystemExit("사례 문단의 문면을 파일에서 한 번으로 찾지 못했다")
+    f.write_text(text.replace(old, new, 1), encoding="utf-8")
+
+
+def inj_78_drop_para(root):
+    """분할의 사례 문단을 지운다."""
+    f, name, p = _v4_sourced(root)
+    _v4_replace(f, p + "\n\n", "")
+    return name
+
+
+def inj_78_phrase(root):
+    """조달처 줄의 구절을 그 절에 없는 것으로 바꾼다."""
+    f, name, p = _v4_sourced(root)
+    ln = next(x for x in p.splitlines() if wiki_formal.SOURCING_LINE.match(x.strip()))
+    m = wiki_formal.SOURCING_LINE.match(ln.strip())
+    _v4_replace(f, ln, ln.replace(f"「{m.group(3)}」", "「음성 대조가 바꾼 구절이며 어느 절에도 없다」"))
+    return name
+
+
+def inj_78_drop_sourcing(root):
+    """블록 밖 분할의 조달처 줄을 지운다."""
+    f, name, p = _v4_sourced(root)
+    kept = "\n".join(x for x in p.splitlines() if not wiki_formal.SOURCING_LINE.match(x.strip()))
+    _v4_replace(f, p, kept)
+    return name
+
+
+def inj_78_section(root):
+    """조달처 줄의 절 번호를 실재하지 않는 것으로 바꾼다."""
+    f, name, p = _v4_sourced(root)
+    ln = next(x for x in p.splitlines() if wiki_formal.SOURCING_LINE.match(x.strip()))
+    m = wiki_formal.SOURCING_LINE.match(ln.strip())
+    _v4_replace(f, ln, ln.replace(f"§{m.group(2)}", f"§{NC48_GHOST_SECTION}", 1))
+    return name
+
+
+def inj_78_legacy_kept(root):
+    """블록에 든 분할의 사례 문단에 문장을 더한다. 잡히지 않아야 한다."""
+    f, paras, legacy = _v4_material(root)
+    name = next((nm for nm in legacy if nm in paras), None)
+    if name is None:
+        raise SystemExit("V4LEGACY 블록이 든 분할의 사례 문단이 없어 주입 대상이 없다")
+    _v4_replace(f, paras[name], paras[name] + " 음성 대조가 더한 문장이다.")
+    return name
+
+
 CASES = [
     ("10", "wiki10-ghost-ref", "폐기된 id 를 related 에 넣는다", inj_10, None),
     ("13", "wiki13-dd-target", "없는 id 를 줄 주석에 적는다", inj_13, None),
@@ -1155,6 +1419,29 @@ CASES = [
     ("34", "wiki34-heading-form", "경계 밖 머리말의 마침표를 지운다", inj_34_boundary_kept, None, "nocatch"),
     ("48", "wiki48-extraction-sourcing", "점으로 이은 절 번호를 든 지목을 더한다", inj_48_dotted_kept, None, "nocatch"),
     ("48", "wiki48-extraction-sourcing", "경계 밖 표지를 가진 선언의 조달처 줄을 지운다", inj_48_boundary_kept, None, "nocatch"),
+    ("74", "wiki74-docstring-present", "문서화 문면이 없는 선언을 넣는다", inj_74_missing, None),
+    ("74", "wiki74-docstring-present", "문서화 문면 자리에 일반 주석 블록을 둔 선언을 넣는다", inj_74_plain, None),
+    ("74", "wiki74-docstring-present", "구조체의 필드 뒤에 바로 선 선언을 넣는다", inj_74_after_field, None),
+    ("74", "wiki74-docstring-present", "문서화 문면과 선언 사이에 줄 주석을 더한다", inj_74_kept, None, "nocatch"),
+    ("75", "wiki75-d2-items", "경계 안의 정의에서 대응 비형식 개념의 문단을 지운다", inj_75_drop, None),
+    ("75", "wiki75-d2-items", "같은 머리말의 문단을 겹쳐 든다", inj_75_dup, None),
+    ("75", "wiki75-d2-items", "머리말만 두고 본문을 비운다", inj_75_empty, None),
+    ("75", "wiki75-d2-items", "witness 와 상수 족 함수를 세 항목 없이 넣는다", inj_75_d8_kept, None, "nocatch"),
+    ("75", "wiki75-d2-items", "소급 목록의 선언에 문단을 더한다", inj_75_legacy_kept, None, "nocatch"),
+    ("75", "wiki75-d2-items", "소급 목록의 선언에 세 항목을 다 채운다", inj_75_legacy_full, None),
+    ("76", "wiki76-t2-falsification", "경계 안의 정리에서 반증 조건의 문단을 지운다", inj_76_drop, None),
+    ("76", "wiki76-t2-falsification", "그 낱말을 머리말이 아닌 본문으로만 든다", inj_76_body_only, None),
+    ("76", "wiki76-t2-falsification", "반증 조건의 문단을 겹쳐 든다", inj_76_dup, None),
+    ("76", "wiki76-t2-falsification", "경계 밖의 정리를 반증 조건 없이 넣는다", inj_76_boundary_kept, None, "nocatch"),
+    ("77", "wiki77-d7-preregistration", "경계 안의 표지를 단 구조체를 판정 문단 없이 넣는다", inj_77_missing, None),
+    ("77", "wiki77-d7-preregistration", "받는다고 적고 실재하지 않는 생성자를 든다", inj_77_ghost, None),
+    ("77", "wiki77-d7-preregistration", "두 형을 겹쳐 든다", inj_77_both, None),
+    ("77", "wiki77-d7-preregistration", "경계 밖의 표지를 단 구조체를 판정 문단 없이 넣는다", inj_77_boundary_kept, None, "nocatch"),
+    ("78", "wiki78-v4-cases", "분할의 사례 문단을 지운다", inj_78_drop_para, None),
+    ("78", "wiki78-v4-cases", "조달처 줄의 구절을 그 절에 없는 것으로 바꾼다", inj_78_phrase, None),
+    ("78", "wiki78-v4-cases", "블록 밖 분할의 조달처 줄을 지운다", inj_78_drop_sourcing, None),
+    ("78", "wiki78-v4-cases", "조달처 줄의 절 번호를 실재하지 않는 것으로 바꾼다", inj_78_section, None),
+    ("78", "wiki78-v4-cases", "블록에 든 분할의 사례 문단에 문장을 더한다", inj_78_legacy_kept, None, "nocatch"),
 ]
 
 
@@ -1178,4 +1465,10 @@ EXEMPT_EDGES = [
     ("점 꼴 지목", "밖", inj_48_section),
     ("조달처 경계", "안", inj_48_boundary_kept),
     ("조달처 경계", "밖", inj_48_drop),
+    ("D-2 소급 목록", "안", inj_75_legacy_kept),
+    ("D-2 소급 목록", "밖", inj_75_drop),
+    ("선행 등록 경계", "안", inj_77_boundary_kept),
+    ("선행 등록 경계", "밖", inj_77_missing),
+    ("V-4 소급 목록", "안", inj_78_legacy_kept),
+    ("V-4 소급 목록", "밖", inj_78_drop_sourcing),
 ]
