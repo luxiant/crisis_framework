@@ -34,11 +34,11 @@
 
 | 층 | 수 체계 | 기준선 | 측정 시점 |
 |---|---|---|---|
-| 회계층 | `ℤ` | `[propext, Quot.sound]` | `bypass2-20` (2026-11-30, `774c30b`) |
-| 회계층 | `ℚ` | `[propext, Classical.choice, Quot.sound]` | `holder-4` (2026-11-04, `849b1d1`) |
-| 정의층 | 무차원 + `ℕ` | `[propext, Quot.sound]` | `bypass2-19` (2026-11-30, `ec77dab`) |
+| 회계층 | `ℤ` | `[propext, Quot.sound]` | `structure1-2` (2026-12-01, `ee98fb3`) |
+| 회계층 | `ℚ` | `[propext, Classical.choice, Quot.sound]` | `structure1-2` (2026-12-01, `ee98fb3`) |
+| 정의층 | 무차원 + `ℕ` | `[propext, Quot.sound]` | `structure1-2` (2026-12-01, `ee98fb3`) |
 | 관측층 | 무차원 | `[]` | `bypass2-22` (2026-12-01, `49bb4cc`) |
-| 용어집 | 없음 | `[]` | `bypass2-12` (2026-11-29, `a92a36d`) |
+| 용어집 | 없음 | `[]` | `structure1-2` (2026-12-01, `ee98fb3`) |
 | 동학층 | `ℝ` | **미측정** | |
 
 **미측정 칸에 값을 채우지 않는다.** 재지 않았음을 적는 것과 재지 않은 값을 적는 것은 다른
