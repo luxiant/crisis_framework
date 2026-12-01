@@ -959,6 +959,7 @@ BUNDLEFILE=기타/ECB Guideline EU 2015-510 General Documentation - consolidated
 BUNDLEFILE=기타/EU AIFMD Directive 2011-61-EU - consolidated 2026-04-16.pdf|1101351|5a99b1752c8e|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|대체투자펀드 운용자 지침
 BUNDLEFILE=기타/EU IFR Regulation 2019-2033 - consolidated 2024-01-09.pdf|877034|a7ee347f6089|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|투자회사 건전성 규정
 BUNDLEFILE=기타/EU UCITS Directive 2009-65-EC - consolidated 2026-04-16.pdf|1294333|ae25ea55c9a9|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|UCITS 지침
+BUNDLEFILE=기타/EU_Regulation_1254-2012_-_IFRS_10_Consolidated_Financial_Statements.pdf|1661953|ca1bd1b97ecf|신용장의 결제와 대금 채무의 이음과 연결 절차를 정한 문면|Commission Regulation (EU) No 1254/2012
 BUNDLEFILE=기타/FCA MIFIDPRU Prudential Sourcebook for MiFID Investment Firms - 2026-11-29.pdf|5408132|9a8b00c78ebf|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|MIFIDPRU 건전성 규정집
 BUNDLEFILE=기타/Federal Reserve Discount Window Lending - Quarterly Transaction Data and Definitions.html|107384|eaa8549fa558|중앙은행 대출 제도의 접근과 외화 유동성 라인의 공시|할인창구 대출의 거래 자료와 정의
 BUNDLEFILE=기타/Federal Reserve Master Account and Services Database - About.html|81827|9a7c3b8d01e8|중앙은행 대출 제도의 접근과 외화 유동성 라인의 공시|마스터 계정과 서비스 데이터베이스의 소개
@@ -967,6 +968,7 @@ BUNDLEFILE=기타/IMF Policy Paper 2022-038 - SDR Valuation Amendment to Rule O�
 BUNDLEFILE=기타/IMF Press Release 22-281 - New Currency Amounts for SDR Valuation Basket - 2022-07-29.html|301196|458f6f3c23ed|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|보도자료 22/281
 BUNDLEFILE=기타/IMF Selected Decisions 2024 - includes 17247-22-44 and 17312-22-73.pdf|5133154|51c92706a137|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|선택 결정과 선택 문서 제44집
 BUNDLEFILE=기타/Investment Company Act of 1940 COMPS-1879 - amended through 2025-07-18.pdf|404353|d184a894428d|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|1940년 투자회사법
+BUNDLEFILE=기타/Moeve_Trading_SAU_v_Mael_Trading_FZ_LLC-2026_EWHC_17_Comm.pdf|622056|3d9418c3de0f|신용장의 결제와 대금 채무의 이음과 연결 절차를 정한 문면|Moeve Trading S.A.U. v Mael Trading FZ LLC [2026] EWHC 17 (Comm)
 BUNDLEFILE=기타/New York Fed Standing Repo Facility Counterparties List - 2025-08-08.html|4227|a61cdf326336|중앙은행 대출 제도의 접근과 외화 유동성 라인의 공시|상설 레포 제도의 상대방 목록
 BUNDLEFILE=기타/Repo_Runs_Evidence_from_the_Tri_Party_Repo_Market.pdf|669827|39a1387097ed|위기의 레포 시장의 대주와 차입자|Repo Runs: Evidence from the Tri-Party Repo Market
 BUNDLEFILE=기타/SEC CFTC Form PF Adopting Release - 76 FR 71128 - 2011-11-16.pdf|6946094|aa43d95134f4|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|Form PF 채택 릴리스
@@ -977,10 +979,14 @@ BUNDLEFILE=기타/SEC Rule 18f-4 Adopting Release - FR 2020-24781 - 2020-12-21.p
 BUNDLEFILE=기타/SEC Form N-MFP.pdf|870444|f14aac3f8163|머니마켓펀드의 보유 공시와 레포 담보 보고의 문면|Form N-MFP
 BUNDLEFILE=기타/Securitized_banking_and_the_run_on_repo.pdf|1723557|a4c92231133d|위기의 레포 시장의 대주와 차입자|Securitized banking and the run on repo
 BUNDLEFILE=기타/Sizing_Up_Repo.pdf|712386|347ee6499a1a|위기의 레포 시장의 대주와 차입자|Sizing Up Repo
+BUNDLEFILE=기타/Texas_Business_and_Commerce_Code_Chapter_5_-_Letters_of_Credit.pdf|147891|2593d86ab7c0|신용장의 결제와 대금 채무의 이음과 연결 절차를 정한 문면|텍사스 주 상사법전 제5장 신용장
 BUNDLEFILE=기타/The global network of liquidity lines.pdf|2615713|a1b4abe13fab|중앙은행 대출 제도의 접근과 외화 유동성 라인의 공시|The global network of liquidity lines
+BUNDLEFILE=기타/UCC_2-325_-_Letter_of_Credit_Term_and_Confirmed_Credit_-_Cornell_LII.html|27286|83fa98b7899e|신용장의 결제와 대금 채무의 이음과 연결 절차를 정한 문면|통일상법전 제2-325조 신용장이라는 조건과 확인 신용장
+BUNDLEFILE=기타/UCC_Article_5_-_Letters_of_Credit_1995_-_Trans-Lex.html|25209|f951d3140cbe|신용장의 결제와 대금 채무의 이음과 연결 절차를 정한 문면|통일상법전 제5편 신용장 (1995년 개정)
 BUNDLEFILE=기타/UK Companies Act 2006 - Schedule 1A - Persons with Significant Control - accessed 2026-12-01.pdf|394125|68d56e8bc814|영국 회사 등록소의 중대한 지배력을 가진 사람 기록|회사법 2006 부칙 1A 의 인쇄본
 BUNDLEFILE=기타/UK Companies Act 2006 - Schedule 1A - Persons with Significant Control.html|126992|8f25b9854068|영국 회사 등록소의 중대한 지배력을 가진 사람 기록|회사법 2006 부칙 1A 의 웹 판
 BUNDLEFILE=기타/UK PSC - Statutory Guidance on Significant Influence or Control - February 2026.pdf|268567|4b693d125717|영국 회사 등록소의 중대한 지배력을 가진 사람 기록|중대한 영향력이나 지배의 뜻을 정한 법정 지침
+BUNDLEFILE=기타/WJ_Alan_and_Co_v_El_Nasr_Export_and_Import_Co_-_1972_2_QB_189.pdf|210420|498953878d4d|신용장의 결제와 대금 채무의 이음과 연결 절차를 정한 문면|W.J. Alan & Co Ltd v El Nasr Export & Import Co [1972] 2 QB 189
 BUNDLEFILE=기타/World Bank First SDR Bond Issuer in China - 2016-08-12 - Asian Banker republication.html|427185|8f09314c80c2|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|중국 첫 특별인출권 채권 발행자 승인 보도자료
 BUNDLEFILE=기타/[별표 10의2] 1종 금융투자업자에 대한 적기시정조치 기준(제3-26조제1항 제3-27조제1항 제3-28조제1항 관련)(금융투자업규정).pdf|103528|d8b467087e2c|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|금융투자업규정 별표 10의2
 BUNDLEFILE=기타/citi Group 2007 Annual Report on Form 10K.pdf|2472494|919f5bc8832c|통화 교환 약정의 이력과 매수인 조문의 주석과 증권화 노출의 공시|시티그룹 2007년 연차 보고서 Form 10-K
@@ -1604,6 +1610,32 @@ BUNDLEFILE=증거금과 담보의 규범/ISDA_new_york.pdf|901794|b511559f2d65|�
 | Sizing Up Repo | Krishnamurthy · Nagel · Orlov 2014. Journal of Finance 69권 6호 2381–2417쪽의 게재본이다. 37쪽 | E-121 |
 | Repo Runs: Evidence from the Tri-Party Repo Market | Copeland · Martin · Walker 2014. Journal of Finance 69권 6호 2343–2380쪽의 게재본이다. 38쪽 | E-121 |
 | Securitized banking and the run on repo | Gorton · Metrick 2012. Journal of Financial Economics 104권 3호 425–451쪽의 게재본이다. 27쪽 | E-121 |
+
+**구성원 합계를 드는 절은 이 조작이 고치지 않으며, 그 값이 앞 판의 셈이고 그 셈법의 정본이 검사 61 이다.**
+압축 대조 문단도 고치지 않으며, 이 판의 압축과의 대조는 압축의 파일 목록 절이 든다.
+
+---
+
+## 신용장의 결제와 대금 채무의 이음과 연결 절차를 정한 문면 (6편)
+
+`structure1-6` 이 조달을 정한 문면이며, 전량 뭉치 밖에서 들어와 이 목록에 올랐으므로 구성원이다. 그 페이즈가 청구권 여럿의
+합성에서 신용장의 다리와 대금 청구권 사이의 법의 연결이 법역마다 어떻게 갈리는지와, 순자산의 섬유 위 합이 연결재무제표의 값과
+갈리는 자리를 보려고 조달했다. 미국 통일상법전의 조문 셋을 실은 웹 면 둘과 그 법전의 제5편을 채택한 텍사스 주의 법 한 장과, 영국
+상사법원과 항소법원의 판결 둘과, 국제회계기준 제10호를 실은 유럽연합의 규정이 그 묶음이다. 파일 하나가 편 하나이며, 그 페이즈가
+여섯을 다 열어 추출 기록 둘을 세웠다. 그 페이즈는 처음에 넷을 문서를 받아 오는 도구로 열었는데, 그 도구가 원문의 바이트를 돌려주지
+않아 압축 밖에 두었다. 그 뒤에 사용자가 원문 파일 여섯을 따로 올렸고, 웹 면 둘은 사용자가 그 면을 저장한 HTML 파일이다. **이
+파일들은 결정 세션이 지닌 뭉치의 기타 디렉터리에 넣었다.** 올라온 파일의 이름에서 올리기의 접두를 뗀 이름을 쓰고, 그 페이즈가 앞
+압축의 파일 전량에 이 여섯을 더해 압축을 세운 뒤 압축과 블록을 맞대는 설비로 갈린 파일을 찾아 이 무리와 편을 배정해 압축의 파일
+목록 블록에 줄을 더했다.
+
+| 편 | 발행 주체와 판 | 기록 |
+|---|---|---|
+| 통일상법전 제2-325조 신용장이라는 조건과 확인 신용장 | 미국법률협회와 통일주법위원회. 코넬 대학교 법률정보연구소의 웹 면을 저장한 HTML 파일이며, 조문만 싣고 공식 주석을 싣지 않는다 | E-122 |
+| 통일상법전 제5편 신용장 (1995년 개정) | 같은 발행 주체. 쾰른 대학교의 국제 상거래법 자료 면을 저장한 HTML 파일이며, 제5편 가운데 제5-103조와 제5-108조와 제5-109조만 싣고 공식 주석을 싣지 않는다 | E-122 |
+| 텍사스 주 상사법전 제5장 신용장 | 텍사스 주 의회. 그 장의 현행 문면을 낸 PDF 이며 조마다 그 조를 고친 법률을 든다. 15쪽 | E-122 |
+| Moeve Trading S.A.U. v Mael Trading FZ LLC [2026] EWHC 17 (Comm) | 영국 고등법원 왕좌부 상사법원. 2026년 1월 13일 선고이며, 판결문을 국가기록원에 공개한 PDF 이다. 66쪽 | E-122 |
+| W.J. Alan & Co Ltd v El Nasr Export & Import Co [1972] 2 QB 189 | 영국 항소법원. 1972년 2월 3일 선고이며, 국제상사법보고가 문단 번호를 붙여 다시 조판한 PDF 이다. 11쪽 | E-122 |
+| Commission Regulation (EU) No 1254/2012 | 유럽연합 집행위원회. 2012년 12월 11일 채택이며 부속서가 국제회계기준 제10호를 싣는다. 유럽연합 관보 L 360 에 실린 PDF 이다. 77쪽 | E-123 |
 
 **구성원 합계를 드는 절은 이 조작이 고치지 않으며, 그 값이 앞 판의 셈이고 그 셈법의 정본이 검사 61 이다.**
 압축 대조 문단도 고치지 않으며, 이 판의 압축과의 대조는 압축의 파일 목록 절이 든다.
