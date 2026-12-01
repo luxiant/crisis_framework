@@ -36,8 +36,8 @@
 |---|---|---|---|
 | 회계층 | `ℤ` | `[propext, Quot.sound]` | `structure1-2` (2026-12-01, `ee98fb3`) |
 | 회계층 | `ℚ` | `[propext, Classical.choice, Quot.sound]` | `structure1-2` (2026-12-01, `ee98fb3`) |
-| 정의층 | 무차원 + `ℕ` | `[propext, Quot.sound]` | `structure1-3` (2026-12-01, `51bff68`) |
-| 관측층 | 무차원 | `[]` | `bypass2-22` (2026-12-01, `49bb4cc`) |
+| 정의층 | 무차원 + `ℕ` | `[propext, Quot.sound]` | `structure1-5` (2026-12-01, `dd0de03`) |
+| 관측층 | 무차원 | `[]` | `structure1-5` (2026-12-01, `dd0de03`) |
 | 용어집 | 없음 | `[]` | `structure1-2` (2026-12-01, `ee98fb3`) |
 | 동학층 | `ℝ` | **미측정** | |
 
