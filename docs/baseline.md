@@ -36,7 +36,7 @@
 |---|---|---|---|
 | 회계층 | `ℤ` | `[propext, Quot.sound]` | `structure1-2` (2026-12-01, `ee98fb3`) |
 | 회계층 | `ℚ` | `[propext, Classical.choice, Quot.sound]` | `structure1-2` (2026-12-01, `ee98fb3`) |
-| 정의층 | 무차원 + `ℕ` | `[propext, Quot.sound]` | `structure1-2` (2026-12-01, `ee98fb3`) |
+| 정의층 | 무차원 + `ℕ` | `[propext, Quot.sound]` | `structure1-3` (2026-12-01, `51bff68`) |
 | 관측층 | 무차원 | `[]` | `bypass2-22` (2026-12-01, `49bb4cc`) |
 | 용어집 | 없음 | `[]` | `structure1-2` (2026-12-01, `ee98fb3`) |
 | 동학층 | `ℝ` | **미측정** | |
@@ -675,7 +675,7 @@ QUEUEMARK_SPENT=소진
 더하는 조작이 처방 없이 적발된다.
 
 <!-- RULEDOC:BEGIN -->
-RULEDOC_OVER_BYTES_SI=27280
+RULEDOC_OVER_BYTES_SI=20853
 RULEDOC_OVER_BYTES_APPENDIX=0
 RULEDOC_IMPL_BYTES_SI=0
 RULEDOC_REASON_BYTES_SI=1413
