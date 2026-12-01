@@ -960,6 +960,37 @@ BUNDLEFILE=기타/EU AIFMD Directive 2011-61-EU - consolidated 2026-04-16.pdf|11
 BUNDLEFILE=기타/EU IFR Regulation 2019-2033 - consolidated 2024-01-09.pdf|877034|a7ee347f6089|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|투자회사 건전성 규정
 BUNDLEFILE=기타/EU UCITS Directive 2009-65-EC - consolidated 2026-04-16.pdf|1294333|ae25ea55c9a9|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|UCITS 지침
 BUNDLEFILE=기타/EU_Regulation_1254-2012_-_IFRS_10_Consolidated_Financial_Statements.pdf|1661953|ca1bd1b97ecf|신용장의 결제와 대금 채무의 이음과 연결 절차를 정한 문면|Commission Regulation (EU) No 1254/2012
+BUNDLEFILE=기타/IFRS_10.pdf|478790|1cc98ad353e5|신용장의 결제와 대금 채무의 이음과 연결 절차를 정한 문면|International Financial Reporting Standard 10 Consolidated Financial Statements
+BUNDLEFILE=기타/ISDA_1992_Master_Agreement_-_PNC_Bank_and_Federated_Investors_-_2010-03-04.html|194470|6dbc6e7e7800|교차 디폴트의 조항과 그 문턱 금액과 환산을 정한 기본계약과 별표|Master Agreement (Multicurrency-Cross Border) between PNC Bank, National Association and Federated Investors, Inc.
+BUNDLEFILE=기타/ISDA_2002_Master_Agreement_-_Citibank_and_IC-II_Investments_-_2012-07-02.html|381902|8961eae69d89|교차 디폴트의 조항과 그 문턱 금액과 환산을 정한 기본계약과 별표|2002 Master Agreement between Citibank, N.A. and IC-II Investments LLC
+BUNDLEFILE=기타/ISDA_2002_Master_Agreement_-_ING_Capital_Markets_and_CORE_Alaska_-_2023-05-17_-_Ex10.1.html|402042|3dfa4ee2eafa|교차 디폴트의 조항과 그 문턱 금액과 환산을 정한 기본계약과 별표|2002 Master Agreement between ING Capital Markets LLC and CORE Alaska, LLC
+BUNDLEFILE=기타/ISDA_2002_Master_Agreement_-_Macquarie_Bank_and_CORE_Alaska_-_2023-05-17_-_Ex10.2.html|439113|badea62ef371|교차 디폴트의 조항과 그 문턱 금액과 환산을 정한 기본계약과 별표|2002 Master Agreement between Macquarie Bank Limited and CORE Alaska, LLC
+BUNDLEFILE=기타/ISDA_2002_Schedule_-_JPMorgan_Chase_and_Arcos_Dorados_-_2009-12-14.html|60698|5a3c29cf1191|교차 디폴트의 조항과 그 문턱 금액과 환산을 정한 기본계약과 별표|Schedule to the 2002 Master Agreement between JPMorgan Chase Bank, National Association and Arcos Dorados B.V.
+BUNDLEFILE=기타/ISDA_Master_Agreement_-_Wells_Fargo_Bank_and_Gentex_-_2014-10-01.html|299539|072113a25d6c|교차 디폴트의 조항과 그 문턱 금액과 환산을 정한 기본계약과 별표|Master Agreement (Multicurrency-Cross Border) between Wells Fargo Bank, N.A. and Gentex Corporation
+BUNDLEFILE=기타/form8-k.pdf|1075450|730ab1de5550|채무의 디폴트와 기한 전 만기를 공시하게 하는 미국 증권거래위원회의 서식과 규정|Form 8-K
+BUNDLEFILE=기타/SEC Exchange Act Form 8-K - Compliance and Disclosure Interpretations - 2026-10-21.html|171263|defa84d4b512|채무의 디폴트와 기한 전 만기를 공시하게 하는 미국 증권거래위원회의 서식과 규정|Exchange Act Form 8-K Compliance and Disclosure Interpretations
+BUNDLEFILE=기타/33-8400.pdf|559770|6a9b922e7ca0|채무의 디폴트와 기한 전 만기를 공시하게 하는 미국 증권거래위원회의 서식과 규정|Additional Form 8-K Disclosure Requirements and Acceleration of Filing Date
+BUNDLEFILE=기타/form10-q.pdf|426340|4bd820819fa8|채무의 디폴트와 기한 전 만기를 공시하게 하는 미국 증권거래위원회의 서식과 규정|Form 10-Q
+BUNDLEFILE=기타/form10-k.pdf|549322|65e8ce4f1364|채무의 디폴트와 기한 전 만기를 공시하게 하는 미국 증권거래위원회의 서식과 규정|Form 10-K
+BUNDLEFILE=기타/17 CFR 210.4-08 (up to date as of 11-27-2026).pdf|81777|edb468806186|채무의 디폴트와 기한 전 만기를 공시하게 하는 미국 증권거래위원회의 서식과 규정|17 CFR 210.4-08 General notes to financial statements
+BUNDLEFILE=기타/ISDA 2002 Schedule - Citibank and Farmer Bros - 2019-03-20.html|121090|175c53c908f0|교차 디폴트의 문턱과 환산을 둘러싼 협회 문서와 데이터 표준과 판결|Schedule to the ISDA 2002 Master Agreement between Citibank, N.A. and Farmer Bros. Co.
+BUNDLEFILE=기타/1992-ISDA-Master-Agreement.pdf|538733|4e49ce90d52b|교차 디폴트의 문턱과 환산을 둘러싼 협회 문서와 데이터 표준과 판결|ISDA Master Agreement (Multicurrency-Cross Border) 1992 printed form
+BUNDLEFILE=기타/2002-ISDA-Master-Agreement.pdf|767829|19b1443c9a46|교차 디폴트의 문턱과 환산을 둘러싼 협회 문서와 데이터 표준과 판결|2002 ISDA Master Agreement printed form
+BUNDLEFILE=기타/2002MasterUGINTRO1.pdf|13593|436d65329ff1|교차 디폴트의 문턱과 환산을 둘러싼 협회 문서와 데이터 표준과 판결|User's Guide to the ISDA 2002 Master Agreement (Introduction)
+BUNDLEFILE=기타/ISDA 2002 Master Agreement User Guide - 2003 - UNOFFICIAL manuals.plus copy.pdf|343472|a568e533ecab|교차 디폴트의 문턱과 환산을 둘러싼 협회 문서와 데이터 표준과 판결|User's Guide to the ISDA 2002 Master Agreement
+BUNDLEFILE=기타/Legal-Guidelines-for-Smart-Derivatives-Contracts-ISDA-Master-Agreement.pdf|937617|7743f1d9f78a|교차 디폴트의 문턱과 환산을 둘러싼 협회 문서와 데이터 표준과 판결|Legal Guidelines for Smart Derivatives Contracts: The ISDA Master Agreement
+BUNDLEFILE=기타/ISDA-Clause-Library-Factsheet.pdf|1197149|3cc957171f72|교차 디폴트의 문턱과 환산을 둘러싼 협회 문서와 데이터 표준과 판결|What is the ISDA Clause Library?
+BUNDLEFILE=기타/ISDA-Clause-Library-Project-Memo.pdf|327653|07eab192a6f3|교차 디폴트의 문턱과 환산을 둘러싼 협회 문서와 데이터 표준과 판결|Launch of the ISDA Legal Technology Working Group and the ISDA Clause Library Project
+BUNDLEFILE=기타/ISDA-Launches-Clause-Library.pdf|225747|e1d9afcbe45b|교차 디폴트의 문턱과 환산을 둘러싼 협회 문서와 데이터 표준과 판결|ISDA Launches Clause Library (press release)
+BUNDLEFILE=기타/ISDA Launches Clause Library - 2020-06-23.html|128496|cba076d615a8|교차 디폴트의 문턱과 환산을 둘러싼 협회 문서와 데이터 표준과 판결|ISDA Launches Clause Library (web page)
+BUNDLEFILE=기타/ISDA-Master-Agreement-and-ISDA-Clause-Library-Added-to-ISDA-Create-Release-Press-Release.pdf|164793|a586d08dcfbb|교차 디폴트의 문턱과 환산을 둘러싼 협회 문서와 데이터 표준과 판결|ISDA Master Agreement and ISDA Clause Library Added to ISDA Create (press release)
+BUNDLEFILE=기타/ISDA Master Agreement and Clause Library Added to ISDA Create - 2021-01-21.html|130604|286b4df9d95e|교차 디폴트의 문턱과 환산을 둘러싼 협회 문서와 데이터 표준과 판결|ISDA Master Agreement and ISDA Clause Library Added to ISDA Create (web page)
+BUNDLEFILE=기타/FINOS CDM 7.0.0 - Legal Agreements.html|58987|1841c90ad33f|교차 디폴트의 문턱과 환산을 둘러싼 협회 문서와 데이터 표준과 판결|Common Domain Model 7.0.0 Legal Agreements
+BUNDLEFILE=기타/FINOS CDM 7.0.0 - Release Notes.html|147097|8c0b677cd5ff|교차 디폴트의 문턱과 환산을 둘러싼 협회 문서와 데이터 표준과 판결|Common Domain Model 7.0.0 Release Notes
+BUNDLEFILE=기타/common-domain-model-7.0.0.zip|55148124|cb3803bc4211|교차 디폴트의 문턱과 환산을 둘러싼 협회 문서와 데이터 표준과 판결|common-domain-model 7.0.0 source archive
+BUNDLEFILE=기타/Expanding-Legal-Agreement-Coverage-in-the-CDM-Umbrella-Agreements-and-Contract-Amendments.pdf|151185|4c9d1477ba13|교차 디폴트의 문턱과 환산을 둘러싼 협회 문서와 데이터 표준과 판결|Expanding Legal Agreement Coverage in the CDM: Umbrella Agreements and Contract Amendments
+BUNDLEFILE=기타/Grant & Ors v WDW 3 Investments Ltd & Anor-[2017] EWHC 2807 (Ch).pdf|446327|3b101765908c|교차 디폴트의 문턱과 환산을 둘러싼 협회 문서와 데이터 표준과 판결|Grant v WDW 3 Investments Ltd [2017] EWHC 2807 (Ch)
+BUNDLEFILE=기타/lomas-pdf-final.pdf|296997|964a563d428d|교차 디폴트의 문턱과 환산을 둘러싼 협회 문서와 데이터 표준과 판결|Lomas v JFB Firth Rixson Inc [2012] EWCA Civ 419
 BUNDLEFILE=기타/FCA MIFIDPRU Prudential Sourcebook for MiFID Investment Firms - 2026-11-29.pdf|5408132|9a8b00c78ebf|자본 보유 규제와 펀드 레버리지 한도와 특별인출권 평가의 문면|MIFIDPRU 건전성 규정집
 BUNDLEFILE=기타/Federal Reserve Discount Window Lending - Quarterly Transaction Data and Definitions.html|107384|eaa8549fa558|중앙은행 대출 제도의 접근과 외화 유동성 라인의 공시|할인창구 대출의 거래 자료와 정의
 BUNDLEFILE=기타/Federal Reserve Master Account and Services Database - About.html|81827|9a7c3b8d01e8|중앙은행 대출 제도의 접근과 외화 유동성 라인의 공시|마스터 계정과 서비스 데이터베이스의 소개
@@ -1616,7 +1647,7 @@ BUNDLEFILE=증거금과 담보의 규범/ISDA_new_york.pdf|901794|b511559f2d65|�
 
 ---
 
-## 신용장의 결제와 대금 채무의 이음과 연결 절차를 정한 문면 (6편)
+## 신용장의 결제와 대금 채무의 이음과 연결 절차를 정한 문면 (7편)
 
 `structure1-6` 이 조달을 정한 문면이며, 전량 뭉치 밖에서 들어와 이 목록에 올랐으므로 구성원이다. 그 페이즈가 청구권 여럿의
 합성에서 신용장의 다리와 대금 청구권 사이의 법의 연결이 법역마다 어떻게 갈리는지와, 순자산의 섬유 위 합이 연결재무제표의 값과
@@ -1636,6 +1667,88 @@ BUNDLEFILE=증거금과 담보의 규범/ISDA_new_york.pdf|901794|b511559f2d65|�
 | Moeve Trading S.A.U. v Mael Trading FZ LLC [2026] EWHC 17 (Comm) | 영국 고등법원 왕좌부 상사법원. 2026년 1월 13일 선고이며, 판결문을 국가기록원에 공개한 PDF 이다. 66쪽 | E-122 |
 | W.J. Alan & Co Ltd v El Nasr Export & Import Co [1972] 2 QB 189 | 영국 항소법원. 1972년 2월 3일 선고이며, 국제상사법보고가 문단 번호를 붙여 다시 조판한 PDF 이다. 11쪽 | E-122 |
 | Commission Regulation (EU) No 1254/2012 | 유럽연합 집행위원회. 2012년 12월 11일 채택이며 부속서가 국제회계기준 제10호를 싣는다. 유럽연합 관보 L 360 에 실린 PDF 이다. 77쪽 | E-123 |
+| International Financial Reporting Standard 10 Consolidated Financial Statements | 국제회계기준 재단. 쪽마다 그 재단의 저작권 표지를 든 PDF 이며, 2012년 10월의 투자기업 개정과 2014년 12월의 개정까지 싣는다. 32쪽 | E-123 |
+
+`structure1-7` 이 사용자가 올린 국제회계기준 재단의 판을 이 무리에 더했다. 유럽연합 규정이 실은 문면에 그 뒤의 개정을 더한 판이며, 그 페이즈가 E-123 의 말미에 덧붙인 절이 그 판을 받는다. 그 파일도 결정 세션이 지닌 뭉치의 기타 디렉터리에 넣었고 올리기의 접두를 뗀 이름을 쓴다.
+
+**구성원 합계를 드는 절은 이 조작이 고치지 않으며, 그 값이 앞 판의 셈이고 그 셈법의 정본이 검사 61 이다.**
+압축 대조 문단도 고치지 않으며, 이 판의 압축과의 대조는 압축의 파일 목록 절이 든다.
+
+---
+
+## 교차 디폴트의 조항과 그 문턱 금액과 환산을 정한 기본계약과 별표 (6편)
+
+`structure1-7` 이 조달을 정한 문면이며, 전량 뭉치 밖에서 들어와 이 목록에 올랐으므로 구성원이다. 그 페이즈가 교차 디폴트의
+사유를 디폴트한 특정 채무의 금액과 문턱 금액으로 가르는 판정을 세우려고, 국제스왑파생상품협회의 1992년 판과 2002년 판
+기본계약의 인쇄 양식과 계약마다 다른 별표를 조달했다. 미국 증권거래위원회에 낸 공시의 첨부로 실린 기본계약 다섯과 별표
+하나가 그 묶음이며, 사용자가 그 첨부를 내려받아 HTML 파일로 올렸다. 파일 하나가 편 하나이며, 그 페이즈가 여섯을 다 열어
+추출 기록 하나를 세웠다. **이 파일들은 결정 세션이 지닌 뭉치의 기타 디렉터리에 넣었다.** 올라온 파일의 이름에서 올리기의
+접두를 뗀 이름을 쓰고, 그 페이즈가 앞 압축의 파일 전량에 이 여섯과 같은 페이즈에 올라온 국제회계기준 재단의 판을 더해 압축을
+세운 뒤 압축과 블록을 맞대는 설비로 갈린 파일을 찾아 무리와 편을 배정해 압축의 파일 목록 블록에 줄을 더했다.
+
+| 편 | 발행 주체와 판 | 기록 |
+|---|---|---|
+| 2002 Master Agreement between Citibank, N.A. and IC-II Investments LLC | 2012년 7월 2일에 맺었다. FS Investment Corporation II 가 낸 공시의 첨부 10.1 이며 2002년 판 인쇄 양식과 별표와 신용보강 부속서를 싣는다 | E-124 |
+| Master Agreement (Multicurrency-Cross Border) between PNC Bank, National Association and Federated Investors, Inc. | 2010년 3월 4일에 맺었다. Federated Investors 가 낸 분기 보고서의 첨부 10.2 이며 1992년 판 인쇄 양식과 별표를 싣는다 | E-124 |
+| Schedule to the 2002 Master Agreement between JPMorgan Chase Bank, National Association and Arcos Dorados B.V. | 2009년 12월 14일에 맺었다. Arcos Dorados Holdings 가 낸 증권 신고서의 첨부 10.19 이며 별표만 싣는다 | E-124 |
+| 2002 Master Agreement between ING Capital Markets LLC and CORE Alaska, LLC | 2023년 5월 17일에 맺었다. Contango ORE 가 낸 공시의 첨부 10.1 이며 2002년 판 인쇄 양식과 별표를 싣는다 | E-124 |
+| 2002 Master Agreement between Macquarie Bank Limited and CORE Alaska, LLC | 2023년 5월 17일에 맺었다. 같은 공시의 첨부 10.2 이며 2002년 판 인쇄 양식과 별표를 싣는다. 별표 제1부의 교차 디폴트 선택이 앞 행의 계약과 같다 | E-124 |
+| Master Agreement (Multicurrency-Cross Border) between Wells Fargo Bank, N.A. and Gentex Corporation | 2014년 10월 1일에 맺었다. Gentex 가 낸 분기 보고서의 첨부 10.1 이며 1992년 판 인쇄 양식과 별표를 싣는다 | E-124 |
+
+**구성원 합계를 드는 절은 이 조작이 고치지 않으며, 그 값이 앞 판의 셈이고 그 셈법의 정본이 검사 61 이다.**
+압축 대조 문단도 고치지 않으며, 이 판의 압축과의 대조는 압축의 파일 목록 절이 든다.
+
+---
+
+## 채무의 디폴트와 기한 전 만기를 공시하게 하는 미국 증권거래위원회의 서식과 규정 (6편)
+
+`structure1-7` 이 교차 디폴트 판정의 입력이 공표에서 읽히는지를 가르려고 조달을 청한 문면이며, 전량 뭉치 밖에서 들어와 이
+목록에 올랐으므로 구성원이다. 미국 증권거래위원회의 수시 보고와 분기와 연차 보고의 서식과, 수시 보고의 한 항목을 들인 규칙
+개정의 공표와, 그 서식에 대한 직원 해석과, 재무제표의 일반 주석을 정한 규정이 그 묶음이다. 사용자가 원문 파일을 내려받아
+올렸고, 그 페이즈가 여섯을 다 열어 추출 기록 하나를 세웠다. **이 파일들은 결정 세션이 지닌 뭉치의 기타 디렉터리에
+넣었다.** 올라온 이름을 그대로 쓴다.
+
+| 편 | 발행 주체와 판 | 기록 |
+|---|---|---|
+| Form 8-K | 미국 증권거래위원회. 서식 번호 SEC 873 (02-25) 이고 승인 번호의 만료가 2027년 11월 30일인 판이다. 40쪽 | E-125 |
+| Exchange Act Form 8-K Compliance and Disclosure Interpretations | 미국 증권거래위원회 기업재무국의 직원 해석. 2026년 10월 21일 갱신판을 저장한 웹 문서다 | E-125 |
+| Additional Form 8-K Disclosure Requirements and Acceleration of Filing Date | 미국 증권거래위원회. Release Nos. 33-8400 · 34-49424 이며 연방 관보 69권 58호(2004년 3월 25일)에 실린 판이다. 37쪽 | E-125 |
+| Form 10-Q | 미국 증권거래위원회. 서식 번호 SEC 1296 (02-25) 이고 승인 번호의 만료가 2028년 9월 30일인 판이다. 10쪽 | E-125 |
+| Form 10-K | 미국 증권거래위원회. 서식 번호 SEC 1673 (02-25) 이고 승인 번호의 만료가 2029년 9월 30일인 판이다. 19쪽 | E-125 |
+| 17 CFR 210.4-08 General notes to financial statements | 전자 연방규정집의 2026년 11월 27일 현재 판이다. 5쪽 | E-125 |
+
+---
+
+## 교차 디폴트의 문턱과 환산을 둘러싼 협회 문서와 데이터 표준과 판결 (18편)
+
+`structure1-7` 이 교차 디폴트의 문턱과 환산이 계약 밖의 문서에서 어떻게 다루어지는지를 맞대려고 조달을 청한 문면이며,
+전량 뭉치 밖에서 들어와 이 목록에 올랐으므로 구성원이다. 기본계약의 별표 하나와 인쇄 양식의 빈 판 둘과, 국제스왑파생상품협회의
+해설서와 그 서문과 스마트 파생상품 계약의 지침과 Clause Library 를 안내한 문서 여섯과, 산업의 데이터 표준의 문서와 소스와,
+영국 판결 둘이 그 묶음이다. 사용자가 원문 파일을 내려받아 올렸고, 그 페이즈가 열여덟을 다 열어 추출 기록 둘을 세웠다. 해설서의
+전문은 협회의 판매처가 아닌 곳에서 받은 사본이어서, 그 페이즈가 협회의 무료 서문의 본문이 그 사본에 그대로 서는 것을 잰
+뒤에 교차 디폴트의 해설을 열었다. **이 파일들은 결정 세션이 지닌 뭉치의 기타 디렉터리에 넣었다.** 올라온 이름을 그대로
+쓴다.
+
+| 편 | 발행 주체와 판 | 기록 |
+|---|---|---|
+| Schedule to the ISDA 2002 Master Agreement between Citibank, N.A. and Farmer Bros. Co. | 2019년 3월 20일에 맺었다. Farmer Bros. Co. 가 낸 공시의 첨부 10.2 이며 별표만 싣는다 | E-126 |
+| ISDA Master Agreement (Multicurrency-Cross Border) 1992 printed form | 국제스왑딜러협회 명의의 서명하지 않은 인쇄 양식이다. 24쪽 | E-126 |
+| 2002 ISDA Master Agreement printed form | 국제스왑파생상품협회의 서명하지 않은 인쇄 양식이다. 36쪽 | E-126 |
+| User's Guide to the ISDA 2002 Master Agreement (Introduction) | 협회가 무료로 내는 해설서의 서문이다. 2쪽 | E-126 |
+| User's Guide to the ISDA 2002 Master Agreement | 협회가 2003년 7월 23일에 낸 해설서의 전문이다. 협회의 판매처가 아닌 곳에서 받은 사본이며, 무료 서문의 본문이 그 사본에 그대로 선다. 104쪽 | E-127 |
+| Legal Guidelines for Smart Derivatives Contracts: The ISDA Master Agreement | 국제스왑파생상품협회. 2019년 2월에 냈다. 37쪽 | E-126 |
+| What is the ISDA Clause Library? | 국제스왑파생상품협회의 안내서다. 2쪽 | E-126 |
+| Launch of the ISDA Legal Technology Working Group and the ISDA Clause Library Project | 국제스왑파생상품협회가 회원에게 낸 메모다. 7쪽 | E-126 |
+| ISDA Launches Clause Library (press release) | 국제스왑파생상품협회의 2020년 6월 23일 보도자료다. 2쪽 | E-126 |
+| ISDA Launches Clause Library (web page) | 같은 보도자료를 실은 협회의 웹 문서를 저장한 것이다 | E-126 |
+| ISDA Master Agreement and ISDA Clause Library Added to ISDA Create (press release) | 국제스왑파생상품협회의 2021년 1월 21일 보도자료다. 3쪽 | E-126 |
+| ISDA Master Agreement and ISDA Clause Library Added to ISDA Create (web page) | 같은 보도자료를 실은 협회의 웹 문서를 저장한 것이다 | E-126 |
+| Common Domain Model 7.0.0 Legal Agreements | FINOS 가 낸 7.0.0 판의 법률 계약 문서를 저장한 웹 문서다 | E-126 |
+| Common Domain Model 7.0.0 Release Notes | FINOS 가 낸 7.0.0 판의 공지를 저장한 웹 문서다 | E-126 |
+| common-domain-model 7.0.0 source archive | FINOS 가 낸 7.0.0 판의 모형 소스 압축이다 | E-126 |
+| Expanding Legal Agreement Coverage in the CDM: Umbrella Agreements and Contract Amendments | 국제스왑파생상품협회. 2026년 9월에 냈다. 9쪽 | E-126 |
+| Grant v WDW 3 Investments Ltd [2017] EWHC 2807 (Ch) | 잉글랜드 고등법원 맨체스터 재판부의 2017년 11월 23일 판결이다. 19쪽 | E-126 |
+| Lomas v JFB Firth Rixson Inc [2012] EWCA Civ 419 | 잉글랜드 항소법원의 2012년 4월 3일 판결을 협회가 게시한 PDF 다. 43쪽 | E-126 |
 
 **구성원 합계를 드는 절은 이 조작이 고치지 않으며, 그 값이 앞 판의 셈이고 그 셈법의 정본이 검사 61 이다.**
 압축 대조 문단도 고치지 않으며, 이 판의 압축과의 대조는 압축의 파일 목록 절이 든다.
