@@ -788,10 +788,10 @@ ubuntu-26.04 의 20261116.202.1 판이고, 같은 로그에서 전량 재빌드 
 수를 옮긴다. 처음 값은 이 블록이 설 때 그 설비의 처음 심기 모드가 그때의 네 파일에서 심었다.
 
 <!-- LEDGERFIX:BEGIN -->
-LEDGERFIX=decisions|3665|4228784|6428ff20ac4b
+LEDGERFIX=decisions|3673|4242185|85b158588cc8
 LEDGERFIX=deferred|288|383827|d1ff188c32f9
 LEDGERFIX=retirements|390|586543|49ad56cd0976
-LEDGERFIX=rejected|877|1036264|e72cd0052ec7
+LEDGERFIX=rejected|881|1040709|24e2c15a06cb
 <!-- LEDGERFIX:END -->
 
 ## 13. 면제의 등록
@@ -914,3 +914,25 @@ RELATION=excludes
 RELATION=partitions
 RELATION=measuredBy
 <!-- RELATIONS:END -->
+
+---
+
+## 17. 시점에 따라 변하지 않는 정의층 구조체 (L-13)
+
+`TIMELESS` 블록은 시점에 놓이지 않아도 되는 정의층 구조체의 전체 이름과 그 사유를 든다. 검증 스크립트의
+`step12-declshape` 단계가 읽는다. 그 단계는 정의층 구조체마다 족의 공역과 그 성분과 자연수 필드와 시점 함수와
+묶음과 유도 가운데 어느 꼴로 시점에 놓였는지를 재고, 어느 꼴로도 놓이지 않은 구조체가 이 블록에 없으면
+실패시킨다. 블록이 든 이름이 정의층 구조체가 아니거나 이미 시점에 놓였어도 실패시킨다. 이 블록의 선언은 L-13
+의 요구가 드는 판정 조건이며 면제가 아니다.
+
+사유는 그 대상이 시점에 매이지 않는 까닭을 한 구절로 든다. 한 건의 문면이나 한 건의 대응을 드는 구조는 그
+건의 시점이 그 건에 붙으므로 이 블록에 들고, 시점에 따라 바뀌는 것은 그 건을 담는 족이나 그 건의 가치가 든다.
+
+<!-- TIMELESS:BEGIN -->
+TIMELESS=CrisisFramework.Definition.DecisionUnit|노드의 정체이며 그 구성원이 시점에 따라 바뀌는 것은 노드 족이 든다
+TIMELESS=CrisisFramework.Definition.NondocumentaryCondition|신용장 한 건의 조건이어서 그 건의 시점이 그 건에 붙는다
+TIMELESS=CrisisFramework.Definition.Presentation|서류의 제시 한 건이어서 그 건의 시점이 그 건에 붙는다
+TIMELESS=CrisisFramework.Definition.ShareArith|몫의 판정에 쓰는 산술의 해석이어서 수 체계의 뜻이 시점에 매이지 않는다
+TIMELESS=CrisisFramework.Definition.TradeFinanceLink|청구권과 교역 한 건씩의 대응이어서 그 건의 시점이 그 건에 붙는다
+TIMELESS=CrisisFramework.Definition.TradeTerms|교역 한 건의 결제 조건이며 송장 통화를 시점 족으로 여는 안을 그 문서화 문면이 기각했다
+<!-- TIMELESS:END -->

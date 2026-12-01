@@ -638,14 +638,15 @@ WIKI_NC_UNITS = (
 
 # 검증 스크립트의 단계가 부르는 모듈의 경로. 기계 판독 블록을 읽는 자리가 이것을
 # 유니버스로 쓴다. **원장 검증기의 단위와 가르는 까닭은** 그 둘이 서로 다른 진입점에서
-# 불리고 이 목록이 그 스크립트의 단계가 부르는 것만 든다는 것이다. 그 가운데 둘이 값
-# 정본의 블록을 읽으며, 읽지 않는 것을 함께 두는 까닭은 그 목록이 단위의 전량을 들어야
+# 불리고 이 목록이 그 스크립트의 단계가 부르는 것만 든다는 것이다. 그 가운데 값 정본의
+# 블록을 읽는 것이 있으며, 읽지 않는 것을 함께 두는 까닭은 그 목록이 단위의 전량을 들어야
 # 블록을 읽는 자리가 하나 늘 때 이 목록이 낡지 않는다는 것이다.
 VSTEP_UNITS = (
     "scripts/vstep_axiomdiff.py",
     "scripts/vstep_clausemut.py",
     "scripts/vstep_common.py",
     "scripts/vstep_declprobe.py",
+    "scripts/vstep_declshape.py",
     "scripts/vstep_forbidden.py",
     "scripts/vstep_layertype.py",
     "scripts/vstep_leanenv.py",
@@ -662,6 +663,7 @@ VRUN_UNITS = (
     "scripts/vrun_step1.py",
     "scripts/vrun_step10.py",
     "scripts/vrun_step11.py",
+    "scripts/vrun_step12.py",
     "scripts/vrun_step2.py",
     "scripts/vrun_step3.py",
     "scripts/vrun_step4.py",

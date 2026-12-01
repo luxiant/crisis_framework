@@ -15624,6 +15624,83 @@
     "CF-5010",
     "CF-5171"
    ]
+  },
+  {
+   "id": "CF-5229",
+   "origin": {
+    "arc": "structure1",
+    "phase": "structure1-3",
+    "kind": "decision_session",
+    "date": "2026-12-01"
+   },
+   "candidate": "시점을 주소의 항의 칸으로 받는 안.",
+   "reason": "그러면 한 표가 여러 시점의 항을 함께 들어 그 색인이 어느 시점의 것인지가 서지 않고, 주소의 항의 선언을 고쳐 그 witness 와 표지가 함께 움직인다.",
+   "for": "주소의 표의 시점 족. 시점에 따라 달라지는 주소의 표를 어느 꼴로 담을지.",
+   "statement": "주소의 표의 시점을 주소의 항의 칸으로 받는 안을 기각한다",
+   "basis": "그 족의 문서화 문면의 기각 문단이 그 안을 들고 이 항목이 사유를 든다. 같은 파일의 대체 식별의 족이 같은 안을 같은 사유로 기각했다(CF-4324). 재는 자리는 그 기각 문단과 검사 33 의 출력이다.",
+   "for_decl": "CrisisFramework.Definition.AddressTableFamily",
+   "related": [
+    "CF-4324",
+    "CF-5226"
+   ]
+  },
+  {
+   "id": "CF-5230",
+   "origin": {
+    "arc": "structure1",
+    "phase": "structure1-3",
+    "kind": "decision_session",
+    "date": "2026-12-01"
+   },
+   "candidate": "시점을 번짐의 기준의 칸으로 받는 안.",
+   "reason": "그러면 한 기준이 여러 시점의 문턱을 함께 들어 경로의 판정이 어느 시점의 문턱과 맞대는지가 서지 않고, 기준의 선언을 고쳐 그 witness 와 표지가 함께 움직인다.",
+   "for": "번짐의 기준의 시점 족. 조문의 개정으로 바뀌는 기준을 어느 꼴로 담을지.",
+   "statement": "번짐의 기준의 시점을 그 기준의 칸으로 받는 안을 기각한다",
+   "basis": "그 족의 문서화 문면의 기각 문단이 그 안을 들고 이 항목이 사유를 든다. 같은 파일의 지분망 족이 시점을 간선의 칸으로 받지 않고 족으로 열었다(CF-4312). 재는 자리는 그 기각 문단과 검사 33 의 출력이다.",
+   "for_decl": "CrisisFramework.Definition.ReachCriteriaFamily",
+   "related": [
+    "CF-4312",
+    "CF-5226"
+   ]
+  },
+  {
+   "id": "CF-5231",
+   "origin": {
+    "arc": "structure1",
+    "phase": "structure1-3",
+    "kind": "decision_session",
+    "date": "2026-12-01"
+   },
+   "candidate": "시점을 자기자본과 경제적 자본의 쌍의 칸으로 받는 안.",
+   "reason": "그러면 한 쌍이 여러 시점의 자본을 함께 들어 지급여력 완충을 재는 자리가 어느 시점의 두 값을 맞대는지가 서지 않고, 쌍의 선언을 고쳐 그 witness 와 표지가 함께 움직인다.",
+   "for": "자기자본과 경제적 자본의 쌍의 시점 족. 기관의 선택으로 움직이는 두 자본을 어느 꼴로 담을지.",
+   "statement": "자기자본과 경제적 자본의 쌍의 시점을 그 쌍의 칸으로 받는 안을 기각한다",
+   "basis": "그 족의 문서화 문면의 기각 문단이 그 안을 들고 이 항목이 사유를 든다. 노드 상태의 배정이 시점을 받지 않는 안을 기각하고 족으로 열었다(CF-1876 · CF-1971). 재는 자리는 그 기각 문단과 검사 33 의 출력이다.",
+   "for_decl": "CrisisFramework.Definition.SolvencyCapitalPairFamily",
+   "related": [
+    "CF-1876",
+    "CF-1971",
+    "CF-5226"
+   ]
+  },
+  {
+   "id": "CF-5232",
+   "origin": {
+    "arc": "structure1",
+    "phase": "structure1-3",
+    "kind": "decision_session",
+    "date": "2026-12-01"
+   },
+   "candidate": "시점을 성립 조건의 거처의 칸으로 받는 안.",
+   "reason": "그러면 한 거처가 여러 시점의 기준을 함께 들어 그 발행자가 어느 시점에 어느 자리를 쓰는지가 서지 않고, 거처의 선언을 고쳐 그 witness 와 표지가 함께 움직인다.",
+   "for": "성립 조건의 거처의 시점 족. 발행자의 재량으로 바뀌는 선택 기준의 자리를 어느 꼴로 담을지.",
+   "statement": "성립 조건의 거처의 시점을 그 거처의 칸으로 받는 안을 기각한다",
+   "basis": "그 족의 문서화 문면의 기각 문단이 그 안을 들고 이 항목이 사유를 든다. 같은 파일의 약정 집합이 시점을 약정의 필드로 두지 않고 족으로 열었다(CF-2988). 재는 자리는 그 기각 문단과 검사 33 의 출력이다.",
+   "for_decl": "CrisisFramework.Definition.AdmissionCriteriaFamily",
+   "related": [
+    "CF-2988",
+    "CF-5226"
+   ]
   }
  ]
 }

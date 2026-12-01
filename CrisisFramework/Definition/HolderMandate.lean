@@ -23,6 +23,7 @@
 원장: 선언마다 표지가 붙는다. 표지가 가리키는 항목의 정본은 `docs/decisions/` 다.
 -/
 
+import Mathlib.Data.Nat.Notation
 import CrisisFramework.Glossary.Core
 
 namespace CrisisFramework.Definition
@@ -236,5 +237,29 @@ witness 인스턴스 (A-3).
 def SolvencyCapitalPair.trivial : SolvencyCapitalPair Unit where
   bookEquity := ()
   economicCapital := ()
+
+/--
+자기자본과 경제적 자본의 쌍의 시점 족.
+
+**대응 비형식 개념:** 한 주체의 두 자본이 시점에 따라 달라지는 것. 두 자본의 차이가 기관이 고르는
+지급여력 완충이므로 그 선택이 시점마다 그 쌍을 다르게 둔다.
+
+**이 정의가 배제하는 사례:**
+쌍을 시점 없는 하나로 두는 읽기. 원전이 경제적 자본과 자기자본의 차이를 기관이 선택하는 지급여력
+완충으로 들어 그 값을 기관의 선택에 매므로(Aramonte · Schrimpf · Shin 2023), 시점을 떼면 그 선택이
+바뀌는 자리가 한 값으로 접힌다.
+조달처: E-04 §4-1 「그 차이가 기관이 선택하는 지급여력 완충」
+
+**기각한 대체 정의:**
+시점을 쌍의 칸으로 받는 안. 그러면 한 쌍이 여러 시점의 자본을 함께 들어 지급여력 완충을 재는 자리가
+어느 시점의 두 값을 맞대는지가 서지 않고, 쌍의 선언을 고쳐 그 witness 와 표지가 함께 움직인다. 노드
+상태의 배정이 시점을 칸으로 받지 않고 족으로 연 선례를 따른다.
+
+**인덱스가 `ℕ` 인 것은 L-13 의 명시적 예외다.**
+
+**수 체계를 매개변수로 받는다.** 두 자본이 그 매개변수의 값이고 인덱스는 그 밖이다.
+-/
+-- DD:CF-5226
+abbrev SolvencyCapitalPairFamily (Num : Type) := ℕ → SolvencyCapitalPair Num
 
 end CrisisFramework.Definition

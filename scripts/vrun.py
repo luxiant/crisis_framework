@@ -8,10 +8,13 @@
   step2-build      프로젝트 olean 강제 삭제 후 lake build (디스크 내용 기준 재검증)
   step3-forbidden  금지 구문 정적 검사 (sorry / axiom / noncomputable / Classical / 층별 ℝ)
   step11-leanenv   모듈 탐색 환경을 한 번 들여 빌드 도구가 세우던 것과 대조
-                   뒤의 네 자리가 Lean 을 직접 부르게 하고 그 환경이 같은지를 두 축으로 잰다
+                   뒤에서 Lean 을 직접 부르는 자리가 그 환경을 쓰게 하고 그 환경이 같은지를 두 축으로 잰다
   step4-baseline   olean 기준 공리 의존 출력 + docs/baseline.md 기준선 차분
                    감사 대상 선언은 매 실행마다 훑어 잡아 임시 프로브 파일로 찍는다
                    공리 출력이 비어 있지 않은 선언의 목록과 계수를 층별로 보고에 낸다 (실패시키지 않는다)
+  step12-declshape 선언의 꼴을 Lean 으로 읽어 witness (A-3) 와 판정 술어의 Decidable (C-3) 과
+                   정의층 구조체의 시점 놓임 (L-13) 을 재고 회계층 등식의 뺄셈 (L-12) 을 보고한다
+                   합성 선언의 음성 대조를 실행마다 함께 단언한다
   step8-layertype  층별 수 타입 정적 검사 (docs/baseline.md §10 의 층별 금지 표)
   step9-propfree   정의층 structure 필드와 inductive 생성자의 Prop 금지
   step5-mutation   변이 검사 — 최상위 theorem 과 example 의 결론 전체를 ¬ ( ) 로 감싸 반드시 실패함을 확인
@@ -144,12 +147,12 @@ class Ctx:
             key=lambda s: s.encode("utf-8"),
         )
 
-        # 빌드 도구가 세운 환경. step11-leanenv 가 한 번 들이고 뒤의 네 자리가 Lean 을 직접 부를 때
+        # 빌드 도구가 세운 환경. step11-leanenv 가 한 번 들이고 뒤에서 Lean 을 직접 부르는 자리가
         # 이것을 쓴다. 받은 판은 셸의 `export` 로 그 자리를 세웠고 이 자리가 그것을 사전으로 든다.
         self.env: dict[str, str] = dict(os.environ)
 
-        # 주석을 지운 사본. step3-forbidden 이 한 벌 만들고 뒤의 세 단계가 함께 읽으며
-        # step9-propfree 가 지운다.
+        # 주석을 지운 사본. step3-forbidden 이 한 벌 만들고 뒤의 단계가 함께 읽으며
+        # step9-propfree 가 지운다. 그 사본을 읽는 단계는 그 지우기보다 앞에 선다.
         self.stripped: str | None = None
 
         self._elab: dict[str, tuple[int, str]] = {}
@@ -439,11 +442,13 @@ def _bodies():
     """
     import vrun_step1, vrun_step2, vrun_step3, vrun_step4, vrun_step5
     import vrun_step6, vrun_step7, vrun_step8, vrun_step9, vrun_step10, vrun_step11
+    import vrun_step12
     return (vrun_step1, vrun_step2, vrun_step3, vrun_step4, vrun_step5,
-            vrun_step6, vrun_step7, vrun_step8, vrun_step9, vrun_step10, vrun_step11)
+            vrun_step6, vrun_step7, vrun_step8, vrun_step9, vrun_step10, vrun_step11,
+            vrun_step12)
 
 
-(_s1, _s2, _s3, _s4, _s5, _s6, _s7, _s8, _s9, _s10, _s11) = _bodies()
+(_s1, _s2, _s3, _s4, _s5, _s6, _s7, _s8, _s9, _s10, _s11, _s12) = _bodies()
 
 # 선언된 집합. 돌리는 순서가 이 순서다. 갈래는 그 단계가 무엇에 매여 있는지를 들며,
 # 정적 검사는 디스크의 문면만 읽고 빌드는 빌드 산출을 낳으며 Lean 은 그 산출을 읽는다.
@@ -453,6 +458,7 @@ STEPS = (
     Step("step3-forbidden", "static", "금지 구문 정적 검사 (층별 `ℝ` 포함)", _s3.run),
     Step("step11-leanenv", "leanenv", "모듈 탐색 환경을 한 번 들여 빌드 도구가 세우던 것과 대조", _s11.run),
     Step("step4-baseline", "lean", "공리 의존 + `docs/baseline.md` 기준선 차분", _s4.run),
+    Step("step12-declshape", "lean", "선언의 꼴 — witness · Decidable · 시점 놓임 · 등식의 뺄셈", _s12.run),
     Step("step8-layertype", "static", "층별 수 타입 정적 검사 (L-10)", _s8.run),
     Step("step9-propfree", "static", "발동조건 문법의 `Prop` 금지 (C-10)", _s9.run),
     Step("step5-mutation", "lean", "변이 검사", _s5.run),
