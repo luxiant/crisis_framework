@@ -1578,7 +1578,7 @@ BUNDLEFILE=증거금과 담보의 규범/ISDA_new_york.pdf|901794|b511559f2d65|�
 
 | 편 | 발행 주체와 판 | 기록 |
 |---|---|---|
-| Does a Larger Menu Increase Appetite? Collateral Eligibility and Credit Supply | Van Bekkum · Gabarro · Irani 2018. Review of Financial Studies 31권 3호 943–979쪽의 게재본이다. 37쪽 | 미추출 |
+| Does a Larger Menu Increase Appetite? Collateral Eligibility and Credit Supply | Van Bekkum · Gabarro · Irani 2018. Review of Financial Studies 31권 3호 943–979쪽의 게재본이다. 37쪽 | E-128 |
 
 **구성원 합계를 드는 절은 이 조작이 고치지 않으며, 그 값이 앞 판의 셈이고 그 셈법의 정본이 검사 61 이다.**
 압축 대조 문단도 고치지 않으며, 이 판의 압축과의 대조는 압축의 파일 목록 절이 든다.
