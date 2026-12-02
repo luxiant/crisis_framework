@@ -1541,9 +1541,9 @@
           "holes": []
         }
       ],
-      "status": "open",
+      "status": "closed",
       "opened": "2026-12-01",
-      "closed": null,
+      "closed": "2026-12-03",
       "holes": [
         "CF-4168",
         "CF-4169",
