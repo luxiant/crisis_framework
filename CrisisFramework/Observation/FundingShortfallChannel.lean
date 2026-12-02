@@ -149,7 +149,8 @@ def FundingShortfallChannel.readsAbsenceOf {Party : Type}
 def allotmentTableChannel : FundingShortfallChannel Unit where
   coversParty := fun _ => true
   coversKind := fun
-    | .rolloverFailure .shifted => false
+    | .rolloverFailure (.shifted .claim) => false
+    | .rolloverFailure (.shifted .assets) => false
     | .rolloverFailure .runoff => false
     | .pipelineFailure .shifted => true
     | .pipelineFailure .retained => false
@@ -182,7 +183,8 @@ def allotmentTableChannel : FundingShortfallChannel Unit where
 def forfeitedShareDispositionChannel : FundingShortfallChannel Unit where
   coversParty := fun _ => true
   coversKind := fun
-    | .rolloverFailure .shifted => false
+    | .rolloverFailure (.shifted .claim) => false
+    | .rolloverFailure (.shifted .assets) => false
     | .rolloverFailure .runoff => false
     | .pipelineFailure .shifted => true
     | .pipelineFailure .retained => false
@@ -215,7 +217,8 @@ def forfeitedShareDispositionChannel : FundingShortfallChannel Unit where
 def uncontractedDispositionChannel : FundingShortfallChannel Unit where
   coversParty := fun _ => true
   coversKind := fun
-    | .rolloverFailure .shifted => false
+    | .rolloverFailure (.shifted .claim) => false
+    | .rolloverFailure (.shifted .assets) => false
     | .rolloverFailure .runoff => false
     | .pipelineFailure .shifted => false
     | .pipelineFailure .retained => false
@@ -420,12 +423,26 @@ theorem empty_report_shifted_holds :
 것인지를 드는 칸을 두지 않는다(유럽연합 위임규칙 2020/1224 부속서 XV). 그 서식이 이 목록에 들지 않으므로
 이 진술이 그대로 서며, 그 서식을 경로로 받으려면 칸의 입도와 여러 수취인을 받는 꼴이 새로 서야 한다.
 조달처: E-96 §2-4 「인출된 금액이 갱신되지 않은 기업어음을 갚은 것인지를 드는 칸은 이 절에 없다」
+
+**약정이 사들인 자산의 금액을 고정된 꼴로 내는 공표가 없다.** 롤오버 실패의 부담 이전이 약정이 청구권을
+떠안는 착지와 자산을 사들이는 착지로 갈려도 이 진술이 그대로 서며, 그 착지를 가르는 문면이 셋이나 어느 것도
+이 목록의 경로로 서지 않는다. 약정을 준 은행의 분기 보고서가 인출을 기구에서 사들인 자산과 기구에 빌려준
+금액의 두 꼴로 갈라 드나, 그 가름은 약정을 준 쪽의 공시이며 기구 자신의 공시가 아니고, 다른 은행의 연차
+보고서는 풋 아래 사들인 기업어음의 금액을 산문으로 들어 그 꼴이 은행마다 같지 않다. 감독 보고는 인출된 몫을
+대출이나 매입한 자산의 항목으로 옮기되 그 몫만 가르지 않는다(E-77 §2-2). 유럽연합의 서식은 거래 단위로 약정의
+꼴과 인출된 금액을 들되(E-96 §2-4), 감독 보고 지침의 용어 풀이에 따르면 그 꼴의 이름이 착지를 정하지 않고 그
+이전이 통제를 넘기는지가 정한다.
+조달처: E-95 §5-6 「그 가름도 약정을 준 쪽의 공시이며 기구 자신의 공시가 아니다」
+조달처: E-77 §8-5 「약정의 꼴의 이름이 착지를 정하지 않고 그 이전이 통제를 넘기는지가 정한다」
 -/
 -- DD:CF-4602
 theorem empty_report_rollover_undetermined (j : RolloverFailureKind) :
     emptyReportShowsAbsence fundingShortfallChannels (.rolloverFailure j)
       = ObservedTruth.undetermined UndeterminedReason.noMeasurementSource := by
-  cases j <;> rfl
+  -- 하위 꼴과 착지를 갈라 세 경로의 꼴 대응을 계산하면 어느 경우에도 판정되지 않음이 나온다.
+  cases j with
+  | shifted l => cases l <;> rfl
+  | runoff => rfl
 
 /--
 금액을 공표의 칸으로 내는가의 판정이 두 인자를 각각 고정한다.

@@ -22,7 +22,8 @@
 **조달 실패의 꼴의 생성자마다 하위 꼴을 인자로 받는다.** 이미 부채로 선 조달의 실패는 갱신되지 않은
 몫을 떠안는 약정의 유무로 갈리고, 아직 부채로 서지 않은 조달의 실패는 배정되지 않은 몫을 누가
 떠안는가와 그 몫이 청구권으로 서는가로 갈리므로, 그 하위 꼴을 따로 열거하고 생성자가 그것을 인자로
-받는다.
+받는다. 롤오버 실패의 부담 이전은 약정이 그 몫을 청구권으로 떠안는가 자산을 사들여 떠안는가의 착지를 다시
+인자로 받는다.
 
 원장: 선언마다 표지가 붙는다. 표지가 가리키는 항목의 정본은 `docs/decisions/` 다.
 -/
@@ -33,14 +34,64 @@ import CrisisFramework.Definition.Claim
 namespace CrisisFramework.Definition
 
 /--
+부담 이전의 착지.
+
+**대응 비형식 개념:** 롤오버 실패에서 갱신되지 않은 몫을 떠안는 약정이 섰을 때 그 약정이 무엇을 떠안는가로
+가른 착지. 약정이 갱신되지 않은 청구권을 사들이거나 조달을 구한 노드에 빌려주면 그 몫이 그 청구권이나 약정한
+노드가 내준 청구권으로 약정한 노드에 서고, 약정이 그 노드의 자산을 사들이면 갱신되지 않은 청구권이 그 매각
+대금으로 갚아지고 약정한 노드가 그 자산을 보유한다. 감독 보고 지침이 도관에 준 유동성 시설을 대출 계약의
+받침 신용선과 자산 매입 계약의 두 꼴로 들고, 약정을 준 은행의 분기 보고서가 그 인출을 기구에서 사들인 자산과
+기구에 빌려준 금액으로 가른다.
+
+**이 정의가 배제하는 사례:**
+약정을 준 은행의 약정과 보증의 주석이 그 약정의 남은 잔액을 그 분기에 그 약정 아래 기구에서 사들인 자산과
+기구에 빌려준 금액을 함께 뺀 값으로 든 자리(Merrill Lynch 분기 보고서, 2007년 11월 7일 제출). 그 잔액은 두
+착지의 금액을 함께 뺀 값이어서 이 색인 하나로 서지 않으며, 이 색인은 한 사건에 착지 하나를 주므로 그 분기의
+인출은 몫을 착지마다 갈라 사건마다 받아야 선다.
+조달처: E-95 §3-5 「인출을 자산 매입과 대여의 두 꼴로 가르고」
+
+**기각한 대체 정의:**
+유럽연합의 자산유동화 기업어음 서식이 약정마다 드는 다섯 값, 곧 자산 매입과 환매조건부 약정과 대출 약정과
+참가 약정과 그 밖을 그대로 색인으로 두는 안. 감독 보고 지침의 용어 풀이가 금융자산의 이전을 양도인이 통제를
+넘겼는지로 매각과 담보부 차입으로 가르고 환매조건부 약정과 대출 참가를 그 기준 아래 두므로 그 이름이 착지를
+정하지 않으며, 그 색인 위에서는 판정이 환매조건부와 참가의 값에서 착지를 지어내야 한다. 부담 이전이 참거짓
+하나를 인자로 받는 안도 기각했다. 그 참거짓이 무엇을 가르는지가 타입에 서지 않아 문서화 문면에만 서고, 그
+인자를 받는 판정마다 참이 어느 착지인지를 다시 정해야 한다.
+
+**분할의 완전성을 주장하지 않는다(V-7).** 원문이 착지가 둘로 빠짐없다고 적지 않는다. 감독 보고 지침의 용어
+풀이가 금융자산의 이전을 매각과 담보부 차입의 둘로 가르나, 그 가름은 이전에 걸리고 약정이 그 몫을 떠안는 꼴
+전량에 걸리지 않는다.
+
+**부담 이전 착지 분할의 모든 쌍이 배타적이다.** 부분이 둘이므로 쌍이 하나이고, 그 배타가 약정이 떠안는 것이
+청구권인가 자산인가에서 따라 나온다. 한 약정의 인출이 두 착지를 함께 낸 배치는 몫을 착지마다 갈라 각 착지의
+사건으로 받는다.
+
+**용어집의 선행 등록을 받는다.** 그 요구의 판별 시험이 그 개념을 원 문헌이나 성문 규범이 자기 문면으로
+세우는가를 묻는데, 감독 보고 지침이 도관에 준 유동성 시설의 두 꼴을 들고 약정을 준 은행의 분기 보고서가 그
+인출을 두 꼴로 가르므로, 이 타입의 두 값은 부담 이전 아래에서 `Concept.claimAssumedRolloverFailure` 와
+`Concept.assetPurchasedRolloverFailure` 를 가르는 형식이다.
+
+**수 체계를 받지 않는다.** 열거가 수를 쓰지 않으며 그 금액이 회계층에 선다.
+-/
+-- DD:CF-5317
+inductive BackstopLanding where
+  /-- 청구권 인수. 약정이 갱신되지 않은 청구권을 사들이거나 조달을 구한 노드에 빌려주어 그 몫이 청구권으로
+      약정한 노드에 선 착지다. -/
+  | claim
+  /-- 자산 매입. 약정이 조달을 구한 노드의 자산을 사들여 갱신되지 않은 청구권이 그 매각 대금으로 갚아지고
+      약정한 노드가 그 자산을 보유한 착지다. -/
+  | assets
+  deriving DecidableEq, Repr
+
+/--
 롤오버 실패의 하위 꼴.
 
 **대응 비형식 개념:** 이미 부채로 선 조달의 갱신이 막혔을 때 갱신되지 않은 몫을 떠안는 약정이 섰는가로
-가른 하위 꼴. 계약상 크레딧 라인 같은 약정이 갱신되지 않은 청구권을 사들이거나 조달을 구한 노드에
-빌려주어 그 몫을 떠안으면 그 조달이 약정한 쪽의 신용으로 이어져 그 노드의 부채가 줄지 않고, 그런 약정이
-없으면 그 부채가 만기에 빠져나간다. 약정이 그 노드의 자산을 사들여 그 몫을 떠안는 꼴도 약정이 섰으므로
-부담 이전에 드나, 갱신되지 않은 청구권이 그 매각 대금으로 갚아져 그 노드의 부채가 주므로 그 착지를 이
-파일의 판정과 연산이 받지 않으며 그 결손이 구멍으로 남아 있다(`CF-5181`).
+가른 하위 꼴. 계약상 크레딧 라인 같은 약정이 그 몫을 떠안으면 부담 이전이고, 그런 약정이 없으면 그 부채가
+만기에 빠져나가는 부채 유출이다. 부담 이전은 약정이 무엇을 떠안는가의 착지를 인자로 받는다. 약정이 갱신되지
+않은 청구권을 사들이거나 조달을 구한 노드에 빌려주면 그 조달이 약정한 쪽의 신용으로 이어져 그 노드의 부채가
+줄지 않고, 약정이 그 노드의 자산을 사들이면 갱신되지 않은 청구권이 그 매각 대금으로 갚아져 그 노드의 부채와
+자산이 함께 준다.
 
 **이 정의가 배제하는 사례:**
 시장 조달이 마르자 은행이 법적 의무 없이 투자기구를 대차대조표로 다시 받은 자리(Claessens · Pozsar ·
@@ -53,7 +104,12 @@ Ratnovski · Singh 2012). 약정 없이 다른 노드가 갱신되지 않은 몫
 **기각한 대체 정의:**
 파이프라인 실패의 하위 꼴 열거를 롤오버 실패의 생성자도 함께 받게 하는 안. 열거가 하나로 줄어드나
 롤오버 실패의 부담 잔류처럼 뜻이 서지 않는 조합을 타입이 허용하므로, 그 조합을 받는 자리마다 판정이
-값을 지어내야 한다.
+값을 지어내야 한다. 부담 이전과 부채 유출 곁에 약정이 자산을 사들인 꼴을 셋째 생성자로 더하는 안도
+기각했다. 열거가 평평해 파이프라인 실패의 하위 꼴과 꼴이 맞으나, 약정이 섰으므로 그 꼴이 부담 이전에 든다는
+판정(`CF-5155`)을 그 꼴을 부담 이전 밖으로 옮겨 거스르고, 기록들이 약정의 유무를 먼저 가르고 그 약정의 꼴을
+그 아래에서 가르는 것과 어긋난다(E-83 §2-3 · E-77 §2-2 · E-95 §3-5). 그 착지를 부채 유출과 뒤따르는 자산
+매매의 두 사건으로 받는 안도 기각했다. 갱신이 막힌 시점에 약정이 섰고 그 매입이 약정의 이행이어서 새 계약이
+아니므로, 부채 유출의 약정 색인이 거짓을 내는 것과 어긋난다.
 
 **분할의 완전성을 주장하지 않는다(V-7).** 원문이 하위 꼴이 빠짐없다고 적지 않는다. 약정 없이 다른 노드가
 갱신되지 않은 몫을 떠안는 자리는 갱신이 막힌 시점의 꼴과 뒤따르는 새 계약의 두 사건으로 받으므로 하위 꼴을
@@ -64,13 +120,18 @@ Ratnovski · Singh 2012). 약정 없이 다른 노드가 갱신되지 않은 몫
 참과 거짓에서 따라 나온다. 약정이 일부만 덮은 조달은 덮인 몫과 덮이지 않은 몫이 각각 한 하위 꼴의
 사건을 내는 배치로 받으므로, 한 몫을 두 하위 꼴이 함께 받는 자리가 없다.
 
+**용어집의 선행 등록을 받는다.** 그 요구의 판별 시험이 그 개념을 원 문헌이 자기 문면으로 세우는가를 묻는데,
+섀도 뱅킹을 다룬 편이 계약상 크레딧 라인으로 제공된 유동성 풋을 자기 문면으로 들므로, 이 타입은
+`Concept.rolloverFailure` 를 가른 `Concept.shiftedRolloverFailure` 와 `Concept.runoffRolloverFailure` 의
+형식이다.
+
 **수 체계를 받지 않는다.** 열거가 수를 쓰지 않으며 그 금액이 회계층에 선다.
 -/
--- DD:CF-4578
+-- DD:CF-5317
 inductive RolloverFailureKind where
-  /-- 부담 이전. 갱신되지 않은 몫을 계약상 크레딧 라인 같은 약정이 떠안은 꼴이다. 약정이 그 청구권을
-      사들이거나 조달을 구한 노드에 빌려주면 그 노드의 조달이 약정한 쪽의 신용으로 이어진다. -/
-  | shifted
+  /-- 부담 이전. 갱신되지 않은 몫을 계약상 크레딧 라인 같은 약정이 떠안은 꼴이며, 약정이 무엇을 떠안는가를
+      착지가 든다. -/
+  | shifted (landing : BackstopLanding)
   /-- 부채 유출. 그 몫을 떠안는 약정이 없어 갱신되지 않은 부채가 만기에 빠져나간 꼴이다. -/
   | runoff
   deriving DecidableEq, Repr
@@ -97,7 +158,7 @@ Ashcraft · Boesky 2010). 이 색인은 그 풋이 섰는지를 참거짓으로 
 -/
 -- DD:CF-4578
 def RolloverFailureKind.backstopped : RolloverFailureKind → Bool
-  | .shifted => true
+  | .shifted _ => true
   | .runoff => false
 
 /--
@@ -239,7 +300,8 @@ inductive FundingFailureKind where
 -/
 -- DD:CF-3958
 def FundingFailureKind.onExistingLiability : FundingFailureKind → Bool
-  | .rolloverFailure .shifted => true
+  | .rolloverFailure (.shifted .claim) => true
+  | .rolloverFailure (.shifted .assets) => true
   | .rolloverFailure .runoff => true
   | .pipelineFailure .shifted => false
   | .pipelineFailure .retained => false
@@ -248,12 +310,12 @@ def FundingFailureKind.onExistingLiability : FundingFailureKind → Bool
 /--
 그 꼴이 채워지지 않은 몫을 약정한 다른 노드로 옮기는가.
 
-**대응 비형식 개념:** 하위 꼴의 약정 색인을 꼴의 자리로 올린 판정. 롤오버 실패에서는 갱신되지 않은 몫을
-떠안는 약정이 섰는가를 묻고 파이프라인 실패에서는 인수 약정이 섰는가를 물으며, 참이면 그 몫이 약정한
-노드에 서고 조달을 구한 노드의 조달은 예정대로 선다. 롤오버 실패에서 그 착지는 약정이 갱신되지 않은
-청구권을 사들이거나 조달을 구한 노드에 빌려주는 꼴의 것이다. 약정이 그 노드의 자산을 사들이는 꼴에서는
-갱신되지 않은 청구권이 그 매각 대금으로 갚아져 그 노드의 부채와 자산이 함께 줄고 약정한 노드가 그 자산을
-보유하는데, 이 판정이 그 착지를 받지 않으며 그 결손이 구멍으로 남아 있다(`CF-5181`).
+**대응 비형식 개념:** 채워지지 않은 몫이 청구권으로 약정한 노드에 서는가를 묻는 판정. 롤오버 실패에서는
+약정이 갱신되지 않은 청구권을 사들이거나 조달을 구한 노드에 빌려주어 그 몫을 청구권으로 떠안았는가를 묻고
+파이프라인 실패에서는 인수 약정이 섰는가를 물으며, 참이면 그 몫이 약정한 노드에 서고 조달을 구한 노드의
+조달은 예정대로 선다. 약정이 그 노드의 자산을 사들이는 착지에서는 약정이 섰으나 갱신되지 않은 청구권이 그
+매각 대금으로 갚아져 그 몫이 걷히므로 이 판정이 거짓이고, 사들인 자산이 약정한 노드로 옮겨 가는 것은 같은
+파일의 자산을 옮기는가의 판정이 든다.
 
 **이 정의가 배제하는 사례:**
 실권주를 제3자에게 배정한 자리(기업공시서식 작성기준 제13-1-7조). 그 몫이 배정대상자에게 서므로 다른
@@ -266,13 +328,18 @@ def FundingFailureKind.onExistingLiability : FundingFailureKind → Bool
 옮기는가의 판정을 약정의 유무와 따로 세워 약정 없이 옮겨 가는 꼴을 받게 하는 안. 은행이 약정 없이
 투자기구를 다시 받은 자리와 실권주를 제3자에게 배정한 자리가 그 꼴인데, 그 떠안음을 막힌 시점의 계약
 상태로 정해지는 하위 꼴과 뒤따르는 새 계약의 두 사건으로 받으므로 그 판정이 받을 꼴이 열거에 없고, 새
-계약이 옮긴 몫을 조달 실패의 판정이 한 번 더 세게 된다.
+계약이 옮긴 몫을 조달 실패의 판정이 한 번 더 세게 된다. 이 판정을 하위 꼴의 약정 색인을 꼴의 자리로 그대로
+올린 값으로 두는 안도 기각했다. 약정이 자산을 사들이는 착지에서 약정 색인이 참이므로 이 판정이 참을 내는데
+그 착지에서는 갱신되지 않은 청구권이 갚아져 줄이는가의 판정도 참이므로, 꼴마다 정확히 하나가 참이라는
+정리가 깨지고 걷힌 몫을 약정한 노드로 옮겼다고 적게 된다.
 
 **수 체계를 받지 않는다.** 판정이 참거짓이며 수를 들지 않는다.
 -/
--- DD:CF-4578
+-- DD:CF-5317
 def FundingFailureKind.borneByCommitment : FundingFailureKind → Bool
-  | .rolloverFailure kind => kind.backstopped
+  | .rolloverFailure (.shifted .claim) => true
+  | .rolloverFailure (.shifted .assets) => false
+  | .rolloverFailure .runoff => false
   | .pipelineFailure kind => kind.underwritten
 
 /--
@@ -280,7 +347,8 @@ def FundingFailureKind.borneByCommitment : FundingFailureKind → Bool
 
 **대응 비형식 개념:** 예정된 조달이 섰을 때와 견주어 그 꼴이 조달을 구한 노드의 자산 쪽에 닿는가. 약정
 없이 팔리지 않은 발행분이 그 노드의 장부에 남는 부담 잔류에서만 참이다. 약정이 그 몫을 떠안는 꼴은 그
-몫을 다른 노드로 옮기고, 부채 유출과 부담 불성립은 그 노드의 조달 쪽을 줄인다.
+몫을 다른 노드로 옮기고, 부채 유출과 부담 불성립은 그 노드의 조달 쪽을 줄인다. 약정이 그 노드의 자산을
+사들이는 착지도 그 몫을 걷고 그 노드의 자산을 줄이므로 이 판정이 거짓을 낸다.
 
 **이 정의가 배제하는 사례:**
 실권주 공모 뒤에도 남은 몫을 대표주관회사가 인수한 자리(기업공시서식 작성기준 제13-1-7조). 그 몫이 그
@@ -299,7 +367,8 @@ def FundingFailureKind.borneByCommitment : FundingFailureKind → Bool
 -/
 -- DD:CF-4544
 def FundingFailureKind.enlargesAssets : FundingFailureKind → Bool
-  | .rolloverFailure .shifted => false
+  | .rolloverFailure (.shifted .claim) => false
+  | .rolloverFailure (.shifted .assets) => false
   | .rolloverFailure .runoff => false
   | .pipelineFailure .shifted => false
   | .pipelineFailure .retained => true
@@ -310,7 +379,8 @@ def FundingFailureKind.enlargesAssets : FundingFailureKind → Bool
 
 **대응 비형식 개념:** 예정된 조달이 섰을 때와 견주어 그 꼴이 조달을 구한 노드의 부채 쪽에 닿는가. 약정
 없이 갱신되지 않은 부채가 만기에 빠져나가는 부채 유출과, 새로 내려던 자기 청구권이 계약되지 않아 예정된
-부채가 서지 않는 부담 불성립에서 참이다.
+부채가 서지 않는 부담 불성립에서 참이다. 약정이 그 노드의 자산을 사들여 갱신되지 않은 부채가 그 매각 대금으로
+갚아지는 착지에서도 참이다.
 
 **이 정의가 배제하는 사례:**
 만기가 온 도매 조달이 갱신되지 않아 연간 순유출이 난 자리(Shin 2009). 이 판정은 그 자리를 참으로 받되 그
@@ -328,11 +398,46 @@ def FundingFailureKind.enlargesAssets : FundingFailureKind → Bool
 -/
 -- DD:CF-4578
 def FundingFailureKind.shrinksFunding : FundingFailureKind → Bool
-  | .rolloverFailure .shifted => false
+  | .rolloverFailure (.shifted .claim) => false
+  | .rolloverFailure (.shifted .assets) => true
   | .rolloverFailure .runoff => true
   | .pipelineFailure .shifted => false
   | .pipelineFailure .retained => false
   | .pipelineFailure .lapsed => true
+
+/--
+그 꼴이 조달을 구한 노드의 자산을 약정한 노드로 옮기는가.
+
+**대응 비형식 개념:** 약정이 그 노드의 자산을 사들여 갱신되지 않은 몫을 떠안는 착지를 가르는 판정. 그
+착지에서는 갱신되지 않은 청구권이 그 매각 대금으로 갚아져 그 노드의 조달 쪽이 줄고, 사들인 자산을 약정한
+노드가 보유한다. 몫이 서는 자리의 세 판정은 채워지지 않은 몫이 어디에 서는지를 들고 이 판정은 그 노드의
+자산이 어디로 가는지를 들어 둘이 다른 축이며, 이 판정이 참인 착지에서는 그 몫이 걷히므로 줄이는가의 판정도
+참이다.
+
+**이 정의가 배제하는 사례:**
+통합 프레임워크의 유동성 비율 장이 자산유동화 기업어음과 도관의 조달 상실에 만기 금액과 되돌아올 수 있는
+자산의 금액을 함께 유출로 거는 자리(바젤 통합 프레임워크 LCR40.58). 그 장이 거는 것은 30일 안에 되돌아올
+수 있는 자산의 금액이고 이 판정은 그 사건이 섰을 때의 착지를 참거짓으로 받으므로, 아직 서지 않은 반환의
+가능성과 그 금액을 이 판정이 받지 않는다.
+조달처: E-56 §16-1 「되돌아올 수 있는 자산의 100% 를 걸고」
+
+**기각한 대체 정의:**
+판정을 두지 않고 부담 이전이 받는 착지를 직접 읽게 하는 안. 그러면 자산이 옮겨 가는지를 묻는 자리가 꼴의
+자리에 서지 않아 그 판정을 받는 연산마다 꼴과 하위 꼴과 착지를 다시 갈라야 하고, 실현 연산이 꼴의 판정으로
+갈리는 이 파일의 꼴과 어긋난다. 줄이는가의 판정으로 갈음하는 안도 기각했다. 부채 유출과 부담 불성립에서도
+줄이는가의 판정이 참인데 그 꼴에서는 자산이 옮겨 가지 않으므로, 갈음하면 자산의 이전이 서지 않는 꼴에서
+자산을 옮겼다고 적게 된다.
+
+**수 체계를 받지 않는다.** 판정이 참거짓이며 수를 들지 않는다.
+-/
+-- DD:CF-5317
+def FundingFailureKind.transfersAssets : FundingFailureKind → Bool
+  | .rolloverFailure (.shifted .claim) => false
+  | .rolloverFailure (.shifted .assets) => true
+  | .rolloverFailure .runoff => false
+  | .pipelineFailure .shifted => false
+  | .pipelineFailure .retained => false
+  | .pipelineFailure .lapsed => false
 
 /--
 색인 집합에 든 청구권의 보유자를 한 당사자로 바꾼다.
@@ -396,8 +501,10 @@ def ClaimSet.withoutIndices {ι Party Num Obs Ext Lvl Currency : Type} [Decidabl
 그 꼴이 예정된 청구권 집합에서 채워지지 않은 몫을 세운 집합.
 
 **대응 비형식 개념:** 예정된 조달이 섰다면 있었을 청구권 집합과 그 가운데 채워지지 않은 몫의 색인을 받아,
-그 꼴이 실제로 남긴 집합을 내는 것. 약정이 떠안는 꼴은 그 몫의 보유자를 약정한 노드로 바꾸고, 부담 잔류는
-그 보유자를 조달을 구한 노드로 되돌리며, 부채 유출과 부담 불성립은 그 몫을 집합에서 걷는다.
+그 꼴이 실제로 남긴 집합을 내는 것. 약정이 청구권으로 그 몫을 떠안는 꼴은 그 몫의 보유자를 약정한 노드로
+바꾸고, 부담 잔류는 그 보유자를 조달을 구한 노드로 되돌리며, 부채 유출과 부담 불성립과 약정이 자산을 사들이는
+착지는 그 몫을 집합에서 걷는다. 그 착지에서 사들인 자산의 보유자를 약정한 노드로 바꾸는 것은 같은 파일의 자산
+매입 실현이 받는다.
 
 **이 정의가 배제하는 사례:**
 계약상 크레딧 라인이 갱신되지 않은 몫을 떠안은 자리(Pozsar · Adrian · Ashcraft · Boesky 2010). 이 연산은
@@ -464,7 +571,8 @@ def ClaimSet.replaceAt {ι Party Num Obs Ext Lvl Currency : Type} [DecidableEq �
 **대응 비형식 개념:** 계약상 크레딧 라인이 갱신되지 않은 몫을 기구에 빌려주는 꼴로 떠안을 때 그 몫이
 기구가 은행에서 빌린 다른 조건의 청구권으로 서는 것. 약정이 떠안는 꼴이면 그 몫을 사상이 낸 청구권으로
 갈아 세우고 그 보유자를 약정한 노드로 두며, 그 밖의 꼴이면 같은 파일의 실현 연산과 같다. 약정이 기구의
-자산을 사들이는 꼴은 이 연산도 받지 않는다.
+자산을 사들이는 착지는 옮기는가의 판정이 거짓이어서 같은 파일의 실현 연산처럼 그 몫을 걷고, 사들인 자산의
+보유자를 바꾸는 것은 같은 파일의 자산 매입 실현이 받는다.
 
 **이 정의가 배제하는 사례:**
 약정한 쪽이 그 인출에 내준 현금을 그 쪽의 유출로 세는 자리. 유동성 비율의 공시 서식이 부채 쪽의 유출 행
@@ -518,6 +626,45 @@ theorem FundingFailureKind.realizeDrawn_id {ι Party Num Obs Ext Lvl Currency : 
     rw [hr]
     rfl
   · rw [if_neg hk]
+
+/--
+자산을 옮기는 꼴에서 갱신되지 않은 몫을 걷고 사들인 자산의 보유자를 약정한 노드로 바꾼 집합.
+
+**대응 비형식 개념:** 약정이 조달을 구한 노드의 자산을 사들여 갱신되지 않은 몫을 떠안을 때, 그 몫의 청구권이
+그 매각 대금으로 갚아져 집합에서 빠지고 사들인 자산의 청구권이 그대로 서되 그 보유자가 약정한 노드로 바뀌는
+것. 자산을 옮기는 꼴이면 갱신되지 않은 몫의 색인을 걷고 사들인 자산의 색인에 든 청구권의 보유자를 약정한
+노드로 바꾸며, 그 밖의 꼴이면 같은 파일의 실현 연산과 같다.
+
+**이 정의가 배제하는 사례:**
+도관의 유동성 보증이 도관 자산이 부도가 아닐 때만 기업어음을 갚게 하는 자리(Acharya · Schnabl · Suarez
+2013). 그 보증 아래에서는 어느 자산을 사들이는지가 자산의 부도 여부로 갈리는데, 이 연산은 사들인 자산의
+색인 집합을 인자로 받을 뿐이고 그 집합을 고르는 시험을 받지 않는다. 그 시험은 약정의 계약에 서고, 사들인
+자산이 갱신되지 않은 몫을 덮는지는 이 연산 위의 금액 항등식의 가정이 든다.
+조달처: E-83 §2-3 「도관 자산이 부도가 아닐 때만 갚게 하되」
+
+**기각한 대체 정의:**
+열거를 그대로 두고 이 연산만 더하는 안. 열거를 그대로 두면 그 착지가 부담 이전으로 서서 옮기는가의 판정이
+참을 내므로 같은 파일의 실현 연산이 그 몫의 보유자를 약정한 노드로 바꾸는데, 그 착지에서는 갱신되지 않은
+청구권이 갚아져 그 몫이 서지 않으므로 그 판정과 연산이 거짓을 낸다. 같은 파일의 실현 연산의 서명에 사들인
+자산의 색인을 더하는 안도 기각했다. 앞선 금액의 항등식들이 그 연산을 받으므로 그 서명을 고치면 그 선언
+전량의 뜻이 함께 바뀌고, 자산을 옮기지 않는 꼴에서는 그 색인이 쓰이지 않는다. 그래서 그 연산을 두고 이
+연산이 사들인 자산이 없을 때 그것과 같다는 것을 정리로 든다.
+
+**한 부분을 사들이는 참가를 받지 않는다.** 사들인 자산의 색인은 청구권 전체를 들므로, 한 청구권의 일부를
+사들이는 참가는 그 청구권을 몫마다의 색인으로 미리 갈라야 받는다. 오간 현금도 받지 않으며, 그 금액은 회계층이
+갱신되지 않은 몫의 금액과 사들인 자산의 금액으로 든다.
+
+**약정한 노드를 하나만 받는다.** 여러 약정이 나누어 자산을 사들인 배치는 몫과 자산을 갈라 거듭 적용해야
+받는다.
+
+**수 체계를 매개변수로 받는다.** 금액이 항이므로 그 수 체계를 청구권 집합에서 그대로 받는다.
+-/
+-- DD:CF-5317
+def FundingFailureKind.realizeAssetPurchase {ι Party Num Obs Ext Lvl Currency : Type}
+    [DecidableEq ι] (k : FundingFailureKind) (seeker bearer : Party) (D A : Finset ι)
+    (S : ClaimSet ι Party Num Obs Ext Lvl Currency) : ClaimSet ι Party Num Obs Ext Lvl Currency :=
+  if k.transfersAssets then (S.withoutIndices D).reassignHolder A bearer
+  else k.realize seeker bearer D S
 
 /--
 어느 노드에 어느 통화의 조달에서 어느 꼴의 조달 실패가 섰는가.
@@ -621,26 +768,53 @@ theorem FundingFailureKind.onExistingLiability_ne (j : RolloverFailureKind)
     (k : PipelineFailureKind) :
     (FundingFailureKind.rolloverFailure j).onExistingLiability
       ≠ (FundingFailureKind.pipelineFailure k).onExistingLiability := by
-  -- 하위 꼴을 갈라 두 꼴의 색인을 계산하면 참과 거짓이 되므로 `decide` 가 그 부등을 닫는다.
-  cases j <;> cases k <;> decide
+  -- 하위 꼴과 착지를 갈라 두 꼴의 색인을 계산하면 참과 거짓이 되므로 `decide` 가 그 부등을 닫는다.
+  cases j with
+  | shifted l => cases l <;> cases k <;> decide
+  | runoff => cases k <;> decide
 
 /--
-부담 이전과 부채 유출의 약정 색인이 갈린다.
+부담 이전의 어느 착지도 부채 유출과 약정 색인이 갈린다.
 
-**이 명제가 거짓이려면 무엇이 관측되어야 하는가:** 부담 이전과 부채 유출이 약정의 색인에서 같은 값을 갖는
-것. 그러면 그 색인이 갱신되지 않은 몫을 누가 떠안는지를 가르지 못하므로, 롤오버 실패를 약정의 유무로 다시
-가른다는 이 파일의 전제가 거짓이 된다.
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:** 부담 이전의 어느 착지와 부채 유출이 약정의 색인에서 같은
+값을 갖는 것. 그러면 그 색인이 갱신되지 않은 몫을 누가 떠안는지를 가르지 못하므로, 롤오버 실패를 약정의
+유무로 다시 가른다는 이 파일의 전제가 거짓이 된다.
 
-**가정을 두지 않는다.** 부담 이전과 부채 유출이 상수이므로 가정이 서지 않는다.
+**가정을 두지 않는다.** 착지를 전칭으로 받고 그것이 명제가 아니므로 가정이 서지 않는다.
 
 **T-3 분류:** 보조 보정이 아니다. 이 진술이 약정의 색인을 세운 근거를 구조 안의 명제로 드는 유일한
 자리이며, 이것이 없으면 하위 꼴을 가른 축이 문서화 문면에만 선다.
 -/
--- DD:CF-4578
-theorem RolloverFailureKind.backstopped_ne :
-    RolloverFailureKind.shifted.backstopped ≠ RolloverFailureKind.runoff.backstopped := by
-  -- 두 하위 꼴의 색인이 참과 거짓으로 계산되므로 `decide` 가 그 부등을 닫는다.
-  decide
+-- DD:CF-5317
+theorem RolloverFailureKind.backstopped_ne (l : BackstopLanding) :
+    (RolloverFailureKind.shifted l).backstopped ≠ RolloverFailureKind.runoff.backstopped := by
+  -- 착지를 갈라 두 하위 꼴의 색인을 계산하면 참과 거짓이 되므로 `decide` 가 그 부등을 닫는다.
+  cases l <;> decide
+
+/--
+롤오버 실패에서 약정이 섰다는 것은 그 몫이나 그 노드의 자산이 약정한 노드에 선다는 것과 같다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:** 약정이 섰는데 갱신되지 않은 몫도 조달을 구한 노드의 자산도
+약정한 노드에 서지 않는 롤오버 실패나, 약정이 없는데 그 둘 가운데 하나가 약정한 노드에 서는 롤오버 실패. 앞은
+약정이 아무것도 떠안지 않았다는 뜻이고 뒤는 약정 없이 떠안음이 섰다는 뜻이므로, 부담 이전의 착지가 약정이
+무엇을 떠안는가를 가른다는 이 파일의 전제가 거짓이 된다.
+
+**가정을 두지 않는다.** 하위 꼴을 전칭으로 받고 그것이 명제가 아니므로 가정이 서지 않는다.
+
+**T-3 분류:** 기여다. 약정 색인이 옮기는가의 판정과 자산을 옮기는가의 판정으로 나뉜다는 것을 구조 안의
+명제로 드는 유일한 자리이며, 이것이 없으면 옮기는가의 판정이 약정 색인을 꼴의 자리로 올린 값이 아니게 된
+까닭이 문서화 문면에만 선다. 전개로 닫히는 증명이어도 그 몫이 있다.
+-/
+-- DD:CF-5317
+theorem RolloverFailureKind.backstopped_eq_borneByCommitment_or_transfersAssets
+    (j : RolloverFailureKind) :
+    j.backstopped
+      = ((FundingFailureKind.rolloverFailure j).borneByCommitment
+          || (FundingFailureKind.rolloverFailure j).transfersAssets) := by
+  -- 하위 꼴과 착지를 갈라 세 판정을 계산하면 양변이 같은 값이 되므로 `rfl` 로 닫힌다.
+  cases j with
+  | shifted l => cases l <;> rfl
+  | runoff => rfl
 
 /--
 부담 이전과 부담 잔류의 인수 약정 색인이 갈린다.
@@ -665,17 +839,14 @@ theorem PipelineFailureKind.underwritten_ne :
 
 **이 명제가 거짓이려면 무엇이 관측되어야 하는가:** 어느 꼴에서 그 판정들 가운데 둘이 함께 참이거나 모두
 거짓인 것. 앞은 채워지지 않은 몫이 두 자리에 함께 선다는 뜻이고 뒤는 그 몫이 어디에도 닿지 않는다는
-뜻이므로, 약정의 축과 방향의 축이 맞물린다는 이 파일의 전제가 거짓이 된다. 그 맞물림은 약정이 갱신되지
-않은 청구권을 사들이거나 조달을 구한 노드에 빌려주는 꼴에서 서고, 약정이 그 노드의 자산을 사들이는
-꼴에서는 약정이 섰는데 그 몫이 걷히고 그 노드의 조달 쪽이 주므로 현실에서 서지 않는다. 이 명제가 드는
-것은 판정이 꼴마다 값을 하나로 정한다는 것이고, 그 꼴의 착지를 판정과 연산이 받지 않는다는 결손이 구멍으로
-남아 있다(`CF-5181`).
+뜻이므로, 몫이 서는 자리를 꼴이 하나로 정한다는 이 파일의 전제가 거짓이 된다. 약정이 그 노드의 자산을
+사들이는 착지에서는 약정이 섰으나 갱신되지 않은 청구권이 갚아져 그 몫이 걷히므로 줄이는가의 판정만 참이고,
+사들인 자산이 약정한 노드로 옮겨 가는 것은 같은 파일의 자산을 옮기는가의 판정이 따로 든다.
 
 **가정을 두지 않는다.** 꼴을 전칭으로 받고 그 판정들이 전부 계산이므로 가정이 서지 않는다.
 
-**T-3 분류:** 기여다. 옮기는가의 판정이 하위 꼴의 약정 색인을 꼴의 자리로 올린 것이고 나머지 판정은 꼴마다
-따로 정의되므로, 그 판정들이 꼴마다 정확히 하나로 맞물린다는 것을 구조 안의 명제로 드는 유일한 자리다.
-전개로 닫히는 증명이어도 그 몫이 있다.
+**T-3 분류:** 기여다. 옮기는가와 남기는가와 줄이는가의 판정이 꼴마다 따로 정의되므로, 그 판정들이 꼴마다
+정확히 하나로 맞물린다는 것을 구조 안의 명제로 드는 유일한 자리다. 전개로 닫히는 증명이어도 그 몫이 있다.
 -/
 -- DD:CF-4578
 theorem FundingFailureKind.landing_exclusive_and_exhaustive (k : FundingFailureKind) :
@@ -683,10 +854,61 @@ theorem FundingFailureKind.landing_exclusive_and_exhaustive (k : FundingFailureK
       ∧ (k.borneByCommitment && k.shrinksFunding) = false
       ∧ (k.enlargesAssets && k.shrinksFunding) = false
       ∧ (k.borneByCommitment || k.enlargesAssets || k.shrinksFunding) = true := by
-  -- 꼴과 하위 꼴을 갈라 판정을 계산하면 어느 경우에도 정확히 하나가 참이므로 `rfl` 로 닫힌다.
+  -- 꼴과 하위 꼴과 착지를 갈라 판정을 계산하면 어느 경우에도 정확히 하나가 참이므로 `rfl` 로 닫힌다.
   cases k with
-  | rolloverFailure kind => cases kind <;> exact ⟨rfl, rfl, rfl, rfl⟩
+  | rolloverFailure kind =>
+      cases kind with
+      | shifted l => cases l <;> exact ⟨rfl, rfl, rfl, rfl⟩
+      | runoff => exact ⟨rfl, rfl, rfl, rfl⟩
   | pipelineFailure kind => cases kind <;> exact ⟨rfl, rfl, rfl, rfl⟩
+
+/--
+자산을 약정한 노드로 옮기는 꼴은 조달을 구한 노드의 조달 쪽을 줄인다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:** 약정이 조달을 구한 노드의 자산을 사들였는데 그 노드의
+부채가 예정보다 줄지 않는 것. 그러면 갱신되지 않은 청구권이 그 매각 대금으로 갚아지지 않고 남은 것이어서,
+그 착지를 부채가 갚아지고 자산이 옮겨 가는 꼴로 둔 이 파일의 전제가 거짓이 된다.
+
+**가정과 그 배제 사례(T-4·T-5):** 가정이 하나다. 그 꼴이 자산을 옮기는 꼴이라는 가정이 그 밖의 꼴을
+배제하며, 그 가운데 약정이 청구권을 떠안는 착지와 파이프라인 실패의 부담 이전과 부담 잔류에서는 조달 쪽이
+줄지 않으므로 그 가정을 빼면 진술이 거짓이 된다.
+
+**T-3 분류:** 기여다. 자산을 옮기는 착지가 몫이 서는 자리의 판정에서 줄이는 꼴에 든다는 것을 구조 안의
+명제로 드는 유일한 자리이며, 자산 매입 실현이 갱신되지 않은 몫을 걷는다는 것과 회계층의 항등식이 그 사실을
+딛는다.
+-/
+-- DD:CF-5317
+theorem FundingFailureKind.shrinksFunding_of_transfersAssets (k : FundingFailureKind)
+    (h : k.transfersAssets = true) : k.shrinksFunding = true := by
+  -- 꼴과 하위 꼴과 착지를 갈라 계산하면 자산을 옮기는 꼴만 가정을 채우고 그 꼴의 판정이 참이다.
+  cases k with
+  | rolloverFailure j =>
+      cases j with
+      | shifted l =>
+          cases l with
+          | claim => exact absurd h Bool.false_ne_true
+          | assets => rfl
+      | runoff => exact absurd h Bool.false_ne_true
+  | pipelineFailure j => cases j <;> exact absurd h Bool.false_ne_true
+
+/--
+부담 이전의 두 착지에서 줄이는가의 판정이 갈린다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:** 약정이 청구권을 떠안은 롤오버 실패와 약정이 자산을 사들인
+롤오버 실패가 조달을 구한 노드의 조달 쪽에 같은 방향으로 닿는 것. 그러면 착지가 몫이 서는 자리를 가르지
+못하므로, 부담 이전이 착지를 인자로 받는다는 이 파일의 전제가 거짓이 된다.
+
+**가정을 두지 않는다.** 두 착지가 상수이므로 가정이 서지 않는다.
+
+**T-3 분류:** 보조 보정이 아니다. 이 진술이 착지의 색인을 세운 근거를 구조 안의 명제로 드는 유일한 자리이며,
+이것이 없으면 부담 이전을 착지로 가른 축이 문서화 문면에만 선다.
+-/
+-- DD:CF-5317
+theorem FundingFailureKind.shrinksFunding_shifted_ne :
+    (FundingFailureKind.rolloverFailure (.shifted .claim)).shrinksFunding
+      ≠ (FundingFailureKind.rolloverFailure (.shifted .assets)).shrinksFunding := by
+  -- 두 착지의 판정이 거짓과 참으로 계산되므로 `decide` 가 그 부등을 닫는다.
+  decide
 
 /--
 부담 이전과 부담 잔류에서 자산을 남기는 판정이 갈린다.
@@ -707,5 +929,54 @@ theorem FundingFailureKind.enlargesAssets_pipelineFailure_ne :
       ≠ (FundingFailureKind.pipelineFailure .retained).enlargesAssets := by
   -- 두 하위 꼴의 판정이 거짓과 참으로 계산되므로 `decide` 가 그 부등을 닫는다.
   decide
+
+/--
+사들인 자산이 없으면 자산 매입 실현은 같은 파일의 실현 연산과 같다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:** 약정이 자산을 하나도 사들이지 않은 배치에서 자산 매입
+실현의 집합이 실현 연산의 집합과 다른 것. 그러면 이 연산이 앞선 연산을 넓힌 것이 아니라 다른 것을 세운 것이
+되어, 그 연산 위에 선 금액의 항등식이 이 연산으로 옮겨지지 않는다.
+
+**가정을 두지 않는다.** 꼴과 노드와 몫의 색인과 청구권 집합을 전칭으로 받고 그 어느 것도 명제가 아니다.
+
+**T-3 분류:** 보조 보정이다. 두 연산을 펼치고 자산을 옮기는 꼴에서 실현 연산이 그 몫을 걷는다는 것을 쓰면
+닫히므로 기여 목록에서 뺀다. 자산을 옮기지 않는 꼴과 사들인 자산이 없는 배치를 이 연산이 앞선 연산과 같게
+받는다는 것의 근거가 이 명제다.
+-/
+-- DD:CF-5317
+theorem FundingFailureKind.realizeAssetPurchase_empty {ι Party Num Obs Ext Lvl Currency : Type}
+    [DecidableEq ι] (k : FundingFailureKind) (seeker bearer : Party) (D : Finset ι)
+    (S : ClaimSet ι Party Num Obs Ext Lvl Currency) :
+    k.realizeAssetPurchase seeker bearer D ∅ S = k.realize seeker bearer D S := by
+  unfold FundingFailureKind.realizeAssetPurchase
+  by_cases hk : k.transfersAssets = true
+  · -- 자산을 옮기는 꼴은 조달 쪽을 줄이므로, 판정이 꼴마다 정확히 하나만 참이라는 정리에서 실현 연산이
+    -- 그 몫을 걷는다.
+    have hs := FundingFailureKind.shrinksFunding_of_transfersAssets k hk
+    have hx := FundingFailureKind.landing_exclusive_and_exhaustive k
+    have hb : k.borneByCommitment = false := by
+      have h := hx.2.1
+      rw [hs, Bool.and_true] at h
+      exact h
+    have he : k.enlargesAssets = false := by
+      have h := hx.2.2.1
+      rw [hs, Bool.and_true] at h
+      exact h
+    have hr : k.realize seeker bearer D S = S.withoutIndices D := by
+      unfold FundingFailureKind.realize
+      rw [if_neg (by rw [hb]; exact Bool.false_ne_true),
+        if_neg (by rw [he]; exact Bool.false_ne_true)]
+    rw [if_pos hk, hr]
+    -- 빈 색인 집합에서 보유자를 바꾸면 집합이 그대로다.
+    have key : ∀ (X : ClaimSet ι Party Num Obs Ext Lvl Currency), X.reassignHolder ∅ bearer = X := by
+      intro X
+      cases X with
+      | mk idx asg =>
+          show ClaimSet.mk idx
+              (fun i => if i ∈ (∅ : Finset ι) then { asg i with holder := bearer } else asg i)
+            = ClaimSet.mk idx asg
+          congr 1
+    exact key _
+  · rw [if_neg hk]
 
 end CrisisFramework.Definition

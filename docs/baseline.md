@@ -467,6 +467,7 @@ EXCL=lossBearer
 EXCL=fundingFailure
 EXCL=pipelineFailure
 EXCL=rolloverFailure
+EXCL=shiftedRolloverFailure
 <!-- EXCL:END -->
 
 **겹치는 정제 쌍.** 검사 62 가 읽는다. 상위 개념의 정제로 둘 다 등록된 쌍 가운데 어느 쪽도 다른 쪽을 포함하지 않으면서 겹치는 것을 든다. 블록에 들지 않은 쌍은 소급되지 않고 미정리분의 크기만 보고된다.
@@ -792,10 +793,10 @@ ubuntu-26.04 의 20261116.202.1 판이고, 같은 로그에서 전량 재빌드 
 수를 옮긴다. 처음 값은 이 블록이 설 때 그 설비의 처음 심기 모드가 그때의 네 파일에서 심었다.
 
 <!-- LEDGERFIX:BEGIN -->
-LEDGERFIX=decisions|3705|4305079|e0ee07198232
+LEDGERFIX=decisions|3710|4317725|11582d1ff313
 LEDGERFIX=deferred|288|383827|d1ff188c32f9
-LEDGERFIX=retirements|397|601539|58857219a51d
-LEDGERFIX=rejected|926|1101884|bfde0a7a02a1
+LEDGERFIX=retirements|398|604429|57840213e3a1
+LEDGERFIX=rejected|932|1111147|2fc11cf4eccd
 <!-- LEDGERFIX:END -->
 
 ## 13. 면제의 등록

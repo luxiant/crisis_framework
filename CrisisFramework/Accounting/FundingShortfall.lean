@@ -15,9 +15,10 @@
 **좌변과 우변이 다른 노드를 가리키는 자리가 있다.** 약정이 떠안는 꼴의 실현에서 그 금액은 조달을 구한
 노드의 부채에서 빠지지 않고 약정한 노드의 보유에 서므로, 그 금액을 잇는 항등식이 한 노드 안에서 닫히지
 않는다. 노드 전량을 합하는 보존 정리가 그 금액이 어느 노드에 서든 사라지지 않음을 든다. 약정이 떠안는 꼴의
-두 실현은 약정이 갱신되지 않은 청구권을 사들이거나 조달을 구한 노드에 빌려주는 착지를 받고, 약정이 그
-노드의 자산을 사들이는 착지에서는 그 노드의 부채가 그 금액만큼 줄어 이 파일의 항등식이 그 착지를 받지
-않는다(`CF-5181`).
+두 실현은 약정이 갱신되지 않은 청구권을 사들이거나 조달을 구한 노드에 빌려주는 착지를 받는다. 약정이 그
+노드의 자산을 사들이는 착지는 정의층의 자산 매입 실현이 받으며, 이 파일의 항등식이 그 실현에서 그 노드의
+부채가 그 몫의 금액만큼 줄고 그 노드의 보유가 사들인 자산의 금액만큼 줄며 약정한 노드의 보유가 그만큼 는다는
+것을 든다.
 
 **보유자 쪽 총계와 부채 총계는 회계층의 통화 불일치 파일과 상환 파일의 정의를 그대로 쓴다.** 다시 정의하지
 않는다.
@@ -69,11 +70,12 @@ def shortfallTotal {ι Party Obs Ext Lvl Currency : Type} [DecidableEq ι] [Deci
 롤하지 못한 기업어음을 사들인 뒤에 어느 노드의 그 통화 부채가 예정과 달라지는 것. 그러면 그 떠안음이
 보유자만 바꾸는 것이 아니라 부채의 의무자나 금액을 바꾼 것이고, 그 꼴을 보유자의 교체로 둔 정의층의
 연산이 거짓이 된다. 약정이 기구에 빌려주는 꼴은 갈아 세우는 실현 위의 항등식이 받는다. 약정이 기구의
-자산을 사들이는 꼴에서는 기구의 기업어음이 그 매각 대금으로 갚아져 기구의 부채가 주는데, 그것은 이
-진술의 반증이 아니라 이 연산이 받지 않는 착지다(`CF-5181`).
+자산을 사들이는 착지에서는 기구의 기업어음이 그 매각 대금으로 갚아져 기구의 부채가 주는데, 그 착지는 옮기는가의
+판정이 거짓을 내어 이 진술의 가정 밖에 서고 자산 매입 실현 위의 항등식이 받는다.
 
 **가정과 그 배제 사례(T-4·T-5):** 그 꼴이 약정이 떠안는 꼴이라는 가정을 진술문에 둔다. 그 가정이 배제하는
-것은 부채 유출과 부담 불성립처럼 그 몫을 걷는 꼴이며, 그 꼴에서는 조달을 구한 노드의 부채가 준다.
+것은 부채 유출과 부담 불성립과 약정이 자산을 사들이는 착지처럼 그 몫을 걷는 꼴이며, 그 꼴에서는 조달을 구한
+노드의 부채가 준다.
 
 **T-3 분류:** 기여다. 약정이 같은 청구권을 떠안는 꼴에서 조달을 구한 노드의 조달이 예정대로 선다는 것을
 부채 총계의 등식으로 드는 유일한 자리이며, 좌변이 실현된 집합이고 우변이 예정된 집합이어서 두 집합의 총계를
@@ -512,10 +514,10 @@ theorem exists_shortTermLiabilityOf_realizeDrawn_lt_realize :
     ∃ (e : Env ℤ Unit Unit Unit) (S : ClaimSet Unit Bool ℤ Unit Unit Unit Unit)
       (drawn : Claim Bool ℤ Unit Unit Unit Unit → Claim Bool ℤ Unit Unit Unit Unit),
       shortTermLiabilityOf e
-          ((FundingFailureKind.rolloverFailure RolloverFailureKind.shifted).realizeDrawn
+          ((FundingFailureKind.rolloverFailure (RolloverFailureKind.shifted .claim)).realizeDrawn
             true false {()} drawn S) true () 0 1
         < shortTermLiabilityOf e
-          ((FundingFailureKind.rolloverFailure RolloverFailureKind.shifted).realize
+          ((FundingFailureKind.rolloverFailure (RolloverFailureKind.shifted .claim)).realize
             true false {()} S) true () 0 1 := by
   -- 증인은 조달을 구한 노드가 만기가 영인 청구권 하나를 진 배치이고, 그 몫을 만기가 열인 청구권으로
   -- 갈아 세운다. 지평이 하나이므로 보유자만 바꾼 실현에서는 그 청구권이 단기 부채로 세어지고 갈아 세운
@@ -613,5 +615,370 @@ theorem claimTotalOfHolder_realize_add_of_shrinksFunding
     · rw [if_neg (fun h => hc h.2), if_neg (fun h => hc h.2)]
   · have n3 : ¬(i ∈ D ∧ (S.assign i).currency = c) := fun h => hiD h.1
     rw [if_pos hiD, if_neg n3, add_zero]
+
+/--
+약정이 사들인 자산의 금액.
+
+**대응 비형식 개념:** 예정된 청구권 집합에서 약정이 사들인 자산의 색인에 든 청구권의 금액을 통화 c 로 모은 것.
+약정이 조달을 구한 노드의 자산을 사들여 갱신되지 않은 몫을 떠안을 때, 그 노드의 보유에서 약정한 노드의 보유로
+옮겨 가는 크기다.
+
+**이 정의가 배제하는 사례:**
+금융자산의 이전이 매각으로 처리될 때 사는 쪽이 얻은 자산을 공정가치로 올리고 그 값을 치른 값으로 추정하는
+자리(연방금융기관검사협의회 재무상태와 손익 보고서 작성 지침, 2007년 6월 개정). 이 합은 청구권에 기재된 금액을
+모으므로 사는 쪽이 장부에 올린 값과 치른 값이 이 합에서 서지 않으며, 그 값의 결정은 동학층에 있다.
+조달처: E-77 §8-2 「얻은 자산을 공정가치로 인식하고」
+
+**기각한 대체 정의:**
+사들인 자산의 금액을 치른 값으로 두는 안. 그 값이 시장의 상태에 따라 정해져 동학층에 서고, 회계층은 기재된
+금액을 받으며 시가평가의 결정은 동학층이 기재값으로 내려 준다. 채워지지 않은 몫의 금액 정의에 사들인 자산의
+색인을 넣어 내는 안도 기각했다. 값은 같으나 그 정의의 뜻이 채워지지 않은 몫이어서, 사들인 자산의 금액을 그
+이름으로 내면 두 금액을 맞대는 액면 매입의 가정이 한 정의를 두 자리에 쓰는 꼴로 읽힌다.
+
+**통화를 받는다.** 그 자산의 청구권이 여러 통화로 표시될 수 있고 통화 간 환산이 금지되므로 통화별로 낸다.
+-/
+-- DD:CF-5318
+def purchasedAssetTotal {ι Party Obs Ext Lvl Currency : Type} [DecidableEq ι] [DecidableEq Currency]
+    (e : Env ℤ Obs Ext Lvl) (S : ClaimSet ι Party ℤ Obs Ext Lvl Currency) (A : Finset ι)
+    (c : Currency) : ℤ :=
+  ∑ i ∈ S.index,
+    (if i ∈ A ∧ (S.assign i).currency = c then evalTerm e (S.assign i).amount else 0)
+
+/--
+자산 매입 실현에서 조달을 구한 노드의 부채 총계에 갱신되지 않은 몫의 금액을 더하면 예정과 같다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:** 약정이 기구의 자산을 사들여 기구가 롤하지 못한 기업어음을
+갚은 뒤에 기구의 그 통화 부채 총계가 예정보다 그 기업어음의 금액과 다른 크기로 주는 것. 그러면 그 매각 대금이
+갱신되지 않은 청구권을 갚는 데 쓰였다는 착지가 거짓이고, 그 착지에서 그 몫을 걷는 정의층의 연산이 거짓이 된다.
+
+**가정과 그 배제 사례(T-4·T-5):** 가정이 둘이다. 그 꼴이 자산을 옮기는 꼴이라는 가정이 약정이 청구권을
+떠안는 착지와 부담 잔류와 파이프라인 실패의 부담 이전을 배제하며, 그 꼴에서는 몫이 걷히지 않아 부채 총계가
+예정과 같으므로 그 가정을 빼면 진술이 거짓이 된다. 갱신되지 않은 청구권이 전부 조달을 구한 노드의 부채라는
+가정이 다른 노드가 진 청구권이 그 몫에 섞인 자리를 배제한다.
+
+**T-3 분류:** 기여다. 약정이 자산을 사들이는 착지에서 조달을 구한 노드의 부채가 갱신되지 않은 몫의 금액만큼
+준다는 것을 드는 유일한 자리이며, 좌변이 실현된 집합이고 우변이 예정된 집합이어서 두 집합의 총계를 맞댄다.
+-/
+-- DD:CF-5318
+theorem liabilityTotalOf_realizeAssetPurchase_add_of_transfersAssets
+    {ι Party Obs Ext Lvl Currency : Type}
+    [DecidableEq ι] [DecidableEq Party] [DecidableEq Currency]
+    (e : Env ℤ Obs Ext Lvl) (k : FundingFailureKind) (seeker bearer : Party)
+    (c : Currency) (D A : Finset ι) (S : ClaimSet ι Party ℤ Obs Ext Lvl Currency)
+    (hk : k.transfersAssets = true)
+    (hD : ∀ i ∈ S.index, i ∈ D → (S.assign i).obligor = seeker) :
+    liabilityTotalOf e (k.realizeAssetPurchase seeker bearer D A S) seeker c
+        + shortfallTotal e S D c
+      = liabilityTotalOf e S seeker c := by
+  have hr : k.realizeAssetPurchase seeker bearer D A S
+      = (S.withoutIndices D).reassignHolder A bearer := if_pos hk
+  rw [hr]
+  unfold liabilityTotalOf shortfallTotal
+  -- 걷은 색인 위의 합을 원래 색인 위의 조건합으로 펼친다.
+  have hfilter : ∀ (s : Finset ι) (g : ι → ℤ),
+      ∑ i ∈ s.filter (fun i => i ∉ D), g i = ∑ i ∈ s, (if i ∉ D then g i else 0) := by
+    intro s g
+    induction s using Finset.cons_induction with
+    | empty => rfl
+    | cons a s ha ih =>
+        rw [Finset.sum_cons]
+        by_cases haD : a ∉ D
+        · rw [Finset.filter_cons_of_pos (fun i => i ∉ D) a s ha haD, Finset.sum_cons, ih,
+            if_pos haD]
+        · rw [Finset.filter_cons_of_neg (fun i => i ∉ D) a s ha haD, ih, if_neg haD, zero_add]
+  rw [show ((S.withoutIndices D).reassignHolder A bearer).index
+      = S.index.filter (fun i => i ∉ D) from rfl, hfilter, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl ?_
+  intro i hi
+  -- 보유자만 바꾼 청구권은 의무자와 통화와 금액이 그대로다.
+  have hob : (((S.withoutIndices D).reassignHolder A bearer).assign i).obligor
+      = (S.assign i).obligor := by
+    by_cases hiA : i ∈ A
+    · rw [show ((S.withoutIndices D).reassignHolder A bearer).assign i
+          = { S.assign i with holder := bearer } from if_pos hiA]
+    · rw [show ((S.withoutIndices D).reassignHolder A bearer).assign i
+          = S.assign i from if_neg hiA]
+  have hcu : (((S.withoutIndices D).reassignHolder A bearer).assign i).currency
+      = (S.assign i).currency := by
+    by_cases hiA : i ∈ A
+    · rw [show ((S.withoutIndices D).reassignHolder A bearer).assign i
+          = { S.assign i with holder := bearer } from if_pos hiA]
+    · rw [show ((S.withoutIndices D).reassignHolder A bearer).assign i
+          = S.assign i from if_neg hiA]
+  have ham : (((S.withoutIndices D).reassignHolder A bearer).assign i).amount
+      = (S.assign i).amount := by
+    by_cases hiA : i ∈ A
+    · rw [show ((S.withoutIndices D).reassignHolder A bearer).assign i
+          = { S.assign i with holder := bearer } from if_pos hiA]
+    · rw [show ((S.withoutIndices D).reassignHolder A bearer).assign i
+          = S.assign i from if_neg hiA]
+  rw [hob, hcu, ham]
+  by_cases hiD : i ∈ D
+  · have ho := hD i hi hiD
+    have n0 : ¬(i ∉ D) := fun h => h hiD
+    rw [if_neg n0, zero_add]
+    by_cases hc : (S.assign i).currency = c
+    · rw [if_pos ⟨hiD, hc⟩, if_pos ⟨ho, hc⟩]
+    · rw [if_neg (fun h => hc h.2), if_neg (fun h => hc h.2)]
+  · have n3 : ¬(i ∈ D ∧ (S.assign i).currency = c) := fun h => hiD h.1
+    rw [if_pos hiD, if_neg n3, add_zero]
+
+/--
+자산 매입 실현에서 조달을 구한 노드의 보유 총계에 약정이 사들인 자산의 금액을 더하면 예정과 같다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:** 약정이 기구의 자산을 사들인 뒤에 기구가 그 통화로 보유한
+청구권의 총계가 예정보다 사들인 자산의 금액과 다른 크기로 주는 것. 그러면 사들인 자산이 기구의 장부에서
+약정한 노드의 장부로 옮겨 갔다는 착지가 거짓이 된다.
+
+**가정과 그 배제 사례(T-4·T-5):** 가정이 넷이다. 그 꼴이 자산을 옮기는 꼴이라는 가정이 그 밖의 꼴을 배제하고,
+약정한 노드가 조달을 구한 노드와 다르다는 가정이 노드가 자기 자산을 스스로 사들인 자리를 배제한다. 사들인
+자산을 조달을 구한 노드가 예정에서 보유했다는 가정이 약정이 다른 노드의 자산을 사들인 자리를 배제하고,
+갱신되지 않은 청구권을 조달을 구한 노드가 보유하지 않았다는 가정이 그 노드가 자기가 낸 청구권을 들고 있던
+자리를 배제한다. 뒤의 자리에서는 걷힌 몫의 금액이 그 노드의 보유에서도 빠진다.
+
+**T-3 분류:** 기여다. 약정이 자산을 사들이는 착지에서 조달을 구한 노드의 보유가 사들인 자산의 금액만큼 준다는
+것을 드는 유일한 자리이며, 부채 쪽의 항등식과 짝을 이루어 그 노드의 장부가 양쪽에서 주는 것을 든다.
+-/
+-- DD:CF-5318
+theorem claimTotalOfHolder_realizeAssetPurchase_add_of_transfersAssets
+    {ι Party Obs Ext Lvl Currency : Type}
+    [DecidableEq ι] [DecidableEq Party] [DecidableEq Currency]
+    (e : Env ℤ Obs Ext Lvl) (k : FundingFailureKind) (seeker bearer : Party)
+    (c : Currency) (D A : Finset ι) (S : ClaimSet ι Party ℤ Obs Ext Lvl Currency)
+    (hk : k.transfersAssets = true) (hsb : seeker ≠ bearer)
+    (hA : ∀ i ∈ S.index, i ∈ A → (S.assign i).holder = seeker)
+    (hD : ∀ i ∈ S.index, i ∈ D → (S.assign i).holder ≠ seeker) :
+    claimTotalOfHolder e (k.realizeAssetPurchase seeker bearer D A S) seeker c
+        + purchasedAssetTotal e S A c
+      = claimTotalOfHolder e S seeker c := by
+  have hr : k.realizeAssetPurchase seeker bearer D A S
+      = (S.withoutIndices D).reassignHolder A bearer := if_pos hk
+  rw [hr]
+  unfold claimTotalOfHolder purchasedAssetTotal
+  -- 걷은 색인 위의 합을 원래 색인 위의 조건합으로 펼친다.
+  have hfilter : ∀ (s : Finset ι) (g : ι → ℤ),
+      ∑ i ∈ s.filter (fun i => i ∉ D), g i = ∑ i ∈ s, (if i ∉ D then g i else 0) := by
+    intro s g
+    induction s using Finset.cons_induction with
+    | empty => rfl
+    | cons a s ha ih =>
+        rw [Finset.sum_cons]
+        by_cases haD : a ∉ D
+        · rw [Finset.filter_cons_of_pos (fun i => i ∉ D) a s ha haD, Finset.sum_cons, ih,
+            if_pos haD]
+        · rw [Finset.filter_cons_of_neg (fun i => i ∉ D) a s ha haD, ih, if_neg haD, zero_add]
+  rw [show ((S.withoutIndices D).reassignHolder A bearer).index
+      = S.index.filter (fun i => i ∉ D) from rfl, hfilter, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl ?_
+  intro i hi
+  by_cases hiD : i ∈ D
+  · -- 갱신되지 않은 청구권은 걷히고, 그 보유자는 조달을 구한 노드가 아니다.
+    have hne := hD i hi hiD
+    have hiA : i ∉ A := fun h => hne (hA i hi h)
+    have n0 : ¬(i ∉ D) := fun h => h hiD
+    rw [if_neg n0, zero_add, if_neg (fun h => hiA h.1), if_neg (fun h => hne h.1)]
+  · rw [if_pos hiD]
+    by_cases hiA : i ∈ A
+    · have ha : ((S.withoutIndices D).reassignHolder A bearer).assign i
+          = { S.assign i with holder := bearer } := if_pos hiA
+      rw [ha]
+      have hs := hA i hi hiA
+      have n1 : ¬(({ S.assign i with holder := bearer } : Claim Party ℤ Obs Ext Lvl Currency).holder
+          = seeker ∧ ({ S.assign i with holder := bearer } : Claim Party ℤ Obs Ext Lvl Currency).currency
+          = c) := fun h => hsb h.1.symm
+      rw [if_neg n1, zero_add]
+      by_cases hc : (S.assign i).currency = c
+      · rw [if_pos ⟨hiA, hc⟩, if_pos ⟨hs, hc⟩]
+      · rw [if_neg (fun h => hc h.2), if_neg (fun h => hc h.2)]
+    · have ha : ((S.withoutIndices D).reassignHolder A bearer).assign i = S.assign i := if_neg hiA
+      rw [ha, if_neg (show ¬(i ∈ A ∧ (S.assign i).currency = c) from fun h => hiA h.1), add_zero]
+
+/--
+자산 매입 실현에서 약정한 노드의 보유 총계가 약정이 사들인 자산의 금액만큼 는다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:** 약정이 기구의 자산을 사들인 뒤에 약정한 은행이 그 통화로
+보유한 청구권의 총계가 예정보다 사들인 자산의 금액과 다른 크기로 늘거나 늘지 않는 것. 그러면 그 자산이 약정한
+노드에 선다는 착지가 거짓이 된다.
+
+**가정과 그 배제 사례(T-4·T-5):** 가정이 다섯이다. 그 꼴이 자산을 옮기는 꼴이라는 가정이 그 밖의 꼴을
+배제하고, 약정한 노드가 조달을 구한 노드와 다르다는 가정이 노드가 자기 자산을 스스로 사들인 자리를 배제하며,
+사들인 자산을 조달을 구한 노드가 예정에서 보유했다는 가정이 약정한 노드가 이미 보유한 자산을 사들였다고 세는
+자리를 배제한다. 사들인 자산이 갱신되지 않은 몫에 들지 않는다는 가정이 약정이 기구의 기업어음 자체를 사들이는
+착지를 배제하며, 그 착지는 약정이 청구권을 떠안는 꼴이다. 갱신되지 않은 청구권을 약정한 노드가 보유하지
+않았다는 가정이 약정한 노드가 그 몫의 일부를 예정에서 이미 보유한 자리를 배제하며, 그 자리에서는 걷힌 몫의
+금액이 약정한 노드의 보유에서도 빠진다.
+
+**약정을 준 은행이 기구가 낸 기업어음을 따로 사들여 둔 자리가 이 진술 밖에 선다.** 약정을 준 은행의 분기
+보고서가 그 분기에 유동성 약정을 행사해 기구의 자산을 사들였다고 적으면서 기구가 낸 기업어음을 따로
+사들였다고 적는다(Merrill Lynch 분기 보고서, 2007년 11월 7일 제출). 그 기업어음 가운데 갱신되지 않은 몫이
+있으면 그 몫이 걷힐 때 약정한 노드의 보유도 그만큼 주므로, 그 보유 총계는 사들인 자산의 금액에서 그 몫을 뺀
+크기만큼 는다.
+조달처: E-95 §3-5 「기구가 낸 기업어음을 따로 사들였다고 적는다」
+
+**T-3 분류:** 기여다. 조달 실패의 착지에서 자산이 조달을 구한 노드가 아니라 약정한 노드의 총계에 서는 것을 드는
+유일한 자리이며, 그 금액을 잇는 항등식의 좌변과 우변이 다른 노드를 가리킨다.
+-/
+-- DD:CF-5318
+theorem claimTotalOfHolder_realizeAssetPurchase_of_transfersAssets
+    {ι Party Obs Ext Lvl Currency : Type}
+    [DecidableEq ι] [DecidableEq Party] [DecidableEq Currency]
+    (e : Env ℤ Obs Ext Lvl) (k : FundingFailureKind) (seeker bearer : Party)
+    (c : Currency) (D A : Finset ι) (S : ClaimSet ι Party ℤ Obs Ext Lvl Currency)
+    (hk : k.transfersAssets = true) (hsb : seeker ≠ bearer)
+    (hA : ∀ i ∈ S.index, i ∈ A → (S.assign i).holder = seeker)
+    (hAD : ∀ i ∈ S.index, i ∈ A → i ∉ D)
+    (hD : ∀ i ∈ S.index, i ∈ D → (S.assign i).holder ≠ bearer) :
+    claimTotalOfHolder e (k.realizeAssetPurchase seeker bearer D A S) bearer c
+      = claimTotalOfHolder e S bearer c + purchasedAssetTotal e S A c := by
+  have hr : k.realizeAssetPurchase seeker bearer D A S
+      = (S.withoutIndices D).reassignHolder A bearer := if_pos hk
+  rw [hr]
+  unfold claimTotalOfHolder purchasedAssetTotal
+  -- 걷은 색인 위의 합을 원래 색인 위의 조건합으로 펼친다.
+  have hfilter : ∀ (s : Finset ι) (g : ι → ℤ),
+      ∑ i ∈ s.filter (fun i => i ∉ D), g i = ∑ i ∈ s, (if i ∉ D then g i else 0) := by
+    intro s g
+    induction s using Finset.cons_induction with
+    | empty => rfl
+    | cons a s ha ih =>
+        rw [Finset.sum_cons]
+        by_cases haD : a ∉ D
+        · rw [Finset.filter_cons_of_pos (fun i => i ∉ D) a s ha haD, Finset.sum_cons, ih,
+            if_pos haD]
+        · rw [Finset.filter_cons_of_neg (fun i => i ∉ D) a s ha haD, ih, if_neg haD, zero_add]
+  rw [show ((S.withoutIndices D).reassignHolder A bearer).index
+      = S.index.filter (fun i => i ∉ D) from rfl, hfilter, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl ?_
+  intro i hi
+  by_cases hiD : i ∈ D
+  · -- 갱신되지 않은 청구권은 걷히고, 그 보유자는 약정한 노드가 아니며 사들인 자산에 들지 않는다.
+    have hne := hD i hi hiD
+    have hiA : i ∉ A := fun h => hAD i hi h hiD
+    have n0 : ¬(i ∉ D) := fun h => h hiD
+    rw [if_neg n0, if_neg (fun h => hne h.1), if_neg (fun h => hiA h.1), add_zero]
+  · rw [if_pos hiD]
+    by_cases hiA : i ∈ A
+    · have ha : ((S.withoutIndices D).reassignHolder A bearer).assign i
+          = { S.assign i with holder := bearer } := if_pos hiA
+      rw [ha]
+      have hs := hA i hi hiA
+      have n2 : ¬((S.assign i).holder = bearer ∧ (S.assign i).currency = c) :=
+        fun h => hsb (hs.symm.trans h.1)
+      rw [if_neg n2, zero_add]
+      by_cases hc : (S.assign i).currency = c
+      · have p1 : ({ S.assign i with holder := bearer } : Claim Party ℤ Obs Ext Lvl Currency).holder
+            = bearer ∧ ({ S.assign i with holder := bearer } : Claim Party ℤ Obs Ext Lvl Currency).currency
+            = c := ⟨rfl, hc⟩
+        rw [if_pos p1, if_pos ⟨hiA, hc⟩]
+      · rw [if_neg (fun h => hc h.2), if_neg (fun h => hc h.2)]
+    · have ha : ((S.withoutIndices D).reassignHolder A bearer).assign i = S.assign i := if_neg hiA
+      rw [ha, if_neg (show ¬(i ∈ A ∧ (S.assign i).currency = c) from fun h => hiA h.1), add_zero]
+
+/--
+노드 전량의 보유 총계에 몫을 걷는 꼴의 금액을 더하면 자산 매입 실현에서도 예정된 집합의 같은 합이 된다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:** 약정이 기구의 자산을 사들인 뒤에 노드 전량이 그 통화로 보유한
+청구권의 합이 예정과 견주어 갚아진 기업어음의 금액과 다른 크기로 달라지는 것. 그러면 사들인 자산이 기구에서
+약정한 노드로 옮겨 가는 동안 금액이 생기거나 사라진 것이어서, 자산의 이전이 보유자만 바꾼다는 이 파일의 전제가
+거짓이 된다.
+
+**가정을 두지 않는다.** 그 꼴을 전칭으로 받고 조달 쪽을 줄이는 꼴인지를 진술문의 조건 항이 가르므로 명제로 된
+가정이 서지 않는다. 당사자가 유한하다는 것은 인스턴스로 받는다.
+
+**T-3 분류:** 기여다. 노드마다의 항등식만으로는 사들인 자산의 금액이 조달을 구한 노드에서 준 만큼 약정한 노드에서
+늘었다는 것이 서지 않으므로, 자산 매입 실현에서 노드를 건너 합하는 보존을 드는 유일한 자리다.
+-/
+-- DD:CF-5318
+theorem sum_claimTotalOfHolder_realizeAssetPurchase_add
+    {ι Party Obs Ext Lvl Currency : Type}
+    [DecidableEq ι] [DecidableEq Party] [Fintype Party] [DecidableEq Currency]
+    (e : Env ℤ Obs Ext Lvl) (k : FundingFailureKind) (seeker bearer : Party)
+    (c : Currency) (D A : Finset ι) (S : ClaimSet ι Party ℤ Obs Ext Lvl Currency) :
+    ∑ p ∈ Finset.univ, claimTotalOfHolder e (k.realizeAssetPurchase seeker bearer D A S) p c
+        + (if k.shrinksFunding = true then shortfallTotal e S D c else 0)
+      = ∑ p ∈ Finset.univ, claimTotalOfHolder e S p c := by
+  by_cases hk : k.transfersAssets = true
+  · -- 자산을 옮기는 꼴은 조달 쪽을 줄이므로, 판정이 꼴마다 정확히 하나만 참이라는 정리에서 실현 연산이
+    -- 그 몫을 걷고 자산 매입 실현은 그 집합의 보유자를 바꾼 것이다.
+    have hs := FundingFailureKind.shrinksFunding_of_transfersAssets k hk
+    have hx := FundingFailureKind.landing_exclusive_and_exhaustive k
+    have hb : k.borneByCommitment = false := by
+      have h := hx.2.1
+      rw [hs, Bool.and_true] at h
+      exact h
+    have he : k.enlargesAssets = false := by
+      have h := hx.2.2.1
+      rw [hs, Bool.and_true] at h
+      exact h
+    have hr : k.realize seeker bearer D S = S.withoutIndices D := by
+      unfold FundingFailureKind.realize
+      rw [if_neg (by rw [hb]; exact Bool.false_ne_true),
+        if_neg (by rw [he]; exact Bool.false_ne_true)]
+    have hrap : k.realizeAssetPurchase seeker bearer D A S
+        = (S.withoutIndices D).reassignHolder A bearer := if_pos hk
+    -- 보유자를 바꾸는 실현이 노드 전량의 합을 그대로 둔다는 것을, 약정이 청구권을 떠안는 꼴에 같은 파일의
+    -- 보존 정리를 걸어 받는다.
+    have hkeep := sum_claimTotalOfHolder_realize_add e
+      (FundingFailureKind.rolloverFailure (.shifted .claim)) seeker bearer c A (S.withoutIndices D)
+    have h1 : (FundingFailureKind.rolloverFailure (.shifted .claim)).realize seeker bearer A
+        (S.withoutIndices D) = (S.withoutIndices D).reassignHolder A bearer := if_pos rfl
+    have h2 : (if (FundingFailureKind.rolloverFailure (.shifted .claim)).shrinksFunding = true
+        then shortfallTotal e (S.withoutIndices D) A c else 0) = 0 := if_neg (by decide)
+    rw [h1, h2, add_zero] at hkeep
+    have hbase := sum_claimTotalOfHolder_realize_add e k seeker bearer c D S
+    rw [hr] at hbase
+    rw [hrap, hkeep]
+    exact hbase
+  · have hrap : k.realizeAssetPurchase seeker bearer D A S = k.realize seeker bearer D S :=
+      if_neg hk
+    rw [hrap]
+    exact sum_claimTotalOfHolder_realize_add e k seeker bearer c D S
+
+/--
+액면 매입이면 자산 매입 실현에서 조달을 구한 노드의 보유 총계와 부채 총계가 같은 금액만큼 준다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:** 스폰서가 도관의 자산을 액면에 되사 도관이 롤하지 못한
+기업어음을 갚은 뒤에 도관의 그 통화 보유 총계와 부채 총계가 서로 다른 크기로 주는 것. 그러면 사들인 자산의
+금액이 갱신되지 않은 몫의 금액과 같다는 액면 매입의 뜻이 거짓이 된다.
+
+**가정과 그 배제 사례(T-4·T-5):** 가정이 여섯이다. 앞의 다섯은 같은 파일의 조달을 구한 노드에 대한 두
+항등식이 두는 가정과 같고, 마지막의 액면 매입의 가정이 사들인 자산의 금액이 갱신되지 않은 몫의 금액과 다른
+자리를 배제한다.
+
+**도관의 보증이 액면 매입을 든다.** 도관의 보증을 다룬 편이 스폰서의 보증이 대개 도관의 롤오버 위험을 덮어
+그때 스폰서가 자산을 액면에 되사야 한다고 적는다(Acharya · Schnabl · Suarez 2013).
+조달처: E-83 §2-2 「스폰서가 자산을 액면에 되사야 하므로」
+
+**유동성 보증 아래에서는 사들인 자산의 금액이 갱신되지 않은 몫에 못 미치는 자리가 있다.** 그 보증은 도관
+자산이 부도가 아닐 때만 기업어음을 갚게 하므로, 부도가 난 자산이 섞이면 사들인 자산의 금액이 갱신되지 않은
+몫의 금액에 못 미쳐 이 진술 밖에 선다(Acharya · Schnabl · Suarez 2013).
+조달처: E-83 §2-3 「도관 자산이 부도가 아닐 때만 갚게 하되」
+
+**T-3 분류:** 기여다. 증명은 같은 파일의 두 항등식을 액면 매입의 가정으로 이어 닫히나, 약정이 자산을 액면에
+사들이는 착지에서 조달을 구한 노드의 장부가 양쪽에서 같은 크기로 준다는 것을 드는 유일한 자리다.
+-/
+-- DD:CF-5318
+theorem claimTotalOfHolder_liabilityTotalOf_realizeAssetPurchase_add_of_par
+    {ι Party Obs Ext Lvl Currency : Type}
+    [DecidableEq ι] [DecidableEq Party] [DecidableEq Currency]
+    (e : Env ℤ Obs Ext Lvl) (k : FundingFailureKind) (seeker bearer : Party)
+    (c : Currency) (D A : Finset ι) (S : ClaimSet ι Party ℤ Obs Ext Lvl Currency)
+    (hk : k.transfersAssets = true) (hsb : seeker ≠ bearer)
+    (hA : ∀ i ∈ S.index, i ∈ A → (S.assign i).holder = seeker)
+    (hDh : ∀ i ∈ S.index, i ∈ D → (S.assign i).holder ≠ seeker)
+    (hDo : ∀ i ∈ S.index, i ∈ D → (S.assign i).obligor = seeker)
+    (hpar : purchasedAssetTotal e S A c = shortfallTotal e S D c) :
+    claimTotalOfHolder e (k.realizeAssetPurchase seeker bearer D A S) seeker c
+          + shortfallTotal e S D c
+        = claimTotalOfHolder e S seeker c
+      ∧ liabilityTotalOf e (k.realizeAssetPurchase seeker bearer D A S) seeker c
+          + shortfallTotal e S D c
+        = liabilityTotalOf e S seeker c := by
+  refine ⟨?_, liabilityTotalOf_realizeAssetPurchase_add_of_transfersAssets e k seeker bearer c D A
+    S hk hDo⟩
+  -- 액면 매입이면 사들인 자산의 금액이 갱신되지 않은 몫의 금액과 같으므로 보유 쪽의 항등식에 그 등식을 넣는다.
+  rw [← hpar]
+  exact claimTotalOfHolder_realizeAssetPurchase_add_of_transfersAssets e k seeker bearer c D A S hk
+    hsb hA hDh
 
 end CrisisFramework.Accounting
