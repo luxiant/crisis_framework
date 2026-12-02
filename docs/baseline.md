@@ -37,7 +37,7 @@
 | 회계층 | `ℤ` | `[propext, Quot.sound]` | `structure1-9` (2026-12-02, `0e7203c`) |
 | 회계층 | `ℚ` | `[propext, Classical.choice, Quot.sound]` | `structure1-2` (2026-12-01, `ee98fb3`) |
 | 정의층 | 무차원 + `ℕ` | `[propext, Quot.sound]` | `structure1-9` (2026-12-02, `0e7203c`) |
-| 관측층 | 무차원 | `[]` | `structure1-9` (2026-12-02, `0e7203c`) |
+| 관측층 | 무차원 | `[]` | `structure1-10` (2026-12-02, `607559d`) |
 | 용어집 | 없음 | `[]` | `structure1-9` (2026-12-02, `0e7203c`) |
 | 동학층 | `ℝ` | **미측정** | |
 
