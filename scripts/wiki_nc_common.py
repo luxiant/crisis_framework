@@ -56,6 +56,23 @@ def deferred_stub(eid: str, reopen) -> dict:
     }
 
 
+def add_stub_deferred(root: Path, eid: str, reopen) -> str:
+    """사본의 이연 레지스터에 주입 전용 번호의 살아 있는 뼈대 항을 하나 세우고 그 번호를 낸다.
+
+    원장의 살아 있는 이연을 골라 조건을 만드는 주입이 고를 항이 없을 때 부른다. **실물에서 먼저
+    고르고 없을 때만 세우는 까닭은** 실물이 조건을 줄 때의 경로를 그대로 두면서, 원장에 살아 있는
+    이연이 남지 않은 판에서도 그 주입이 건너뛰어지지 않게 하려는 것이다. 건너뛰어지는 동안 음성
+    대조가 그 검사를 재지 못하고, 아크가 모두 닫힌 뒤에는 원장이 다시 그 항을 들 일이 없다. 번호가
+    원장에 이미 있으면 뼈대가 실물을 가리므로 주입 자리가 없음을 알린다.
+    """
+    doc = load(root, "deferred")
+    if any(e.get("id") == eid for e in doc["deferred"]):
+        raise SystemExit(f"주입 전용 번호 {eid} 가 이미 이연 레지스터에 있어 뼈대를 세울 수 없다")
+    doc["deferred"].append(deferred_stub(eid, reopen))
+    save(root, "deferred", doc)
+    return eid
+
+
 def ko_word(value: int) -> str:
     """값을 한글 수사로 적는다. 검증기의 `ko_count` 가 읽는 꼴의 역이다.
 

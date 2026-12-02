@@ -12,7 +12,7 @@ import subprocess
 from pathlib import Path
 import wiki_common
 import wiki_prose
-from wiki_nc_common import deferred_stub, edit, load, pick, save
+from wiki_nc_common import add_stub_deferred, deferred_stub, edit, load, pick, save
 
 
 def inj_12(root):
@@ -816,7 +816,16 @@ def inj_63_ref(root):
         edit(root, "deferred", e["id"],
              lambda x: x["reopen_when"].__setitem__("ref", NC63_REF))
         return e["id"]
-    raise SystemExit("표의 행에 닿는 살아 있는 이연이 없어 주입 대상이 없다")
+    # 살아 있는 항이 없으면 폐기된 항까지 보아 그 표의 행에 닿는 `ref` 하나를 고르고, 사본에만 그
+    # `ref` 를 든 살아 있는 뼈대 항을 세운 뒤 그 항의 `ref` 를 바꾼다. 실물이 조건을 줄 때의 경로와
+    # 같은 꼴로 끝난다.
+    hit_ref = next((r for r in (_nc63_extraction(e) for e in led.reg["deferred"])
+                    if r is not None and wiki_prose.queue_ref_rows(rows, r)), None)
+    if hit_ref is None:
+        raise SystemExit("표의 행에 닿는 추출 갈래의 이연이 원장에 하나도 없어 주입 대상이 없다")
+    eid = add_stub_deferred(root, "CF-9063", {"kind": "extraction", "ref": hit_ref})
+    edit(root, "deferred", eid, lambda x: x["reopen_when"].__setitem__("ref", NC63_REF))
+    return eid
 
 
 def inj_59_dup(root):

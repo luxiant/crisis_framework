@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 import wiki_common
 import wiki_formal
-from wiki_nc_common import _fixed_cq, edit, ko_word, load, pick, save
+from wiki_nc_common import _fixed_cq, add_stub_deferred, edit, ko_word, load, pick, save
 
 
 def id_no(cf) -> int:
@@ -766,9 +766,9 @@ def inj_66_live_kept(root):
     """살아 있는 이연 번호를 든 구멍 등재 구절을 넣는다. 적발이 늘지 않아야 한다."""
     dead = {q["target"] for q in load(root, "retirements")["retirements"] if q.get("target")}
     live = [e["id"] for e in load(root, "deferred")["deferred"] if e.get("id") not in dead]
-    if not live:
-        raise SystemExit("살아 있는 이연 항목이 없어 주입이 조건을 만들지 못한다")
-    return _inj_66_put(root, f"그 결손은 구멍으로 등재되어 있다(`{max(live, key=id_no)}`).")
+    # 원장에 살아 있는 이연이 없으면 사본에만 뼈대 항을 세워 그 번호를 든다.
+    hole = max(live, key=id_no) if live else add_stub_deferred(root, "CF-9066", None)
+    return _inj_66_put(root, f"그 결손은 구멍으로 등재되어 있다(`{hole}`).")
 
 
 def inj_66_other_kept(root):
@@ -823,7 +823,11 @@ def _inj_67_put(root, recv: str | None = None, hole: str | None = None,
     받는 결정과 새 구멍과 지목은 사본에서 고른다. 주입마다 그 가운데 하나만 어긋나게 바꾼다."""
     n, first = _first_section(root)
     recv = recv or _live_last(root, "decisions")
-    hole = hole or _live_last(root, "deferred")
+    if hole is None:
+        # 원장에 살아 있는 이연이 없으면 사본에만 뼈대 항을 세워 새 구멍으로 든다.
+        dead = {q["target"] for q in load(root, "retirements")["retirements"] if q.get("target")}
+        live = any(e.get("id") and e["id"] not in dead for e in load(root, "deferred")["deferred"])
+        hole = _live_last(root, "deferred") if live else add_stub_deferred(root, "CF-9067", None)
     para = (f"**{wiki_formal.JUDGMENT_WORD} 판정:** 주장은 음성 대조가 넣은 문단의 주장이며, 그 자리는 이음이다. "
             "이 주장이 거짓이려면\n그 문단이 그리는 관측이 서야 한다. "
             f"이 판정을 원장의 `{recv}` 이 받는다.\n"

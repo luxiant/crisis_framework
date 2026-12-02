@@ -802,7 +802,7 @@ ubuntu-26.04 의 20261116.202.1 판이고 전량 재빌드는 38.0초였으며, 
 수를 옮긴다. 처음 값은 이 블록이 설 때 그 설비의 처음 심기 모드가 그때의 네 파일에서 심었다.
 
 <!-- LEDGERFIX:BEGIN -->
-LEDGERFIX=decisions|3714|4332958|ed0c6128465c
+LEDGERFIX=decisions|3715|4335597|639a54173424
 LEDGERFIX=deferred|288|383827|d1ff188c32f9
 LEDGERFIX=retirements|401|611798|3abedc55e241
 LEDGERFIX=rejected|944|1129757|b7079e48805b

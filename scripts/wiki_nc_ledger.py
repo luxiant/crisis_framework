@@ -12,7 +12,7 @@ from datetime import date as _date, timedelta
 from pathlib import Path
 import wiki_common
 import wiki_ledger
-from wiki_nc_common import _fixed_cq, deferred_stub, edit, load, pick, save
+from wiki_nc_common import _fixed_cq, add_stub_deferred, deferred_stub, edit, load, pick, save
 
 
 def arcs(root: Path) -> dict:
@@ -375,14 +375,17 @@ def inj_19(root):
 def inj_20(root):
     """해소도 이관도 되지 않은 구멍을 든 채 아크를 닫는다.
 
-    폐기된 항은 해소된 것이라 대상이 되지 못하므로 살아 있는 항을 고른다."""
+    폐기된 항은 해소된 것이라 대상이 되지 못하므로 살아 있는 항을 고른다. 원장에 그 항이 없으면
+    사본에만 트리거가 빈 뼈대 항을 세운다."""
     dead = {r["target"] for r in load(root, "retirements")["retirements"]}
-    hole = pick(root, "deferred",
-                lambda e: e.get("reopen_when") is None and e["id"] not in dead)
+    hole = next((e["id"] for e in load(root, "deferred")["deferred"]
+                 if e.get("reopen_when") is None and e["id"] not in dead), None)
+    if hole is None:
+        hole = add_stub_deferred(root, "CF-9020", None)
     doc = arcs(root)
     for a in doc["arcs"]:
         if a["name"] == "charter":
-            a["holes"] = [hole["id"]]
+            a["holes"] = [hole]
     save_arcs(root, doc)
 
 
@@ -717,11 +720,22 @@ def inj_30(root):
 
 
 def _open_arc(root):
-    """열려 있는 아크의 레코드. 그 아크가 없으면 주입이 조건을 만들지 못한다."""
+    """열려 있는 아크의 레코드. 그 아크가 없으면 가장 늦게 열린 아크를 사본에서만 다시 연다.
+
+    **다시 여는 까닭은** 아크가 모두 닫힌 판에서 열린 아크를 요구하는 주입이 조건을 만들지 못해
+    건너뛰어지고, 그동안 음성 대조가 그 검사를 재지 못한다는 것이다. 다시 연 아크는 닫기 직전의
+    상태와 같으므로 그 검사의 기준이 깨끗하게 서고, 사본에서만 고치므로 아크 값 정본을 건드리지
+    않는다. 열린 날이 같으면 목록에서 뒤에 선 것을 고른다."""
     doc = arcs(root)
     a = next((x for x in doc["arcs"] if x.get("status") == "open"), None)
     if a is None:
-        raise SystemExit("열려 있는 아크가 없어 주입이 조건을 만들지 못한다")
+        dated = [(x.get("opened") or "", i) for i, x in enumerate(doc["arcs"])]
+        if not dated:
+            raise SystemExit("아크가 없어 주입이 조건을 만들지 못한다")
+        a = doc["arcs"][max(dated)[1]]
+        a["status"] = "open"
+        a["closed"] = None
+        save_arcs(root, doc)
     return doc, a
 
 
@@ -816,8 +830,18 @@ def _hole_52(root):
         if (rw.get("kind") == "blocking" and rw.get("ref") == a["name"]
                 and e["id"] not in dead and e["id"] in arc_holes and e["id"] in phase):
             return doc, a, e["id"]
-    raise SystemExit("열려 있는 아크를 가리키는 살아 있는 차단 구멍이 아크와 페이즈에 함께 들지 않아 "
-                     "주입 대상이 없다")
+    # 원장에 그 구멍이 없으면 사본에만 그 아크를 가리키는 차단 구멍을 세우고 아크와 첫 페이즈에 함께
+    # 둔다. 둘에 함께 두므로 그 배정만으로는 기준선의 줄이 늘지 않는다.
+    ph = next((x for x in a.get("phases") or [] if isinstance(x, dict)), None)
+    if ph is None:
+        raise SystemExit("열려 있는 아크에 페이즈 객체가 없어 차단 구멍을 배정할 자리가 없다")
+    hid = add_stub_deferred(root, "CF-9052", {"kind": "blocking", "ref": a["name"]})
+    a.setdefault("holes", []).append(hid)
+    if not isinstance(ph.get("holes"), list):
+        ph["holes"] = []
+    ph["holes"].append(hid)
+    save_arcs(root, doc)
+    return doc, a, hid
 
 
 def inj_52_arc(root):
@@ -871,7 +895,16 @@ def inj_56_drop(root):
                 holders.setdefault(str(ref), []).append(ph)
     ref = next((x for x in sorted(holders) if len(holders[x]) == 1), None)
     if ref is None:
-        raise SystemExit("한 페이즈만 드는 답할 항이 없어 지울 자리가 없다")
+        # 그 항이 없으면 사본에만 고정 절의 번호 하나를 그 아크의 답할 항과 첫 페이즈에 함께 둔다.
+        # 그 아크의 답할 항에 이미 든 번호는 다른 페이즈가 들 수 있으므로 피한다.
+        own = {str(x) for x in a.get("cq") or []}
+        ref = next((f"CQ-fin-{n}" for n in _fixed_cq(root) if f"CQ-fin-{n}" not in own), None)
+        first = next((x for x in a.get("phases") or [] if isinstance(x, dict)), None)
+        if ref is None or first is None:
+            raise SystemExit("한 페이즈만 드는 답할 항이 없고 그 항을 세울 자리도 없어 지울 자리가 없다")
+        a.setdefault("cq", []).append(ref)
+        first.setdefault("cq", []).append(ref)
+        holders[ref] = [first]
     ph = holders[ref][0]
     ph["cq"] = [x for x in ph["cq"] if str(x) != ref]
     save_arcs(root, doc)
