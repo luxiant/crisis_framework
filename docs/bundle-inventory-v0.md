@@ -791,7 +791,7 @@ Pauzner 의 논문이 그 묶음이고, 둘 다 학술지판이다. 파일 하�
 
 ## 압축의 파일 목록
 
-뭉치의 압축 가운데 `structure1-1` 의 초입에 올라온 판에서 뭉치에 든 파일 전량에 그 페이즈의 중도에 사용자가 따로 올린 압축의 파일을 더한 것을 아래 블록이 든다. 줄마다 압축 안의 경로와 바이트와 sha256 앞머리
+뭉치의 압축 가운데 `structure1-1` 의 초입에 올라온 판에서 뭉치에 든 파일 전량에, 그 페이즈와 그 뒤 페이즈들의 중도에 사용자가 따로 올린 압축의 파일을 더한 것을 아래 블록이 든다. 줄마다 압축 안의 경로와 바이트와 sha256 앞머리
 열두 자리와 그 파일이 속한 무리와 편을 세로 막대로 가른다. 무리는 이 문서의 `##` 절 제목에서 괄호를 걷은 꼴이고,
 편은 그 무리의 표의 행이나 나열 문단이 드는 제목을 그대로 옮긴 꼴이다. 해시가 같은 사본의 왼쪽은 무리를 「중복」으로
 들고 편이 그 짝의 편이다. **압축이 아니라 이 목록이 뭉치의 정본이다.** 뒤에 압축이 올라오는 회차는
@@ -942,6 +942,15 @@ BUNDLEFILE=기타/ALI PEB Commentary No 32.pdf|194035|8017c6cf935b|통화 교환
 BUNDLEFILE=기타/Asset freeze and prohibition to make funds and economic resources available Related provision Council Regulation 269 2014 Frequently asked questions as of 25 September 2026.pdf|330522|d3bcaf252e71|소유와 지배의 판정 지침|자산 동결과 자금·경제적 자원 제공 금지의 문항 묶음
 BUNDLEFILE=기타/Asset Freeze and Prohibition to Make Funds and Economic Resources Available.pdf|330522|d3bcaf252e71|중복|자산 동결과 자금·경제적 자원 제공 금지의 문항 묶음
 BUNDLEFILE=기타/BIS 2015 - Enhanced Data to Analyse International Banking.pdf|229431|1555c6702239|국적별 소재지 통계의 보고 구조와 그 강화|Enhanced data to analyse international banking
+BUNDLEFILE=기타/BIS LBS - Domestic Currency Definition Expanded - 2026-12-02.pdf|7685181|d3eddeafe484|국적별 소재지 통계의 공표 범위를 드는 데이터 포털 응답|Locational banking statistics - overview (domestic currency glossary item expanded)
+BUNDLEFILE=기타/BIS LBS - Nationalities for D - 2026-12-02.json|1266|ca098d6e0726|국적별 소재지 통계의 공표 범위를 드는 데이터 포털 응답|WS_LBS_D_PUB availability of parent nationalities for currency type D
+BUNDLEFILE=기타/BIS LBS - Nationalities for EUR - 2026-12-02.json|1282|aeef760bd7fa|국적별 소재지 통계의 공표 범위를 드는 데이터 포털 응답|WS_LBS_D_PUB availability of parent nationalities for EUR
+BUNDLEFILE=기타/BIS LBS - Nationalities for F - 2026-12-02.json|1267|0e4bf855538d|국적별 소재지 통계의 공표 범위를 드는 데이터 포털 응답|WS_LBS_D_PUB availability of parent nationalities for currency type F
+BUNDLEFILE=기타/BIS LBS - Nationalities for GBP CHF TO3 UN9 - 2026-12-02.json|1088|54c849044bea|국적별 소재지 통계의 공표 범위를 드는 데이터 포털 응답|WS_LBS_D_PUB availability of parent nationalities for GBP CHF TO3 UN9
+BUNDLEFILE=기타/BIS LBS - Nationalities for JPY - 2026-12-02.json|1282|936410163aa8|국적별 소재지 통계의 공표 범위를 드는 데이터 포털 응답|WS_LBS_D_PUB availability of parent nationalities for JPY
+BUNDLEFILE=기타/BIS LBS - Nationalities for USD - 2026-12-02.json|1282|f53678d979f3|국적별 소재지 통계의 공표 범위를 드는 데이터 포털 응답|WS_LBS_D_PUB availability of parent nationalities for USD
+BUNDLEFILE=기타/BIS LBS - Overview and Glossary - 2026-12-02.pdf|7556202|90246824e61e|국적별 소재지 통계의 공표 범위를 드는 데이터 포털 응답|Locational banking statistics - overview (glossary collapsed)
+BUNDLEFILE=기타/BIS LBS - Structure and Codelists - 2026-12-02.json|522409|630ed9502085|국적별 소재지 통계의 공표 범위를 드는 데이터 포털 응답|WS_LBS_D_PUB structure and codelists
 BUNDLEFILE=기타/BIS Locational Banking Statistics - Data Structure Definition - June 2020.pdf|279046|14a6b219dc20|국적별 소재지 통계의 보고 구조와 그 강화|BIS Locational Banking Statistics Data Structure Definition
 BUNDLEFILE=기타/Bank of England Financial Stability Report December 2022 - LDI Resilience.pdf|3012787|6008e0219da7|보유자의 위임과 부채 대응 위임의 제약을 정한 문면|2022년 12월 금융안정 보고서
 BUNDLEFILE=기타/BIS - One Year Suspension of Affiliates Rule - 90 FR 50857 - 2025-11-12.pdf|211179|86aacb65d3c9|소유와 지배의 셈|계열사 규칙의 효력을 멈추는 최종 규칙
@@ -1591,12 +1600,12 @@ BUNDLEFILE=증거금과 담보의 규범/ISDA_new_york.pdf|901794|b511559f2d65|�
 그 페이즈가 국적별 소재지 통계의 공표 계열이 국적과 통화의 교차를 드는지를 가리려고 조달을 청한 편들이다. 국제결제은행의
 2015년 9월 분기보고서 글과 소재지 통계의 자료 구조 정의 문서가 그 묶음이고, 뒤의 것은 그 구조가 보고 당국에서
 국제결제은행으로 가는 제출에만 쓰인다고 스스로 적는다. 파일 하나가 편 하나이며, 그 페이즈는 판을 확인하는 데까지만 열고
-구조를 뽑지 않았다. 그 구멍을 받는 `structure1-10` 이 읽고 추출 기록을 세운다. **이 파일들은 결정 세션이 지닌 뭉치의 기타 디렉터리에 넣었다.** 올라온 압축 안의 파일 이름을 그대로 쓰고, 그 페이즈가 앞 압축의 파일 전량에 그 압축의 파일을 더해 압축을 세운 뒤 압축과 블록을 맞대는 설비로 갈린 파일을 찾아 이 무리와 편을 배정해 압축의 파일 목록 블록에 줄을 더했다.
+구조를 뽑지 않았다. 그 구멍을 받는 `structure1-10` 이 두 편을 읽고 추출 기록 E-129 를 세웠다. **이 파일들은 결정 세션이 지닌 뭉치의 기타 디렉터리에 넣었다.** 올라온 압축 안의 파일 이름을 그대로 쓰고, 그 페이즈가 앞 압축의 파일 전량에 그 압축의 파일을 더해 압축을 세운 뒤 압축과 블록을 맞대는 설비로 갈린 파일을 찾아 이 무리와 편을 배정해 압축의 파일 목록 블록에 줄을 더했다.
 
 | 편 | 발행 주체와 판 | 기록 |
 |---|---|---|
-| Enhanced data to analyse international banking | 국제결제은행. Avdjiev · McGuire · Wooldridge 가 2015년 9월 분기보고서에 낸 글이다. 16쪽 | 미추출 |
-| BIS Locational Banking Statistics Data Structure Definition | 국제결제은행. 2020년 6월 판이다. 10쪽 | 미추출 |
+| Enhanced data to analyse international banking | 국제결제은행. Avdjiev · McGuire · Wooldridge 가 2015년 9월 분기보고서에 낸 글이다. 16쪽 | E-129 |
+| BIS Locational Banking Statistics Data Structure Definition | 국제결제은행. 2020년 6월 판이다. 10쪽 | E-129 |
 
 **구성원 합계를 드는 절은 이 조작이 고치지 않으며, 그 값이 앞 판의 셈이고 그 셈법의 정본이 검사 61 이다.**
 압축 대조 문단도 고치지 않으며, 이 판의 압축과의 대조는 압축의 파일 목록 절이 든다.
@@ -1749,6 +1758,32 @@ BUNDLEFILE=증거금과 담보의 규범/ISDA_new_york.pdf|901794|b511559f2d65|�
 | Expanding Legal Agreement Coverage in the CDM: Umbrella Agreements and Contract Amendments | 국제스왑파생상품협회. 2026년 9월에 냈다. 9쪽 | E-126 |
 | Grant v WDW 3 Investments Ltd [2017] EWHC 2807 (Ch) | 잉글랜드 고등법원 맨체스터 재판부의 2017년 11월 23일 판결이다. 19쪽 | E-126 |
 | Lomas v JFB Firth Rixson Inc [2012] EWCA Civ 419 | 잉글랜드 항소법원의 2012년 4월 3일 판결을 협회가 게시한 PDF 다. 43쪽 | E-126 |
+
+**구성원 합계를 드는 절은 이 조작이 고치지 않으며, 그 값이 앞 판의 셈이고 그 셈법의 정본이 검사 61 이다.**
+압축 대조 문단도 고치지 않으며, 이 판의 압축과의 대조는 압축의 파일 목록 절이 든다.
+
+---
+
+## 국적별 소재지 통계의 공표 범위를 드는 데이터 포털 응답 (9편)
+
+`structure1-10` 이 국적별 소재지 통계의 공표 계열에서 국적과 통화의 교차가 어느 통화의 범위에서 공표되는지를 가리려고 조달을 청한
+문면이며, 전량 뭉치 밖에서 들어와 이 목록에 올랐으므로 구성원이다. 국제결제은행 데이터 포털의 공표 자료집합에 대한 구조 응답 하나와
+가용성 응답 여섯과, 그 통계의 개요 면을 인쇄한 판 둘이 그 묶음이다. 사용자가 그 페이즈의 중도에 압축 둘로 올렸고, 앞 압축에 든
+국적마다의 가용성 응답 여섯은 그 페이즈가 청한 주소가 차원을 고르는 자리에 그 규격 판의 와일드카드가 아닌 낱말을 두어 차원별 값을
+들지 않으므로 넣지 않았다. 그 페이즈가 아홉을 다 열어 추출 기록 하나를 세웠다. **이 파일들은 결정 세션이 지닌 뭉치의 기타
+디렉터리에 넣었다.** 올라온 이름을 그대로 쓴다.
+
+| 편 | 발행 주체와 판 | 기록 |
+|---|---|---|
+| WS_LBS_D_PUB structure and codelists | 국제결제은행 데이터 포털의 SDMX 구조 응답이다. 공표 자료집합의 자료 구조 정의와 부호 목록과 사전 정의 질의를 든다. 2026년 12월 2일에 받았다 | E-130 |
+| WS_LBS_D_PUB availability of parent nationalities for USD | 같은 창구의 가용성 응답이다. 미국 달러를 고른 질의에 모은행 국적의 값을 든다. 2026년 12월 2일에 받았다 | E-130 |
+| WS_LBS_D_PUB availability of parent nationalities for EUR | 같은 창구의 가용성 응답이다. 유로를 고른 질의에 모은행 국적의 값을 든다. 2026년 12월 2일에 받았다 | E-130 |
+| WS_LBS_D_PUB availability of parent nationalities for JPY | 같은 창구의 가용성 응답이다. 엔을 고른 질의에 모은행 국적의 값을 든다. 2026년 12월 2일에 받았다 | E-130 |
+| WS_LBS_D_PUB availability of parent nationalities for GBP CHF TO3 UN9 | 같은 창구의 가용성 응답이다. 파운드와 스위스 프랑과 그 밖의 통화와 미배분을 함께 고른 질의에 모은행 국적의 값을 든다. 2026년 12월 2일에 받았다 | E-130 |
+| WS_LBS_D_PUB availability of parent nationalities for currency type D | 같은 창구의 가용성 응답이다. 통화 유형의 자국통화를 고른 질의에 모은행 국적의 값을 든다. 2026년 12월 2일에 받았다 | E-130 |
+| WS_LBS_D_PUB availability of parent nationalities for currency type F | 같은 창구의 가용성 응답이다. 통화 유형의 외국통화를 고른 질의에 모은행 국적의 값을 든다. 2026년 12월 2일에 받았다 | E-130 |
+| Locational banking statistics - overview (domestic currency glossary item expanded) | 국제결제은행 데이터 포털의 소재지 통계 개요 면을 용어 풀이의 자국통화 항목을 펼친 채 인쇄한 것이다. 2026년 12월 2일에 인쇄했다. 9쪽 | E-130 |
+| Locational banking statistics - overview (glossary collapsed) | 같은 면을 용어 풀이를 접은 채 인쇄한 것이다. 2026년 12월 2일에 인쇄했다. 6쪽 | E-130 |
 
 **구성원 합계를 드는 절은 이 조작이 고치지 않으며, 그 값이 앞 판의 셈이고 그 셈법의 정본이 검사 61 이다.**
 압축 대조 문단도 고치지 않으며, 이 판의 압축과의 대조는 압축의 파일 목록 절이 든다.
