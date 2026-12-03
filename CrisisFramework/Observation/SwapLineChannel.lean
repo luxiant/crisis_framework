@@ -3,6 +3,7 @@
 
 규율: L-14(관측층은 값을 담지 않고 사상의 명세만 담는다), L-10(관측층은 무차원이며 수치 리터럴도
       금지), L-9(import 방향은 단방향), A-1(`axiom` 금지), A-3(witness 의무),
+      A-8(논리 결합마다 홀로 값을 가르는 자리의 증거),
       C-1·C-2(`noncomputable` 과 `Classical` 금지), C-9(전면 `simp` 금지),
       D-1·D-2(docstring 3항목), D-3(배제 사례는 실제 문면), D-8(witness 의 서술),
       T-2(반증 조건), T-3(기여 분류), T-4(가정의 명시), T-6(존재 형태).
@@ -1026,5 +1027,39 @@ theorem readsAdmission_pins_each_conjunct :
       ∧ readsAdmission [{ supplierCounterpartyTable with
             coversRecipient := fun _ => false }] () = true := by
   exact ⟨rfl, rfl⟩
+
+/--
+축을 하나라도 내는가의 판정이 축마다 홀로 값을 가른다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:**
+한 축만 내고 다른 축을 하나도 내지 않는 경로가 아무것도 내지 않는 경로로 판정되거나, 아무 축도 내지
+않는 경로가 축을 내는 경로로 판정되어야 한다. 그 관측은 그 판정이 축들의 논리합이 아니라는 뜻이며,
+그러면 한 축만 내는 경로가 목록에서 빠지거나 빈 경로가 목록에 남는다.
+
+**가정을 두지 않는다.**
+
+**T-3 분류:** 보조 보정이다. 진술이 드는 것이 증거 위에서 판정을 펼친 값뿐이어서 정의의 전개를 넘어
+드는 몫이 없으므로 기여 목록에 들지 않는다. 결론을 부정한 사본이 컴파일에 실패하는 것만으로는 그
+사본이 어느 증거 위에서 재어졌는지가 서지 않으므로, 인자마다 그 인자만 참인 자리를 이 정리가 든다.
+환위험의 두 면을 드는 앞 정리와 그 두 면의 등식이 겹치나, 그 정리는 그 표지가 가리키는 결정을
+집행하므로 그대로 두고 이 정리가 연쇄의 인자마다 든다.
+-/
+-- DD:CF-5356
+theorem SwapLineChannel.readsAnyFact_pins_each_disjunct :
+    SwapLineChannel.trivial.readsAnyFact = false
+      ∧ ({ SwapLineChannel.trivial with readsSuppliedCurrency := true }).readsAnyFact = true
+      ∧ ({ SwapLineChannel.trivial with readsScheduledEnd := true }).readsAnyFact = true
+      ∧ ({ SwapLineChannel.trivial with readsCap := true }).readsAnyFact = true
+      ∧ ({ SwapLineChannel.trivial with readsReciprocity := true }).readsAnyFact = true
+      ∧ ({ SwapLineChannel.trivial with readsAdmissionLocus := true }).readsAnyFact = true
+      ∧ ({ SwapLineChannel.trivial with readsOnlendingEligibility := true }).readsAnyFact = true
+      ∧ ({ SwapLineChannel.trivial with readsActivation := true }).readsAnyFact = true
+      ∧ ({ SwapLineChannel.trivial with readsDrawdownAvailability := true }).readsAnyFact = true
+      ∧ ({ SwapLineChannel.trivial with readsTermination := true }).readsAnyFact = true
+      ∧ ({ SwapLineChannel.trivial with readsSupplierFxExposure := true }).readsAnyFact = true
+      ∧ ({ SwapLineChannel.trivial with readsRecipientFxExposure := true }).readsAnyFact = true := by
+  -- 아무 축도 내지 않는 경로와, 그 경로에서 축마다 그 축만 참으로 바꾼 경로를 든다. 칸마다 계산하면
+  -- 값이 나오므로 `rfl` 로 닫힌다.
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 end CrisisFramework.Observation

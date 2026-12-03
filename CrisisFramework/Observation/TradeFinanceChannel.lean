@@ -2,7 +2,8 @@
 관측층 — 교역 금융의 공시 경로
 
 규율: L-14(관측층은 값을 담지 않고 사상의 명세만 담는다), L-10(관측층은 수를 쓰지 않는다),
-      A-3(witness 의무), D-1·D-2(docstring 3항목).
+      A-3(witness 의무), A-8(논리 결합마다 홀로 값을 가르는 자리의 증거),
+      D-1·D-2(docstring 3항목).
 
 **명세를 소스로 색인하지 않고 소스와 축의 짝으로 색인한다.** 한 소스 안에서 축마다 관측 가능성이
 갈리기 때문이다. SWIFT MT 700 은 통화와 금액과 시점을 필수 칸으로 담으면서 품목을 선택이고 자유
@@ -260,5 +261,41 @@ theorem tradeFinanceAmountFrom_pins_attribution_branch :
   -- 네 경로가 다 고정값을 들고 금액이 상수이므로 두 조건이 계산되어 답이 생성자로 서고, 각 항이 정의적
   -- 동등으로 닫힌다.
   exact ⟨rfl, rfl, rfl, rfl⟩
+
+/--
+무역금융 경로의 판정이 각 인자에서 홀로 값을 가른다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:**
+그 판정이 어느 인자 하나만 거짓인 경로에서 참을 내야 한다. 그 관측은 그 판정이 덮음과 거래 단위의
+연결과 국가 쌍과 품목과 통화의 분해의 논리곱이 아니라는 뜻이며, 그러면 차입자 단위로 잇는 경로나
+한 축을 가르지 않는 경로가 답을 내는 경로로 세어진다.
+
+**존재 형태로 진술하는 까닭(T-6):**
+인자마다 그 인자만 거짓인 경로를 들어야 보인다. 임의의 경로에서 각 인자가 홀로 가르는 것이 아니라
+나머지가 참인 자리에서만 그 가름이 보이므로, 출처가 없는 경로에서 모든 인자를 참으로 바꾸고 연결
+단위를 거래로 둔 경로를 들어 그 자리들을 함께 든다.
+
+**가정을 두지 않는다.**
+
+**T-3 분류:** 보조 보정이다. 진술이 드는 것이 증거 위에서 판정을 펼친 값뿐이어서 정의의 전개를 넘어
+드는 몫이 없으므로 기여 목록에 들지 않는다. 결론을 부정한 사본이 컴파일에 실패하는 것만으로는 그
+사본이 어느 증거 위에서 재어졌는지가 서지 않으므로, 인자마다 그 인자만 거짓인 자리를 이 정리가 든다.
+-/
+-- DD:CF-5356
+theorem TradeFinanceChannel.answers_pins_each_conjunct :
+    ∃ ch : TradeFinanceChannel Unit Unit Unit,
+      ch.answers () () () () = true
+        ∧ ({ ch with covers := fun _ _ _ => false }).answers () () () () = false
+        ∧ ({ ch with linkage := .borrower }).answers () () () () = false
+        ∧ ({ ch with resolvesCountryPair := false }).answers () () () () = false
+        ∧ ({ ch with resolvesCommodity := false }).answers () () () () = false
+        ∧ ({ ch with resolvesCurrency := fun _ => false }).answers () () () () = false := by
+  -- 출처가 없는 경로에서 모든 인자를 참으로 바꾸고 연결 단위를 거래로 둔 경로를 든다. 연결 단위의
+  -- 인자는 같음 비교이므로 차입자 연결로 바꾼 갱신이 그 인자만 거짓으로 만든다. 칸마다 계산하면 값이
+  -- 나오므로 `rfl` 로 닫힌다.
+  exact ⟨({ (TradeFinanceChannel.noSource : TradeFinanceChannel Unit Unit Unit) with
+      covers := fun _ _ _ => true, linkage := .transaction, resolvesCurrency := fun _ => true,
+      resolvesCommodity := true, resolvesCountryPair := true } :
+      TradeFinanceChannel Unit Unit Unit), rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 end CrisisFramework.Observation

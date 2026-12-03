@@ -3,6 +3,7 @@
 
 규율: L-4(`ℝ` 금지), L-15(회계층의 기본 수 체계는 `ℤ` 이고 `ℚ` 는 강제될 때만),
       L-12(통화 간 환산 금지), C-9(전면 `simp` 금지), A-3(witness 의무), A-6(기준선 차분),
+      A-8(논리 결합마다 홀로 값을 가르는 자리의 증거),
       D-1·D-2(docstring 3항목), D-3(실제 역사 사례), D-8(witness 의 서술),
       T-1(조립 가능한 최소 단위), T-2(반증 조건), T-3(보조 보정의 분류), T-6(존재 형태),
       V-7(분할의 완전성).
@@ -605,5 +606,47 @@ theorem exists_composition_changed_at_constant_total :
     one_ne_zero (congrArg HqlaTierAmounts.level1 h)
   unfold compositionChangeOf
   rw [if_pos h1, if_neg h2]
+
+/--
+아래쪽 상한이 물리는가의 판정이 분기마다 홀로 값을 가른다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:**
+한 분기만 서는 장부에서 그 판정이 거짓을 내거나, 어느 분기도 서지 않는 장부에서 참을 내야 한다. 그
+관측은 그 판정이 Level 1·2A 조정 금액 합의 15/85 를 넘는 분기와 Level 1 조정 금액의 15/60 을 넘는
+분기의 논리합이 아니라는 뜻이며, 그러면 한 분기로만 물리는 국면이 물리지 않는 국면으로 세어진다.
+
+**가정을 두지 않는다.**
+
+**T-3 분류:** 보조 보정이다. 진술이 드는 것이 증거 위에서 판정을 펼친 값뿐이어서 정의의 전개를 넘어
+드는 몫이 없으므로 기여 목록에 들지 않는다. 결론을 부정한 사본이 컴파일에 실패하는 것만으로는 그
+사본이 어느 증거 위에서 재어졌는지가 서지 않으므로, 인자마다 그 인자만 참인 자리를 이 정리가 든다.
+-/
+-- DD:CF-5357
+theorem cap15Binds_pins_each_disjunct :
+    cap15Binds CompositionBook.zero = false
+      ∧ cap15Binds { CompositionBook.zero with adjusted := ⟨4, 0, 1, 0⟩ } = true
+      ∧ cap15Binds { CompositionBook.zero with adjusted := ⟨0, 6, 1, 0⟩ } = true := by
+  -- 영인 장부와, 조정 금액만 바꾸어 첫 분기만 서는 장부와 둘째 분기만 서는 장부를 든다. 유리수 비교의
+  -- 결정 절차는 커널에서 펼쳐지지 않으므로, 그 비교를 자연수의 비교에서 형 변환으로 옮겨 받은 명제로
+  -- 결정 값을 바꾸어 쓴 뒤에 펼친다.
+  refine ⟨?_, ?_, ?_⟩
+  · show (decide ((17 : ℚ) * 0 > 3 * (0 + 0)) || decide ((4 : ℚ) * 0 > 0)) = false
+    rw [decide_eq_false (show ¬ ((17 : ℚ) * 0 > 3 * (0 + 0)) by
+          exact_mod_cast (by decide : ¬ (3 : ℕ) * (0 + 0) < 17 * 0)),
+      decide_eq_false (show ¬ ((4 : ℚ) * 0 > 0) by
+          exact_mod_cast (by decide : ¬ (0 : ℕ) < 4 * 0))]
+    rfl
+  · show (decide ((17 : ℚ) * 1 > 3 * (4 + 0)) || decide ((4 : ℚ) * 1 > 4)) = true
+    rw [decide_eq_true (show (17 : ℚ) * 1 > 3 * (4 + 0) by
+          exact_mod_cast (by decide : (3 : ℕ) * (4 + 0) < 17 * 1)),
+      decide_eq_false (show ¬ ((4 : ℚ) * 1 > 4) by
+          exact_mod_cast (by decide : ¬ (4 : ℕ) < 4 * 1))]
+    rfl
+  · show (decide ((17 : ℚ) * 1 > 3 * (0 + 6)) || decide ((4 : ℚ) * 1 > 0)) = true
+    rw [decide_eq_false (show ¬ ((17 : ℚ) * 1 > 3 * (0 + 6)) by
+          exact_mod_cast (by decide : ¬ (3 : ℕ) * (0 + 6) < 17 * 1)),
+      decide_eq_true (show (4 : ℚ) * 1 > 0 by
+          exact_mod_cast (by decide : (0 : ℕ) < 4 * 1))]
+    rfl
 
 end CrisisFramework.Accounting

@@ -2,7 +2,8 @@
 관측층 — 보유자의 시장 조달 접근을 보는 공시 경로
 
 규율: L-14(관측층은 값을 담지 않고 사상의 명세만 담는다), L-10(관측층은 수를 쓰지 않는다),
-      A-3(witness 의무), D-1·D-2(docstring 3항목), D-8(witness 예외),
+      A-3(witness 의무), A-8(논리 결합마다 홀로 값을 가르는 자리의 증거),
+      D-1·D-2(docstring 3항목), D-8(witness 예외),
       C-3(판정은 계산으로 낸다), T-2(반증 조건), T-4(가정의 명시).
 
 이 파일은 보유자가 자기 부채를 시장에 발행해 조달하는 선택권을 가졌는지를 공시에서 읽을 수 있는지를
@@ -181,5 +182,36 @@ theorem marketFundingChannels_answer_nothing {Entity : Type} (e : Entity) :
   -- 세 항이 전부 두 칸의 논리곱이고 양쪽이 상수 `false` 로 펼쳐지므로 정의적 동등으로 닫는다.
   -- 발행 실적 칸은 주체를 받아 상수 함수를 적용한 자리다. 전면 `simp` 를 쓰지 않는다.
   exact ⟨rfl, rfl, rfl⟩
+
+/--
+시장 조달 접근의 판정이 각 인자에서 홀로 값을 가른다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:**
+발행 실적과 부문 안의 가름 가운데 하나만 내는 경로에서 그 판정이 참을 내야 한다. 그 관측은 그
+판정이 발행 실적과 부문 안의 가름의 논리곱이 아니라는 뜻이며, 그러면 실적만 서는 주체에서 접근이
+없는 것과 공시 의무가 없는 것이 갈리지 않은 채 접근의 판정이 선다.
+
+**존재 형태로 진술하는 까닭(T-6):**
+인자마다 그 인자만 거짓인 경로를 들어야 보인다. 임의의 경로에서 각 인자가 홀로 가르는 것이 아니라
+나머지가 참인 자리에서만 그 가름이 보이므로, 출처가 없는 경로에서 모든 인자를 참으로 바꾼 경로를
+들어 그 자리들을 함께 든다.
+
+**가정을 두지 않는다.**
+
+**T-3 분류:** 보조 보정이다. 진술이 드는 것이 증거 위에서 판정을 펼친 값뿐이어서 정의의 전개를 넘어
+드는 몫이 없으므로 기여 목록에 들지 않는다. 결론을 부정한 사본이 컴파일에 실패하는 것만으로는 그
+사본이 어느 증거 위에서 재어졌는지가 서지 않으므로, 인자마다 그 인자만 거짓인 자리를 이 정리가 든다.
+-/
+-- DD:CF-5356
+theorem MarketFundingAccessChannel.answersAccess_pins_each_conjunct :
+    ∃ ch : MarketFundingAccessChannel Unit,
+      ch.answersAccess () = true
+        ∧ ({ ch with resolvesIssuance := fun _ => false }).answersAccess () = false
+        ∧ ({ ch with resolvesSectorSplit := false }).answersAccess () = false := by
+  -- 출처가 없는 경로에서 모든 인자를 참으로 바꾼 경로를 든다. 칸마다 계산하면 값이 나오므로 `rfl` 로
+  -- 닫힌다.
+  exact ⟨({ (MarketFundingAccessChannel.noSource : MarketFundingAccessChannel Unit) with
+      resolvesIssuance := fun _ => true, resolvesSectorSplit := true } :
+      MarketFundingAccessChannel Unit), rfl, rfl, rfl⟩
 
 end CrisisFramework.Observation

@@ -2,7 +2,8 @@
 관측층 — 담보의 공시 경로
 
 규율: L-14(관측층은 값을 담지 않고 사상의 명세만 담는다), L-10(관측층은 수를 쓰지 않는다),
-      A-3(witness 의무), D-1·D-2(docstring 3항목), D-8(witness 예외).
+      A-3(witness 의무), A-8(논리 결합마다 홀로 값을 가르는 자리의 증거),
+      D-1·D-2(docstring 3항목), D-8(witness 예외).
 
 **경로를 공시의 입도로 색인한다.** 담보의 공시는 받은 담보의 가치를 총액으로 들고 개별 담보물을
 식별하지 않는다. 그래서 같은 담보물이 몇 번 겹쳤는지는 서지 않고, 겹친 몫이 총액의 비로만 드러난다.
@@ -247,5 +248,98 @@ def claimPledgeMultipleFrom {Time Claim Asset Currency Amount : Type}
     ( if ch.answersIdentifiedCoverage (asAsset j) c then .value (backed j c t)
       else .undetermined .noMeasurementSource
     , .value (face j c t) )
+
+/-- **무엇을 증거하는가.** 담보 제공 경로의 판정들이 각 인자에서 홀로 값을 가르는 배치를 받치는
+경로다. 출처가 없는 경로에서 모든 담보물을 보고 받은 담보와 떠받치는 청구권과 실물의 가치를 들며
+종류와 통화를 가르도록 칸을 바꾸고, 입도를 담보물 식별로 두어 그 판정들이 모두 참을 낸다. -/
+-- DD:CF-5356
+def pledgeWitnessChannel : PledgeChannel Unit Unit :=
+  { (PledgeChannel.noSource : PledgeChannel Unit Unit) with
+      coversAsset := fun _ => true
+      grain := .identifiedAsset
+      reportsReceivedValue := true
+      reportsBackedClaims := true
+      reportsStock := true
+      resolvesAsset := true
+      resolvesCurrency := fun _ => true }
+
+/--
+담보물 종류별 덮음의 판정이 각 인자에서 홀로 값을 가른다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:**
+그 판정이 어느 인자 하나만 거짓인 경로에서 참을 내야 한다. 그 관측은 그 판정이 담보물의 덮음과
+떠받치는 청구권의 보고와 종류의 분해와 통화의 분해의 논리곱이 아니라는 뜻이며, 그러면 떠받치는
+청구권을 들지 않는 경로가 종류별 합을 내는 경로로 세어진다.
+
+**가정을 두지 않는다.**
+
+**T-3 분류:** 보조 보정이다. 진술이 드는 것이 증거 위에서 판정을 펼친 값뿐이어서 정의의 전개를 넘어
+드는 몫이 없으므로 기여 목록에 들지 않는다. 결론을 부정한 사본이 컴파일에 실패하는 것만으로는 그
+사본이 어느 증거 위에서 재어졌는지가 서지 않으므로, 인자마다 그 인자만 거짓인 자리를 이 정리가 든다.
+-/
+-- DD:CF-5356
+theorem PledgeChannel.answersAssetCoverage_pins_each_conjunct :
+    pledgeWitnessChannel.answersAssetCoverage () () = true
+      ∧ ({ pledgeWitnessChannel with coversAsset := fun _ => false }).answersAssetCoverage () ()
+          = false
+      ∧ ({ pledgeWitnessChannel with reportsBackedClaims := false }).answersAssetCoverage () ()
+          = false
+      ∧ ({ pledgeWitnessChannel with resolvesAsset := false }).answersAssetCoverage () () = false
+      ∧ ({ pledgeWitnessChannel with resolvesCurrency := fun _ => false }).answersAssetCoverage () ()
+          = false := by
+  -- 증거 인스턴스에서 인자마다 그 칸만 거짓으로 바꾼 경로를 든다. 칸마다 계산하면 값이 나오므로
+  -- `rfl` 로 닫힌다.
+  exact ⟨rfl, rfl, rfl, rfl, rfl⟩
+
+/--
+개별 담보물 덮음의 판정이 종류별 덮음과 입도의 같음에서 각각 홀로 값을 가른다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:**
+종류별 덮음이 서지 않는 경로나 입도가 금액 총계인 경로에서 그 판정이 참을 내야 한다. 그 관측은 그
+판정이 종류별 덮음과 담보물 식별의 입도의 논리곱이 아니라는 뜻이며, 그러면 총계만 드는 경로가 같은
+담보물에 붙은 제공을 묶는 경로로 세어진다.
+
+**가정을 두지 않는다.**
+
+**T-3 분류:** 보조 보정이다. 진술이 드는 것이 증거 위에서 판정을 펼친 값뿐이어서 정의의 전개를 넘어
+드는 몫이 없으므로 기여 목록에 들지 않는다. 결론을 부정한 사본이 컴파일에 실패하는 것만으로는 그
+사본이 어느 증거 위에서 재어졌는지가 서지 않으므로, 인자마다 그 인자만 거짓인 자리를 이 정리가 든다.
+-/
+-- DD:CF-5356
+theorem PledgeChannel.answersIdentifiedCoverage_pins_each_conjunct :
+    pledgeWitnessChannel.answersIdentifiedCoverage () () = true
+      ∧ ({ pledgeWitnessChannel with reportsBackedClaims := false }).answersIdentifiedCoverage () ()
+          = false
+      ∧ ({ pledgeWitnessChannel with grain := .aggregateAmount }).answersIdentifiedCoverage () ()
+          = false := by
+  -- 종류별 덮음의 인자 가운데 떠받치는 청구권의 보고만 거짓으로 바꾼 경로와 입도만 금액 총계로 바꾼
+  -- 경로를 든다. 칸마다 계산하면 값이 나오므로 `rfl` 로 닫힌다.
+  exact ⟨rfl, rfl, rfl⟩
+
+/--
+실물 가치의 판정이 각 인자에서 홀로 값을 가른다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:**
+그 판정이 어느 인자 하나만 거짓인 경로에서 참을 내야 한다. 그 관측은 그 판정이 담보물의 덮음과
+실물 가치의 보고와 종류의 분해와 통화의 분해의 논리곱이 아니라는 뜻이며, 그러면 실물의 가치를 들지
+않는 경로가 실물의 가치를 내는 경로로 세어진다.
+
+**가정을 두지 않는다.**
+
+**T-3 분류:** 보조 보정이다. 진술이 드는 것이 증거 위에서 판정을 펼친 값뿐이어서 정의의 전개를 넘어
+드는 몫이 없으므로 기여 목록에 들지 않는다. 결론을 부정한 사본이 컴파일에 실패하는 것만으로는 그
+사본이 어느 증거 위에서 재어졌는지가 서지 않으므로, 인자마다 그 인자만 거짓인 자리를 이 정리가 든다.
+-/
+-- DD:CF-5356
+theorem PledgeChannel.answersStock_pins_each_conjunct :
+    pledgeWitnessChannel.answersStock () () = true
+      ∧ ({ pledgeWitnessChannel with coversAsset := fun _ => false }).answersStock () () = false
+      ∧ ({ pledgeWitnessChannel with reportsStock := false }).answersStock () () = false
+      ∧ ({ pledgeWitnessChannel with resolvesAsset := false }).answersStock () () = false
+      ∧ ({ pledgeWitnessChannel with resolvesCurrency := fun _ => false }).answersStock () ()
+          = false := by
+  -- 증거 인스턴스에서 인자마다 그 칸만 거짓으로 바꾼 경로를 든다. 칸마다 계산하면 값이 나오므로
+  -- `rfl` 로 닫힌다.
+  exact ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 end CrisisFramework.Observation

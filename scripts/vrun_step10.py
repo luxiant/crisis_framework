@@ -3,14 +3,14 @@
 
 결론을 부정한 사본이 컴파일에 실패하는 것만으로는 그 사본이 어느 증거 위에서 재어졌는지가 서지
 않는다. 두 인자가 함께 참인 증거와 함께 거짓인 증거만 두면 곱과 합의 값이 그 둘에서 같으므로
-그 결합을 뒤집은 변이가 통과한다(A-8). 그래서 정의층과 관측층의 판정 반환 함수 본문에서 논리
-결합을 하나씩 뒤집은 사본을 만들어 그 사본이 elaborate 에 성공하는 자리를 센다.
+그 결합을 뒤집은 변이가 통과한다(A-8). 그래서 정의층과 회계층과 관측층의 판정 반환 함수
+본문에서 논리 결합을 하나씩 뒤집은 사본을 만들어 그 사본이 elaborate 에 성공하는 자리를 센다.
 
 판정 반환 함수는 결과 타입이 `Bool` 인 최상위 def 다. 판정을 `Bool` 반환 계산 함수로 준다는
 규율(C-10)이 그 부류를 정하므로, 구조체나 답할 항을 내는 def 는 그 안에 결합이 있어도 대상이
 아니다. 뒤집는 것은 본문의 `&&` 와 `||` 를 서로 바꾸는 것과 `decide` 안의 `∧` 와 `∨` 를 서로
 바꾸는 것이며, 한 사본에 한 자리만 바꾼다. 바꾼 문면은 그대로 다시 읽히므로 결합의 우선순위가
-그 사본의 뜻을 정한다. 대상은 그 두 층의 파일 전량에서 훑어 잡고 계수를 박지 않는다.
+그 사본의 뜻을 정한다. 대상은 그 층들의 파일 전량에서 훑어 잡고 계수를 박지 않는다.
 
 사본은 그 파일 하나만 elaborate 하고 전량 빌드하지 않는다. 그 함수를 다른 파일의 정리가 쓰더라도
 그 파일은 원본의 olean 을 읽으므로 그 정리는 이 단계의 증거가 아니다. 사본이 통과한 자리는
@@ -37,7 +37,7 @@ _BLOCK = re.compile(
 def run(ctx) -> None:
     cm_dir = Path(tempfile.mkdtemp())
     cm_files = [t for t in ctx.targets
-                if re.match(r"^CrisisFramework/(Definition|Observation)/", t)]
+                if re.match(r"^CrisisFramework/(Definition|Accounting|Observation)/", t)]
     rows = [r.split("\t") for r in vstep_clausemut.run(str(cm_dir), cm_files).split("\n")
             if r != ""]
 
@@ -49,7 +49,7 @@ def run(ctx) -> None:
         ctx.bad(f"{ctx.baseline_doc} 의 CLAUSEMUT 블록에서 CLAUSEMUT_UNCOVERED 를 읽지 못했다")
 
     if not rows:
-        ctx.bad("변이 대상 0 — 정의층과 관측층에서 판정 반환 함수의 논리 결합을 하나도 잡지 못했다")
+        ctx.bad("변이 대상 0 — 정의층과 회계층과 관측층에서 판정 반환 함수의 논리 결합을 하나도 잡지 못했다")
         shutil.rmtree(cm_dir, ignore_errors=True)
         return
 
