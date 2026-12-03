@@ -1643,8 +1643,9 @@
           "holes": []
         }
       ],
-      "status": "open",
+      "status": "closed",
       "opened": "2026-12-04",
+      "closed": "2026-12-04",
       "holes": [],
       "cq": []
     },
