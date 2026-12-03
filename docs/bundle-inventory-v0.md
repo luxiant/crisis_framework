@@ -1285,6 +1285,10 @@ BUNDLEFILE=46 영국 회사 등록소 등록부의 등록 대상과 지배의 �
 BUNDLEFILE=46 영국 회사 등록소 등록부의 등록 대상과 지배의 성질 진술/UK_The_Register_of_People_with_Significant_Control_Regulations_2016_2016_No_339_Schedule_2.pdf|166559|ca03f6d64180|영국 회사 등록소 등록부의 등록 대상과 지배의 성질 진술|SI 2016/339 부칙 2 의 현행 판 인쇄본
 BUNDLEFILE=46 영국 회사 등록소 등록부의 등록 대상과 지배의 성질 진술/UK_The_Register_of_People_with_Significant_Control_Regulations_2016_2016_No_339_Schedule_2_made.pdf|7181511|eb60f648aa5b|영국 회사 등록소 등록부의 등록 대상과 지배의 성질 진술|SI 2016/339 부칙 2 의 제정 판 인쇄본
 BUNDLEFILE=46 영국 회사 등록소 등록부의 등록 대상과 지배의 성질 진술/UK_The_Register_of_People_with_Significant_Control_Regulations_2016_No_339_Part_3_Regulation_7.pdf|133452|ed7a9907b6ce|영국 회사 등록소 등록부의 등록 대상과 지배의 성질 진술|SI 2016/339 제7조의 인쇄본
+BUNDLEFILE=47 유동성 수요와 담보 제약 아래의 조달과 위험 관리를 세운 모형/Collateral, Risk Management, and the Distribution of Debt Capacity.pdf|457197|f56ae5156796|유동성 수요와 담보 제약 아래의 조달과 위험 관리를 세운 모형|Collateral, Risk Management, and the Distribution of Debt Capacity
+BUNDLEFILE=47 유동성 수요와 담보 제약 아래의 조달과 위험 관리를 세운 모형/Inside and Outside Liquidity.pdf|1585394|d2fd674f6609|유동성 수요와 담보 제약 아래의 조달과 위험 관리를 세운 모형|Inside and Outside Liquidity
+BUNDLEFILE=47 유동성 수요와 담보 제약 아래의 조달과 위험 관리를 세운 모형/Private and Public Supply of Liquidity.pdf|363815|8c1e8dc4f0e1|유동성 수요와 담보 제약 아래의 조달과 위험 관리를 세운 모형|Private and Public Supply of Liquidity
+BUNDLEFILE=47 유동성 수요와 담보 제약 아래의 조달과 위험 관리를 세운 모형/The Theory of Corporate Finance.pdf|3968977|95755d653435|유동성 수요와 담보 제약 아래의 조달과 위험 관리를 세운 모형|The Theory of Corporate Finance
 ```
 <!-- BUNDLEFILES:END -->
 
@@ -1675,6 +1679,28 @@ BUNDLEFILE=46 영국 회사 등록소 등록부의 등록 대상과 지배의 �
 | SI 2016/339 제7조의 인쇄본 | 영국 중대한 지배력을 가진 사람의 등록부 규정 2016 의 제7조를 legislation.gov.uk 가 2026년 12월 2일에 PDF 로 생성한 것이다. 2쪽 | E-132 |
 | SI 2016/339 부칙 2 의 현행 판 인쇄본 | 같은 규정의 부칙 2 를 legislation.gov.uk 가 2026년 10월 19일에 PDF 로 생성한 것이다. 5쪽 | E-132 |
 | SI 2016/339 부칙 2 의 제정 판 인쇄본 | 같은 부칙의 제정 판 면을 2026년 12월 2일에 인쇄한 것이다. 4쪽 | E-132 |
+
+**구성원 합계를 드는 절은 이 조작이 고치지 않으며, 그 값이 앞 판의 셈이고 그 셈법의 정본이 검사 61 이다.**
+압축 대조 문단도 고치지 않으며, 이 판의 압축과의 대조는 압축의 파일 목록 절이 든다.
+
+---
+
+## 유동성 수요와 담보 제약 아래의 조달과 위험 관리를 세운 모형 (4편)
+
+`grounding1-4` 가 한 담보가 시점에 따라 갖는 두 값과 지속의 조건과, 부채수용력 틀이 담지 않는 레버리지와 보험의 다툼을
+형식층에 맞대려고 조달을 청한 문면 가운데 그 페이즈가 열어 출처로 쓴 편이며, 전량 뭉치 밖에서 들어와 이 목록에 올랐으므로
+구성원이다. 유동성 수요 모형의 원 논문과 단행본 원고와 교과서와, 담보 제약 아래의 조달과 위험 관리를 세운 논문이 그 묶음이며,
+그 페이즈가 이 편들을 열어 추출 기록 E-133 과 E-134 를 세웠다. 사용자가 그 페이즈의 중도에 압축 하나로 조달된 편을 올렸고,
+**그 가운데 열지 않아 출처로 쓰지 않은 편은 `structure1-12` 가 뭉치를 출처로 쓴 편으로 좁힌 정리를 따라 이 목록에 들이지
+않았다.** 그 편들은 읽기 대기열의 지목 참조 대기 표가 대기로 들며, 다시 읽으려면 조달이 선행한다. **이 파일들은 압축의 파일
+목록 블록이 이 무리의 디렉터리로 든다.** 올라온 이름을 그대로 쓴다.
+
+| 편 | 발행 주체와 판 | 기록 |
+|---|---|---|
+| Private and Public Supply of Liquidity | Holmström · Tirole 의 *Journal of Political Economy* 106권 1호 게재본을 JSTOR 에서 받은 것이다. 41쪽 | E-133 |
+| Inside and Outside Liquidity | Holmström · Tirole 의 2010년 8월 30일 자 원고이며, 표지가 MIT Press 의 편집본이 나올 예정이라고 적는다. 285쪽 | E-133 |
+| The Theory of Corporate Finance | Tirole 의 Princeton University Press 2006년 판 교과서 전체다. 630쪽 | E-133 |
+| Collateral, Risk Management, and the Distribution of Debt Capacity | Rampini · Viswanathan 의 *Journal of Finance* 65권 6호 게재본이다. 30쪽 | E-134 |
 
 **구성원 합계를 드는 절은 이 조작이 고치지 않으며, 그 값이 앞 판의 셈이고 그 셈법의 정본이 검사 61 이다.**
 압축 대조 문단도 고치지 않으며, 이 판의 압축과의 대조는 압축의 파일 목록 절이 든다.

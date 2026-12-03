@@ -1602,6 +1602,18 @@
         "CF-5353"
       ],
       "cq": []
+    },
+    {
+      "name": "contingency",
+      "discriminator": "실현되지 않은 상태에 걸린 약속과 부채수용력을 무엇으로 색인하는가",
+      "phases": [],
+      "status": "reserved",
+      "opened": null,
+      "closed": null,
+      "holes": [
+        "CF-5363"
+      ],
+      "cq": []
     }
   ],
   "patches": [
