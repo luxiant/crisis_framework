@@ -212,7 +212,8 @@ theorem Claim.promiseIn_eq_of_reading_eq {Party Num Obs Ext Lvl Currency S : Typ
 갈래에서, 실현된 상태의 판독은 같고 그 밖의 상태의 판독만 다른 두 족을 든다.
 
 **T-3 분류:** 기여다. 실현된 경로 위의 판독 족이 실현되지 않은 상태의 약속을 정하지 못한다는 것을 구조 안의 명제로 드는 유일한
-자리다. 이 아크에 걸린 구멍이 드는 결손이 그 정하지 못함에서 오며, 그 구멍은 `CF-5363` 이다.
+자리다. 실현되지 않은 상태에 남긴 여유가 실현된 경로 위의 값으로 정해지지 않는 것이 약속 쪽에서는 이 정하지 못함에서 오며,
+그 결손을 회계층의 상태마다 남긴 여유가 받는다(CF-5387).
 -/
 -- DD:CF-5378
 theorem exists_promiseIn_unrealized_differs :
