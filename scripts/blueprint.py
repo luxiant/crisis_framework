@@ -254,7 +254,9 @@ def sec_phases(g):
     goal_of = {}
     for x in g['a'].goals_doc['goals']:
         for y in x['phases']:
-            goal_of[y] = x['name']
+            # 한 페이즈가 목표 여럿을 받으면 그 이름을 전부 잇는다. 뒤 목표가 앞 목표를 덮으면
+            # 그 페이즈가 마지막 목표 하나만 받는 것으로 읽힌다
+            goal_of[y] = goal_of[y] + ' · ' + x['name'] if y in goal_of else x['name']
     rows = []
     for rec in ph:
         nm = rec.get('name')
@@ -308,8 +310,15 @@ def hole_route(r, arc):
 
 
 def sec_holes(g):
-    """이 아크에 걸린 구멍."""
+    """이 아크에 걸린 구멍. 받는 구멍이 없는 아크에서는 표를 두지 않고 그 사실을 문장으로 든다.
+    값이 없는 표를 두지 않는다는 단언이 그 자리에서 산출을 막으므로, 구멍이 없는 아크가 열리면
+    그 단언이 이 절을 세우지 못하게 한다."""
     arc = g['a'].arc
+    if not g['holes']:
+        return section('이 아크에 걸린 구멍',
+          p('<strong>이 아크가 받는 구멍이 없다.</strong> 이 절의 값은 아크 값 정본의 그 레코드와 그 페이즈들이 '
+            '드는 구멍 배열에서 유도했고, 그 배열이 전부 비어 있다. 비어 있는 것과 아직 재지 않은 것이 '
+            '갈리므로 그 사실을 이 자리가 적는다.'))
     rows, routes = [], []
     for r in g['holes']:
         state = ('<span class="done">폐기됐다</span>' if r['retired'] else '살아 있다')
