@@ -1625,9 +1625,9 @@
           ]
         }
       ],
-      "status": "open",
+      "status": "closed",
       "opened": "2026-12-03",
-      "closed": null,
+      "closed": "2026-12-03",
       "holes": [
         "CF-5363"
       ],

@@ -34,10 +34,10 @@
 
 | 층 | 수 체계 | 기준선 | 측정 시점 |
 |---|---|---|---|
-| 회계층 | `ℤ` | `[propext, Quot.sound]` | `grounding1-4` (2026-12-03, `582e863`) |
+| 회계층 | `ℤ` | `[propext, Quot.sound]` | `contingency-3` (2026-12-03, `4fb2470`) |
 | 회계층 | `ℚ` | `[propext, Classical.choice, Quot.sound]` | `grounding1-3` (2026-12-03, `eeca3e5`) |
 | 정의층 | 무차원 + `ℕ` | `[propext, Quot.sound]` | `contingency-2` (2026-12-03, `40a1d45`) |
-| 관측층 | 무차원 | `[]` | `contingency-2` (2026-12-03, `40a1d45`) |
+| 관측층 | 무차원 | `[]` | `contingency-3` (2026-12-03, `4fb2470`) |
 | 용어집 | 없음 | `[]` | `structure1-9` (2026-12-02, `0e7203c`) |
 | 동학층 | `ℝ` | **미측정** | |
 
@@ -802,7 +802,7 @@ ubuntu-26.04 의 20261116.202.1 판이고 전량 재빌드는 38.0초였으며, 
 수를 옮긴다. 처음 값은 이 블록이 설 때 그 설비의 처음 심기 모드가 그때의 네 파일에서 심었다.
 
 <!-- LEDGERFIX:BEGIN -->
-LEDGERFIX=decisions|3738|4419494|daed73b56dc2
+LEDGERFIX=decisions|3739|4422357|58ac61a62c7e
 LEDGERFIX=deferred|292|391433|0ef239568e01
 LEDGERFIX=retirements|405|622467|19cfe8561ecc
 LEDGERFIX=rejected|961|1154978|d33aaac6e3e6

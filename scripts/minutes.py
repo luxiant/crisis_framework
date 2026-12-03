@@ -195,10 +195,14 @@ def read_kind_home(g):
                             if not hit:
                                 unread.append(sent)
                     if '거처는' in sq:
+                        # 긴 이름을 먼저 보고 찾은 이름을 그 구간에서 지운 뒤에 짧은 이름을 본다. 이미 받은 거처에
+                        # 짧은 이름이 든다는 것으로 거르면 한 구간이나 다른 줄에 두 이름을 함께 든 낙착에서
+                        # 짧은 이름을 놓친다
+                        rest = sq
                         for h in HOMES_ORDERED:
-                            if squeeze(h) in sq and not any(squeeze(h) in squeeze(x) and h != x
-                                                            for x in homes):
+                            if squeeze(h) in rest:
                                 homes.append(h)
+                                rest = rest.replace(squeeze(h), '')
         v['kind'] = kinds[0] if kinds else None
         v['kinds'] = kinds
         v['kind_unread'] = unread
@@ -529,6 +533,17 @@ def selftest():
     assert all(not v for k, v in d0.items() if k not in ('decisions_only', 'gist_count')), d0
     # 설비 코드를 든 낙착이 그 낱말을 거처로 받고, 갈래가 「없음」이어도 적발이 서지 않는다
     assert '설비 코드' in g0[(1, 7)]['homes'] and '부록' in g0[(1, 7)]['homes'], g0[(1, 7)]['homes']
+    # 부록과 항해도 부록을 한 구간에 함께 든 낙착은 두 거처를 다 받고, 항해도 부록만 든 낙착은 부록을 받지 않는다
+    _, gb = _run(base.replace('거처는 부록과 설비 코드다.', '거처는 부록과 항해도 부록이다.'))
+    assert {'부록', '항해도 부록'} <= set(gb[(1, 7)]['homes']), gb[(1, 7)]['homes']
+    _, ga = _run(base.replace('거처는 부록과 설비 코드다.', '거처는 항해도 부록이다.'))
+    assert ga[(1, 7)]['homes'] == ['항해도 부록'], ga[(1, 7)]['homes']
+    # 두 이름을 다른 줄에 나누어 든 낙착도 두 거처를 다 받는다
+    _, gc = _run(base.replace('**갈래는 「없음」이다. 거처는 부록과 설비 코드다.**',
+                              '**갈래는 「없음」이다. 거처는 항해도 부록이다.**\n\n'
+                              '**`낙착-1-(7)` 의 몸통을 잇는다.** 몸통 문장이다.\n'
+                              '**갈래는 「없음」이다. 거처는 부록이다.**'))
+    assert {'부록', '항해도 부록'} <= set(gc[(1, 7)]['homes']), gc[(1, 7)]['homes']
     # 아크를 여는 결정 entry 가 받는 흡수의 꼴을 갈래 자리에서 읽고, 같은 꼴을 고침 선언으로도 받는다
     assert g0[(1, 8)]['kind'] == '흡수:아크개막', g0[(1, 8)]['kind']
     _, g8 = _run(base.replace('**`낙착-1-(6)` 을 폐기한다.**',

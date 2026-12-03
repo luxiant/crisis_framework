@@ -8,14 +8,18 @@
 잰다. 축 설비의 축 전량으로 두 산출을 재고 그 전량에서 적발이 영일 때에만 파일을 쓰며, 축마다 음성
 대조를 돌린다.
 
+살아 있는 구멍과 열린 아크와 예약된 아크가 없고 내리는 항 전량이 처분을 받은 판이 완료 판이다. 완료 판은
+부록을 내지 않고 본편 하나를 내며, 부록이 들던 수취인이 사용자인 과제를 본편이 받는다. 앞 판이 완료 판이면
+부록이 없으므로 과제 표를 그 본편에서 이월한다.
+
 리포를 읽는 자리를 한 커밋을 풀어 놓은 사본으로 가둔다. 그 커밋은 원격 추적 머리이거나 그 조상이어야
 하고, 같은 커밋을 주면 커밋이 쌓인 뒤에 다시 돌려도 같은 산출이 선다. 리포 밖의 문서는 전부 인자로
 받고 리포 밖의 경로를 상수로 들지 않는다.
 
 쓰는 꼴:
-  python3 scripts/roadmap.py --commit <커밋> --prev <앞 판 본편> --prev-appendix <앞 판 부록> \\
+  python3 scripts/roadmap.py --commit <커밋> --prev <앞 판 본편> [--prev-appendix <앞 판 부록>] \\
       --tasks <과제 입력 JSON> --rules <세션 지시> --rules <부록> \\
-      --out <본편 경로> --out-appendix <부록 경로> [--dry]
+      --out <본편 경로> [--out-appendix <부록 경로>] [--dry]
 
 과제 입력 JSON 은 {"tasks": [{"task", "what", "clause", "phrase"}], "facility": [{"what", "why"}]} 이다.
 행마다 그 행이 딛는 조항의 구절을 phrase 로 들고, 이 생성기가 그 구절을 규율 문서에서 되찾는다.
@@ -63,6 +67,23 @@ READING = {
 # 재는 단언이 이 사상에 든 절만 빠짐으로 받으며, 그 사유를 지위 절이 문면으로 든다
 DROPPED = {
     '아크별 재고': ('열린 아크와 예약된 아크가 없어 그 아크에 걸린 구멍을 드는 절이 설 자리가 없다'),
+}
+
+# 완료 판에서 걷는 절과 그 사유. 살아 있는 구멍과 열린 아크와 예약된 아크가 없고 내리는 항 전량이 처분을 받은
+# 판이 완료 판이며, 그 판은 부록을 내지 않고 부록이 들던 수취인이 사용자인 과제를 본편이 받는다. 사유마다 그것이
+# 참인지를 완료 판의 조립이 단언하므로 그 재고나 대기가 다시 서면 그 자리에서 터진다. 키는 절 제목의 비교 키다
+DROPPED_COMPLETE = {
+    '구멍의 분포': '살아 있는 구멍이 없어 가를 것이 없다',
+    '열려 있는 아크': '열린 아크와 예약된 아크가 없고 그 자리를 완료를 드는 절이 대신한다',
+    '이 부록의 지위와 왜 여기에만 적는가': '부록을 내지 않아 그 지위를 들 문서가 없다',
+    '재고가 세 갈래로 갈린다': '살아 있는 구멍이 없어 재고가 비었다',
+    '트리거를 쓸 수 없는 것': '살아 있는 구멍이 없어 재고가 비었다',
+    '아크별 재고': '열린 아크와 예약된 아크가 없어 그 아크에 걸린 구멍을 드는 절이 설 자리가 없다',
+    '아크를 가리키지 않으면서 트리거가 서는 것': '살아 있는 구멍이 없어 재고가 비었다',
+    '조달 대기': '조달을 기다리는 읽기가 없다',
+    '집행 구간이 정해지지 않은 작업': '설비의 대기가 비었다',
+    '독자 연구': '이월할 구멍이 없다',
+    '이 재고가 쓰이는 자리': '재고가 비어 그것이 쓰일 자리가 없다',
 }
 
 
@@ -487,6 +508,11 @@ def prev_parts(html, appendix):
                             'clause': re.sub(r'<[^>]+>', '', cells[1]).strip(),
                             'arc': arc.group(1)})
         out['anchors'] = anchors
+        if '수취인이 사용자인 과제' in secs:
+            out['tasks'] = _prev_rows(secs['수취인이 사용자인 과제'], 4,
+                                      ('task', 'what', 'clause', 'phrase'))
+            out['facility'] = []
+            out['outside_ids'] = []
     else:
         key = [t for t in secs if t.startswith('이 프로젝트 밖으로 넘어가는 과제')]
         assert len(key) == 1, '앞 판에 독자 연구 절이 하나가 아니다'
@@ -637,10 +663,17 @@ def gather(a):
 
     # 앞 판
     g['prev'] = prev_parts(io.open(a.prev, encoding='utf-8').read(), False)
-    g['prev_app'] = prev_parts(io.open(a.prev_appendix, encoding='utf-8').read(), True)
-    assert g['prev']['version'] == g['prev_app']['version'], '앞 판의 본편과 부록의 판이 갈린다'
-    assert g['prev']['style'] == g['prev_app']['style'], '앞 판의 본편과 부록의 양식이 갈린다'
-    ok('앞 판의 본편과 부록이 같은 판이고 양식이 바이트로 같다')
+    if a.prev_appendix:
+        g['prev_app'] = prev_parts(io.open(a.prev_appendix, encoding='utf-8').read(), True)
+        assert g['prev']['version'] == g['prev_app']['version'], '앞 판의 본편과 부록의 판이 갈린다'
+        assert g['prev']['style'] == g['prev_app']['style'], '앞 판의 본편과 부록의 양식이 갈린다'
+        ok('앞 판의 본편과 부록이 같은 판이고 양식이 바이트로 같다')
+    else:
+        # 앞 판이 완료 판이면 부록이 없다. 과제 표와 이월할 행은 그 본편이 든다
+        assert 'tasks' in g['prev'], '앞 판의 부록이 없는데 본편이 과제 표를 들지 않는다'
+        g['prev_app'] = None
+        ok('앞 판이 부록을 내지 않은 판이어서 과제 표를 그 본편에서 읽었다')
+    src = g['prev_app'] or g['prev']
     g['version'] = g['prev']['version'] + 1
     anchors = g['prev']['anchors']
     want = {x['name'] for x in arcs if x.get('cq')}
@@ -654,7 +687,7 @@ def gather(a):
     repl = {e.get('target'): e.get('replaced_by') for e in B.entries(root, 'retirements')}
     live_ids = {e['id']: e for e in g['live']}
     carried = []
-    for hid in g['prev_app']['outside_ids']:
+    for hid in src['outside_ids']:
         cur = hid
         while cur in repl and repl[cur]:
             cur = repl[cur]
@@ -670,7 +703,7 @@ def gather(a):
         assert set(tdoc) == {'tasks', 'facility'}, '과제 입력의 꼴이 다르다'
         g['tasks_from'] = 'input'
     else:
-        tdoc = {'tasks': g['prev_app']['tasks'], 'facility': g['prev_app']['facility']}
+        tdoc = {'tasks': src['tasks'], 'facility': src['facility']}
         assert tdoc['tasks'] is not None and tdoc['facility'] is not None, \
             '앞 판의 과제 표가 구절의 칸을 들지 않아 이월할 수 없다. 입력으로 넘겨라'
         assert tdoc['tasks'], '앞 판의 과제 표가 비었다'
@@ -683,8 +716,8 @@ def gather(a):
     ok('수취인이 사용자인 과제의 행마다 그 구절을 규율 문서의 작업 파일에서 되찾았다')
     g['tasks'] = tdoc['tasks']
     g['facility'] = tdoc['facility']
-    g['ops'] = prev_op_phrases([io.open(a.prev, encoding='utf-8').read(),
-                                io.open(a.prev_appendix, encoding='utf-8').read()])
+    g['ops'] = prev_op_phrases([io.open(x, encoding='utf-8').read()
+                                for x in (a.prev, a.prev_appendix) if x])
     # 뽑는 꼴 자신을 합성 문장으로 잰다. 앞 판이 그 문장을 하나도 들지 않으면 그 축이 아무것도 재지
     # 않으므로, 그 축의 음성 대조는 이 합성 문장을 더한 목록으로 돈다
     assert prev_op_phrases([SYN_PREV]) == [SYN_OP], '조작을 주장하는 문장을 뽑는 꼴이 합성 문장을 놓쳤다'
@@ -693,6 +726,19 @@ def gather(a):
 
 
 # ── 본편의 절 ─────────────────────────────────────────────────────────────
+
+def complete(g):
+    """완료 판인가. 살아 있는 구멍이 없고 열린 아크와 예약된 아크가 없으며 내리는 항 전량이 처분을 받았다."""
+    st = g['states']
+    n = len(g['cq'])
+    k = len([c for c in g['cq'] if g['disp'].get(c['id'])])
+    return not g['live'] and st.get('open', 0) == 0 and st.get('reserved', 0) == 0 and k == n
+
+
+def dropped_txt(reasons, dropped):
+    """걷은 절의 갈래와 사유를 문장마다 끊어 잇는다."""
+    return '. '.join('「%s」의 갈래에 드는 절은 %s' % (k, reasons[k]) for k in dropped)
+
 
 def cq_summary(g):
     n = len(g['cq'])
@@ -722,7 +768,8 @@ def header(g, appendix):
     if not appendix:
         asof = ' · '.join([
             '머리 커밋 %s 기준' % code(hd['head']), hd['date'], arc_summary(g),
-            '<strong>%s 닫혔다</strong>' % arc_w(g['last'], '이'), cq_summary(g)])
+            '<strong>%s 닫혔다</strong>' % arc_w(g['last'], '이'), cq_summary(g)]
+            + (['<strong>논증 구현 과제가 끝났다</strong>'] if complete(g) else []))
     else:
         n = len(g['live'])
         na = len(g['arc_ptr'])
@@ -744,7 +791,10 @@ def sec_status_main(g, dropped):
     ]
     st = g['states']
     prev_empty = '열려 있는 아크가 없다 — 다음을 고르는 자리' in g['prev']['sections']
-    if st.get('open', 0) == 0:
+    if complete(g):
+        tail = ('<strong>이 판에서 논증 구현 과제가 전부 끝나 마지막 것을 완료를 드는 절이 대신한다.</strong> '
+                '그래서 이 판은 부록을 내지 않고, 부록이 들던 수취인이 사용자인 과제를 이 문서가 받는다.')
+    elif st.get('open', 0) == 0:
         tail = ('<strong>마지막 것이 이 판에서%s 비었다.</strong> 열려 있는 아크가 없으므로 다음 아크를 '
                 '고르는 자리를 드는 절이 그 자리를 대신한다.' % ('도' if prev_empty else ''))
     else:
@@ -759,11 +809,15 @@ def sec_status_main(g, dropped):
                     '그대로 떼어 쓰고 머리의 제목에서 판의 번호만 유도해 바꾼다.</strong> 양식이 '
                     '계수도 식별자도 아니어서 실측에서 유도될 상대가 없기 때문이다.'
                     % (arc_cop(g['last']), code('scripts/roadmap.py'))))
-    if dropped:
+    if dropped and complete(g):
+        blocks.append(p('<strong>앞 판이 든 절 가운데 이 판이 걷은 것이 %s.</strong> %s. 앞 판의 절을 '
+                        '빠뜨리지 않는지 재는 단언이 완료 판의 걷은 절의 사상에 든 것만 빠짐으로 받고, 그 '
+                        '사유가 서는지를 생성기가 함께 단언한다.'
+                        % (ncop(len(dropped)), dropped_txt(DROPPED_COMPLETE, dropped))))
+    elif dropped:
         blocks.append(p('<strong>앞 판이 든 절 가운데 이 판이 걷은 것이 %s.</strong> %s. 앞 판의 절을 '
                         '빠뜨리지 않는지 재는 단언이 걷은 절의 사상에 든 것만 빠짐으로 받는다.'
-                        % (ncop(len(dropped)),
-                           ' '.join('「%s」의 갈래에 드는 절은 %s' % (k, DROPPED[k]) for k in dropped))))
+                        % (ncop(len(dropped)), dropped_txt(DROPPED, dropped))))
     blocks.append(p('값은 머리 커밋을 풀어 놓은 사본에서 실측한 것이고 정본은 리포다. 이 문서는 리포 밖에 '
                     '있어 그 유니버스에 들지 않는다. 생성기가 리포를 읽는 자리 전량을 그 사본 하나로 '
                     '가두므로 같은 커밋을 주면 커밋이 쌓인 뒤에도 같은 산출이 선다. 생성기가 받은 확인의 '
@@ -1060,6 +1114,30 @@ def sec_next(g):
     return section('열려 있는 아크가 없다 — 다음을 고르는 자리', *blocks)
 
 
+def sec_complete(g):
+    st = g['states']
+    n = len(g['cq'])
+    blocks = [flag(p('<strong>이 판에서 항해도가 든 논증 구현 과제가 전부 끝났다.</strong> 살아 있는 구멍이 '
+                     '없고, 아크 %s 전량 닫혀 열린 아크와 예약된 아크가 없으며, 내리는 항 %s 전량 처분을 '
+                     '받았다.' % (nwj(sum(st.values()), '이'), nwj(n, '이'))))]
+    blocks.append(p('그래서 프로젝트의 종료 조건이 원장에서 서고, 정의 공백을 메우는 일이 이 리포에 남지 '
+                    '않는다. <strong>새 항이 더해지거나 새 아크가 열리면 이 완료가 다시 열린다.</strong> 그 '
+                    '판은 구멍의 재고와 다음을 고르는 자리를 다시 들고 부록을 다시 내며, 그 자리를 이 '
+                    '생성기가 그 커밋의 실측에서 다시 세운다.'))
+    blocks.append(p('<strong>남는 것은 이 프로젝트 밖의 일이다.</strong> 정의 공백에서 내린 타입과 정리 '
+                    '묶음을 모 프로젝트로 넘기는 인계와 그 밖에 사용자의 손을 요구하는 자리는 「수취인이 '
+                    '사용자인 과제」 절이 든다.'))
+    blocks.append(p('완료의 조건은 살아 있는 구멍(%s)과 아크의 국면(%s)과 처분(%s)에서 유도했고, 그 셋이 '
+                    '함께 설 때에만 이 절이 선다. <strong>부록이 들던 재고가 비었다는 것도 같은 자리에서 '
+                    '단언했다.</strong> 재개 트리거의 갈래(%s)와 층의 갈래(%s)와 아크를 가리키는 구멍(%s)과 '
+                    '조달 대기(%s)가 전부 비었고, 원장 검증기의 보고 검사(%s)가 트리거를 쓸 수 없는 이연과 '
+                    '아크를 가리키는 구멍을 영으로 낸다. 설비의 대기와 독자 연구도 비었다.'
+                    % (code(fn_name(live_holes)), code(fn_name(arc_states)), code(fn_name(cq_dispositions)),
+                       code(fn_name(trigger_split)), code(fn_name(layer_split)), code(fn_name(arc_pointing)),
+                       code(fn_name(reading_split)), code(fn_name(ledger_checks))), 'note'))
+    return section('논증 구현 과제가 끝났다', *blocks)
+
+
 def sec_scale(g):
     U = lambda f, u: '%s · 유니버스는 %s' % (code(fn_name(f)), u)  # noqa: E731
     reg = g['reg']
@@ -1093,18 +1171,19 @@ def sec_checks(g, axes):
     lis = ['%s' % esc(x) for x in axes]
     asr = ['%s' % esc(x) for x in g['asserted']]
     return section('이 산출이 받은 확인',
-        p('<strong>이 산출을 내는 생성기가 축 %s 본편과 부록을 함께 재고 그 전량에서 적발이 영일 때에만 '
+        p('<strong>이 산출을 내는 생성기가 축 %s %s 그 전량에서 적발이 영일 때에만 '
           '파일을 쓴다.</strong> 그 목록을 산문이 손으로 적지 않고 축 설비의 축 목록에서 유도하므로, 축이 '
-          '하나 늘면 이 목록이 함께 는다.' % morph.num(len(axes), '으로')),
+          '하나 늘면 이 목록이 함께 는다.' % (morph.num(len(axes), '으로'),
+                                          '본편을 재고' if complete(g) else '본편과 부록을 함께 재고')),
         ul(lis),
         p('<strong>생성기가 실측을 모으며 단언한 것이 %s.</strong> 이 목록도 그 단언이 통과한 자리에서 '
           '쌓인 것을 옮긴 것이다.' % ncop(len(asr))),
         ul(asr),
-        p('띄워 보아야 서는 축은 머리 없는 브라우저로 두 문서를 띄워 계산된 양식과 표와 행을 재고 '
+        p('띄워 보아야 서는 축은 머리 없는 브라우저로 %s 띄워 계산된 양식과 표와 행을 재고 '
           '렌더링된 본문에서 빈 보간을 찾은 것이고, 나머지는 문면을 읽어 잰 것이다. <strong>축마다 음성 '
           '대조를 세워 주입이 전량 한 번씩 터지는 것을 함께 쟀다.</strong> 앞 판이 든 절을 이 판이 '
           '빠뜨리지 않는지와 같은 커밋에서 다시 돌린 산출이 바이트로 같은지와 계수를 낸 함수를 다시 불러 '
-          '같은 값이 나오는지도 쟀다.', 'note'))
+          '같은 값이 나오는지도 쟀다.' % ('그 문서를' if complete(g) else '두 문서를'), 'note'))
 
 
 # ── 부록의 절 ─────────────────────────────────────────────────────────────
@@ -1294,7 +1373,8 @@ def sec_procure(g):
 
 def sec_facility(g):
     fac = g['facility']
-    prev_empty = '<table>' not in g['prev_app']['sections'].get('집행 구간이 정해지지 않은 작업', '')
+    prev_empty = '<table>' not in (g['prev_app'] or {'sections': {}})['sections'].get(
+        '집행 구간이 정해지지 않은 작업', '')
     blocks = [flag(p('<strong>이 절은 구멍의 재고를 드는 절들과 지위가 다르다.</strong> 그 절들이 드는 것은 '
                      '구멍이고 아크가 열릴 때 개막 결정이 전수로 받는데, <strong>이것은 구멍이 아니다.'
                      '</strong> 구멍이라는 말을 '
@@ -1368,8 +1448,11 @@ def sec_tasks(g):
            if g['tasks_from'] == 'input' else '앞 판의 이 절의 표에서 생성기가 이월한 것이다')
     return section('수취인이 사용자인 과제',
         p('리포 안의 조작으로 풀리지 않고 사용자의 손을 요구하는 자리다. <strong>그 전량이 리포 밖에 '
-          '있으므로 어느 검사도 그것을 재지 않는다.</strong> 조달 대기와 독자 연구를 드는 두 절과 지위가 '
-          '다르다. 그것들은 구멍으로 발행된 결손이고 이것은 작업 절차가 요구하는 손이다.'),
+          '있으므로 어느 검사도 그것을 재지 않는다.</strong> %s' % (
+              '구멍으로 발행된 결손이 이 판에 남지 않았으므로, 이것이 작업 절차가 요구하는 손으로 남는 '
+              '자리의 전량이다.' if complete(g) else
+              '조달 대기와 독자 연구를 드는 두 절과 지위가 다르다. 그것들은 구멍으로 발행된 결손이고 '
+              '이것은 작업 절차가 요구하는 손이다.')),
         table([('과제', ''), ('무엇', 'wrap'), ('딛는 조항', ''), ('딛는 구절', 'wrap')], rows),
         p('<strong>이 표의 행은 리포 실물에서 유도될 상대가 없어 %s.</strong> 생성기가 행마다 딛는 구절을 '
           '규율 문서의 작업 파일에서 공백을 전량 지운 변으로 되찾아 단언했으며, 다음 판은 이 표를 이월하고 '
@@ -1395,7 +1478,37 @@ APP = [sec_split, sec_notrig, sec_arc_invs, sec_other, sec_procure, sec_facility
        sec_use, sec_tasks]
 
 
+MAIN_COMPLETE = [sec_arc_output, sec_destination, sec_backbone, sec_position, sec_complete, sec_tasks,
+                 sec_scale]
+
+
+def build_complete(g, axes):
+    """완료 판. 본편 하나를 내고 부록을 내지 않는다. 걷는 절의 사유가 서는지를 먼저 단언한다."""
+    assert not g['live'], '완료 판인데 살아 있는 구멍이 남았다'
+    assert not g['facility'], '완료 판인데 설비의 대기가 남았다'
+    assert not g['outside'], '완료 판인데 독자 연구가 남았다'
+    assert not g['reading']['procure'], '완료 판인데 조달 대기가 남았다'
+    assert not g['split'] and not g['layers'] and not g['arc_ptr'], '완료 판인데 재고의 갈래가 비지 않았다'
+    assert g['wl']['null'] == 0 and g['wl']['arc'] == 0, '완료 판인데 원장 검증기가 재고를 낸다'
+    body = [f(g) for f in MAIN_COMPLETE]
+    draft = '\n'.join(body)
+    titles = {title_key(t) for t in re.findall(r'<section>\n  <h2>(.*?)</h2>', draft)}
+    titles |= {'이 문서의 지위', '이 산출이 받은 확인'}
+    old = {title_key(t) for t in g['prev']['sections']}
+    if g['prev_app']:
+        old |= {title_key(t) for t in g['prev_app']['sections']}
+    lost = sorted(old - titles)
+    bad = [k for k in lost if k not in DROPPED_COMPLETE]
+    assert not bad, '앞 판의 절을 빠뜨렸다: %r' % bad
+    tm = '항해도 v%d' % g['version']
+    main = assemble(g, header(g, False), head_with_title(g['prev']['head'], tm), tm,
+                    [sec_status_main(g, lost)] + body + [sec_checks(g, axes)])
+    return main, None
+
+
 def build(g, axes):
+    if complete(g):
+        return build_complete(g, axes)
     # 걷은 절을 먼저 가린다. 지위 절이 그 사유를 들어야 하므로 본문을 한 번 세운 뒤에 그 제목을 맞댄다
     body_main = [f(g) for f in MAIN]
     body_app = []
@@ -1405,8 +1518,9 @@ def build(g, axes):
     draft = '\n'.join(body_main + body_app)
     titles = {title_key(t) for t in re.findall(r'<section>\n  <h2>(.*?)</h2>', draft)}
     titles |= {'이 문서의 지위', '이 부록의 지위와 왜 여기에만 적는가', '이 산출이 받은 확인'}
-    old = {title_key(t) for t in g['prev']['sections']} | \
-          {title_key(t) for t in g['prev_app']['sections']}
+    old = {title_key(t) for t in g['prev']['sections']}
+    if g['prev_app']:
+        old |= {title_key(t) for t in g['prev_app']['sections']}
     lost = sorted(old - titles)
     bad = [k for k in lost if k not in DROPPED]
     assert not bad, '앞 판의 절을 빠뜨렸다: %r' % bad
@@ -1414,7 +1528,7 @@ def build(g, axes):
     main = assemble(g, header(g, False), head_with_title(g['prev']['head'], tm), tm,
                     [sec_status_main(g, lost)] + body_main + [sec_checks(g, axes)])
     ta = '항해도 v%d 부록' % g['version']
-    app = assemble(g, header(g, True), head_with_title(g['prev_app']['head'], ta), ta,
+    app = assemble(g, header(g, True), head_with_title((g['prev_app'] or g['prev'])['head'], ta), ta,
                    [sec_status_app(g, lost)] + body_app + [sec_checks(g, axes)])
     return main, app
 
@@ -1475,11 +1589,11 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description='항해도의 본편과 부록을 낸다')
     ap.add_argument('--commit', default='origin/main')
     ap.add_argument('--prev', required=True)
-    ap.add_argument('--prev-appendix', required=True)
+    ap.add_argument('--prev-appendix', default=None, help='앞 판이 부록을 냈을 때만 넘긴다')
     ap.add_argument('--tasks', default=None, help='과제와 설비의 대기를 바꿀 때만 넘긴다')
     ap.add_argument('--rules', action='append', required=True)
     ap.add_argument('--out', required=True)
-    ap.add_argument('--out-appendix', required=True)
+    ap.add_argument('--out-appendix', default=None, help='완료 판이 아닐 때만 쓴다')
     ap.add_argument('--dry', action='store_true')
     a = ap.parse_args(argv)
 
@@ -1487,18 +1601,20 @@ def main(argv=None):
     axes = axes_for(g['ops'])
     names = [n for n, _ in axes]
     main_html, app_html = build(g, names)
-    g['M'].recheck([main_html, app_html])
+    docs = [('본편', main_html)] + ([('부록', app_html)] if app_html is not None else [])
+    assert app_html is not None or complete(g), '완료 판이 아닌데 부록이 서지 않았다'
+    assert app_html is None or a.out_appendix, '부록을 내는 판인데 부록 경로를 받지 않았다'
+    g['M'].recheck([h for _n, h in docs])
     d = tempfile.mkdtemp()
     dets = []
-    for nm, html in (('본편', main_html), ('부록', app_html)):
+    for nm, html in docs:
         f = os.path.join(d, nm + '.html')
         io.open(f, 'w', encoding='utf-8').write(html)
         det = run_axes(axes, html, f)
         bad = [(x, r[:2]) for x, r in det if r]
         assert not bad, '%s 의 적발이 영이 아니다: %r' % (nm, bad)
         dets.append((nm, det))
-    negs = [(nm, negative(axes, g['ops'], html, d))
-            for nm, html in (('본편', main_html), ('부록', app_html))]
+    negs = [(nm, negative(axes, g['ops'], html, d)) for nm, html in docs]
 
     # 같은 커밋에서 다시 돌린 산출이 바이트로 같은지. 판정은 기억이 아니라 재생성이 한다
     g2 = gather(a)
@@ -1507,7 +1623,8 @@ def main(argv=None):
     shutil.rmtree(g['root'], ignore_errors=True)
     shutil.rmtree(g2['root'], ignore_errors=True)
 
-    for path, html in ((a.out, main_html), (a.out_appendix, app_html)):
+    outs = [(a.out, main_html)] + ([(a.out_appendix, app_html)] if app_html is not None else [])
+    for path, html in outs:
         h = hashlib.sha256(html.encode()).hexdigest()[:12]
         if not a.dry:
             assert not os.path.exists(path), '이미 선 파일을 덮어쓰지 않는다. 먼저 치워라: %s' % path
