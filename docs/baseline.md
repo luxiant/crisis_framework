@@ -34,10 +34,10 @@
 
 | 층 | 수 체계 | 기준선 | 측정 시점 |
 |---|---|---|---|
-| 회계층 | `ℤ` | `[propext, Quot.sound]` | `structure1-9` (2026-12-02, `0e7203c`) |
+| 회계층 | `ℤ` | `[propext, Quot.sound]` | `grounding1-4` (2026-12-03, `582e863`) |
 | 회계층 | `ℚ` | `[propext, Classical.choice, Quot.sound]` | `grounding1-3` (2026-12-03, `eeca3e5`) |
 | 정의층 | 무차원 + `ℕ` | `[propext, Quot.sound]` | `grounding1-2` (2026-12-03, `fb58e57`) |
-| 관측층 | 무차원 | `[]` | `grounding1-3` (2026-12-03, `eeca3e5`) |
+| 관측층 | 무차원 | `[]` | `grounding1-4` (2026-12-03, `582e863`) |
 | 용어집 | 없음 | `[]` | `structure1-9` (2026-12-02, `0e7203c`) |
 | 동학층 | `ℝ` | **미측정** | |
 
