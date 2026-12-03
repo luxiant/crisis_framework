@@ -55,7 +55,7 @@ READING = {
     'currency': '커런시', 'harness': '하네스', 'orchestration': '오케스트레이션',
     'network': '네트워크', 'sanction': '생크션', 'funding': '펀딩',
     'housekeeper1': '하우스키퍼일', 'housekeeper2': '하우스키퍼이', 'bypass1': '바이패스일',
-    'bypass2': '바이패스이', 'structure1': '스트럭처일',
+    'bypass2': '바이패스이', 'structure1': '스트럭처일', 'grounding1': '그라운딩일',
 }
 
 # 앞 판이 들었으나 이 판이 걷는 절과 그 사유. 키는 절 제목의 비교 키다. 앞 판의 절을 빠뜨리지 않는지
@@ -950,7 +950,13 @@ def sec_position(g):
 
 
 def layer_txt(d):
-    """층별 계수와 그 뒤의 「으로 갈린다」. 조사를 마지막 수의 읽기에서 고른다."""
+    """층별 계수와 그 뒤의 「으로 갈린다」. 조사를 마지막 수의 읽기에서 고른다.
+
+    살아 있는 구멍이 영인 판에서는 층별 계수가 빈 사전으로 오고 마지막 항이 서지 않으므로, 그 판에서는
+    가를 항이 없다는 문면을 낸다. 그 밖의 입력에서는 문면이 바뀌지 않는다.
+    """
+    if not d:
+        return '가를 항이 없다'
     items = sorted(d.items(), key=lambda x: (-x[1], x[0]))
     return '%s %s 갈린다' % (dot('%s %d' % kv for kv in items), morph.jo(str(items[-1][1]), '으로'))
 
