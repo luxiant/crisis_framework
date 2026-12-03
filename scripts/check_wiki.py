@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """원장 검증기.
 
-`docs/decisions/SPEC.md` §2 의 검사 일흔일곱을 돈다. 실패시키는 것 예순다섯과 보고만 하는 것 아홉과
+`docs/decisions/SPEC.md` §2 의 검사 일흔여덟을 돈다. 실패시키는 것 예순여섯과 보고만 하는 것 아홉과
 아크 종료 시에만 도는 것 셋이다. 검사마다 단계 id 를 선언하고 그것을 출력에 낸다.
 
     python3 scripts/check_wiki.py [--root PATH] [--arc-close ARC] [--quiet]
@@ -51,7 +51,7 @@ ORDER = ["1", "2", "3", "3-a", "4-a", "5", "6", "7", "8", "9", "10",
          "28", "31", "32", "33", "34", "35", "36", "38", "39", "40", "41",
          "42", "43", "44", "45", "46", "47", "48", "49", "50", "51", "52", "53", "54",
          "55", "56", "57", "58", "59", "60", "61", "29", "30", "62", "63", "64", "65", "66", "67", "68",
-         "69", "70", "71", "72", "73", "74", "75", "76", "77", "78"]
+         "69", "70", "71", "72", "73", "74", "75", "76", "77", "78", "79"]
 
 
 def run(root: Path, arc_close: str | None, quiet: bool) -> int:
@@ -85,7 +85,7 @@ def run(root: Path, arc_close: str | None, quiet: bool) -> int:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="원장 검증기 (SPEC.md §2 의 검사 일흔일곱)")
+    ap = argparse.ArgumentParser(description="원장 검증기 (SPEC.md §2 의 검사 일흔여덟)")
     ap.add_argument("--root", default=None, help="원장을 읽을 뿌리. 음성 대조가 사본을 지목한다")
     ap.add_argument("--arc-close", default=None, metavar="ARC",
                     help="아크 종료 시에만 도는 검사 20·21·29 를 그 아크에 대해 돌린다")

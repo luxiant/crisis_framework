@@ -921,6 +921,47 @@ def inj_61_sum(root):
 # 붙이며 사례의 손 열거를 들지 않는다. **선언으로 두는 까닭은** 이 목록을 읽는
 # 검사가 뿌리의 소스를 텍스트로 읽으므로 모듈의 값을 모으는 꼴이면 그 검사가
 # 읽을 문면이 없다는 것이다.
+def _nc79_claude(root):
+    p = root / "CLAUDE.md"
+    t = p.read_text(encoding="utf-8")
+    if t.count("<!-- BEGIN WRITINGRULES -->") != 1 or t.count("<!-- END WRITINGRULES -->") != 1:
+        raise SystemExit("사본의 CLAUDE.md 에 공유 작성 블록의 표지가 하나씩 서지 않아 주입할 자리가 없다")
+    return p, t
+
+
+def inj_79_byte(root):
+    """블록 안의 첫 영어 낱말 하나를 바꾼다. 해시가 갈려 적발이 서야 한다."""
+    p, t = _nc79_claude(root)
+    head, rest = t.split("<!-- BEGIN WRITINGRULES -->", 1)
+    m = re.search(r"\bthe\b", rest)
+    if m is None:
+        raise SystemExit("사본의 블록에 바꿀 낱말이 없다")
+    p.write_text(head + "<!-- BEGIN WRITINGRULES -->" + rest[:m.start()] + "teh" + rest[m.end():],
+                 encoding="utf-8")
+
+
+def inj_79_hash(root):
+    """값 정본의 해시 줄을 다른 값으로 바꾼다."""
+    p = root / "docs" / "baseline.md"
+    t = p.read_text(encoding="utf-8")
+    new, n = re.subn(r"^WRITINGHASH_SHA256=[0-9a-f]{64}$", "WRITINGHASH_SHA256=" + "0" * 64, t, flags=re.M)
+    if n != 1:
+        raise SystemExit("사본의 값 정본에 해시 줄이 하나로 서지 않는다")
+    p.write_text(new, encoding="utf-8")
+
+
+def inj_79_end(root):
+    """끝 표지를 지운다. 블록을 읽을 수 없어 적발이 서야 한다."""
+    p, t = _nc79_claude(root)
+    p.write_text(t.replace("<!-- END WRITINGRULES -->\n", "", 1), encoding="utf-8")
+
+
+def inj_79_outside(root):
+    """블록 밖에 줄을 하나 더한다. 블록의 바이트가 그대로이므로 적발이 늘지 않아야 한다."""
+    p, t = _nc79_claude(root)
+    p.write_text(t.rstrip("\n") + "\n\nA line added outside the shared block.\n", encoding="utf-8")
+
+
 CASES = [
     ("12", "wiki12-reopen-ref", "아크가 아닌 문자열을 arc_phase 에 적는다", inj_12, None),
     ("43", "wiki43-extraction-trigger-age", "실재하지 않는 번호를 extraction 의 ref 로 둔다", inj_43, None),
@@ -979,6 +1020,10 @@ CASES = [
     ("41", "wiki41-pointer-scope", "세 자리 기록 번호를 절 번호 앞에 둔다", inj_41_extraction_no_threedigit_kept, None, "nocatch"),
     ("41", "wiki41-pointer-scope", "결정 항목의 진술에 조작 표지를 적는다", inj_41_ledger_kept, None, "nocatch"),
     ("41", "wiki41-pointer-scope", "원장과 같은 디렉터리의 명세에 조작 표지를 적는다", inj_41_ledger_neighbor, None),
+    ("79", "wiki79-writing-block", "공유 작성 블록 안의 낱말 하나를 바꾼다", inj_79_byte, None),
+    ("79", "wiki79-writing-block", "값 정본의 해시 줄을 다른 값으로 바꾼다", inj_79_hash, None),
+    ("79", "wiki79-writing-block", "공유 작성 블록의 끝 표지를 지운다", inj_79_end, None),
+    ("79", "wiki79-writing-block", "블록 밖에 줄을 더해 적발이 늘지 않는지 본다", inj_79_outside, None, "nocatch"),
 ]
 
 

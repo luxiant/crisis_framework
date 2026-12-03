@@ -2,8 +2,8 @@
 .lake/
 **/.lake/
 
-# 리포 루트의 추적 대상은 아래 일곱 파일과 다섯 디렉터리뿐이다. 루트를 통째로 무시한 뒤 그
-# 열둘만 되살리므로 루트에 새로 놓인 파일이 결정 없이 추적되지 않으며, 루트에 무언가를 새로
+# 리포 루트의 추적 대상은 아래 여덟 파일과 여덟 디렉터리뿐이다. 루트를 통째로 무시한 뒤 그
+# 열여섯만 되살리므로 루트에 새로 놓인 파일이 결정 없이 추적되지 않으며, 루트에 무언가를 새로
 # 추적하려면 이 목록을 고치는 결정이 먼저 서야 한다.
 /*
 !/.github/
@@ -13,11 +13,21 @@
 !/CrisisFramework/
 !/LICENSE
 !/Scratch/
+!/data/
 !/docs/
 !/lake-manifest.json
 !/lakefile.toml
 !/lean-toolchain
+!/notebooks/
+!/papers/
 !/scripts/
+
+# 자료 디렉터리에서는 자료 목록 하나만 추적한다. 원자료는 사용자가 모으고 깃이 추적하지 않는다.
+/data/*
+!/data/manifest.json
+
+# 노트북 실행의 부산물
+.ipynb_checkpoints/
 
 # 파이썬 바이트코드 (검증기 실행의 산출물)
 __pycache__/

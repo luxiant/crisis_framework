@@ -84,7 +84,7 @@ HOMES = [
     '세션 지시','부록','CLAUDE.md','docs/baseline.md','docs/arcs.json',
     '뭉치 인벤토리','읽기 대기열','추출 기록','페이즈 closure','청사진의 미전사분',
     'docs/decisions/SPEC.md','형식층의 선언','검증 스크립트','설비 코드','지속적 통합 워크플로',
-    '항해도 본편','항해도 부록','어디에도 가지 않음',
+    '항해도 본편','항해도 부록','논문','노트북','자료 목록','어디에도 가지 않음',
 ]
 # 긴 이름을 먼저 보아 항해도 부록이 부록으로도 세어지지 않게 한다. 거처를 더하는 회차는
 # 이 목록과 아래의 리포 안 목록 둘을 함께 본다
@@ -94,7 +94,9 @@ HOMES_ORDERED = sorted(HOMES, key=len, reverse=True)
 # 요구하고, 뒤의 목록을 들면 그 고침이 그 판단에 딸리는지가 요지를 읽어야 갈리므로 사람이 읽는다
 IN_REPO = {'결정 레지스터','이연 레지스터','기각 레지스터','폐기 레지스터','docs/arcs.json',
            'docs/decisions/SPEC.md','형식층의 선언','검증 스크립트','지속적 통합 워크플로'}
-IN_REPO_READ = {'CLAUDE.md','docs/baseline.md','뭉치 인벤토리','읽기 대기열','추출 기록'}
+# 논문과 노트북과 자료 목록을 고치는 낙착은 연구의 낙착일 수 있으므로 사람이 읽는 목록에 둔다
+IN_REPO_READ = {'CLAUDE.md','docs/baseline.md','뭉치 인벤토리','읽기 대기열','추출 기록',
+                '논문','노트북','자료 목록'}
 assert not (IN_REPO & IN_REPO_READ) and (IN_REPO | IN_REPO_READ) <= set(HOMES)
 
 def _split_paragraphs(text):
@@ -259,10 +261,24 @@ def detect(g, decls, text, ghosts=()):
     """적발 전량. 영을 요구하는 것과 전수로 읽는 것을 가른다."""
     out = {k: [] for k in ('near_decl','gist_count','kind_none_in_repo','reinforce_in_first',
                            'reinforce_gist_refs','gist_particle','decisions_only','ghost_decl',
-                           'kind_unread','kind_none_read')}
+                           'kind_unread','kind_none_read','misplaced_decl')}
     # 폐기된 줄과 꼴에 맞는 선언이 든 짝은 유니버스 밖
     ok_pairs = {(d['target'], d['kind']) for d in decls}
     retired = {k for k, v in g.items() if v.get('retired')}
+    # 온전한 꼴인데 자기 문단에 서지 않은 고침과 걷기의 선언. 읽는 자리가 선언을 첫 굵은 구간이
+    # 대상의 번호로 시작하는 문단으로만 받으므로, 다른 낙착의 몸통 안에 선 선언은 적용되지도
+    # 꼴에 가까운 줄로 적발되지도 않는다. 받아들여진 선언의 문단 머리를 빼고 남은 적중이 적발이다
+    decl_pos = {d['pos'] for d in decls if d['kind'] not in ('retire', 'reinforce')}
+    for mb in BOLD.finditer(text):
+        if mb.start() in decl_pos:
+            continue
+        fb = fold(mb.group(1))
+        for n in ('amend_gist', 'amend_kind', 'strip_home'):
+            mm = DECL_PATTERNS[n].search(fb)
+            # 같은 대상과 축의 선언이 자기 문단에 따로 서서 적용되었으면 그 처분이 끝난 것이다
+            if mm and ((int(mm.group(1)), int(mm.group(2))), n) not in ok_pairs:
+                out['misplaced_decl'].append(fb[:160])
+                break
     # (1) 꼴에 가까우나 어긋난 줄. 굵은 구간을 문장으로 갈라 잰다
     heads = {fold(h) for v in g.values() for h in v['heads']}
     for mb in BOLD.finditer(text):
@@ -364,7 +380,7 @@ SELFNUM = re.compile(r'^`낙착-\d+-\(\d+\)`\s*')
 # 영을 요구하는 적발. 요지의 계수와 결정 레지스터 하나뿐인 거처와 갈래가 「없음」인 채 읽을 자리를
 # 든 거처는 사람이 읽는 목록이다
 ZERO_AXES = ('near_decl', 'kind_none_in_repo', 'reinforce_in_first', 'reinforce_gist_refs',
-             'gist_particle', 'ghost_decl', 'kind_unread')
+             'gist_particle', 'ghost_decl', 'kind_unread', 'misplaced_decl')
 
 
 def topic_numbers(topics):
@@ -670,6 +686,22 @@ def selftest():
     fix_ok = n_fix == len(d0['near_decl']) and n_bad > len(d0['near_decl'])
     rows.append(('보강 선언을 다시 쓴 판', 'near_decl', n_bad, n_fix, '발화' if fix_ok else '미발화'))
     ok = ok and fix_ok
+    # 다른 낙착의 몸통 안에 온전한 꼴로 선 고침 선언. 적용되지 않으므로 적발이 서야 한다
+    emb = base.replace('**`낙착-1-(6)` 을 폐기한다.**',
+                       '**`낙착-1-(6)` 을 폐기한다.**\n\n**`낙착-1-(9)` 시험 낙착이다.** 몸통의 문장이다. '
+                       '**`낙착-1-(7)` 의 요지를 「몸통 안에 선 고침이다」 로 고친다.** '
+                       '**갈래는 「없음」이다. 거처는 세션 지시다.**')
+    n_emb = len(_run(emb)[0]['misplaced_decl'])
+    emb_ok = n_emb > len(d0['misplaced_decl'])
+    rows.append(('몸통 안의 온전한 선언', 'misplaced_decl', len(d0['misplaced_decl']), n_emb,
+                 '발화' if emb_ok else '미발화'))
+    ok = ok and emb_ok
+    # 같은 고침을 자기 문단에 다시 쓴 판에서는 그 적발이 걷혀야 한다
+    emb_fix = emb + '\n\n**`낙착-1-(7)` 의 요지를 「몸통 안에 선 고침이다」 로 고친다.**'
+    n_fix2 = len(_run(emb_fix)[0]['misplaced_decl'])
+    fix2_ok = n_fix2 == len(d0['misplaced_decl'])
+    rows.append(('몸통 밖에 다시 쓴 선언', 'misplaced_decl', n_emb, n_fix2, '발화' if fix2_ok else '미발화'))
+    ok = ok and fix2_ok
     # 화두 번호의 겹침
     tp = parse(base.replace('## `화두-1` 시험 화두', '## `화두-1` 시험 화두\n\n## `화두-1` 겹친 화두'))[0]
     dup_fired = bool(topic_numbers(tp)['duplicate'])

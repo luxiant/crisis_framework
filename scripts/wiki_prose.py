@@ -6,12 +6,16 @@
 """
 from __future__ import annotations
 
+import hashlib
 import os
 import re
 import subprocess
 from pathlib import Path
 
 from wiki_common import (
+    WRITINGHASH_BLOCK,
+    WRITINGHASH_LINE,
+    writing_block,
     ARCS_DOC,
     EXTRACTION_FILE_NO,
     INVENTORYMARK_AGGREGATE,
@@ -1371,6 +1375,30 @@ def check_61(led: Ledger) -> Report:
 
 
 # 이 단위가 드는 검사. 러너가 이 목록을 이어 붙여 손 열거를 걷는다.
+def check_79(led: Ledger) -> Report:
+    r = Report("79", "wiki79-writing-block",
+               "CLAUDE.md 의 공유 작성 블록의 해시가 값 정본의 WRITINGHASH 와 같은가", "fail")
+    f = led.root / "CLAUDE.md"
+    if not f.is_file():
+        r.bad("CLAUDE.md 가 없다")
+        return r
+    block, why = writing_block(f.read_text(encoding="utf-8"))
+    if block is None:
+        r.bad(f"CLAUDE.md 의 공유 작성 블록을 읽을 수 없다: {why}")
+        return r
+    # 해시 줄이 하나가 아니면 맞댈 상대가 없으므로 통과가 아니라 실패다.
+    vals = WRITINGHASH_LINE.findall(_baseline_block(led, WRITINGHASH_BLOCK))
+    if len(vals) != 1:
+        r.bad(f"값 정본의 WRITINGHASH 블록이 해시 줄을 하나로 들지 않는다 ({len(vals)})")
+        return r
+    got = hashlib.sha256(block).hexdigest()
+    if got != vals[0]:
+        r.bad(f"CLAUDE.md 의 공유 작성 블록의 해시 {got[:12]} 가 값 정본의 {vals[0][:12]} 와 다르다")
+    else:
+        r.note(f"블록 {len(block)} 바이트 · 해시 {got[:12]}")
+    return r
+
+
 CHECKS = (
     check_12,
     check_32,
@@ -1386,4 +1414,5 @@ CHECKS = (
     check_59,
     check_61,
     check_63,
+    check_79,
 )

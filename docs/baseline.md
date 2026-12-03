@@ -680,14 +680,14 @@ QUEUEMARK_SPENT=소진
 더하는 조작이 처방 없이 적발된다.
 
 <!-- RULEDOC:BEGIN -->
-RULEDOC_OVER_BYTES_SI=20851
+RULEDOC_OVER_BYTES_SI=3436
 RULEDOC_OVER_BYTES_APPENDIX=0
 RULEDOC_IMPL_BYTES_SI=0
-RULEDOC_REASON_BYTES_SI=1413
-RULEDOC_REINFORCE_BYTES_SI=4375
+RULEDOC_REASON_BYTES_SI=0
+RULEDOC_REINFORCE_BYTES_SI=0
 RULEDOC_IMPL_BYTES_APPENDIX=0
 RULEDOC_REASON_BYTES_APPENDIX=0
-RULEDOC_REINFORCE_BYTES_APPENDIX=4074
+RULEDOC_REINFORCE_BYTES_APPENDIX=0
 <!-- RULEDOC:END -->
 
 **이 절을 고칠 때.** 그 값을 손으로 적지 않고 그 탐지를 돌려 받으며, 탐지의 꼴을 바꾸는 회차가 이
@@ -802,7 +802,7 @@ ubuntu-26.04 의 20261116.202.1 판이고 전량 재빌드는 38.0초였으며, 
 수를 옮긴다. 처음 값은 이 블록이 설 때 그 설비의 처음 심기 모드가 그때의 네 파일에서 심었다.
 
 <!-- LEDGERFIX:BEGIN -->
-LEDGERFIX=decisions|3739|4422357|58ac61a62c7e
+LEDGERFIX=decisions|3743|4431585|10a8dba094aa
 LEDGERFIX=deferred|292|391433|0ef239568e01
 LEDGERFIX=retirements|405|622467|19cfe8561ecc
 LEDGERFIX=rejected|961|1154978|d33aaac6e3e6
@@ -1006,3 +1006,158 @@ V4LEGACY=assetPartitionRegime
 
 <!-- UNPOINTED:BEGIN -->
 <!-- UNPOINTED:END -->
+
+## 20. 공유 작성 블록과 작성 규칙의 값
+
+**세션 지시의 공유 작성 블록을 `CLAUDE.md` 가 같은 바이트로 들고 이 절의 `WRITINGHASH` 블록이 그 sha256 을 든다.**
+블록은 시작 표지 줄의 다음 줄부터 끝 표지 줄의 앞 개행까지의 바이트이며, 원장 검증기의 검사 79 가 `CLAUDE.md` 의
+블록을 이 값과 맞댄다. 블록의 정본이 리포 밖의 세션 지시이므로 이 값을 손으로 적지 않고 결정 세션의 설비
+`scripts/writingblock.py` 가 블록을 옮기면서 함께 심는다.
+
+<!-- WRITINGHASH:BEGIN -->
+WRITINGHASH_SHA256=d116a1128ba584519517d671242815c4565e20bedd4a12edf8547ea40199ca96
+<!-- WRITINGHASH:END -->
+
+**아래 네 블록은 공유 작성 블록이 지목하는 작성 규칙의 값이다.** 통제 어휘와 감시 목록과 철자의 쌍과 고정 꼴의 표를
+들며, 영어 문면을 재는 린트가 서기 전까지는 결정 세션과 에이전트가 읽는 값이고 검사의 입력이 아니다. 린트가 서면 그
+린트가 이 블록을 읽고, 그 린트는 기존 문면 전량에서 꼴에 맞는 문면을 하나도 적발하지 않음을 보인 뒤에만 실패를 건다.
+**블록의 문면은 영어이고 이 절의 산문은 한국어다.** 값 정본의 산문이 한국어인 관례를 따른다.
+
+<!-- VOCAB:BEGIN -->
+| Korean | English | Part of speech | Definition | Not used for it | Origin of the English term |
+|---|---|---|---|---|---|
+| 원장 | ledger | n. | the append-only record in docs/decisions/ that holds decisions, deferred items, rejected candidates and retirements | log, registry | new; 장부 takes "book", so "ledger" names only this record |
+| 장부 | book | n. | an accounting record of one kind of claim, as in ownership book and collateral book | ledger | new |
+| 레지스터 | register | n. | one of the four ledger files | | the file names decisions, deferred, rejected and retirements |
+| 갈래 | target register | n. | the register in which the entry of a ruling is written, or none | kind, category | new; scripts/minutes.py calls the list KINDS, and "kind" is the origin.kind field of a ledger entry |
+| 거처 | locus (plural loci) | n. | the document or file where a rule or a ruling takes effect | home, location | new; scripts/minutes.py calls the list HOMES, and "home" has senses in finance |
+| 낙착 | ruling | n. | a settled point in the minutes, written as 낙착-N-(n) | decision, resolution | new; "decision" names a register and "resolution" names 해소; a court's decision is a judgment, and the phrasal verb "rule out" is written as "exclude" |
+| 화두 | topic | n. | a question raised in the minutes, written as 화두-N | issue | new; "issue" suggests a GitHub issue |
+| 미전사분 | untranscribed ruling | n. | a ruling whose register entry is not yet in the ledger | | new |
+| 전사 (원장) | transcribe | v. | to carry a ruling into a ledger entry | copy | new |
+| 전사 (값) | copy by hand | v. | to write a value by hand instead of deriving it from its source | transcribe | new |
+| 실측 (명령) | command output | n. | a value obtained by actually running a command, recorded with the command, the tool version, the scope and the fingerprint of the environment; running a notebook counts as running a command | measurement, observation | new; "measurement" names the grades of T-7, and an "observation" is a row of data in statistics |
+| 유니버스 | scope | n. | the set of items that a count, a check or a cross-check ranges over | universe, population | new; "universe" is a Lean term |
+| 폐기 (원장) | retirement | n. | a ledger record that withdraws an entry without changing it | deletion, removal | retirements.json |
+| 폐기 (작업) | discard | v. | to drop uncommitted changes or unsent drafts | retire | new |
+| 아크 / 페이즈 / 패치 | arc / phase / patch | n. | the work units and the plan changes in docs/arcs.json | | the keys arcs, phases and patches of docs/arcs.json |
+| 판별선 | discriminator | n. | the single question that bounds an arc | criterion | the field discriminator of docs/arcs.json |
+| 회차 | round | n. | the work of one decision session within a phase | iteration | new |
+| 구멍 | hole | n. | a point where formalization stops because a needed definition does not exist; written "definitional hole" at its first use in modes P and B | gap, lacuna | the field holes of docs/arcs.json |
+| 빈틈 | coverage gap | n. | a case that a check does not cover | hole | new |
+| 누락 | omission | n. | something missing from a document | hole, gap | new |
+| 정의 공백 | definition gap | n. | the state of a CQ whose measurand is not yet defined | | new |
+| 해소 | resolve / resolution | v. / n. | the end of a hole through a decision | close | the field resolves of a decision entry |
+| 처분 | disposition | n. | what happens to a hole or a CQ at a gate | | the field cq_disposition of a decision entry |
+| 재개 트리거 | reopen trigger | n. | the condition under which a deferred item is taken up again | | the field reopen_when of a deferred entry |
+| 지목 | pointer / point to | n. / v. | a reference from one text to a place in another | link | the block POINTER |
+| 영구 문면 | permanent text | n. | text that stays in the repository and is not rewritten, such as commit messages, ledger entries, phase closures and docstrings | | new |
+| 소진 문서 | ephemeral document | n. | a document outside the repository that is archived when its phase ends | temporary file | the block POINTER |
+| 미포착 / 유령 | miss / ghost | n. | in a cross-check, a left item with no match on the right / a right item with no match on the left | | the block MIRROR; "miss" is new |
+| 배제 사례 | excluded case | n. | a real historical case that a definition excludes (D-3) | counterexample | the block EXCL |
+| 조달처 | provenance line | n. | the line that names the extraction record behind an excluded case | source line | new; "source" is reserved for data sources |
+| 정본 | canonical copy / canonical | n. / adj. | the one place whose content wins when copies diverge | source of truth | new |
+| 문면 | wording | n. | the literal text of a clause, an entry or a docstring | phrasing | new |
+| 어긋남 | divergence | n. | a difference between two things that are meant to agree | mismatch, discrepancy, inconsistency | new; "mismatch" is reserved for currency and maturity mismatch, and "inconsistency" for logic |
+| 대조 | cross-check | n. / v. | a comparison of two lists or values that reports each difference | reconciliation | new; "reconciliation" is an accounting term |
+| 기준선 | axiom baseline | n. | the #print axioms output that A-6 compares a layer against | baseline (alone) | A-6; the file docs/baseline.md is named by its path |
+| 보조 논증 | auxiliary claim | n. | a claim in a declaration or a docstring whose truth depends on the state of the world (T-7) | auxiliary argument | new; "argument" is an evidence class in 1.6 (1) |
+| 보조 보정 | auxiliary lemma | n. | a theorem that follows by unfolding definitions (T-3) | helper | new |
+| 공표 실측 / 제한 실측 / 대리 추정 / 측정 불가 | published measurement / restricted measurement / proxy estimate / unmeasurable | n. / adj. | the four grades of T-7 | | new |
+| 결정 세션 | decision session | n. | the chat session that decides rulings and commits to main | | new |
+| 에이전트 | agent | n. | a sub-agent or a Claude Code agent that works on a task under instructions | | new |
+| 지시서 | instructions | n. | the self-contained text that hands a task to an agent (mode D) | prompt | new |
+| 통제 어휘 | controlled vocabulary | n. | the VOCAB block | glossary | new; "glossary" names the glossary layer |
+| 용어집 | glossary layer | n. | the Lean files under CrisisFramework/Glossary/ that hold concepts and their relations (V-1) | vocabulary | new |
+| 자료 목록 | data manifest | n. | the tracked list of raw data files, with issuer, series, vintage, file name, sha256 and permission to redistribute | | new |
+| 논문 공개 | release | n. / v. | the deposit of a version of a paper on Zenodo, together with the commit from which it is built | publication | new |
+| 뭉치 | bundle | n. | the works listed in the bundle inventory | corpus | docs/bundle-inventory-v0.md |
+| 추출 기록 | extraction record | n. | the record of what was extracted from one work | | docs/extractions/ |
+| 읽기 대기열 | reading queue | n. | the list of works to open and the time to open each | | docs/reading-queue-v0.md |
+| (domain concepts) | the words of each constructor, such as decision unit, liquidity put, par promise strength, rehypothecation and moneyness | n. | the concept as the glossary layer defines it | | Concept in CrisisFramework/Glossary/Core.lean |
+
+| Word | Reserved for | Written otherwise as |
+|---|---|---|
+| mismatch | currency mismatch and maturity mismatch | divergence |
+| significant | statistical significance | large, material |
+| reconciliation | the accounting operation | cross-check |
+| measurement | the grades of T-7 and economic measurement | command output |
+| observation | a row of data in statistics | command output; finding |
+| universe | Lean universes | scope |
+| home | its senses in finance, such as home country and home currency | locus |
+| kernel | always qualified | the Lean kernel; the Jupyter kernel |
+| environment | always qualified | the computing environment; a LaTeX environment |
+| origin | always qualified | the git remote origin; the origin field of a ledger entry |
+| record | always qualified | historical record; extraction record; Zenodo record |
+<!-- VOCAB:END -->
+
+<!-- WATCHLIST:BEGIN -->
+promotion: crucial, pivotal, vital, essential (as praise), key (as an adjective of importance), seamless, comprehensive, holistic, groundbreaking, cutting-edge, powerful, rich, nuanced, intricate, multifaceted, novel (when the novelty is not stated), robust (outside statistics), significant (outside statistics)
+verbs: delve, underscore, highlight (as praise), showcase, leverage (meaning use), harness, foster, navigate (figurative), unlock, empower, streamline, bolster, elevate, shed light on, pave the way
+nouns: landscape, tapestry, realm, journey, testament, interplay
+openers and closers: It is worth noting that, It is important to note that, Notably, Importantly, Interestingly, Overall or In summary at the end of a paragraph, Let us, In conclusion outside a conclusion section
+structures: not just X but Y when nobody claimed X; three parallel adjectives; a rhetorical question; stacked hedges such as may potentially; serves as, stands as or acts as where is fits; plays a crucial role
+agency: the data tell, the results speak, the model wants, the ledger knows
+formatting: bold for emphasis, an em dash in prose, emoji
+chat artifacts: Here is, Certainly, I hope this helps, As an AI, Would you like, Let me know
+<!-- WATCHLIST:END -->
+
+<!-- SPELLING:BEGIN -->
+analyse=analyze
+analysed=analyzed
+analysing=analyzing
+behaviour=behavior
+centre=center
+colour=color
+defence=defense
+favour=favor
+favourable=favorable
+honour=honor
+labour=labor
+licence=license
+modelling=modeling
+modelled=modeled
+organisation=organization
+organise=organize
+programme=program
+catalogue=catalog
+travelled=traveled
+judgement=judgment
+ageing=aging
+cheque=check
+realise=realize
+recognise=recognize
+summarise=summarize
+normalise=normalize
+standardise=standardize
+securitisation=securitization
+collateralise=collateralize
+collateralised=collateralized
+liberalisation=liberalization
+harmonise=harmonize
+utilise=utilize
+fulfil=fulfill
+enrol=enroll
+grey=gray
+sceptical=skeptical
+offence=offense
+per cent=percent
+whilst=while
+amongst=among
+<!-- SPELLING:END -->
+
+<!-- FIXEDFORM:BEGIN -->
+| Purpose | Form | Read by |
+|---|---|---|
+| clause ID at the head of a list item | `- **A-1**` | scripts/ruledoc.py |
+| head of a requirement unit | `(n)` or a clause ID | scripts/ruledoc.py |
+| pointer from a clause to the appendix | `The appendix section "<name>" holds the enforcement form.` | scripts/ruledoc.py |
+| clauses outside detection | `The clauses outside detection are <IDs>.` | scripts/ruledoc.py |
+| headers of the detection tables | `\| Clause \| Detection \|` and `\| Clause \| Reason for no row \|` | scripts/ruledoc.py |
+| test, exception and example lines | `Test: <condition>.`, `Exception: <sentence>.`, `Bad: "<text>"`, `Good: "<text>"` | review |
+| minutes | 화두-N, 낙착-N-(n), the forms of target registers and loci, and the declaration forms, in Korean | scripts/minutes.py |
+| ledger marker in Lean | `-- DD:CF-<n>` | the ledger verifier (R-6) |
+| docstring paragraph heads | the forms of the HEADING block | the ledger verifier |
+| placeholder for a number not yet computed | `[N = ?]` | the release check, planned |
+| markers of the shared writing block | `<!-- BEGIN WRITINGRULES -->` and `<!-- END WRITINGRULES -->` | check 79 and scripts/writingblock.py |
+<!-- FIXEDFORM:END -->

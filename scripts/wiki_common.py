@@ -861,3 +861,26 @@ def phase_cq_records(led: Ledger) -> list[tuple[str, str, object]]:
             if isinstance(ph, dict) and PHASE_CQ in ph:
                 out.append((name, str(ph.get("name")), ph[PHASE_CQ]))
     return out
+
+
+# 검사 79 와 결정 세션의 설비 `scripts/writingblock.py` 가 함께 읽는 공유 작성 블록. 블록은 시작 표지
+# 줄의 다음 줄부터 끝 표지 줄의 앞 개행까지의 바이트이며, 두 표지가 각각 한 줄로 홀로 선다. 표지는 이름 앞에
+# BEGIN 과 END 를 두어 값 정본의 블록과 꼴을 가른다. 검사 46 이 이름 뒤에 BEGIN 이 붙은 꼴을 전부 값 정본의
+# 블록으로 읽는데, 이 블록은 값 정본 밖의 두 문서에 산다.
+# **두 자리가 이 하나를 부른다.** 경계를 전사하면 한쪽이 다른 바이트를 재어 해시가 갈리는데, 그
+# 갈림이 블록의 어긋남으로 읽혀 원인이 가려진다.
+WRITING_BEGIN = re.compile(r"^<!-- BEGIN WRITINGRULES -->\n", re.M)
+WRITING_END = re.compile(r"^<!-- END WRITINGRULES -->$", re.M)
+WRITINGHASH_BLOCK = re.compile(r"<!-- WRITINGHASH:BEGIN -->\n(.*?)<!-- WRITINGHASH:END -->", re.S)
+WRITINGHASH_LINE = re.compile(r"^WRITINGHASH_SHA256=([0-9a-f]{64})$", re.M)
+
+
+def writing_block(text: str) -> tuple[bytes | None, str]:
+    """문면에서 공유 작성 블록의 바이트. 표지가 하나씩 서지 않거나 순서가 어긋나면 그 사유를 낸다."""
+    b = list(WRITING_BEGIN.finditer(text))
+    e = list(WRITING_END.finditer(text))
+    if len(b) != 1 or len(e) != 1:
+        return None, f"표지가 하나씩 서지 않는다 (시작 {len(b)} · 끝 {len(e)})"
+    if b[0].end() > e[0].start():
+        return None, "끝 표지가 시작 표지보다 앞에 선다"
+    return text[b[0].end():e[0].start()].encode("utf-8"), ""

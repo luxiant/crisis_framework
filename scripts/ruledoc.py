@@ -90,7 +90,7 @@ def _block(name: str, text: str | None = None) -> str:
 _CLAUSE_LIST_BOLD = re.compile(r"^\s*[-*]\s+\*\*([A-Z]{1,2}-\d+)\b")
 _CLAUSE_SECTION = re.compile(r"^#{2,4}\s+[\d.]*\s*([A-Z]{1,2}-\d+)\b")
 _CLAUSE_SECTION_TAIL = re.compile(r"^#{2,4}\s+[\d.]+\s+([A-Z]{1,2}-\d+)\s")
-_W_SECTION = re.compile(r"^###\s+2\.\d+\s+(W-\d+)\s", re.M)
+_W_SECTION = re.compile(r"^###\s+3\.\d+\s+(W-\d+)\s", re.M)
 
 
 def clauses(si_text: str, series: set[str]) -> set[str]:
@@ -108,13 +108,13 @@ def w_clauses(si_text: str) -> set[str]:
 
 
 def logic_section(si_text: str) -> str:
-    """§3.1 부터 §3.10 앞까지. 위반 탐지 표의 대조가 좌변을 이 범위로 닫는다."""
+    """§4.1 부터 §4.10 앞까지. 위반 탐지 표의 대조가 좌변을 이 범위로 닫는다."""
     lines = si_text.split("\n")
     lo = hi = None
     for i, line in enumerate(lines):
-        if lo is None and re.match(r"^###\s+3\.1\s", line):
+        if lo is None and re.match(r"^###\s+4\.1\s", line):
             lo = i
-        if re.match(r"^###\s+3\.10\s", line):
+        if re.match(r"^###\s+4\.10\s", line):
             hi = i
             break
     if lo is None or hi is None:
@@ -124,34 +124,41 @@ def logic_section(si_text: str) -> str:
 
 # ====================================== 부록 지목과 부록의 절 제목
 
-_APPENDIX_REF = re.compile(r"부록의\s+(.{1,40}?절)\s*이\s*든다")
+_APPENDIX_REF = re.compile(r'The appendix section\s+"([^"]{1,60})"\s+holds the enforcement form')
 _APPENDIX_HEAD = re.compile(r"^##\s+(.+?)\s*$")
 
 
 def appendix_refs(si_text: str) -> set[str]:
-    """「부록의 ○○ 절이 든다」로 든 이름 전량. 자리표는 좌변의 유니버스 밖이다.
-
-    한 지목이 절 둘을 「과」로 이어 들 수 있으므로 양쪽이 다 「절」로 닫히면
-    갈라 받아 우변의 절 제목과 같은 단위로 맞춘다.
+    """「The appendix section "<name>" holds the enforcement form.」 으로 든 이름
+    전량. 그 꼴을 설명하는 자리의 자리표 `<name>` 은 좌변의 유니버스 밖이다.
+    한 지목이 절 하나를 들므로 이름을 가르지 않는다.
     """
     out = set()
     for m in _APPENDIX_REF.finditer(fold(si_text)):
         name = m.group(1).strip()
-        if "○" in name:
+        if "<" in name:
             continue
-        parts = re.split(r"절(?:과|와)\s+", name)
-        if len(parts) > 1:
-            for p in parts[:-1]:
-                out.add(p.strip() + " 절")
-            out.add(parts[-1].strip())
-        else:
-            out.add(name)
+        out.add(name)
     return out
+
+
+def unfenced_lines(text: str):
+    """울타리 코드 블록 밖의 줄. 부록이 지시의 뼈대를 코드 블록으로 들고 그 안에
+    제목의 꼴이 서므로, 가리지 않으면 그 줄이 절 제목과 절의 경계로 읽힌다."""
+    fenced = False
+    for line in text.split("\n"):
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+            yield line, True
+            continue
+        yield line, fenced
 
 
 def appendix_heads(ap_text: str) -> set[str]:
     out = set()
-    for line in ap_text.split("\n"):
+    for line, fenced in unfenced_lines(ap_text):
+        if fenced:
+            continue
         m = _APPENDIX_HEAD.match(line)
         if m:
             out.add(m.group(1).strip())
@@ -162,7 +169,7 @@ def appendix_heads(ap_text: str) -> set[str]:
 
 _RANGE = re.compile(r"([A-Z]{1,2})-(\d+)\s*~\s*(?:[A-Z]{1,2}-)?(\d+)")
 _ID = re.compile(r"\b([A-Z]{1,2}-\d+)\b")
-_NODETECT = re.compile(r"탐지의 대상이 아닌 \S+은\s+(.+?)\s*다\.")
+_NODETECT = re.compile(r"The clauses outside detection are\s+(.+?)\.(?:\s|$)")
 
 
 def detection_table(si_text: str) -> set[str]:
@@ -175,10 +182,10 @@ def detection_table(si_text: str) -> set[str]:
         s = line.strip()
         if s.startswith("|") and "---" in s:
             continue
-        if s.startswith("| 조항 |") and "사유" in s:
+        if s.startswith("| Clause |") and "Reason for no row" in s:
             excluded, in_table = True, True
             continue
-        if s.startswith("| 규율 |") and "탐지" in s:
+        if s.startswith("| Clause |") and "Detection" in s:
             excluded, in_table = False, True
             continue
         if not s.startswith("|"):
@@ -208,7 +215,7 @@ def no_row(si_text: str) -> set[str]:
     out, in_table = set(), False
     for line in si_text.split("\n"):
         s = line.strip()
-        if s.startswith("| 조항 |") and "사유" in s:
+        if s.startswith("| Clause |") and "Reason for no row" in s:
             in_table = True
             continue
         if not s.startswith("|"):
@@ -242,17 +249,28 @@ _HEAD_BOLD = re.compile(r"^\*\*")
 _HEAD_NUM = re.compile(r"^\(\d+\)|^\d+\.\s")
 _HEAD_ID = re.compile(r"^\s*[-*]\s+\*\*[A-Z]{1,2}-\d+\b")
 
+# 규율 문서가 영어로 옮겨진 판의 표지. 영어 판은 굵은 머리를 쓰지 않고 요구의 단위를 번호와
+# 조항 식별자로 세우므로, 표지를 그 머리를 걷은 첫머리에서 찾는다. 보강은 지시 한정사와
+# 요구의 명사로 시작하는 단위이고, 사유는 첫머리에 사유나 비용이나 근거를 주어로 드는 단위이며,
+# 구현은 요구의 머리로 시작하지 않는 단위의 첫머리에 재는 꼴을 드는 단위다.
 _RE_REINFORCE = re.compile(
-    r"^\*\*(그|이|저)\s*\S*\s*(요구|조항|금지|탐지|단언|축|유니버스|가름|제거|처방)")
-_RE_REASON = re.compile(r"(비용|까닭|근거)(은|는|이|가)")
-_RE_IMPL = re.compile(r"(재는 꼴|집행의 꼴|재는 자리|패턴|유니버스를 뽑)")
+    r"^(This|That|These|Those)\s+(\w+\s+)?(requirement|clause|ban|detection|"
+    r"assertion|axis|scope|split|removal|remedy)s?\b")
+_REQ_HEAD = re.compile(r"^(\*\*|\(\d+\)|\s*[-*]\s+\*\*[A-Z]{1,2}-\d+\b)")
+_RE_REASON = re.compile(r"\b(reason|cost|ground)s?\s+(is|are)\b", re.I)
+_RE_IMPL = re.compile(r"(enforcement form|form that measures|place that measures|pattern|"
+                      r"extracts? the scope)")
+# 넷째 수준의 제목은 단위의 경계이며 단위의 문단으로 세지 않는다. 확정 결정이 그 제목에
+# 조항 식별자를 두므로 그 제목이 곧 요구의 머리이고, 세지 않으면 제목 하나가 앞 단위의
+# 문단으로 붙는다.
+_HEAD_SUB = re.compile(r"^#{4}\s+")
 
 
 def _sections(text: str):
     """절은 제목 수준 둘과 셋이 가른다."""
     name, cur = "(머리)", []
-    for line in text.split("\n"):
-        if _SECTION.match(line):
+    for line, fenced in unfenced_lines(text):
+        if not fenced and _SECTION.match(line):
             yield name, "\n".join(cur)
             name, cur = line.strip(), []
         else:
@@ -278,13 +296,36 @@ def _is_enumeration(body: str) -> bool:
     return ident * 2 > total
 
 
+def _paras(body: str) -> list[str]:
+    """빈 줄로 가른 문단. 울타리 코드 블록은 그 안에 빈 줄이 있어도 한 문단이다.
+    인용한 사용 허락 문면처럼 울타리 안의 빈 줄이 요구의 문단이 아니므로, 가르면
+    인용 하나가 문단 여럿으로 세어져 상한을 넘는다."""
+    out, buf, fenced = [], [], False
+    for chunk in re.split(r"\n\s*\n", body):
+        buf.append(chunk)
+        fenced ^= chunk.count("```") % 2 == 1
+        if not fenced:
+            joined = "\n\n".join(buf)
+            if joined.strip():
+                out.append(joined)
+            buf = []
+    if buf and "\n\n".join(buf).strip():
+        out.append("\n\n".join(buf))
+    return out
+
+
 def _units(body: str):
     """요구의 단위. 머리는 굵게 시작하는 문단과 번호 항과 조항 식별자 항
     셋이며 머리부터 다음 머리까지가 한 단위다. 머리가 없으면 절 전량이 한
     단위로 선다."""
     units, cur = [], []
-    for p in [p for p in re.split(r"\n\s*\n", body) if p.strip()]:
+    for p in _paras(body):
         head = p.lstrip()
+        if _HEAD_SUB.match(head):
+            if cur:
+                units.append(cur)
+            cur = []
+            continue
         if (_HEAD_BOLD.match(head) or _HEAD_NUM.match(head)
                 or _HEAD_ID.match(p)) and cur:
             units.append(cur)
@@ -300,12 +341,12 @@ def _kind(unit):
     """갈래 셋이 겹치면 보강을 먼저 보고 사유를 보고 구현을 본다. 표지는
     문단의 첫머리에서 찾고 아무 자리에서나 찾지 않는다."""
     head = unit[0].lstrip()
-    bare = re.sub(r"^(\*\*|\s*[-*]\s+\*\*|\(\d+\)\s*\**)", "", head)
-    if _RE_REINFORCE.match(head):
+    bare = re.sub(r"^(\*\*|\s*[-*]\s+\*\*[A-Z]{1,2}-\d+\*\*\s*|\(\d+\)\s*\**)", "", head)
+    if _RE_REINFORCE.match(bare):
         return "reinforce"
     if _RE_REASON.search(bare[:60]):
         return "reason"
-    if head.startswith("**"):
+    if _REQ_HEAD.match(head):
         return None
     if _RE_IMPL.search(bare[:80]):
         return "impl"
