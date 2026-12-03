@@ -361,7 +361,7 @@ MIRROR_GHOST=2
 고쳐 통과시키지 않는다.** 그 값은 이 검사가 처음 설 때 이 검사 자신이 낸 것이다.
 
 <!-- CLAUSEMUT:BEGIN -->
-CLAUSEMUT_UNCOVERED=38
+CLAUSEMUT_UNCOVERED=21
 <!-- CLAUSEMUT:END -->
 
 `CLAUSEMUT` 블록은 정의층과 관측층의 판정 반환 함수 본문에서 논리 결합을 하나씩 뒤집은 사본의
@@ -802,7 +802,7 @@ ubuntu-26.04 의 20261116.202.1 판이고 전량 재빌드는 38.0초였으며, 
 수를 옮긴다. 처음 값은 이 블록이 설 때 그 설비의 처음 심기 모드가 그때의 네 파일에서 심었다.
 
 <!-- LEDGERFIX:BEGIN -->
-LEDGERFIX=decisions|3717|4346332|e55f5c99a9a1
+LEDGERFIX=decisions|3719|4358365|c6ddf3184376
 LEDGERFIX=deferred|291|389673|46501dc3ecd0
 LEDGERFIX=retirements|401|611798|3abedc55e241
 LEDGERFIX=rejected|944|1129757|b7079e48805b

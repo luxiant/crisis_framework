@@ -2,7 +2,8 @@
 정의층 — 담보 관계
 
 규율: L-10(무차원. 수 체계를 매개변수로 받는다), L-13(시점 인덱스를 갖는 족),
-C-3(판정은 계산으로 낸다), A-3(witness 의무), D-1·D-2(docstring 3항목), D-8(witness 예외).
+C-3(판정은 계산으로 낸다), A-3(witness 의무), A-8(논리 결합마다 홀로 값을 가르는 자리의 증거),
+D-1·D-2(docstring 3항목), D-8(witness 예외).
 
 이 파일은 담보가 무엇을 떠받치고 그 사슬이 어떻게 이어지는지를 담는다. 얼마나 떠받치는지는
 마진이 들고, 몇 번인지의 총계는 담보 장부가 든다.
@@ -360,5 +361,137 @@ def PledgeSet.isChainHead {PIdx Idx Asset Party Num Obs Ext Lvl Currency : Type}
     (S : ClaimSet Idx Party Num Obs Ext Lvl Currency)
     (P : PledgeSet PIdx Idx Asset) (i : PIdx) : Bool :=
   !decide (∃ k ∈ P.index, ((P.assign k).linksTo S (P.assign i)) = true)
+
+/-- **무엇을 증거하는가.** 담보 사슬의 판정들이 각 인자에서 홀로 값을 가르는 배치를 받치는 청구권
+집합이다. 색인이 권리자와 표시 통화의 쌍이고 의무자는 권리자의 반대편 당사자이므로, 두 당사자가 같은
+통화로 서로 담보를 주고받는 반환 청구권과 다른 통화로 선 반환 청구권이 함께 선다. -/
+-- DD:CF-5354
+def chainWitnessClaims : ClaimSet (Bool × Bool) Bool Unit Unit Unit Unit Bool where
+  index := {(false, false), (false, true), (true, false), (true, true)}
+  assign := fun r =>
+    { obligor := !r.1
+      holder := r.1
+      currency := r.2
+      amount := Term.const ()
+      trigger := TriggerFamily.constant (Trigger.le (Term.const ()) (Term.const ()))
+      inception := 0
+      expiry := 0
+      exercisable := fun _ => true }
+
+/-- **무엇을 증거하는가.** 담보 사슬의 판정들이 각 인자에서 홀로 값을 가르는 담보 제공 집합이다.
+제공을 그 반환 청구권의 색인으로 지목하고, 떠받치는 청구권은 받는 쪽이 권리자인 같은 통화의 청구권으로
+둔다. 같은 통화의 두 제공이 서로 이어지고 다른 통화로 선 제공은 어디에도 이어지지 않으며, 재담보
+권리는 같은 통화의 두 제공 가운데 한쪽에만 없다. -/
+-- DD:CF-5354
+def chainWitnessPledges : PledgeSet (Bool × Bool) (Bool × Bool) Unit where
+  index := {(false, true), (true, true), (true, false)}
+  assign := fun r =>
+    { pledged := { asset := (), asClaim := none }
+      secures := (!r.1, r.2)
+      returns := r
+      rehypothecable := r != (true, true) }
+
+/--
+사슬의 한 단계 이어짐이 각 인자에서 홀로 값을 가른다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:**
+앞 제공의 수취자가 뒤 제공의 제공자가 아니거나 두 반환 청구권의 표시가 다른데 이어짐이 참이어야 한다.
+그 관측은 이어짐이 당사자의 맞물림과 표시의 같음의 논리곱이 아니라는 뜻이며, 그러면 담보를 받은 적이
+없는 쪽이 내놓은 제공이나 다른 종류물로 돌아오는 제공이 사슬의 고리로 세어진다.
+
+**가정을 두지 않는다.**
+
+**T-3 분류:** 보조 보정이다. 진술이 드는 것이 증거 위에서 판정을 펼친 값뿐이어서 정의의 전개를 넘어
+드는 몫이 없으므로 기여 목록에 들지 않는다. 결론을 부정한 사본이 컴파일에 실패하는 것만으로는 그
+사본이 어느 증거 위에서 재어졌는지가 서지 않으므로, 인자마다 그 인자만 거짓인 자리를 이 정리가 든다.
+-/
+-- DD:CF-5354
+theorem Pledge.linksTo_pins_each_conjunct :
+    (chainWitnessPledges.assign (false, true)).linksTo chainWitnessClaims
+        (chainWitnessPledges.assign (true, true)) = true
+      ∧ (chainWitnessPledges.assign (false, true)).linksTo chainWitnessClaims
+          (chainWitnessPledges.assign (false, true)) = false
+      ∧ (chainWitnessPledges.assign (false, true)).linksTo chainWitnessClaims
+          (chainWitnessPledges.assign (true, false)) = false := by
+  -- 앞 제공을 받은 쪽이 같은 통화로 다시 내놓은 제공과, 앞 제공 자신과, 받은 쪽이 다른 통화로 내놓은
+  -- 제공을 뒤 제공으로 든다. 앞 제공 자신은 수취자가 제공자와 갈려 당사자만 어긋나고, 다른 통화의
+  -- 제공은 표시만 어긋난다. 칸마다 계산하면 값이 나오므로 `rfl` 로 닫힌다.
+  exact ⟨rfl, rfl, rfl⟩
+
+/--
+단계 수 안의 도달이 두 갈래와 건넘의 각 인자에서 홀로 값을 가른다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:**
+한 단계 이어짐만 서거나 한 제공을 건너는 사슬만 서는 자리에서 도달이 거짓이어야 하거나, 둘 다 서지
+않는 자리에서 참이어야 한다. 건넘에서는 건널 제공으로 이어지지 않거나 건널 제공에서 남은 단계 안에
+닿지 않는데 참이어야 한다. 그 관측은 도달이 직접 이어짐과 건넘의 논리합이 아니거나 건넘이 첫 고리와
+남은 도달의 논리곱이 아니라는 뜻이며, 그러면 사슬이 끊긴 제공에서 닿는 것으로 세어지거나 닿는 제공이
+닿지 않는 것으로 세어진다.
+
+**가정을 두지 않는다.**
+
+**T-3 분류:** 보조 보정이다. 진술이 드는 것이 증거 위에서 판정을 펼친 값뿐이어서 정의의 전개를 넘어
+드는 몫이 없으므로 기여 목록에 들지 않는다. 결론을 부정한 사본이 컴파일에 실패하는 것만으로는 그
+사본이 어느 증거 위에서 재어졌는지가 서지 않으므로, 갈래마다 그 갈래만 서는 자리와 건넘의 인자마다
+그 인자만 거짓인 자리를 이 정리가 든다.
+-/
+-- DD:CF-5354
+theorem PledgeSet.reachesWithin_pins_each_disjunct :
+    chainWitnessPledges.reachesWithin chainWitnessClaims 1 (false, true) (true, true) = true
+      ∧ chainWitnessPledges.reachesWithin chainWitnessClaims 2 (false, true) (false, true) = true
+      ∧ chainWitnessPledges.reachesWithin chainWitnessClaims 1 (false, true) (false, true) = false
+      ∧ chainWitnessPledges.reachesWithin chainWitnessClaims 2 (true, false) (true, true)
+          = false := by
+  -- 첫째는 한 단계 이어짐만 서는 자리이고, 둘째는 같은 통화의 다른 제공을 건너 자기로 돌아오는
+  -- 자리다. 셋째는 같은 쌍에서 단계가 모자라 건넘의 남은 도달이 서지 않는 자리이고, 넷째는 다른
+  -- 통화로 선 제공이 어디에도 이어지지 않아 건넘의 첫 고리가 서지 않는 자리다. 칸마다 계산하면 값이
+  -- 나오므로 `rfl` 로 닫힌다.
+  exact ⟨rfl, rfl, rfl, rfl⟩
+
+/--
+재담보된 담보의 판정이 각 인자에서 홀로 값을 가른다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:**
+재담보 권리가 없는 제공이나 어디에도 이어지지 않은 제공이 재담보된 것으로 나와야 한다. 그 관측은 그
+판정이 권리와 다시 제공된 자리의 논리곱이 아니라는 뜻이며, 그러면 권리 없이 다시 내놓인 담보나 받은
+쪽이 쥐고만 있는 담보가 재담보된 것으로 세어진다.
+
+**가정을 두지 않는다.**
+
+**T-3 분류:** 보조 보정이다. 진술이 드는 것이 증거 위에서 판정을 펼친 값뿐이어서 정의의 전개를 넘어
+드는 몫이 없으므로 기여 목록에 들지 않는다. 결론을 부정한 사본이 컴파일에 실패하는 것만으로는 그
+사본이 어느 증거 위에서 재어졌는지가 서지 않으므로, 인자마다 그 인자만 거짓인 자리를 이 정리가 든다.
+-/
+-- DD:CF-5354
+theorem PledgeSet.isRehypothecated_pins_each_conjunct :
+    chainWitnessPledges.isRehypothecated chainWitnessClaims (false, true) = true
+      ∧ chainWitnessPledges.isRehypothecated chainWitnessClaims (true, true) = false
+      ∧ chainWitnessPledges.isRehypothecated chainWitnessClaims (true, false) = false := by
+  -- 권리가 있고 다시 제공된 제공과, 권리가 없고 다시 제공된 제공과, 권리가 있으나 다른 통화로 서서
+  -- 어디에도 이어지지 않는 제공을 든다. 칸마다 계산하면 값이 나오므로 `rfl` 로 닫힌다.
+  exact ⟨rfl, rfl, rfl⟩
+
+/--
+재담보 가능 담보의 판정이 각 인자에서 홀로 값을 가른다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:**
+재담보 권리가 없는 제공이나 이미 다시 제공된 제공이 재담보 가능한 것으로 나와야 한다. 그 관측은 그
+판정이 권리와 재담보되지 않음의 논리곱이 아니라는 뜻이며, 그러면 권리 없이 받은 담보나 이미 다시
+내놓은 담보가 아직 쓸 수 있는 권리로 세어진다.
+
+**가정을 두지 않는다.**
+
+**T-3 분류:** 보조 보정이다. 진술이 드는 것이 증거 위에서 판정을 펼친 값뿐이어서 정의의 전개를 넘어
+드는 몫이 없으므로 기여 목록에 들지 않는다. 결론을 부정한 사본이 컴파일에 실패하는 것만으로는 그
+사본이 어느 증거 위에서 재어졌는지가 서지 않으므로, 인자마다 그 인자만 거짓인 자리를 이 정리가 든다.
+-/
+-- DD:CF-5354
+theorem PledgeSet.isRehypothecatable_pins_each_conjunct :
+    chainWitnessPledges.isRehypothecatable chainWitnessClaims (true, false) = true
+      ∧ chainWitnessPledges.isRehypothecatable chainWitnessClaims (true, true) = false
+      ∧ chainWitnessPledges.isRehypothecatable chainWitnessClaims (false, true) = false := by
+  -- 권리가 있고 다시 제공되지 않은 제공과, 권리가 없는 제공과, 권리가 있으나 이미 다시 제공된
+  -- 제공을 든다. 칸마다 계산하면 값이 나오므로 `rfl` 로 닫힌다.
+  exact ⟨rfl, rfl, rfl⟩
 
 end CrisisFramework.Definition

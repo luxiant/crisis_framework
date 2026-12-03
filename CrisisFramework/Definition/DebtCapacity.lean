@@ -2,7 +2,8 @@
 정의층 — 부채수용력의 담보 의존
 
 규율: L-10(무차원. 수 체계를 매개변수로 받는다), C-3(판정은 계산으로 낸다),
-D-1·D-2(docstring 3항목), T-2(반증 조건), T-4(가정을 진술에 명시한다), R-6(선언마다 표지).
+D-1·D-2(docstring 3항목), T-2(반증 조건), T-4(가정을 진술에 명시한다), R-6(선언마다 표지),
+A-8(논리 결합마다 홀로 값을 가르는 자리의 증거).
 
 이 파일은 그 의존이 누구의 부채수용력에 걸리는지를 담는다. 담보가 무엇을 떠받치는지는 담보
 관계가 들고 얼마나 떠받치는지는 마진이 드는데, 아래 선언은 그 둘을 함께 딛는다. 그래서 어느
@@ -222,6 +223,132 @@ theorem exists_rechained_and_not_securesBorrowing :
           , exposureMargin := Ratio.trivial
           , valuationRate := Ratio.trivial } }
     , true, true, ?_, ?_⟩
+  · rfl
+  · rfl
+
+/--
+부채수용력의 담보 의존이 각 갈래에서 홀로 값을 가른다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:**
+직접 내놓아 빌린 자리만 서거나 받아서 다시 내놓아 빌린 자리만 서는 배치에서 의존이 거짓이어야 하거나,
+어느 제공도 서지 않은 배치에서 의존이 참이어야 한다. 그 관측은 의존이 두 갈래의 논리합이 아니라는
+뜻이며, 그러면 한 갈래로만 담보에 걸린 주체가 담보에 걸리지 않은 것으로 세어지거나 담보를 내놓지 않은
+주체가 걸린 것으로 세어진다.
+
+**존재 형태로 진술하는 까닭(T-6):**
+갈래마다 그 갈래만 참인 배치를 들어야 보인다. 임의의 배치에서 각 갈래가 홀로 가르는 것이 아니라
+나머지가 거짓인 자리에서만 그 가름이 보이므로, 두 갈래의 독립을 보인
+`exists_securesBorrowing_and_not_rechained` 와 `exists_rechained_and_not_securesBorrowing` 의 배치를
+그대로 받고 빈 제공 집합에서 두 갈래가 함께 거짓인 자리를 든다.
+
+**가정을 두지 않는다.**
+
+**T-3 분류:** 보조 보정이다. 진술이 드는 것이 증거 위에서 판정을 펼친 값뿐이어서 정의의 전개를 넘어
+드는 몫이 없으므로 기여 목록에 들지 않는다. 결론을 부정한 사본이 컴파일에 실패하는 것만으로는 그
+사본이 어느 증거 위에서 재어졌는지가 서지 않으므로, 갈래마다 그 갈래만 참인 자리를 이 정리가 든다.
+-/
+-- DD:CF-5354
+theorem PledgeSet.debtCapacityDependsOn_pins_each_disjunct :
+    (∃ (S : ClaimSet Bool Bool Unit Unit Unit Unit Unit) (P : PledgeSet Bool Bool Unit)
+        (R : RatesSet Bool Bool Unit Unit) (m : Bool) (k : Unit),
+        P.securesBorrowingOf S R m k = true
+          ∧ P.securesRechainedBorrowingOf S R m k = false
+          ∧ P.debtCapacityDependsOn S R m k = true)
+      ∧ (∃ (S : ClaimSet Bool Bool Unit Unit Unit Unit Unit) (P : PledgeSet Bool Bool Bool)
+          (R : RatesSet Bool Bool Unit Unit) (m : Bool) (k : Bool),
+          P.securesBorrowingOf S R m k = false
+            ∧ P.securesRechainedBorrowingOf S R m k = true
+            ∧ P.debtCapacityDependsOn S R m k = true)
+      ∧ PledgeSet.trivial.debtCapacityDependsOn ClaimSet.trivial RatesSet.trivial () ()
+          = false := by
+  -- 앞의 두 몫은 두 갈래의 독립을 보인 정리의 배치를 받아, 그 정리가 낸 두 판정의 값을 의존의 정의에
+  -- 넣으면 닫힌다. 셋째 몫은 색인이 빈 제공 집합에서 두 갈래가 다 거짓이므로 `rfl` 로 닫힌다.
+  refine ⟨?_, ?_, rfl⟩
+  · obtain ⟨S, P, R, m, k, h₁, h₂⟩ := exists_securesBorrowing_and_not_rechained
+    refine ⟨S, P, R, m, k, h₁, h₂, ?_⟩
+    unfold PledgeSet.debtCapacityDependsOn
+    rw [h₁, h₂]
+    rfl
+  · obtain ⟨S, P, R, m, k, h₁, h₂⟩ := exists_rechained_and_not_securesBorrowing
+    refine ⟨S, P, R, m, k, h₂, h₁, ?_⟩
+    unfold PledgeSet.debtCapacityDependsOn
+    rw [h₁, h₂]
+    rfl
+
+/--
+받아서 다시 내놓아 빌린 자리의 판정이 사슬 머리의 각 인자에서 홀로 값을 가른다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:**
+사슬 머리의 담보물이 그 상품이 아니거나, 그 주체가 사슬 머리를 받은 쪽이 아니거나, 사슬 머리에서 그
+주체의 차입을 떠받친 제공에 닿지 않는 배치에서 그 판정이 참이어야 한다. 그 관측은 사슬 머리 쪽의
+조건이 그 인자들의 논리곱이 아니라는 뜻이며, 그러면 다른 상품을 받은 주체나 남이 받아 다시 내놓은
+담보로 빌린 주체나 받은 담보를 쥐고 있으면서 다른 담보로 빌린 주체가 받은 담보를 다시 내놓아 빌린
+것으로 세어진다.
+
+**존재 형태로 진술하는 까닭(T-6):**
+인자마다 그 인자만 거짓인 배치를 들어야 보인다. 임의의 배치에서 각 인자가 홀로 가르는 것이 아니라
+나머지가 참인 자리에서만 그 가름이 보이므로, 같은 청구권 집합과 비율 집합 위에 제공 집합 셋을 든다.
+그 주체가 받은 담보를 다시 내놓아 빌린 배치와, 남이 받아 다시 내놓은 담보가 그 주체의 채무를 떠받친
+배치와, 그 주체가 받은 담보를 쥐고 있고 남이 내놓은 담보가 그 주체의 채무를 떠받친 배치다. 앞 배치에서
+묻는 상품을 바꾸면 담보물의 인자만 거짓이 된다.
+
+**가정을 두지 않는다.**
+
+**T-3 분류:** 보조 보정이다. 진술이 드는 것이 증거 위에서 판정을 펼친 값뿐이어서 정의의 전개를 넘어
+드는 몫이 없으므로 기여 목록에 들지 않는다. 결론을 부정한 사본이 컴파일에 실패하는 것만으로는 그
+사본이 어느 증거 위에서 재어졌는지가 서지 않으므로, 인자마다 그 인자만 거짓인 자리를 이 정리가 든다.
+-/
+-- DD:CF-5354
+theorem PledgeSet.securesRechainedBorrowingOf_pins_each_conjunct :
+    ∃ (S : ClaimSet (Option Bool × Option Bool) (Option Bool) Unit Unit Unit Unit Unit)
+      (R : RatesSet Bool Bool Unit Unit)
+      (P Pother Pheld : PledgeSet Bool (Option Bool × Option Bool) Bool),
+      P.securesRechainedBorrowingOf S R (some true) true = true
+        ∧ P.securesRechainedBorrowingOf S R (some true) false = false
+        ∧ Pother.securesRechainedBorrowingOf S R (some true) true = false
+        ∧ Pheld.securesRechainedBorrowingOf S R (some true) true = false := by
+  -- 당사자는 묻는 주체 `some true` 와 사슬 머리를 내놓은 당사자 `some false` 와 마지막으로 받는 당사자
+  -- `none` 이다. 청구권의 색인은 권리자와 의무자의 쌍이고 서로 다른 두 당사자의 쌍마다 청구권이 선다.
+  -- 제공은 담보물과 떠받치는 청구권과 반환 청구권과 재담보 권리를 그 차례로 들며, 비율의 조는 두 제공에
+  -- 다 선다.
+  -- 기본 배치에서 `false` 제공은 사슬 머리를 내놓은 당사자가 그 주체에게 낸 것이고, `true` 제공은 그
+  -- 주체가 그것을 다시 내놓아 마지막으로 받는 당사자에게 진 채무를 떠받친 것이다. 둘째 배치에서는
+  -- 마지막으로 받는 당사자가 사슬 머리를 받아 그것을 다시 내놓아, 그 주체가 사슬 머리를 내놓은 당사자에게
+  -- 진 채무를 떠받친다. 셋째 배치에서는 그 주체가 사슬 머리를 쥐고 있고, 사슬 머리를 내놓은 당사자가 따로
+  -- 내놓은 담보가 그 주체의 채무를 떠받친다. 칸마다 계산하면 값이 나오므로 `rfl` 로 닫힌다.
+  refine
+    ⟨{ index :=
+         {(none, some true), (none, some false), (some true, none), (some true, some false),
+          (some false, none), (some false, some true)}
+     , assign := fun p =>
+         { obligor := p.2
+         , holder := p.1
+         , currency := ()
+         , amount := Term.const ()
+         , trigger := TriggerFamily.constant (Trigger.le (Term.const ()) (Term.const ()))
+         , inception := 0
+         , expiry := 0
+         , exercisable := fun _ => true } }
+    , { index := {false, true}
+      , assign := fun b =>
+          { pledge := b
+          , exposureMargin := Ratio.trivial
+          , valuationRate := Ratio.trivial } }
+    , { index := {false, true}
+      , assign := fun b =>
+          if b then ⟨⟨true, none⟩, (none, some true), (some true, none), true⟩
+          else ⟨⟨true, none⟩, (some true, some false), (some false, some true), true⟩ }
+    , { index := {false, true}
+      , assign := fun b =>
+          if b then ⟨⟨true, none⟩, (some false, some true), (none, some false), true⟩
+          else ⟨⟨true, none⟩, (none, some false), (some false, none), true⟩ }
+    , { index := {false, true}
+      , assign := fun b =>
+          if b then ⟨⟨true, none⟩, (none, some true), (some false, none), true⟩
+          else ⟨⟨true, none⟩, (some true, some false), (some false, some true), true⟩ }
+    , ?_, ?_, ?_, ?_⟩
+  · rfl
+  · rfl
   · rfl
   · rfl
 

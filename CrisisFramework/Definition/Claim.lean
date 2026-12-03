@@ -2,7 +2,8 @@
 정의층 — 청구권
 
 규율: L-10(정의층은 수를 쓰지 않는다. 시점 인덱스 `ℕ` 예외), L-13(정의층 대상은 시점 인덱스를
-      갖는 족), C-3(판정은 계산으로 낸다), A-3(witness 의무), D-1·D-2(docstring 3항목).
+      갖는 족), C-3(판정은 계산으로 낸다), A-3(witness 의무), A-8(논리 결합마다 홀로 값을 가르는
+      자리의 증거), D-1·D-2(docstring 3항목).
 
 청구권의 수 체계와 당사자 타입과 통화 타입을 전부 매개변수로 받는다. 금액을 `Num` 이 아니라
 `Term Num Obs` 로 두므로 `Trigger.lean` 의 문법을 그대로 쓰며, 그래서 이 파일이 회계층이
@@ -395,5 +396,37 @@ theorem exists_equityClaimAmount_differs :
             reading := { obs := fun _ => false, extLvl := fun _ => () } },
           ?_⟩
   decide
+
+/--
+행사 가능 시점의 판정이 각 인자에서 홀로 값을 가른다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:**
+그 판정이 어느 인자 하나만 거짓인 시점에서 참을 내야 한다. 그 관측은 그 판정이 의무가 서는 시점과
+유효기일과 계약의 행사 가능 판정의 논리곱이 아니라는 뜻이며, 그러면 의무가 서기 전의 시점이나
+유효기일이 지난 시점이나 계약이 행사를 막아 둔 시점이 행사할 수 있는 시점으로 세어진다.
+
+**존재 형태로 진술하는 까닭(T-6):**
+인자마다 그 인자만 거짓인 시점을 들어야 보인다. 임의의 청구권과 시점에서 각 인자가 홀로 가르는 것이
+아니라 나머지가 참인 자리에서만 그 가름이 보이므로, 생애 구간 밖에서도 계약의 행사 가능 판정이 참인
+청구권을 들어 그 시점들을 함께 든다. 그 판정이 생애 구간을 직접 거른다는 것이 그 배치에서 보인다.
+
+**가정을 두지 않는다.**
+
+**T-3 분류:** 보조 보정이다. 진술이 드는 것이 증거 위에서 판정을 펼친 값뿐이어서 정의의 전개를 넘어
+드는 몫이 없으므로 기여 목록에 들지 않는다. 결론을 부정한 사본이 컴파일에 실패하는 것만으로는 그
+사본이 어느 증거 위에서 재어졌는지가 서지 않으므로, 인자마다 그 인자만 거짓인 자리를 이 정리가 든다.
+-/
+-- DD:CF-5354
+theorem Claim.canExercise_pins_each_conjunct :
+    ∃ (c : Claim Unit Unit Unit Unit Unit Unit) (tIn tEarly tLate tBarred : ℕ),
+      c.canExercise tIn = true
+        ∧ c.canExercise tEarly = false
+        ∧ c.canExercise tLate = false
+        ∧ c.canExercise tBarred = false := by
+  -- 의무가 시점 1 에 서고 유효기일이 시점 2 이며 계약이 시점 1 에서만 행사를 막는 청구권을 든다.
+  -- 시점 2 는 모든 인자가 참이고, 시점 0 은 의무가 서기 전이며, 시점 3 은 유효기일 뒤이고, 시점 1 은
+  -- 계약이 행사를 막은 자리다. 칸마다 계산하면 값이 나오므로 `rfl` 로 닫힌다.
+  exact ⟨{ Claim.trivial with inception := 1, expiry := 2, exercisable := fun t => t != 1 },
+    2, 0, 3, 1, rfl, rfl, rfl, rfl⟩
 
 end CrisisFramework.Definition

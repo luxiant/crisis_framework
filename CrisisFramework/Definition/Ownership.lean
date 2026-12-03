@@ -3,7 +3,7 @@
 
 규율: L-10(무차원. 수 체계를 매개변수로 받는다), L-13(시점 인덱스를 갖는 족),
       C-3(판정은 계산으로 낸다), C-10(구조에 `Prop` 를 담지 않는다), A-3(witness 의무),
-      D-1·D-2(docstring 3항목), D-8(witness 예외).
+      A-8(논리 결합마다 홀로 값을 가르는 자리의 증거), D-1·D-2(docstring 3항목), D-8(witness 예외).
 
 이 파일은 누가 외부 자산을 얼마나 갖고 그 가운데 얼마를 담보로 내놓았는지를 담는다. 무엇이
 떠받쳐지는지는 담보 관계가 들고, 얼마나 떠받치는지는 마진이 들며, 몇 번인지의 총계는 담보
@@ -250,5 +250,71 @@ def PledgeSet.hasMultiplePledgesOn {PIdx Idx Asset : Type}
     ∧ (P.assign j).pledged.asset = a
     ∧ (P.assign i).pledged.asClaim.isNone = true
     ∧ (P.assign j).pledged.asClaim.isNone = true)
+
+/--
+몫의 종류 판정이 각 인자에서 홀로 값을 가른다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:**
+자산이나 당사자나 종류 가운데 어느 자리만 어긋난 물음에서 그 판정이 참을 내야 한다. 그 관측은 그
+판정이 자리마다의 같음의 논리곱이 아니라는 뜻이며, 그러면 다른 자산에 든 몫이나 다른 당사자의 몫이나
+다른 종류의 몫이 그 물음의 몫으로 세어진다.
+
+**존재 형태로 진술하는 까닭(T-6):**
+인자마다 그 인자만 어긋난 물음을 들어야 보인다. 임의의 몫 집합에서 각 인자가 홀로 가르는 것이 아니라
+나머지가 맞는 자리에서만 그 가름이 보이므로, 보유 몫이 홀로 선 몫 집합에서 그 물음들을 함께 든다.
+
+**가정을 두지 않는다.**
+
+**T-3 분류:** 보조 보정이다. 진술이 드는 것이 증거 위에서 판정을 펼친 값뿐이어서 정의의 전개를 넘어
+드는 몫이 없으므로 기여 목록에 들지 않는다. 결론을 부정한 사본이 컴파일에 실패하는 것만으로는 그
+사본이 어느 증거 위에서 재어졌는지가 서지 않으므로, 인자마다 그 인자만 거짓인 자리를 이 정리가 든다.
+-/
+-- DD:CF-5354
+theorem ShareSet.hasShareOfKind_pins_each_conjunct :
+    ∃ (H : ShareSet Unit Bool Bool Unit Unit),
+      H.hasShareOfKind true true .held = true
+        ∧ H.hasShareOfKind false true .held = false
+        ∧ H.hasShareOfKind true false .held = false
+        ∧ H.hasShareOfKind true true .pledged = false := by
+  -- 당사자 `true` 가 자산 `true` 에 보유 몫을 든 몫 집합을 든다. 그 쌍과 종류를 그대로 묻는 물음과,
+  -- 자산과 당사자와 종류를 하나씩 바꾼 물음이 갈린다. 칸마다 계산하면 값이 나오므로 `rfl` 로 닫힌다.
+  exact ⟨⟨{()}, fun _ => ⟨true, true, (), .held, none⟩⟩, rfl, rfl, rfl, rfl⟩
+
+/--
+같은 외부 자산의 제공 둘의 판정이 각 인자에서 홀로 값을 가른다.
+
+**이 명제가 거짓이려면 무엇이 관측되어야 하는가:**
+그 자산을 가리키는 외부 자산의 제공이 홀로 서거나, 다른 제공이 다른 자산을 가리키거나, 다른 제공의
+담보물이 청구권인 배치에서 그 판정이 참을 내야 한다. 그 관측은 그 판정이 색인의 다름과 자산의 같음과
+외부 자산임의 논리곱이 아니라는 뜻이며, 그러면 제공 하나가 둘로 세어지거나 다른 자산이나 청구권에 선
+제공이 그 자산의 중복 후보로 세어진다.
+
+**존재 형태로 진술하는 까닭(T-6):**
+인자마다 그 인자만 거짓인 배치를 들어야 보인다. 임의의 배치에서 각 인자가 홀로 가르는 것이 아니라
+나머지가 참인 자리에서만 그 가름이 보이므로, 그 자산을 가리키는 외부 자산의 제공 둘을 든 집합과 인자마다
+그 인자만 어긋낸 집합을 든다. 그 판정이 두 제공의 자리를 맞바꾸어도 같은 꼴이어서, 한 제공의 인자만
+거짓인 집합이 다른 제공의 그 인자만 거짓인 쌍을 함께 든다.
+
+**가정을 두지 않는다.**
+
+**T-3 분류:** 보조 보정이다. 진술이 드는 것이 증거 위에서 판정을 펼친 값뿐이어서 정의의 전개를 넘어
+드는 몫이 없으므로 기여 목록에 들지 않는다. 결론을 부정한 사본이 컴파일에 실패하는 것만으로는 그
+사본이 어느 증거 위에서 재어졌는지가 서지 않으므로, 인자마다 그 인자만 거짓인 자리를 이 정리가 든다.
+-/
+-- DD:CF-5354
+theorem PledgeSet.hasMultiplePledgesOn_pins_each_conjunct :
+    ∃ (P Psingle Pother Pclaim : PledgeSet Bool Unit Bool),
+      P.hasMultiplePledgesOn true = true
+        ∧ Psingle.hasMultiplePledgesOn true = false
+        ∧ Pother.hasMultiplePledgesOn true = false
+        ∧ Pclaim.hasMultiplePledgesOn true = false := by
+  -- 자산 `true` 를 가리키는 외부 자산의 제공 둘을 든 집합과, 그 제공이 홀로 선 집합과, 한 제공이 자산
+  -- `false` 를 가리키는 집합과, 한 제공의 담보물이 청구권인 집합을 든다. 칸마다 계산하면 값이 나오므로
+  -- `rfl` 로 닫힌다.
+  exact ⟨⟨{false, true}, fun _ => ⟨⟨true, none⟩, (), (), false⟩⟩,
+    ⟨{true}, fun _ => ⟨⟨true, none⟩, (), (), false⟩⟩,
+    ⟨{false, true}, fun b => ⟨⟨b, none⟩, (), (), false⟩⟩,
+    ⟨{false, true}, fun b => ⟨⟨true, if b then none else some ()⟩, (), (), false⟩⟩,
+    rfl, rfl, rfl, rfl⟩
 
 end CrisisFramework.Definition
