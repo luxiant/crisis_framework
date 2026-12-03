@@ -698,28 +698,61 @@ def check_43(led: Ledger) -> Report:
     return r
 
 
+# 검사 49 가 읽는 등록. 어느 형식층 docstring 도 지목하지 않는 추출 기록을 번호와 지목할 선언이 없는 사유로
+# 든다. **블록이 비어 있는 것은 받고 블록이 없는 것은 받지 않는다.** 형식층이 모든 기록을 지목하면 등록할
+# 기록이 없는 것이 정상이고, 블록이 없으면 등록의 자리가 사라져 지목을 받지 않은 기록이 억지 지목으로만
+# 통과하게 된다.
+UNPOINTED_BLOCK = re.compile(r"<!-- UNPOINTED:BEGIN -->\n(.*?)<!-- UNPOINTED:END -->", re.S)
+UNPOINTED_LINE = re.compile(r"^UNPOINTED=E-(\d+)\|(.+)$")
+
+
 def check_49(led: Ledger) -> Report:
     r = Report("49", "wiki49-extraction-unpointed",
-               "어느 형식층 docstring 도 지목하지 않는 추출 기록의 계수와 번호", "report")
+               "추출 기록마다 형식층 docstring 의 지목이 서거나 값 정본의 UNPOINTED 블록이 지목할 선언이 없는 "
+               "사유를 드는가. 블록이 든 기록이 실재하고 지목을 받지 않는가", "fail")
     d = led.root / "docs" / "extractions"
     files = sorted(d.glob("extraction-*.md")) if d.is_dir() else []
     # 지목의 수집기를 검사 48 과 나누어 쓴다. 꼴을 다시 짜면 한쪽을 고칠 때 다른 쪽이 조용히
-    # 낡고, 그 낡음은 이 보고의 계수가 그 검사의 유니버스와 갈리는 꼴로만 남는다.
+    # 낡고, 그 낡음은 이 검사의 유니버스가 그 검사의 유니버스와 갈리는 꼴로만 남는다.
     ptrs = doc_pointers(led)
     pointed = {n for _rel, _line, n, _sec in ptrs}
-    rows: list[tuple[int, str]] = []
+    p = led.root / "docs" / "baseline.md"
+    m = UNPOINTED_BLOCK.search(p.read_text(encoding="utf-8")) if p.is_file() else None
+    if m is None:
+        r.bad("docs/baseline.md 에 UNPOINTED 블록이 없다")
+        return r
+    registered: dict[int, str] = {}
+    for ln in (x for x in m.group(1).splitlines() if x.strip()):
+        g = UNPOINTED_LINE.match(ln)
+        if g is None or int(g.group(1)) in registered or not g.group(2).strip():
+            r.bad(f"UNPOINTED 블록의 줄 `{ln}` 이 꼴에 맞지 않거나 번호가 겹치거나 사유가 비었다")
+            continue
+        registered[int(g.group(1))] = g.group(2).strip()
+    records: dict[int, str] = {}
     for f in files:
-        m = EXTRACTION_FILE_NO.match(f.name)
-        if m is None:
+        mm = EXTRACTION_FILE_NO.match(f.name)
+        if mm is None:
             continue          # 이름의 꼴은 검사 35 가 받는다
-        n = int(m.group(1))
-        if n not in pointed:
-            rows.append((n, f.name))
-    r.note(f"유니버스는 추출 기록 {len(files)} · 형식층 docstring 의 지목 {len(ptrs)} "
-           f"· 그 지목이 가리킨 기록 {len(pointed)}")
-    r.note(f"어느 형식층 docstring 도 지목하지 않는 기록 {len(rows)}건")
-    for n, name in sorted(rows):
-        r.note(f"E-{n:02d} — {name}")
+        records[int(mm.group(1))] = f.name
+    n_reg = n_bare = 0
+    for n, name in sorted(records.items()):
+        if n in pointed:
+            if n in registered:
+                r.bad(f"UNPOINTED 블록의 줄 E-{n:02d} — 그 기록이 형식층 docstring 의 지목을 받으므로 그 줄을 걷는다")
+            continue
+        if n in registered and exempt("지목 없는 기록 목록"):
+            n_reg += 1
+            continue
+        n_bare += 1
+        r.bad(f"E-{n:02d} — 어느 형식층 docstring 도 지목하지 않고 UNPOINTED 블록도 들지 않는다 ({name})")
+    for n in sorted(set(registered) - set(records)):
+        r.bad(f"UNPOINTED 블록의 줄 E-{n:02d} — 그 번호의 추출 기록이 없다")
+    r.note(f"유니버스는 추출 기록 {len(records)} · 형식층 docstring 의 지목 {len(ptrs)} "
+           f"· 그 지목이 가리킨 기록 {len(pointed & set(records))}")
+    r.note(f"블록이 등록한 기록 {len(registered)} · 그 가운데 지목을 받지 않아 등록으로 서는 것 {n_reg} "
+           f"· 지목도 등록도 없는 기록 {n_bare}")
+    for n in sorted(registered):
+        r.note(f"등록 E-{n:02d} — {registered[n]}")
     return r
 
 

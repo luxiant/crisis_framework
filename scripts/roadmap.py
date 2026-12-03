@@ -56,6 +56,7 @@ READING = {
     'network': '네트워크', 'sanction': '생크션', 'funding': '펀딩',
     'housekeeper1': '하우스키퍼일', 'housekeeper2': '하우스키퍼이', 'bypass1': '바이패스일',
     'bypass2': '바이패스이', 'structure1': '스트럭처일', 'grounding1': '그라운딩일',
+    'contingency': '컨틴전시',
 }
 
 # 앞 판이 들었으나 이 판이 걷는 절과 그 사유. 키는 절 제목의 비교 키다. 앞 판의 절을 빠뜨리지 않는지

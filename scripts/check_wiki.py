@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """원장 검증기.
 
-`docs/decisions/SPEC.md` §2 의 검사 일흔일곱을 돈다. 실패시키는 것 예순넷과 보고만 하는 것 열과
+`docs/decisions/SPEC.md` §2 의 검사 일흔일곱을 돈다. 실패시키는 것 예순다섯과 보고만 하는 것 아홉과
 아크 종료 시에만 도는 것 셋이다. 검사마다 단계 id 를 선언하고 그것을 출력에 낸다.
 
     python3 scripts/check_wiki.py [--root PATH] [--arc-close ARC] [--quiet]

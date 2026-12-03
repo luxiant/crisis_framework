@@ -552,6 +552,53 @@ def inj_49_unpointed(root):
     return name
 
 
+def _nc49_register(root, line):
+    """사본의 값 정본의 UNPOINTED 블록 끝에 줄 하나를 더한다."""
+    f = root / "docs" / "baseline.md"
+    t = f.read_text(encoding="utf-8")
+    end = "<!-- UNPOINTED:END -->"
+    if t.count(end) != 1:
+        raise SystemExit("사본의 값 정본에 UNPOINTED 블록이 하나로 서지 않아 등록할 자리가 없다")
+    f.write_text(t.replace(end, line + "\n" + end, 1), encoding="utf-8")
+
+
+def inj_49_registered_kept(root):
+    """지목도 등록도 없는 기록을 더하고 그 번호를 사유와 함께 UNPOINTED 블록에 등록한다.
+
+    잡히지 않아야 하는 항이며 등록의 면제가 경계 안쪽에서 서는지를 잰다. 기록을 더하는 쪽은 바깥쪽 항의 주입을
+    그대로 부른다. 전사하면 그 주입이 번호를 고르는 꼴을 고칠 때 이 항이 조용히 다른 기록을 등록한다.
+    """
+    name = inj_49_unpointed(root)
+    n = int(wiki_common.EXTRACTION_FILE_NO.match(name).group(1))
+    _nc49_register(root, f"UNPOINTED=E-{n:02d}|음성 대조가 사본에만 세운 기록이어서 지목할 선언이 없다")
+    return name
+
+
+def inj_49_registered_pointed(root):
+    """형식층 docstring 의 지목을 받는 기록 하나를 UNPOINTED 블록에 등록한다.
+
+    지목을 받는 기록은 검증기의 지목 수집기를 그대로 불러 고른다. 번호를 박으면 그 기록의 지목이 사라지는
+    판에서 이 주입이 조용히 바깥쪽 항으로 바뀐다.
+    """
+    led = wiki_common.Ledger(root)
+    pointed = sorted({n for _rel, _line, n, _sec in wiki_common.doc_pointers(led)})
+    if not pointed:
+        raise SystemExit("사본에 지목을 받는 기록이 없어 등록할 번호를 고를 자리가 없다")
+    n = pointed[0]
+    _nc49_register(root, f"UNPOINTED=E-{n:02d}|음성 대조가 지목을 받는 기록을 등록한다")
+    return f"E-{n:02d}"
+
+
+def inj_49_registered_ghost(root):
+    """기록이 없는 번호를 UNPOINTED 블록에 등록한다. 번호는 기존 최대의 다음이다."""
+    d = root / "docs" / "extractions"
+    nums = [int(m.group(1)) for f in d.glob("extraction-*.md")
+            for m in [wiki_common.EXTRACTION_FILE_NO.match(f.name)] if m]
+    n = max(nums, default=0) + 1
+    _nc49_register(root, f"UNPOINTED=E-{n:02d}|음성 대조가 기록이 없는 번호를 등록한다")
+    return f"E-{n:02d}"
+
+
 # ----------------------------------------------------- 검사 50 · 뭉치 인벤토리의 거울
 
 def _nc50_inventory(root):
@@ -906,7 +953,10 @@ CASES = [
     ("41", "wiki41-pointer-scope", "리포 밖 문서의 이름이 바로 앞에 선 절 번호를 든 메시지를 준다", inj_41_message_file, None),
     ("41", "wiki41-pointer-scope", "이름 없이 선 절 번호와 리포 안 문서의 절 번호만 든 메시지를 준다", inj_41_message_file_kept, None, "nocatch"),
     ("41", "wiki41-pointer-scope", "메시지의 출처를 읽을 수 없는 자리로 둔다", inj_41_message_missing, None),
-    ("49", "wiki49-extraction-unpointed", "어느 docstring 도 지목하지 않는 기록을 하나 더한다", inj_49_unpointed, None),
+    ("49", "wiki49-extraction-unpointed", "어느 docstring 도 지목하지 않고 블록에도 들지 않은 기록을 하나 더한다", inj_49_unpointed, None),
+    ("49", "wiki49-extraction-unpointed", "그 기록을 블록에 등록해 적발이 늘지 않는지 본다", inj_49_registered_kept, None, "nocatch"),
+    ("49", "wiki49-extraction-unpointed", "지목을 받는 기록을 블록에 등록한다", inj_49_registered_pointed, None),
+    ("49", "wiki49-extraction-unpointed", "기록이 없는 번호를 블록에 등록한다", inj_49_registered_ghost, None),
     ("50", "wiki50-inventory-extraction-mirror", "인벤토리의 구성원 행 하나에 실재하지 않는 기록 번호를 적는다", inj_50_missing, None),
     ("50", "wiki50-inventory-extraction-mirror", "추출 기록 하나의 번호를 드는 구성원 행을 인벤토리에서 지운다", inj_50_ghost, None),
     ("50", "wiki50-inventory-extraction-mirror", "미추출 표지를 든 구성원 행의 칸이 추출 기록의 편 제목을 든다", inj_50_unread, None),
@@ -954,4 +1004,6 @@ EXEMPT_EDGES = [
     ("원장 네 파일", "밖", inj_41_ledger_neighbor),
     ("제목 유사도 문턱", "안", inj_50_unread_below),
     ("제목 유사도 문턱", "밖", inj_50_unread),
+    ("지목 없는 기록 목록", "안", inj_49_registered_kept),
+    ("지목 없는 기록 목록", "밖", inj_49_unpointed),
 ]
