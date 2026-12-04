@@ -14,11 +14,11 @@ The table lists the eleven chapter tasks in the order in which the lead assigns 
 | 2 | t11-chapter-collateral | papers/chapters/05-collateral.tex | merged | 1 | 7230987e39a9b3a60c6549b0459804bc19a1dd45 |
 | 3 | t13-chapter-currency | papers/chapters/07-currency.tex | merged | 1 | 8247b8f433776238ab7c8241401345b17ca0313a |
 | 4 | t16-chapter-sanctions | papers/chapters/10-sanctions.tex | assigned | 0 |  |
-| 5 | t09-chapter-nodes | papers/chapters/03-nodes.tex | assigned | 0 |  |
+| 5 | t09-chapter-nodes | papers/chapters/03-nodes.tex | merged | 1 | 404d1a006b8a98257c82ade34f7003d1186109f3 |
 | 6 | t10-chapter-claims | papers/chapters/04-claims.tex | assigned | 0 |  |
 | 7 | t12-chapter-hierarchy | papers/chapters/06-hierarchy.tex | assigned | 0 |  |
 | 8 | t14-chapter-holders | papers/chapters/08-holders.tex | assigned | 0 |  |
-| 9 | t15-chapter-tradefinance | papers/chapters/09-tradefinance.tex | waiting | 0 |  |
+| 9 | t15-chapter-tradefinance | papers/chapters/09-tradefinance.tex | assigned | 0 |  |
 | 10 | t17-chapter-auxiliary | papers/chapters/11-auxiliary.tex | waiting | 0 |  |
 | 11 | t18-chapter-holes | papers/chapters/12-holes.tex | waiting | 0 |  |
 
@@ -309,4 +309,97 @@ I've finished chapter 7, "Currencies and funding". All the checks listed under "
 
 **Labels of other chapters cited with `\cref`**
 - `ch:framework`, `ch:claims`, `ch:nodes`, `ch:collateral`, `ch:hierarchy`, `ch:holders`, `ch:auxiliary`, `ch:holes`. The chapter cites no `decl:` label of another chapter.
+````
+
+## Task t09-chapter-nodes
+
+The lead merged the branch agent/t09-chapter-nodes with the merge commit 404d1a006b8a98257c82ade34f7003d1186109f3. The chapter passed review 1 of 1. The merged head of the branch agent/t09-chapter-nodes is 31b0b7f3e8976ca9e16f6e679d1a514130940298.
+
+### Review of the lead
+
+Review 1 found no failing item. The chapter holds 93 LaTeX environments, 52 of the kind `definition` and 41 of the kind `theorem`, and 130 labels of declarations. All 39 contributions of the assigned files stand in a LaTeX environment `theorem`, and the last section names all 8 holes of the assigned files. The lead compared the English statement of each of the 130 labeled declarations with its Lean statement and found no divergence. The build ends with exit status 0, and its log reports no undefined citation, no undefined reference and no label that is defined more than once.
+
+Remarks that are not failing items:
+
+- Several LaTeX environments `definition` state more than one declaration of one file, each with its own label, as in the chapter of task t13-chapter-currency. The teammate offers in its report to split them.
+- The entry of the hole CF-4780 leaves out the part of the reason of its retirement CF-4935 that names a project outside this repository, as the teammate reports. Rule 1.6 (6) excludes that name from the paper.
+- Ten names of declarations of other chapters stand in one place without a `\cref{ch:<name>}` in the same paragraph, such as `\lean{CrisisFramework.Definition.verdictsDiverge}`.
+- The chapter names the witnesses, `CrisisFramework.Definition.NetworkMembership.linkedInBoth`, `CrisisFramework.Definition.EventAggregationFamily` and `CrisisFramework.Definition.TimeVaryingNodeSet.ofAssignment` in prose and does not state them in LaTeX environments.
+- The build log reports 265 overfull boxes, which come from long names in `\lean{...}` and from long formulas.
+
+### Last report of the teammate
+
+The block below quotes the last report of the teammate in full.
+
+````text
+I've finished chapter 3 and pushed it to `agent/t09-chapter-nodes`, so it is ready for your review. The remote branch is at `31b0b7f`. All the "Done when" checks pass, and I have not run Lean (`lake` and `lean` are forbidden here).
+
+## Files written or changed
+- `/root/workspace/crisis_framework/.worktrees/t09-chapter-nodes/papers/chapters/03-nodes.tex`: this is the only tracked file I changed. `git diff --name-only e5e15d9 agent/t09-chapter-nodes` prints only this path.
+- I made eight commits, one for each finished section plus a final wording pass, and pushed each one.
+- latexmk created `papers/build/` inside my worktree. Git ignores that directory.
+
+## Checks run, with results
+- **`python3 scripts/chapters.py`** (worktree root): exit 0. It reports 153 scope items and 153 assignment lines, with 0 misses, 0 ghosts, 0 duplicates and 0 malformed lines. `03-nodes` has 16 assignments.
+- **`latexmk -lualatex -outdir=build main.tex`** (in `papers/`): exit 0.
+  - The log has no undefined reference, no undefined citation and no label defined twice. The biber log has 0 warnings.
+  - The log has 265 overfull-box warnings across the whole paper. Most come from long `\lean{...}` names, which LaTeX cannot break inside the `\lean` macro of `main.tex`. That file is outside my path.
+- **Names in `\lean{...}`:** I wrote a script that rebuilds full declaration names (including constructors and fields) from the namespace and declaration lines of the tracked Lean files at commit C.
+  - All 189 distinct names in the chapter exist.
+  - The chapter has 130 `decl:` labels; none is duplicated and every one names an existing declaration.
+  - Every `\cref{decl:...}` points to a label defined in this chapter.
+- **Contributions:** the assigned files contain 39 theorems that T-3 classifies as contributions. Each one stands in a `theorem` environment with its `decl:` label.
+- **Coverage:** every assigned file is explained in a section, and each has at least 3 of its declarations named with `\lean`.
+- **Holes:** I computed them from `deferred.json` and `retirements.json` at commit C under the definition in `papers/README.md`. There are 8, all named in the last section with their retirements. No assigned docstring names a non-`meta` deferred item, so all 8 come in through the `related` field.
+- **Wording checks:**
+  - There is no em dash and no SPELLING-block word.
+  - The only watchlist hit left is "acts as", used literally ("a group … acts as one decision unit"). I removed "serves as", "stands as" and a causal "causes".
+  - I removed the reserved words and the non-theorem uses of "show", and qualified every "record" and "environment".
+  - The first "hole" in the prose reads "definitional hole", and every rendering of Korean text is marked as our translation.
+- **Statements:** I checked each English statement against its Lean statement by reading the source.
+
+## Not done, and choices for you to judge
+- **No Lean run.** It is prohibited in a linked worktree.
+- **Grouped declarations.** Some `definition` environments group related declarations of one file, with one label each: the channel instances, the four `answers*` judgments and the four `*Observed` values. The README explicitly allows this grouping only for theorems that share hypotheses. If you want one definition per environment, I can split them.
+- **Theorems without a T-3 classification are stated too.** These are the main aggregation identity `two_mul_aggregationError_eq_pairwise`, `aggregationError_eq_zero_of_constant_equity`, the four sector-sample theorems and two `DecisionUnitChannel` theorems.
+- **Declarations named only in prose.** Witnesses, `NetworkMembership.linkedInBoth`, `EventAggregationFamily` and `TimeVaryingNodeSet.ofAssignment` are mentioned without an environment, so their excluded cases are not given.
+- **Cross-chapter references.** Every declaration from another chapter is referenced as `\lean{...}` plus `\cref{ch:...}`, never `\cref{decl:...}`, so nothing waits on another chapter's labels.
+- **Part of one retirement reason left out.** The reason of retirement CF-4935 (for hole CF-4780) mentions a parent project. I left that part out, because rule 1.6 (6) bars naming an unpublished project.
+- **Extra deferred items mentioned.** CF-4170, CF-3945, K-8 and H-64 are not holes under the definition but concern these files. They appear as context in the last section.
+- **Counts avoided.** The prose gives no counts of holes, theorems or constructors.
+
+## Terms that the VOCAB block lacks
+- **disclosure channel:** a structure of the observation layer whose fields state which quantities one published source gives (공시 경로). The term comes from the `Channel` suffix of the file names.
+- **falsification condition:** the T-2 paragraph of a theorem's docstring that states what would have to be found for the statement to be false.
+- **witness:** a definition that exhibits an element of a structure, which rule A-3 requires for each structure.
+- **no measurement source:** the reason `UndeterminedReason.noMeasurementSource`, given when no disclosure channel gives a quantity. The chapter also writes "the counterfactual is not evaluated" for `counterfactualUnevaluated` and "the structure lacks the target" for `structureLacksTarget`.
+- **link:** the value of `NetworkMembership.linked`, saying whether one node is linked to another in a kind of network.
+- **presence:** the value of `TimeVaryingNodeSet.present`.
+- **successor list:** the value of `TimeVaryingNodeSet.successors`.
+- **fiber:** the set of parties that a map from parties to nodes sends to one node.
+- **net-position term / counted net-position term:** the amount that one claim adds to a party's net position in a currency (`claimContribution`), and that amount counted only when a judgment is true (`dueContribution`). I avoided "contribution" because VOCAB reserves it for T-3.
+- **fires:** an aggregation fires on a configuration when `EventAggregation.fires` gives `true`.
+- **evaluation environment:** the Lean structure `Env`. I qualified "environment" as the rules require.
+
+## Works needed that have no entry in `papers/references.bib`
+None. Every work I cited has an entry.
+
+## Numbers in the chapter, with the command that gives each
+Each command runs at commit C in the repository root.
+- `0` and `t + 1` in `accountingSeparationFamily`: `sed -n 486,494p CrisisFramework/Definition/DecisionUnit.lean`
+- `2` and `0` in the aggregation theorems: `sed -n '100,103p;162,164p;253,255p' CrisisFramework/Accounting/Aggregation.lean`
+- `0` in `networkVintageWitness`: `sed -n 264,268p CrisisFramework/Definition/NetworkKind.lean`
+- `0` in `exists_induce_split_by_constraint`: `sed -n 137,141p CrisisFramework/Definition/InducedTopology.lean`
+- `t + 1` in `entered`, `exited` and `absorbedInto`: `sed -n '111,113p;137,139p;191,193p' CrisisFramework/Definition/TimeVaryingNodeSet.lean`
+- `0` in `nodeSetWitness` and in the proofs the chapter describes: `sed -n '277,306p;325,327p;346,351p;487,492p' CrisisFramework/Definition/TimeVaryingNodeSet.lean`
+- `0` and "greater than zero" in `exists_exposureRaisesAggregate`: `sed -n 181,196p CrisisFramework/Accounting/NodeEvent.lean`
+- `0` for the loss that survivor capital bears: `sed -n 63,64p CrisisFramework/Accounting/LossTransmission.lean`
+- `0` in `claimContribution` and `dueContribution`: `sed -n '67,73p;170,173p' CrisisFramework/Accounting/NetworkComposition.lean`
+- "sum to zero" for net positions: `sed -n 169,174p CrisisFramework/Accounting/NetPosition.lean`
+- "variance … goes to zero" in the Morris–Shin excluded case: `sed -n 46p CrisisFramework/Definition/NodeEvent.lean`
+- "section 49(1) of the Sale of Goods Act 1979": `sed -n 264p CrisisFramework/Accounting/NetworkComposition.lean`. These are a statute's section number and title.
+- The subscripts ($x_0$, $x_1$, $k_1$, $k_2$, $h_n$) and the item references (1) to (3) are notation, not numbers.
+
+## Labels of other chapters cited with `\cref`
+`ch:framework`, `ch:claims`, `ch:collateral`, `ch:hierarchy`, `ch:currency`, `ch:holders`, `ch:tradefinance`, `ch:sanctions`, `ch:auxiliary`, `ch:holes` and `ch:intro`. The chapter cites no `decl:` label of another chapter.
 ````
