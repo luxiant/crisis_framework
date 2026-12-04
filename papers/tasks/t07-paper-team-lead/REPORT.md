@@ -13,13 +13,13 @@ The table lists the eleven chapter tasks in the order in which the lead assigns 
 | 1 | t08-chapter-framework | papers/chapters/02-framework.tex | merged | 1 | dae84250e9445c071427db8b8d4761970b4e3743 |
 | 2 | t11-chapter-collateral | papers/chapters/05-collateral.tex | merged | 1 | 7230987e39a9b3a60c6549b0459804bc19a1dd45 |
 | 3 | t13-chapter-currency | papers/chapters/07-currency.tex | merged | 1 | 8247b8f433776238ab7c8241401345b17ca0313a |
-| 4 | t16-chapter-sanctions | papers/chapters/10-sanctions.tex | assigned | 0 |  |
+| 4 | t16-chapter-sanctions | papers/chapters/10-sanctions.tex | merged | 1 | 51375bc1613ee6790c9aed134793656a6334adca |
 | 5 | t09-chapter-nodes | papers/chapters/03-nodes.tex | merged | 1 | 404d1a006b8a98257c82ade34f7003d1186109f3 |
 | 6 | t10-chapter-claims | papers/chapters/04-claims.tex | assigned | 0 |  |
 | 7 | t12-chapter-hierarchy | papers/chapters/06-hierarchy.tex | assigned | 0 |  |
 | 8 | t14-chapter-holders | papers/chapters/08-holders.tex | assigned | 0 |  |
 | 9 | t15-chapter-tradefinance | papers/chapters/09-tradefinance.tex | assigned | 0 |  |
-| 10 | t17-chapter-auxiliary | papers/chapters/11-auxiliary.tex | waiting | 0 |  |
+| 10 | t17-chapter-auxiliary | papers/chapters/11-auxiliary.tex | assigned | 0 |  |
 | 11 | t18-chapter-holes | papers/chapters/12-holes.tex | waiting | 0 |  |
 
 ## How the lead reviews a chapter
@@ -309,6 +309,137 @@ I've finished chapter 7, "Currencies and funding". All the checks listed under "
 
 **Labels of other chapters cited with `\cref`**
 - `ch:framework`, `ch:claims`, `ch:nodes`, `ch:collateral`, `ch:hierarchy`, `ch:holders`, `ch:auxiliary`, `ch:holes`. The chapter cites no `decl:` label of another chapter.
+````
+
+## Task t16-chapter-sanctions
+
+The lead merged the branch agent/t16-chapter-sanctions with the merge commit 51375bc1613ee6790c9aed134793656a6334adca. The chapter passed review 1 of 1. The merged head of the branch agent/t16-chapter-sanctions is 4671fd8c911ecb4338cb0db98e5b8ec47f05f3c6.
+
+### Review of the lead
+
+Review 1 found no failing item. The chapter holds 219 LaTeX environments, 141 of the kind `definition` and 78 of the kind `theorem`, and 219 labels of declarations. All 78 contributions of the assigned files stand in a LaTeX environment `theorem`, and the last section names all 17 holes of the assigned files. The lead compared all 219 English statements with their Lean statements and found no divergence. The build in the worktree of the teammate ends with exit status 0, and its log reports no undefined citation and no label that is defined more than once.
+
+The chapter refers with `\cref{decl:...}` to five declarations of other chapters, which the build in the worktree of the teammate reports as undefined references: `CrisisFramework.Definition.MoneyAsset` and `CrisisFramework.Definition.ParStrength` of chapter 6, and `CrisisFramework.Definition.NetworkKind`, `CrisisFramework.Definition.NetworkMembership` and `CrisisFramework.Observation.bicDirectoryPublication_reads_kind_without_pairs` of chapter 3. Chapter 3 defines the three labels of its declarations. The lead resolves the remaining references in the step "Harmonizing".
+
+Remarks that are not failing items:
+
+- The chapter cites works with `\cite{...}` inside parentheses that it writes by hand, in 171 places, and papers/README.md names `\textcite` and `\parencite` as the commands of a citation.
+- Thirteen names of declarations of other chapters stand in one place without a `\cref{ch:<name>}` in the same paragraph. Eleven of them are constructors of `CrisisFramework.Glossary.Concept`.
+- The teammate reports that a build stops when papers/build/ does not exist, because LuaLaTeX cannot write the auxiliary file of an included chapter to papers/build/chapters/. The lead did not observe this in the main worktree, where latexmk created the directory.
+- The build log reports 419 overfull boxes, which come from long names in `\lean{...}` and from Lean expressions in `\texttt`.
+
+### Last report of the teammate
+
+The block below quotes the last report of the teammate in full.
+
+````text
+## Report on task t16-chapter-sanctions: chapter 10, "Sanctions", is written and pushed
+
+The chapter is on branch `agent/t16-chapter-sanctions` in the worktree `/root/workspace/crisis_framework/.worktrees/t16-chapter-sanctions`. The last commit is `4671fd8`, and the git remote origin holds the same commit. Every check of "Done when" passes. The PDF has 419 overfull lines, and the main cause is that `\lean{...}` names cannot break across lines.
+
+The chapter has a head and nine sections:
+- designation and authority discretion
+- identification by names and by addresses
+- ownership reach and conduct reach
+- the timing of a prohibition
+- financial messaging access
+- prohibited deal kinds and the sanctioned cut
+- the lower bound of reach and published ownership data
+- the cut in the funding constraint
+- definitional holes
+
+It has 78 theorem environments, one for each contribution theorem of the 13 assigned files, and 141 definition environments.
+
+### 1. Files written or changed
+- `papers/chapters/10-sanctions.tex` (only this file): `git diff --name-only e5e15d9 origin/agent/t16-chapter-sanctions` prints only this path.
+
+### 2. Checks run and their results
+- **Chapter assignment:** `python3 scripts/chapters.py` at the root of the worktree exits 0 and reports 0 misses, ghosts, duplicates and malformed lines.
+- **Build:** `latexmk -lualatex -outdir=build main.tex` in `papers/` exits 0. Its log reports no undefined citation and no missing character.
+- **Undefined references:** five references are undefined, all to declarations that other chapters must state:
+  - `decl:CrisisFramework.Definition.MoneyAsset`, `ParStrength` (chapter 6)
+  - `decl:CrisisFramework.Definition.NetworkKind`, `NetworkMembership` (chapter 3)
+  - `decl:CrisisFramework.Observation.bicDirectoryPublication_reads_kind_without_pairs` (chapter 3)
+- **Lean names:** every `\lean{...}` name and every `decl:` label is the full name of a declaration that exists at commit C. I checked this with a script that indexes the declarations, constructors and fields under `CrisisFramework/` at e5e15d9 from the namespace and declaration lines. I did not run lake or lean.
+- **Coverage of the assigned files:** a script confirmed the following.
+  - Each of the 13 assigned files has declarations named with `\lean`.
+  - Each theorem whose T-3 classification is 기여 stands in a theorem environment with its `decl:` label.
+  - The only declarations of the files that the chapter neither states nor names are the A-3 values that show a structure is non-empty (`*.trivial`, `*.constant` and similar). The chapter explains why it leaves them out.
+- **Holes:** the last section names all 17 holes that the definition in `papers/README.md` gives: CF-4265, CF-4309, CF-4352, CF-4353, CF-4442, CF-4443, CF-4717, CF-4779, CF-4781, CF-4811, CF-4846, CF-4847, CF-4912, CF-4913, CF-5139, CF-5140 and CF-5179. The ledger has retired all of them, so no reopen trigger applies. For each hole the section states the reason and the `replaced_by` of its retirement.
+- **Writing rules:**
+  - The chapter contains no em dash, en dash or SPELLING word.
+  - I removed or reread every WATCHLIST hit. "significant" remains only in "people with significant control", the name of the UK register.
+  - The first use of "hole" reads "definitional hole".
+  - Every paragraph that renders a docstring, a ledger entry or an extraction record says "in our translation". The holes section declares this once for all its paragraphs.
+  - Counts that the formalization or the ledger gives are rewritten without numerals.
+
+### 3. What was not done, and why
+- **Overfull lines (419):** `\lean` in `papers/main.tex` typesets `\detokenize{...}` in `\texttt`, which cannot break, so long Lean names and Lean expressions run into the margin. A fix belongs in the preamble, which is outside the path that this task may change. I recommend a global fix, for example breaks after dots inside `\lean`, or `\sloppy`.
+- **Build from a deleted build directory:** after I ran `rm -rf build`, lualatex stopped at the prompt "Please type another output file name" because `build/chapters/` did not exist. The build passes once that directory exists. This concerns `main.tex` or `papers/README.md`, not the chapter.
+- **No lake or lean run:** the lead's instructions forbid it. I compared each English statement with its Lean statement by reading the source at commit C.
+- **Multi-work extraction records:** E-69, E-70, E-84, E-85, E-86, E-87, E-88, E-93, E-94, E-98, E-131 and E-132 each opened several works. For their provenance lines I cited the works that the cited section of the record draws on, following the record's own headings that say which section opened which work. Where a section draws on several works, I cite all of them.
+
+### 4. Terms that the chapter defines because VOCAB lacks them
+- **channel:** a structure of the observation layer whose fields state which questions one publication answers, holding no value that the publication reports (경로).
+- **witness:** a concrete value that a file defines so that a statement can name a configuration in which a property holds (증거).
+- **listed, relieved, relief:** an entity is listed when `listedUnder` is true for it and some ground; a relief is the individual license that releases dealings with a listed entity (허가).
+- **cut by its designation:** `Designation.cut` is true, that is, the entity is listed and not relieved.
+- **discretionary standing:** a value of `DiscretionaryStanding`, a statutory standing together with the standing that the authority placed, if any (재량 지위).
+- **stake network, stake edge:** a value of `StakeNet` and of `StakeEdge`.
+- **ownership counting:** a value of `OwnershipCounting` (셈). Its constructors are named as follows.
+  - **chain-product counting** (`chainProduct`, 고리의 곱)
+  - **pooled-whole counting** (`pooledWhole`, 걸린 자들의 합산)
+  - **person-majority counting** (`personMajority`, 한 사람의 과반 지분 사슬)
+- **derivation:** a list of pairs of an entity and a list of edges, valid when each entity is supported above the threshold by edges whose holders are listed or appear earlier in the list (도출).
+- **certificate:** a triple of a listed person, chains of majority stakes and supporting edges (증서).
+- **prohibition reading:** a value of `ProhibitionTiming`, the reading of a sanction text at one time that gives each sanction measure its period and its target set (금지 읽기).
+- **target set:** a value of `CutScope` (대상 집합).
+- **binding:** whether the prohibition binds a pair (묶음).
+- **propagated entity:** an entity caught by ownership, control or agency without being listed (번져 걸린 주체).
+- **lower-bound network:** a stake network with the same index, holders and issuers as the true network and smaller or equal shares (아래 경계의 망).
+- **sanction measure:** used for the parameter `Measure`, to keep clear of measure in the sense of measurement.
+- **Terms without an explicit definition sentence:** the chapter also uses the following terms, each fixed by the Lean definition that it states:
+  - axes of a channel (entity, time, deal kind)
+  - majority stake
+  - joint arrangement
+  - grace window
+  - sanction period
+  - time definiteness
+  - messaging link
+
+### 5. Works the chapter needed that have no entry in `papers/references.bib`
+- None. Every cited key exists, and biber reports no undefined citation.
+
+### 6. Numbers in the chapter and the commands that give them
+All commands are run at the root of the worktree with `C=e5e15d9`.
+- **Times 0, 1, 2 and 3 of `TimingWitnessInstant.index`:**
+  `git show $C:CrisisFramework/Definition/ProhibitionTiming.lean | sed -n '573,577p'`
+- **Onset 1 and terminus 3 of `clauseWitnessTiming`:**
+  `git show $C:CrisisFramework/Definition/SanctionCut.lean | sed -n '532,534p'`
+- **Theorem `cuts_deal_exempted_by_grace`** (conclusion cutoff 1, performance deadline 3, times 2, 1 and 2, and times 2, 2 and 2):
+  `git show $C:CrisisFramework/Definition/SanctionCut.lean | sed -n '798,810p'`
+- **Shares from US and UK legal texts and the FAQ examples** ("one half or more", "more than one half", "half of half", "a quarter"):
+  `git show $C:docs/extractions/extraction-94-us-uk-ownership-chain-and-aggregation.md | grep -n "절반\|사 분의 일"`
+- **"Count zero" below the threshold:**
+  `git show $C:docs/extractions/extraction-94-us-uk-ownership-chain-and-aggregation.md | grep -n "영이다"`
+- **Presumption at a stake of one half (EM System):**
+  `git show $C:docs/extractions/extraction-85-eu-circumvention-and-ownership-interpretation.md | grep -n "지분 절반"`
+- **UK register band above one half:**
+  `git show $C:docs/extractions/extraction-131-uk-psc-register-schedule-1a-and-api.md | grep -n "절반 초과"`
+- **Dates:** the year 2013 (Cyprus) comes from `git show $C:CrisisFramework/Definition/Designation.lean | sed -n '173p'`. "March 2026" is the date of the cited judgment, which I treat as the date of a work.
+
+### 7. Labels of other chapters that the chapter cites with `\cref`
+- **Chapters:** `ch:framework`, `ch:nodes`, `ch:claims`, `ch:collateral`, `ch:hierarchy`, `ch:currency`, `ch:holders`, `ch:auxiliary`, `ch:holes`.
+- **Declarations:**
+  - `decl:CrisisFramework.Definition.MoneyAsset`
+  - `decl:CrisisFramework.Definition.ParStrength`
+  - `decl:CrisisFramework.Definition.NetworkKind`
+  - `decl:CrisisFramework.Definition.NetworkMembership`
+  - `decl:CrisisFramework.Observation.bicDirectoryPublication_reads_kind_without_pairs`
+
+For other declarations of other chapters, the chapter writes `\lean{...}` with a `\cref{ch:...}` instead, because I found no contribution theorem in their files whose statement uses them. These are `Ops`, `Constraint`, `ShareSet`, `collateralCapacityAmountOf`, `effectiveFundingLimit`, `ObservedTruth`, `UndeterminedReason`, `CQ.SanctionTextCut`, `DisclosureRecipient`, `MeasurementProvenance`, `sanctionTextCutVia`, `SelfCollateralizationChannel` and `moneyMarketFundHoldingsReport`.
+
+I made every write inside `.worktrees/t16-chapter-sanctions`. The commit messages follow the repository convention, `paper-2:` in Korean, and carry the attribution lines.
 ````
 
 ## Task t09-chapter-nodes
