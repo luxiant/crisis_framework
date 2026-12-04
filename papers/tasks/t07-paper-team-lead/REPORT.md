@@ -2,7 +2,7 @@
 
 This report records the work of the lead of the agent team that writes the paper in papers/. The lead works on the branch agent/t07-paper-team-lead, which it created from commit e5e15d95385dd448d27ba044031a7d42f39a4c83 of main. That commit is commit C in this report.
 
-The lead updates this report after each merge and each failure, so the section "Chapter tasks" shows the state of every chapter task at the last commit of the branch.
+The lead updated this report after each merge, and the report is complete at the last commit of the branch. The section "Chapter tasks" gives the state of every chapter task, and one section for each task gives the review of the lead and the last report of the teammate. The sections after the task sections report chapters 1 and 13, the step "Harmonizing", the four joined lists of the teammates and the three lists of the lead.
 
 ## Chapter tasks
 
@@ -319,7 +319,7 @@ The lead merged the branch agent/t16-chapter-sanctions with the merge commit 513
 
 Review 1 found no failing item. The chapter holds 219 LaTeX environments, 141 of the kind `definition` and 78 of the kind `theorem`, and 219 labels of declarations. All 78 contributions of the assigned files stand in a LaTeX environment `theorem`, and the last section names all 17 holes of the assigned files. The lead compared all 219 English statements with their Lean statements and found no divergence. The build in the worktree of the teammate ends with exit status 0, and its log reports no undefined citation and no label that is defined more than once.
 
-The chapter refers with `\cref{decl:...}` to five declarations of other chapters, which the build in the worktree of the teammate reports as undefined references: `CrisisFramework.Definition.MoneyAsset` and `CrisisFramework.Definition.ParStrength` of chapter 6, and `CrisisFramework.Definition.NetworkKind`, `CrisisFramework.Definition.NetworkMembership` and `CrisisFramework.Observation.bicDirectoryPublication_reads_kind_without_pairs` of chapter 3. Chapter 3 defines the three labels of its declarations. The lead resolves the remaining references in the step "Harmonizing".
+The chapter refers with `\cref{decl:...}` to five declarations of other chapters, which the build in the worktree of the teammate reports as undefined references: `CrisisFramework.Definition.MoneyAsset` and `CrisisFramework.Definition.ParStrength` of chapter 6, and `CrisisFramework.Definition.NetworkKind`, `CrisisFramework.Definition.NetworkMembership` and `CrisisFramework.Observation.bicDirectoryPublication_reads_kind_without_pairs` of chapter 3. Chapter 3 defines the three labels of its declarations. Chapter 6, which the lead merged later, defines the two labels of its declarations, so each of the five references resolves on the branch of the lead, and the step "Harmonizing" changed none of them.
 
 Remarks that are not failing items:
 
@@ -874,7 +874,7 @@ Remarks that are not failing items:
 - The build log of the worktree reports eight undefined references. Each one is a label `decl:<full name>` that chapter 2, chapter 5 or chapter 7 defines on the branch of the lead: `CrisisFramework.Observation.ObservedTruth`, `CrisisFramework.Observation.ObservedValue`, `CrisisFramework.Observation.CQ.TradeFinanceCurrency`, `CrisisFramework.Observation.CQ.TradePaymentComposition` and `CrisisFramework.Observation.PaymentMethodShareChange` in chapter 2, `CrisisFramework.Definition.OutrightDelivery.takerHolds` and `CrisisFramework.Definition.PledgeSet.rightDefeatedByPath` in chapter 5, and `CrisisFramework.Observation.MeasurementProvenance` in chapter 7. The lead confirmed with grep that each label exists in the merged chapters.
 - Two theorems without a T-3 paragraph stand in a LaTeX environment `theorem`: `CrisisFramework.Accounting.exists_shareFell_eq_false` and `CrisisFramework.Definition.lcTradesSharingClaim_sameInvoiceCurrency`. The chapter says that they carry no classification.
 - The last section names three deferred items that are not holes of the assigned files under the rule of papers/README.md: CF-4167, CF-4171 and CF-4988. The chapter names each of them in the paragraph of a hole of the assigned files.
-- The chapter names `CrisisFramework.Definition.OutrightDelivery` once without a reference to chapter 5 in the same paragraph. The lead adds the reference in the step "Harmonizing".
+- The script of the lead reported `CrisisFramework.Definition.OutrightDelivery` as a name without a reference to chapter 5 nearby. The sentence that names the declaration ends with the reference `\cref{ch:collateral}`, so the lead changed nothing at that place.
 - The chapter defines the terms "witness", "disclosure channel", "answer assembly" and "falsification condition", which chapter 2 also defines. The lead keeps one definition in the step "Harmonizing".
 - The teammate reports three works that the chapter needs and papers/references.bib lacks: the source of the demand of March 2022 that buyers pay for Russian gas in rubles, the instructions of the form FFIEC 009, and the SWIFT message type MT 400.
 - The build log reports 88 overfull boxes.
@@ -1438,3 +1438,516 @@ print('items', len(items), 'latest live disposition cleared:', results.count('cl
 - `ch:repro`, `ch:framework`, `ch:nodes`, `ch:claims`, `ch:collateral`, `ch:hierarchy`, `ch:currency`, `ch:holders`, `ch:tradefinance`, `ch:sanctions`.
 - `decl:CrisisFramework.Observation.CQ.TradePaymentComposition`, `.TradeFinanceCurrency`, `.SanctionTextCut`, `.DebtCapacityCollateralDependence`, `.ClaimsByHolderConstraintKind`, `.SwapLineReach`, `.ClaimsByDecisionUnit`, `.MonetaryHierarchyOrder`, `.RepaymentAndAdjustment`, `.PledgedClaimsAndStock`, `.ClaimsOnMismatchedDebtors`, `.ClaimPledgeMultiple`, `.DebtAssetCurrencyPairing`.
 ````
+
+## Chapters 1 and 13
+
+The lead wrote papers/chapters/01-intro.tex and papers/chapters/13-conclusion.tex after the last merge, and commit ea31a0b holds them. The comment lines, the title and the label of each skeleton stay as commit C set them. Neither chapter holds a LaTeX environment `definition` or `theorem`.
+
+- Chapter 1 states the foundational thesis in Korean and the translation of papers/README.md, the method of exposing definitional holes, the end of the formalization that CQ-fin defines, and the plan of the paper. It refers to each other chapter and to both appendices with `\cref{ch:<name>}`.
+- Chapter 13 states what the formalization defines and proves, the disposition of the items of CQ-fin, the holes that remain and the auxiliary claims that no notebook tests. Each statement refers to the chapter or to the Theorem that supports it. The chapter names 20 Theorems of chapters 2 to 8 and 10 with `\cref{decl:<full name>}`, and the lead compared the sentence about each one with the statement of the Theorem in its chapter.
+- The lead ran a script over both chapters. It reports no em dash, no word of the SPELLING block and no undefined label, the first use of "hole" reads "definitional holes" in both chapters, and each name in `\lean{...}` stands in the list of declarations at commit C. The only WATCHLIST pattern is "leverage" in the phrase "leverage limits of funds" of chapter 13, which is its sense in finance.
+
+Remarks on the two chapters:
+
+- Chapter 1 says that the appendix with the label `ch:ai` discloses the use of AI tools and that the appendix with the label `ch:repro` lists the commands that give the numbers of the paper. Both appendices are skeletons at the head of this branch, and no task of this team writes them. Chapter 2 and chapter 12 make the same two statements.
+- The conclusion that no item of CQ-fin stays in the definition gap, and that no hole is live, rests on chapter 12, which reads the ledger at commit C.
+- The numbers of chapters 1 and 13 repeat numbers of chapters 2, 11 and 12. The list "Numbers" below gives the command for each.
+
+## Harmonizing
+
+Commit de83184 holds the edits of the step "Harmonizing". The lead compared each merged chapter before and after the edits by script: the LaTeX environments `definition` and `theorem` are identical, so no English statement of a declaration changed, and the labels and the head of each chapter file are identical.
+
+**References to labels that no chapter defines.** The build of the branch after the last merge reports no undefined reference, so the lead replaced no `\cref{decl:<full name>}`. The references that the teammates of chapters 9, 10 and 12 reported as unresolved in their worktrees point to labels that chapters 2, 3, 5, 6 and 7 define.
+
+**One explanation of a declaration or a concept.** The lead made these edits.
+
+- Chapter 6 described the hypotheses and the conclusions of three theorems of the file CrisisFramework/Accounting/DebtCapacity.lean, which chapter 5 states. The paragraph now refers to the three Theorems of chapter 5 with `\cref{decl:<full name>}` and keeps what their docstrings say about the fourth clause of the thesis.
+- The last section of each of chapters 3 to 12 stated again the definition of the holes of a file, and chapters 4, 5, 6 and 12 named papers/README.md as its source. Section `sec:framework:holes` of chapter 2 holds that definition, and the ten chapters now refer to that section.
+- Chapter 6 named papers/README.md as the source of the translation of the thesis, and it now refers to chapter 1.
+- Chapters 3 and 8 explained the T-3 classification, and they now refer to section `sec:framework:docstrings` of chapter 2.
+
+The lead left two overlaps in place, because the instructions of both chapters require the explanation and no assigned file holds the concept. Chapters 2 and 12 both explain the registers of the ledger, the fields of an entry and the kinds of reopen trigger. Chapters 3 to 10 each report the judgment paragraphs of their declarations, and chapter 11 lists every judgment paragraph, as papers/README.md and the instructions of chapter 11 require.
+
+**One definition of each term.** The table gives each term for a concept that the VOCAB block lacks and that more than one chapter defined, the chapter that keeps the definition because it is the first chapter that uses the term, and the chapters whose definition the lead replaced with a reference.
+
+| Term | Chapter that keeps the definition | Chapters changed to a reference |
+|---|---|---|
+| deferred item | 1 | 12 |
+| disclosure channel | 2 | 3, 4, 5, 6, 8, 9, 10, 12 |
+| answer assembly | 2 | 6, 8, 9 |
+| falsification condition | 2 | 3, 8, 9 |
+| witness | 2 | 3, 8, 9, 10 |
+| dynamics layer | 2 | 6, 12 |
+| live | 2 | 12 |
+| ledger marker | 2 | 9 |
+| no measurement source | 3 | 8 |
+| data gap | 6 | 12, 13 |
+
+Chapter 1 defines "deferred item" because chapter 1 is the first chapter that uses the term. Chapter 10 defined "channel" for the concept that chapter 2 names "disclosure channel", and chapter 10 now says that it writes "channel" for a disclosure channel. Chapter 10 defined "witness" as a concrete value that a statement names, and it now uses the term in the sense of chapter 2.
+
+Three collisions of terms remain, because each one joins two concepts and the instructions of the step cover only one concept with two definitions. The decision session decides the rows.
+
+- "link" names the value of `NetworkMembership.linked` in chapter 3 and one of the sites of an auxiliary claim in chapter 11.
+- "fires" describes an aggregation of events in chapter 3 and a reopen trigger in chapter 12.
+- "channel" stands for a disclosure channel in chapters 7 and 10, and the teammate of chapter 7 reports that the word may be read in its sense in finance, as in transmission channel.
+
+## Joined lists of the teammates
+
+### Terms for the VOCAB block
+
+The first table holds the terms that several chapters use, each with the one definition that the paper keeps after the step "Harmonizing". The lists after the table hold the terms of single chapters as the teammates reported them. A Korean form in parentheses is the form that the teammate gave.
+
+| Term | Definition | Chapter of the definition |
+|---|---|---|
+| deferred item | an entry of the register `deferred` of the ledger | 1 |
+| dynamics layer | the layer that the value `dynamics` of the field `layer` of a ledger entry names; it would hold the determination of prices and of other values, and the repository holds no file of it at commit C | 2 |
+| witness | a declaration that constructs a value of a structure or of an inductive type and so shows that the type is inhabited (rule A-3) | 2 |
+| corresponding informal concept | the concept of economics, law or accounting that a declaration models, as its docstring states that concept (rule D-2) | 2 |
+| falsification condition | the paragraph of the docstring of a theorem that states what must be observed for the proposition to be false (rule T-2) | 2 |
+| V-4 case | the real historical case that rule V-4 requires for each partition of the glossary layer | 2 |
+| ledger marker | the comment `-- DD:CF-<n>` before a declaration, which names the ledger entry that produced the declaration (rule R-6) | 2 |
+| source tag | a constructor of `SourceTag`, which names a kind of publication or of data from which a concept can be measured | 2 |
+| disclosure channel | a structure of the observation layer whose Boolean fields record what one disclosure norm or one system of publication gives for a concept, or a value of such a structure (공시 경로) | 2 |
+| answer assembly | a declaration of the observation layer that builds a value of the structure of an item of CQ-fin (답 조립) | 2 |
+| live | describes a ledger entry that no retirement names as its target | 2 |
+| node state | the structure `NodeState`; the term comes from its identifier | 2 |
+| refinement, exclusion, partition, measurement correspondence | the relations of rule V-2 (`refines`, `excludes`, `partitions`, `measuredBy`) | 2 |
+| no measurement source | the reason `UndeterminedReason.noMeasurementSource`, which the observation layer gives when no disclosure channel gives a quantity | 3 |
+| evaluation environment | the structure `CrisisFramework.Definition.Env`, an interpretation of the number system paired with a reading of signals at one time; the qualified form of "environment" | 4 (stated), 3 and 6 (used) |
+| data gap | the state in which what must be measured is defined and no disclosure gives it (데이터 공백) | 6 |
+
+Chapter 3 (t09-chapter-nodes):
+
+- **link:** the value of `NetworkMembership.linked`, which says whether one node is linked to another in a kind of network.
+- **presence** and **successor list:** the values of `TimeVaryingNodeSet.present` and of `TimeVaryingNodeSet.successors`.
+- **fiber:** the set of parties that a map from parties to nodes sends to one node.
+- **net-position term** and **counted net-position term:** the amount that one claim adds to the net position of a party in a currency (`claimContribution`), and that amount counted only when a judgment is true (`dueContribution`). The teammate avoided "contribution", which the VOCAB block reserves for T-3.
+- **fires:** an aggregation fires on a configuration when `EventAggregation.fires` gives `true`.
+- The chapter writes "the counterfactual is not evaluated" for `counterfactualUnevaluated` and "the structure lacks the target" for `structureLacksTarget`.
+
+Chapter 4 (t10-chapter-claims):
+
+- Phrases that name Lean declarations and that their LaTeX environments define: exogenous check, self claim, gross total, newly internalized total, net position, coupled and self-coupled, verdict of cross default, admissible equivalent, and coverage (absent, filtered, complete).
+
+Chapter 5 (t11-chapter-collateral):
+
+- Terms taken from Lean names that the LaTeX environments define: chain head and chain head via delivery; coverage total, pledged total, source total and claim coverage total; effective funding limit and debt capacity headroom; collateral capacity amount; state branch and slack in a state; continuation need and initial budget; settlor path and entrustee path; defeat of a security interest.
+
+Chapter 6 (t12-chapter-hierarchy):
+
+- **holding order:** the order of entities that `MoneyAsset.aboveOrEqual` defines (보유 유도 순서).
+- **money matrix:** the table of entities in Pozsar (2014), after `MoneyMatrixEntity`.
+- **creditor ultimacy:** the property that `CreditorUltimacy` assigns, after the name of the type.
+- Names of Lean declarations used without a separate definition: held strength, total below and total not below, short-term total, public backstop, money asset. The chapter takes "observable projection" from chapter 2.
+
+Chapter 7 (t13-chapter-currency):
+
+- **currency standing** (자금조달 통화 등급, after the file `CurrencyStanding.lean`): the assignment of a reach to each currency in each international role.
+- **reach** (도달 범위): the step that a currency takes in a role, which is confined to its issue area, broader than its home jurisdiction, or pre-eminent.
+- **cover candidate** (메울 후보): a currency that is at least as broad as the target currency in both debt denomination and official reserve.
+- **jurisdiction basis** (관할권 기준): the choice between the residence basis and the nationality basis.
+- **seeker**, **bearer** and **unfilled amount** (조달을 구한 노드, 약정한 노드, 채워지지 않은 몫): the node that sought the funding, the node that committed to take on the shortfall, and the claims of the planned set that a funding failure leaves unfilled.
+- **landing** (착지): where a backstop commitment lands, either as a claim or as purchased assets.
+
+Chapter 8 (t14-chapter-holders):
+
+- **leveraged buyer:** a constructor of `LeveragedBuyerParty`, a source of leveraged purchases of bonds.
+- **composition coordinate:** a value of `AssetCompositionCoordinate` (구성 좌표).
+- **limit attachment:** a value of `PortfolioLimitBinding`, the pair of a direction and a target that a limit applies to (걸림). The chapter avoids "binding", because it uses "binds" in its sense in finance.
+
+Chapter 9 (t15-chapter-tradefinance):
+
+- **adjudicated condition** (판정 기관이 내리는 이진 판정; `AdjudicatedCondition`): a truth value on a subject whose criterion lies outside the text of the contract, which an adjudicating body gives.
+- **adjudicating body** (판정 기관): the party that gives an adjudicated condition, such as the examining bank or a court.
+- **examining bank** (판정자; `ExaminerConduct`): the bank that examines a presentation under a letter of credit and decides whether to refuse it.
+- **preclusion** (실권; `ExaminerConduct.precluded`): the state in which the examining bank can no longer claim that a presentation does not comply, because it missed the deadline for notice or did not state all the defects.
+- **governing layer** (준거 층; `CreditAuthority`): one of the three sources on which the examination of documents under a credit rests, which are the credit terms, the incorporated rules and international standard banking practice. The chapter writes the term in full so that it does not collide with the formal layers.
+- **amendment record** (조건변경의 기록): a value of `AmendmentRecord`.
+- **dispute ruling record** (분쟁의 판정 기록; `arbitralAwardRecord`): the written form of the judgments that a court or an arbitral tribunal gives when a dispute arises.
+- Used without a definition sentence: trigger grammar (발동조건 문법 and 조항 문법, which chapter 4 explains); granularity of a link (대응의 입도); standing as a requirement and standing as a criterion of conflict (요건의 지위, 저촉 기준의 지위); weakening (무르게 함); the verdict that the order of the governing layers gives (the function `resolve`, worded so that "resolve" stays reserved for holes); kind of difference that is not a conflict (저촉이 아닌 차이의 갈래).
+
+Chapter 10 (t16-chapter-sanctions):
+
+- **listed**, **relieved**, **relief:** an entity is listed when `listedUnder` is true for it and some ground; a relief is the individual license that releases dealings with a listed entity (허가).
+- **cut by its designation:** `Designation.cut` is true, so the entity is listed and not relieved.
+- **discretionary standing:** a value of `DiscretionaryStanding`, a statutory standing together with the standing that the authority placed, if any (재량 지위).
+- **stake network** and **stake edge:** a value of `StakeNet` and of `StakeEdge`.
+- **ownership counting:** a value of `OwnershipCounting` (셈), with the constructors **chain-product counting** (`chainProduct`, 고리의 곱), **pooled-whole counting** (`pooledWhole`, 걸린 자들의 합산) and **person-majority counting** (`personMajority`, 한 사람의 과반 지분 사슬).
+- **derivation:** a list of pairs of an entity and a list of edges, valid when each entity is supported above the threshold by edges whose holders are listed or appear earlier in the list (도출).
+- **certificate:** a triple of a listed person, chains of majority stakes and supporting edges (증서).
+- **prohibition reading:** a value of `ProhibitionTiming`, the reading of a sanction text at one time that gives each sanction measure its period and its target set (금지 읽기).
+- **target set:** a value of `CutScope` (대상 집합).
+- **binding:** whether the prohibition binds a pair (묶음).
+- **propagated entity:** an entity caught by ownership, control or agency without being listed (번져 걸린 주체).
+- **lower-bound network:** a stake network with the same index, holders and issuers as the true network and smaller or equal shares (아래 경계의 망).
+- **sanction measure:** used for the parameter `Measure`, so that the word stays clear of measurement.
+- Used without a definition sentence, each fixed by the Lean definition that the chapter states: axes of a channel (entity, time, deal kind), majority stake, joint arrangement, grace window, sanction period, time definiteness, messaging link.
+
+Chapter 11 (t17-chapter-auxiliary):
+
+- **site:** the place where an auxiliary claim stands (자리), which is one of the next four terms.
+- **link:** a site that joins the structures of different works into one chain (이음).
+- **extension:** a site that carries the structure of one work to entities, markets or periods that the work does not treat (넓힘).
+- **justification:** a site that supports the form of a definition by an actual practice (정당화).
+- **behavioral premise:** an assumption of a theorem, or a propositional field of a structure, that presupposes actual behavior or market outcomes (행태 전제).
+- **factor:** one of the parts on which the truth of an auxiliary claim rests (인자).
+- **combination:** the lowest grade among the factors (결합).
+- **bypass:** an argument, in one of the forms of the ledger entry CF-4873, that removes an unmeasurable factor (우회). The **combination after the bypass** is the lowest grade among the remaining factors (우회 뒤의 결합).
+- The six forms of a bypass, each defined as in CF-4873: **characterization** (특징짓기), **outside the question** (물음 밖), **exogenous input** (외생 입력), **absorption by an existing rule** (기존 규율의 흡수), **out of scope** (범위 밖) and **assertion at the place of use** (쓰는 자리의 단언).
+- **tests:** a notebook tests an auxiliary claim when its first Markdown cell names the declaration whose judgment paragraph states the claim.
+- **dollar liabilities of banks outside the United States** and **euro liabilities of banks in the euro area:** the two amounts of the BIS statistics that the notebook of task t03 defines.
+
+Chapter 12 (t18-chapter-holes):
+
+- **fires:** said of a reopen trigger when its condition holds (발화).
+- **carries over:** a hole carries over when its reopen trigger is of the kind `arc_phase` or `blocking` and names an arc other than the one that is closing (이월 or 이관).
+- **replacement chain:** a sequence of deferred items in which the retirement of each item names the next item as its replacement.
+- The chapter uses "preclusion" as chapter 9 defines it and "ultimacy of the creditor" for the creditor ultimacy of chapter 6.
+
+### Works that have no entry in papers/references.bib
+
+The teammates of chapters 3, 8, 10 and 11 report no such work. No chapter cites a work without an entry: each chapter states the excluded case and says that the docstring cites a work that has no entry, or leaves the case out.
+
+| Work | Chapter and teammate | Where the formalization names it |
+|---|---|---|
+| Reuters, report of June 2014 on the metal financing at Qingdao | 2 (t08), 5 (t11) | a V-4 case of the glossary layer, which chapter 2 leaves out; the docstrings of `Pledgeable`, `isClaimBacked`, `PledgeSet` and `PledgeChannel.answersStock` |
+| Reuters, report of December 2014 on commodity repos at Qingdao | 5 (t11) | the docstring of `Pledge` |
+| LME notice 01/122 A122 | 5 (t11) | the docstrings of `ShareSet`, `ShareSet.hasShareOfKind` and `ShareChannel.answersShare` |
+| LME publication of April 2025 on warehouse stocks | 5 (t11) | the docstrings of `heldShareTotalOn`, `ShareFamily`, `ShareChannel` and `exchangeWarehouseChannel` |
+| BIS Bulletin No 77, September 2023 | 5 (t11) | the docstring of `PledgeSet.debtCapacityDependsOn` |
+| "ISDA 2016" | 5 (t11) | the docstring of `Pledge.pledgeeHolds`; its provenance line E-43 §2-4 records annexes A and B of the margin norm of 2020 of the Basel Committee and IOSCO and not a document of ISDA, and the chapter cites `bcbs-iosco-2020-margin` there |
+| Claessens, Pozsar, Ratnovski and Singh (2012), Shadow Banking: Economics and Policy, IMF Staff Discussion Note SDN/12/12 | 4 (t10), 6 (t12), 7 (t13) | section 10 of E-06; the docstrings of `liabilityTotalOf`, `RepaymentChannel` and `RolloverFailureKind` |
+| McCulley and Pozsar (2012) | 6 (t12) | the docstring of `moneyMatrixTierAccess` |
+| Greenlaw, Hatzius, Kashyap and Shin (2008) | 6 (t12) | the docstring of `RepaymentChannel.answersReduction` |
+| The demand of Russia of March 2022 for payment of gas in rubles | 9 (t15) | the docstring of `TradeTerms`, which names it without an extraction record |
+| The report FFIEC 009 of the United States | 9 (t15) | a row of the table in the docstring of `PaymentMethodChannel` |
+| The SWIFT message MT400 for collections | 9 (t15) | the same table; the entry `swift-category7` covers category 7 only |
+| The bill of the legislature of South Carolina that carries the official comments to sections 9-315 and 9-320 of the Uniform Commercial Code | 12 (t18) | the extraction record E-66 and the retirement CF-4760 |
+
+### Numbers with the notebook output or the command that gives each
+
+The list gives the numbers of each chapter as its teammate reported them, and then the numbers of chapters 1 and 13. Appendix B can take its commands from this list.
+
+Chapter 2 (t08-chapter-framework):
+
+I ran each command at the root of the worktree at commit e5e15d9, with GNU sed 4.9, GNU grep 3.11 and GNU Awk 5.3.1.
+- **149 constructors of `Concept`:** `sed -n '/^inductive Concept where/,/deriving/p' CrisisFramework/Glossary/Core.lean | grep -cE '^\s*\| '`
+- **13 constructors of `SourceTag`:** `sed -n '/^inductive SourceTag where/,/deriving/p' CrisisFramework/Glossary/Core.lean | grep -cE '^\s*\| '`
+- **140 elements of `registry`:** `sed -n '/^def registry/,/^  \]/p' CrisisFramework/Glossary/Core.lean | grep -cE '^\s*[\[,] \.'`
+- **51 refinements, 40 exclusions, 15 partitions and 34 measurement correspondences:** `sed -n '/^def registry/,/^  \]/p' CrisisFramework/Glossary/Core.lean | grep -oE '^\s*[\[,] \.(refines|excludes|partitions|measuredBy)' | awk '{print $2}' | sort | uniq -c`
+- **13 items in the block CQFIN:** `grep -c '^CQFIN=' docs/baseline.md`
+
+Chapter 3 (t09-chapter-nodes):
+
+Each command runs at commit C in the repository root.
+- `0` and `t + 1` in `accountingSeparationFamily`: `sed -n 486,494p CrisisFramework/Definition/DecisionUnit.lean`
+- `2` and `0` in the aggregation theorems: `sed -n '100,103p;162,164p;253,255p' CrisisFramework/Accounting/Aggregation.lean`
+- `0` in `networkVintageWitness`: `sed -n 264,268p CrisisFramework/Definition/NetworkKind.lean`
+- `0` in `exists_induce_split_by_constraint`: `sed -n 137,141p CrisisFramework/Definition/InducedTopology.lean`
+- `t + 1` in `entered`, `exited` and `absorbedInto`: `sed -n '111,113p;137,139p;191,193p' CrisisFramework/Definition/TimeVaryingNodeSet.lean`
+- `0` in `nodeSetWitness` and in the proofs the chapter describes: `sed -n '277,306p;325,327p;346,351p;487,492p' CrisisFramework/Definition/TimeVaryingNodeSet.lean`
+- `0` and "greater than zero" in `exists_exposureRaisesAggregate`: `sed -n 181,196p CrisisFramework/Accounting/NodeEvent.lean`
+- `0` for the loss that survivor capital bears: `sed -n 63,64p CrisisFramework/Accounting/LossTransmission.lean`
+- `0` in `claimContribution` and `dueContribution`: `sed -n '67,73p;170,173p' CrisisFramework/Accounting/NetworkComposition.lean`
+- "sum to zero" for net positions: `sed -n 169,174p CrisisFramework/Accounting/NetPosition.lean`
+- "variance … goes to zero" in the Morris–Shin excluded case: `sed -n 46p CrisisFramework/Definition/NodeEvent.lean`
+- "section 49(1) of the Sale of Goods Act 1979": `sed -n 264p CrisisFramework/Accounting/NetworkComposition.lean`. These are a statute's section number and title.
+- The subscripts ($x_0$, $x_1$, $k_1$, $k_2$, $h_n$) and the item references (1) to (3) are notation, not numbers.
+
+Chapter 4 (t10-chapter-claims):
+
+Under your test, no number in the chapter needs a command.
+- Every count names its items one by one in the same passage, for example "three Booleans `readsSurvivorLoss`, …", "four factors", "six coverages: …".
+- The years are years of events or editions that cited works or docstrings give.
+- The only numerals in Lean statements are the thresholds 1 and 2 in `CrisisFramework.Definition.exists_signalMoves_threshold_splits`. Command: `git show e5e15d9:CrisisFramework/Definition/SignalOrigin.lean | grep -n 'signalMoves fired () [12]'`.
+- The zeros in statements ("positive", "is zero") render the literal `0` of the Lean statements.
+- I removed one count that a reader could not check, the number of fields of the evaluation environment before its split.
+
+Chapter 5 (t11-chapter-collateral):
+
+- None in the README's sense, so no command is needed.
+- Digits that do appear:
+  - years of cases (2008, 2014, 2020, 2022)
+  - section identifiers (UCC 1-201, 2-403, 9-315, 9-320 and Rule 2a-7)
+  - "footnote 4" of aramonte-schrimpf-shin-2023
+  - literals inside Lean statements (time indices 0 and 1, `moneyMatrixTierAccess 0`)
+- Event years are not on the README's exempt list, so please judge whether they count.
+- The chapter states no count of holes or declarations.
+
+Chapter 6 (t12-chapter-hierarchy):
+
+| Number in the chapter | Command |
+|---|---|
+| 250,000 dollars | `git show C:CrisisFramework/Definition/Hierarchy.lean \| sed -n 32p`; `git show C:CrisisFramework/Observation/MoneyHierarchyChannel.lean \| sed -n 84p` |
+| eight cells | `git show C:CrisisFramework/Definition/Hierarchy.lean \| sed -n 38,41p` |
+| 30 percent | `git show C:CrisisFramework/Definition/EmergencyFunding.lean \| sed -n 37,38p` |
+| thirty days (window of the liquidity coverage ratio) | `git show C:CrisisFramework/Accounting/Repayment.lean \| sed -n '30p;174p;182,184p'` |
+| twenty-two and seventy-six buckets | `git show C:CrisisFramework/Accounting/Repayment.lean \| sed -n 185,188p` |
+| more than ten buckets; more than five years | `git show C:CrisisFramework/Observation/MaturityMismatchChannel.lean \| sed -n '40,42p;98,100p'` |
+| three of the four instruments | `git show C:CrisisFramework/Observation/NoncoreTotalChannel.lean \| sed -n 46,48p` |
+| only subordinated debt rises, assets double | `git show C:CrisisFramework/Accounting/LeverageAdjustment.lean \| sed -n 148,151p` |
+| four attempts; two negations; due amount one, paid zero; liabilities one | `python3 -c "import json;d={x['id']:x for x in json.load(open('docs/decisions/decisions.json'))['decisions']};print(d['CF-1414']['basis'])"` |
+| seven buckets and thirty days (CF-1399); four regimes and four fields (CF-2445); four parts (CF-3134); first two and next two items (CF-1398); four tiers and four theorems (CF-1688) | `python3 -c "import json;r={x['id']:x for x in json.load(open('docs/decisions/retirements.json'))['retirements']};print(r['CF-1399']['reason'])"`, with the ID changed for each |
+
+- Years of events (2013, October 2008, 2023, March 2020, 2007, 2007–08, September 2008, the 1980s) come from the docstrings and the cited works.
+- Literals inside stated Lean statements (time index 0, "0 otherwise", "0 ≤", "0 <") and counts of items that the same passage names one by one are not listed.
+
+Chapter 7 (t13-chapter-currency):
+
+- "30 September 2026", "1999", "2012" and "2016": `git show C:CrisisFramework/Observation/CurrencyStandingChannel.lean | sed -n 239,243p`
+- "2022" (reference year): `git show C:CrisisFramework/Observation/CurrencyStandingChannel.lean | sed -n 321,325p`
+- "1999" (euro area): `git show C:CrisisFramework/Definition/DomesticCurrency.lean | sed -n 65,68p`
+- The constants inside stated Lean statements:
+  - "= 1" and "= 0": `git show C:CrisisFramework/Accounting/CurrencyMismatch.lean | sed -n 173,178p`
+  - "(0, 0)", the components "1" and "0", and "2 ·": `git show C:CrisisFramework/Accounting/FundingLinkMismatch.lean | sed -n '94,102p;314,352p;377,384p;288,295p'`
+  - "time 0, horizon 1": `git show C:CrisisFramework/Accounting/FundingShortfall.lean | sed -n 513,521p`
+  - "0 ≤" and "0 <" in hypotheses: `git show C:CrisisFramework/Accounting/CurrencyMismatch.lean | sed -n 130p`, `git show C:CrisisFramework/Accounting/CentralBankSwapLine.lean | sed -n 80p`, `git show C:CrisisFramework/Accounting/CurrencyFundingLimit.lean | sed -n '99p;230p;273p;334p'`
+  - The phrase "zero otherwise" renders the `else 0` of the sums in these same files.
+- Words such as "two" and "both" that count the constructors, fields or sides of a pair are read off the stated declarations at C.
+
+Chapter 8 (t14-chapter-holders):
+
+I ran each command at the worktree root at C with GNU grep and sed.
+- **30 days** (the grace period after a downgrade, and the window of unwinding): `grep -n '30일' CrisisFramework/Definition/AssetComposition.lean CrisisFramework/Accounting/Rat/AssetComposition.lean`
+- **10 and 30 percent, 7.5 and 15 percent (EU), 25 and 50 percent (US):** `grep -n '10% 와 30%' CrisisFramework/Definition/AssetComposition.lean CrisisFramework/Definition/PortfolioLimit.lean`
+- **2008:** `grep -n '2008년까지' CrisisFramework/Definition/CapitalRegulation.lean`
+- **the 1980s:** `grep -n '1980년대' CrisisFramework/Observation/MarketFundingChannel.lean`
+- **hundreds of billions of pounds:** `grep -n '수천억' CrisisFramework/Accounting/HolderMandate.lean docs/extractions/extraction-05-hahm-shin-shin-2012.md`
+- **five principles** and **every half year:** `grep -n '원칙 다섯' CrisisFramework/Definition/CapitalAdjustment.lean` and `grep -n '반기마다' CrisisFramework/Accounting/CapitalAdjustment.lean`
+- **Literals of proof witnesses** (zero, one, negative equity, the threshold 1/10, total one): `sed -n '242p;273p;301p' CrisisFramework/Accounting/HolderMandate.lean`, `grep -n 'fun _ => 1' CrisisFramework/Accounting/CapitalAdjustment.lean` and `sed -n '189,191p' CrisisFramework/Accounting/PortfolioLimit.lean`
+- **2/3, 15/85, 15/60, 17, 3 and 4:** literals of the Lean statements: `sed -n '221,224p;247,250p;301,303p;328,330p' CrisisFramework/Accounting/Rat/AssetComposition.lean`
+- **seventeen items of adjustment:**
+  - `sed -n '/^inductive CapitalAdjustmentItem/,/deriving/p' CrisisFramework/Definition/CapitalAdjustment.lean | grep -c '^  | '` gives 17.
+  - `sed -n '/^def allAdjustmentItems/,/\]/p' CrisisFramework/Accounting/CapitalAdjustment.lean | grep -o '\.[a-zA-Z]*' | wc -l` gives 17.
+- **seventeen preceding constructors of `InstrumentClass`:** `sed -n '/^inductive InstrumentClass/,/deriving/p' CrisisFramework/Definition/AssetComposition.lean | grep -c '^  | '` gives 18.
+- **six channels:** `sed -n '/^def assetCompositionChannels/,/\]/p' CrisisFramework/Observation/AssetCompositionChannel.lean | grep -c 'Channel$\|Channel \]'` gives 6.
+- **four holes and three further items:** the README definition applied to `docs/decisions/deferred.json` and the `-- DD:` markers of the assigned files gives CF-2213, CF-2444, CF-2632 and CF-3727. The retirements CF-2610, CF-2611 and CF-2524, which the docstrings name, target CF-2211, CF-2443 and CF-1955.
+
+Chapter 9 (t15-chapter-tradefinance):
+
+I ran each command at the worktree root against C=e5e15d95385dd448d27ba044031a7d42f39a4c83, with GNU sed 4.9, GNU grep 3.11 and git 2.54.0.
+
+- **Counts of items that the same passage names one by one:**
+  - 5 cells of `TradePaymentMethod`: `git show C:CrisisFramework/Definition/TradePayment.lean | sed -n '/^inductive TradePaymentMethod where/,/deriving/p' | grep -cE '^\s*\| '`
+  - 3 constructors of `FinanceLinkage`, 3 of `CreditAuthority` and 4 of `NonConflictKind`: the same command on `Observation/TradeFinanceChannel.lean`, `Definition/AdjudicationAuthority.lean` and `Definition/ConflictScope.lean`, with the type name changed.
+  - 5 Boolean cells of `AdjudicatedConditionChannel`: `git show C:CrisisFramework/Observation/AdjudicatedConditionChannel.lean | sed -n '/^structure AdjudicatedConditionChannel/,/deriving/p' | grep -cE '^\s*reads[A-Za-z]+ : Bool'`
+  - 3 Boolean cells of `AdjudicationAuthorityChannel` and 4 of `CreditTextChannel`: `git show C:<file> | sed -n '/^structure <Name>/,/^$/p' | grep -cE '^\s*shows[A-Za-z]+ : Bool'`
+  - 5 conjuncts of `TradeFinanceChannel.answers` and 5 of `PledgeSet.rightDefeatedByQualification`: `sed -n '/^def <name>/,/^$/p' | grep -o '&&' | wc -l` gives 4 in each, plus one.
+  - 3 factors of the judgment paragraph: `git show C:CrisisFramework/Definition/TradeFinance.lean | grep -c '^- 인자'`
+  - 3 conditions of preclusion, 4 equalities of `tradeFinanceAmountFrom_pins_attribution_branch` and 4 terms reused from chapter 2: these are read from the statement or the passage itself.
+- **Values that a cited work states:**
+  - five banking days (`ucp600`, E-21 §9-2);
+  - peaks in 1998 and 2008, and the IMF and BAFT survey of 2009 (`niepmann-schmidt-eisenlohr-2014`);
+  - the crisis of 2008--09 (`cgfs-2014`);
+  - the fourth quarter of 2008 to the second quarter of 2009 (`antras-foley-2015`);
+  - March 2022 (from the docstring).
+- **Identifiers, which are not numbers:** box 22, box 28, fields 32B and 45A, MT 700, ISO 4217, code 12, ISBP paragraphs A21 (d), A22, A23, A26, A33 and A34, articles 2 and 18 (a), and the Lean literals 0 and 1.
+- **No count of holes, declarations or theorems appears in the chapter.**
+
+Chapter 10 (t16-chapter-sanctions):
+
+All commands are run at the root of the worktree with `C=e5e15d9`.
+- **Times 0, 1, 2 and 3 of `TimingWitnessInstant.index`:**
+  `git show $C:CrisisFramework/Definition/ProhibitionTiming.lean | sed -n '573,577p'`
+- **Onset 1 and terminus 3 of `clauseWitnessTiming`:**
+  `git show $C:CrisisFramework/Definition/SanctionCut.lean | sed -n '532,534p'`
+- **Theorem `cuts_deal_exempted_by_grace`** (conclusion cutoff 1, performance deadline 3, times 2, 1 and 2, and times 2, 2 and 2):
+  `git show $C:CrisisFramework/Definition/SanctionCut.lean | sed -n '798,810p'`
+- **Shares from US and UK legal texts and the FAQ examples** ("one half or more", "more than one half", "half of half", "a quarter"):
+  `git show $C:docs/extractions/extraction-94-us-uk-ownership-chain-and-aggregation.md | grep -n "절반\|사 분의 일"`
+- **"Count zero" below the threshold:**
+  `git show $C:docs/extractions/extraction-94-us-uk-ownership-chain-and-aggregation.md | grep -n "영이다"`
+- **Presumption at a stake of one half (EM System):**
+  `git show $C:docs/extractions/extraction-85-eu-circumvention-and-ownership-interpretation.md | grep -n "지분 절반"`
+- **UK register band above one half:**
+  `git show $C:docs/extractions/extraction-131-uk-psc-register-schedule-1a-and-api.md | grep -n "절반 초과"`
+- **Dates:** the year 2013 (Cyprus) comes from `git show $C:CrisisFramework/Definition/Designation.lean | sed -n '173p'`. "March 2026" is the date of the cited judgment, which I treat as the date of a work.
+
+Chapter 11 (t17-chapter-auxiliary):
+
+Exec numbers below are the execution counts of the notebook's code cells.
+
+- **Chapter-level counts (commands run at C)**
+  - 33 paragraphs: `grep -rn "보조 논증 판정:" CrisisFramework --include=*.lean | wc -l`
+  - 24 files: `grep -rln "보조 논증 판정:" CrisisFramework --include=*.lean | wc -l`
+  - 6 notebook directories: `ls -d notebooks/t*/ | wc -l`
+  - 11 tested paragraphs: a Python one-liner over the first Markdown cells finds 12 `CrisisFramework.*` names. One of them, `moneyMatrixAssetFamily`, has no judgment paragraph (`grep -c "보조 논증 판정:" CrisisFramework/Definition/Hierarchy.lean` gives 0).
+  - 36 manifest entries and 1 with `redistribution` false: Python over `data/manifest.json`.
+  - 21 entries read by the notebooks: Python over the "Entries of the data manifest" line of each first cell.
+- **Versions**: Python 3.13.18, pandas 3.1.2, NumPy 2.5.5 and Matplotlib 3.11.2 come from exec 1 of each notebook.
+- **t01 (`money_hierarchy.ipynb`)**
+  - First quarter with both fund series positive, 2010:Q4: exec 2.
+  - 10 log-point threshold; counts 103/69/19, 103/11/5, 103/11/3, 62/7/1; period 2000:Q4–2026:Q2; configuration quarters 2009:Q2, 2010:Q2, 2024:Q2 and 2020:Q3: exec 4 (`configurations.csv`).
+  - Open market paper 688.4 and 506.0, Treasury securities 181.8 and 470.4: exec 6.
+  - March 2020 changes of −12.0 and 27.0: exec 7.
+  - The whole deposit-share table, the "other four rows" and the largest difference of 0: exec 8.
+  - 87.0 percent: exec 9.
+- **t02 (`leverage_cycle.ipynb`)**
+  - Start quarter 1951:Q4: exec 2.
+  - 220, 78 and 298 quarters; four HAC lags; the 95 percent interval: exec 4 (`leverage_cycle_summary.csv`).
+  - The factor 100 in log points: the code of exec 3.
+  - Threshold 0.2 and the agreement classes: exec 6.
+  - All rounded ρ, slopes and standard errors: exec 7.
+- **t03 (`currency_funding.ipynb`)**
+  - Quantile 0.9; dollar threshold 0.43; 266 months (2004-09 to 2026-11); 15/12/12 months; the stress-window table: exec 3 (`stress_windows.csv`).
+  - 863 of 863 Wednesdays, 2010-05-26 to 2026-12-02, and the stress-quarter table: exec 6 (`quarterly_panel.csv`).
+  - 14/6/3; 12/4/0; 5 of 19; 8 of 14; 58.3; 9 quarters and 4 quarters, with the quarters each count lists: exec 8.
+  - 110 quarters (1999:Q1–2026:Q2); shares 33.5, 44.0, 35.1, 7.0, 12.1 and 7.4 with their quarters: exec 9.
+  - 114 periods (1995–2026:Q2); 50 percent; 56.52 in 2025:Q4; 36.1 in 2026:Q2; 4 periods with an imputed share and 4 that pass the test: exec 10 (`reserve_shares.csv`).
+- **t04 (`swap_onlending.ipynb`)**
+  - 569, 1578, 5 and 2142 swaps, 2007-12-20 to 2026-12-10; 989 of 989 Wednesdays, 2007-12-26 to 2026-12-02: exec 2.
+  - The drawings table, the 12 central banks (its rows) and 313.8 on 2008-12-10: exec 3.
+  - 1186 operations (2007-12-20 to 2026-12-03); 207 with neither allotment nor bidders; largest difference 0.5; the class table with 94.0: exec 4.
+  - The 12 unequal pairs (2008-09-30 to 2008-10-15, except one on 2008-12-23); 118 pairs (2008-10-16 to 2026-05-20, terms 1–6 days; 48 in 2008, 57 in 2009; 13 small-value): exec 5.
+  - 266 months, 27 and 27 stress months, 181,584, and the shares 10.2/42.8, 10.2/57.9 and 39 months 14.7/60.3: exec 7.
+  - 979 of 1186 operations with an allotment; bidders 1–91 with median 3: exec 9.
+- **t05 (`collateral_eligibility.ipynb`)**
+  - Annual 2004–2011 and quarterly 2012 Q1–2026 Q3; 0.716; seven marketable categories; the split from 2013 Q1: exec 2.
+  - Decision dates, compared periods and A- to BBB-: exec 3.
+  - The table values: exec 4 (`expansion_comparisons.csv`).
+  - 7 categories with higher use, 5 with a higher share; totals +77.3, +34.7, +61.3; credit +72.6, +110.3, +130.6: exec 6.
+- **t06 (`deposit_withdrawal.ipynb`)**
+  - 4796, 4756, 4724 and 4697 banks; the 3 thousand-dollar check; six categories: exec 2.
+  - 4753, 4721 and 4695 banks at both ends; closing dates and last reports; 161.5/93.9, 88.6/89.7 and 104.5/48.7: exec 3.
+  - The $250,000 size class (in the category labels), the change table, and 897 / −72.9 / −344.0: exec 4 (`category_changes.csv`).
+  - 10 percent threshold; 121 banks; 165.6, −216.6, +39.7 and +11.3; 26 banks; 162.5 and 139.8: exec 5.
+  - Lower bounds: 6 of 4610 banks with 34,315 (30,770 at banks that lost at least 90 percent); 6 of 4573 with 5,554; 7 of 4553 with 18,381: exec 8.
+
+Chapter 12 (t18-chapter-holes):
+
+Command A is `ls docs/decisions/*.json | wc -l`, and its output is 4 (the four registers).
+
+Command B is `python3 counts.py`, with this program:
+(The last report of the teammate, quoted in the section of task t18-chapter-holes above, holds the program at this place.)
+- Line 1 gives the register sizes: 3745 decisions, 292 deferred items, 961 rejected candidates and 405 retirements.
+- Line 2 gives the retirements by target: 292 deferred items, 69 decisions and 44 rejected candidates.
+- Line 3 gives 292 deferred items with a retirement and 0 without one, so none is live.
+- Line 4 gives the layer column of `tab:holes:layers`: glossary 9, definition 94, accounting 53, observation 47 and meta 89. `dynamics` is absent from the Counter, which gives 0.
+- Lines 5 to 7 give `tab:holes:triggers`.
+  - Line 6 (meta): artifact 19, extraction 4, arc_phase 18, blocking 1, null 47 (the "47 of the 89" in `sec:holes:meta`).
+  - Line 7 (other layers): artifact 4, extraction 37, arc_phase 69, blocking 60, null 33.
+  - Line 5 (all): artifact 23, extraction 41, arc_phase 87, blocking 61, null 80.
+- Line 8 gives the Written and Attached columns of `tab:holes:arcs`, and line 18 gives its Retired column. These include the figures 63 and 39 for `housekeeper1` and 33 for `charter`.
+- Line 9 gives 263 attached identifiers, 0 attached by two arcs and 0 that are missing from deferred.json.
+- Line 10 gives the 29 items that no arc attaches.
+  - By layer: glossary 1, definition 10, accounting 6, observation 2, meta 10.
+  - By the arc that wrote them: propagation 8, charter 8, hierarchy 6, network 3, claim 2, sanction 1, currency 1.
+- Line 11 gives the endings: 88 by a decision, 90 by a deferred item, 1 by a rejected candidate and 113 with no replacement.
+- Line 12 splits the 113 into 108 with `null` and 5 without the field.
+- Line 13 gives `tab:holes:endings`: meta 22, 15, 0 and 52; other layers 66, 75, 1 and 61. These are also the "52, 22 and 15" in `sec:holes:meta`.
+- Line 14 gives the chain ends (140 in a decision, 1 in a rejected candidate, 151 with no replacement) and the longest chain, which has 7 replacements.
+- Line 15 gives 26 replacements that move a hole to another layer.
+- Lines 16 and 17 give `tab:holes:meta`.
+- Line 19 gives 79 attached items of the layer meta.
+- Line 20 gives 19 items retired in the arc that wrote them and 10 retired in another arc.
+- Line 21 gives the longest chain: CF-1844, CF-1954, CF-3964, CF-4166, CF-4598, CF-4751, CF-4819, CF-4854, ending in the decision CF-4896.
+- Line 22 gives the 5 retirements without the field: CF-1398, CF-1399, CF-1400, CF-3904 and CF-3905.
+- Line 23 gives 203 deferred items that are not meta.
+
+Command C is `python3 reach.py . counts` and `python3 reach.py . chains`, with this program:
+(The last report of the teammate, quoted in the section of task t18-chapter-holes above, holds the program at this place.)
+- The counts mode gives `tab:holes:reached`: chapter 2 has 5 holes, chapter 3 has 8, chapter 4 has 10, chapter 5 has 18, chapter 6 has 16, chapter 7 has 19, chapter 8 has 4, chapter 9 has 14 and chapter 10 has 17.
+- It also gives these figures:
+  - 101 holes reached in total, out of 203.
+  - 102 holes that no assigned file reaches.
+  - 9 holes reached by more than one chapter.
+  - 0 deferred items named in a docstring.
+  - 146 assigned Lean files.
+  - The unreached holes by layer: definition 43, accounting 29, observation 22, glossary 8.
+- The chains mode gives 22: the number of unreached holes whose replacement chain leads to a hole that an assigned file reaches.
+
+Command D is `python3 cqfin.py`, with this program:
+(The last report of the teammate, quoted in the section of task t18-chapter-holes above, holds the program at this place.)
+- It gives 13 items of CQ-fin. All 13 have `cleared` as their latest live disposition, and none has `hole`. The rows of `tab:holes:cqfin` come from its output.
+- The years 2015 and 2017 are the years of two works. The phase names, check numbers, chapter numbers and ledger and extraction IDs are identifiers, not numbers in the README's sense.
+
+Chapters 1 and 13 (the lead). The lead ran each command at the root of the main worktree. The ledger, the Lean files and the notebooks on this branch are those of commit C, because the branch changes only papers/chapters/ and this report.
+
+- **13 items of CQ-fin** (chapters 1 and 13): `grep -c '^CQFIN=' docs/baseline.md` gives 13. The teammate of chapter 2 gives the same command.
+- **292 deferred items, each the target of a retirement; 203 of them outside the layer `meta`; replacement chains that end in a decision for 140 items, in a rejected candidate for 1 and in a retirement without replacement for 151** (chapter 13): the command below prints `292 292 203 [('decisions', 140), ('none', 151), ('rejected', 1)]`. The program `counts.py` of the teammate of chapter 12 gives the same values in its lines 1, 3, 14 and 23.
+
+````text
+python3 -c "
+import json, collections
+L = lambda f: json.load(open('docs/decisions/%s.json' % f))[f]
+D, R = L('deferred'), L('retirements')
+reg = {e['id']: n for n in ['decisions', 'deferred', 'rejected', 'retirements'] for e in L(n)}
+ret = {r['target']: r for r in R}
+ids = [e['id'] for e in D]
+def end(i):
+    while reg.get(ret[i].get('replaced_by')) == 'deferred': i = ret[i]['replaced_by']
+    return reg.get(ret[i].get('replaced_by'), 'none')
+print(len(D), sum(i in ret for i in ids), sum(e['layer'] != 'meta' for e in D), sorted(collections.Counter(end(i) for i in ids).items()))
+"
+````
+
+- **101 holes that the assigned files of chapters 2 to 10 reach, and 102 that no assigned file reaches** (chapter 13): `python3 reach.py . counts`, with the program `reach.py` that the last report of the teammate of chapter 12 quotes. The script of the lead for the review condition on holes gives the same two values.
+- **33 judgment paragraphs, 11 that a notebook tests and 22 that no notebook tests** (chapter 13): the program below prints 33 judgment paragraphs, 12 declarations named in the first Markdown cells, of which 11 carry a judgment paragraph, and 22 paragraphs that no notebook tests.
+
+````text
+# Run at the root of the repository: python3 tested.py
+import json, glob, re
+names = set()
+for f in sorted(glob.glob('notebooks/t0*/*.ipynb')):
+    cell = [x for x in json.load(open(f))['cells'] if x['cell_type'] == 'markdown'][0]
+    names |= set(n.rstrip('.') for n in re.findall(r'CrisisFramework\.[A-Za-z0-9_.]+', ''.join(cell['source'])))
+judged = set()
+paragraphs = 0
+for f in glob.glob('CrisisFramework/**/*.lean', recursive=True):
+    t = open(f, encoding='utf-8').read()
+    paragraphs += t.count('보조 논증 판정:')
+    for m in re.finditer(r'/--(.*?)-/\s*(?:(?:--[^\n]*|@\[[^\]]*\])\s*)*(?:theorem|def|abbrev|structure|inductive)\s+([A-Za-z0-9_.]+)', t, re.S):
+        if '보조 논증 판정:' in m.group(1):
+            judged.add(m.group(2).split('.')[-1])
+tested = sorted(n for n in names if n.split('.')[-1] in judged)
+print('judgment paragraphs', paragraphs, 'declarations with one', len(judged))
+print('declarations named in first Markdown cells', len(names), 'of which with a judgment paragraph', len(tested))
+print('paragraphs that no notebook tests', paragraphs - len(tested))
+````
+
+### Labels that remain unresolved
+
+No label remains unresolved. The build of the main worktree at commit de83184 reports no undefined reference, no undefined citation and no label that is defined more than once.
+
+- The teammate of chapter 9 reported eight references `\cref{decl:<full name>}` as unresolved in its worktree, the teammate of chapter 10 five and the teammate of chapter 12 thirteen. Chapters 2, 3, 5, 6 and 7 define these labels, and each reference resolves on this branch.
+- The labels `ch:ai` and `ch:repro` resolve to the skeletons of the two appendices. Chapters 1, 2 and 12 say what the appendices hold, and those sentences have no support until another task writes the appendices.
+
+## Lists of the lead
+
+### Files written or changed
+
+- papers/chapters/02-framework.tex to papers/chapters/12-holes.tex: each file arrived through the merge commit of its task, which the table "Chapter tasks" names. The lead merged eleven branches and failed none.
+- papers/chapters/01-intro.tex and papers/chapters/13-conclusion.tex: the lead wrote both (commit ea31a0b).
+- papers/chapters/01-intro.tex, 03-nodes.tex, 04-claims.tex, 05-collateral.tex, 06-hierarchy.tex, 07-currency.tex, 08-holders.tex, 09-tradefinance.tex, 10-sanctions.tex, 11-auxiliary.tex and 12-holes.tex: the lead changed them in the step "Harmonizing" (commit de83184), as the section "Harmonizing" lists. The step changed no line of chapter 2 and no line of chapter 13.
+- papers/tasks/t07-paper-team-lead/REPORT.md: this report.
+- `git diff --name-only e5e15d95385dd448d27ba044031a7d42f39a4c83 HEAD` prints the thirteen chapter files and this report, and no other path.
+- The lead wrote its review scripts, the review packets and a copy of papers/ for a build test outside the repository, in the scratch directory of the session. The directories .lake/ and papers/build/ of the main worktree hold build output, and git does not track them.
+- The lead removed the eleven worktrees under .worktrees/ after their teammates shut down. The eleven branches agent/t08-chapter-framework to agent/t18-chapter-holes stay on the git remote origin as their teammates pushed them.
+
+### Checks run, with their results
+
+- **Review of each chapter.** Each of the eleven chapters passed its first review, and the section of each task gives the result of each check. The lead ran every check of the section "How the lead reviews a chapter" on each chapter.
+- **Lean build.** `lake build` in the main worktree ends with exit status 0 and reports 1067 jobs. The lead ran it before the first review, so that Lean could list the 8413 constants of the modules under CrisisFramework/, and again at commit de83184. The branch changes no Lean file.
+- **Assignment.** `python3 scripts/chapters.py` at the root of the main worktree at commit de83184 exits with 0. It reports 153 files in scope, 153 assignment lines, 15 chapter files and no miss, ghost, duplicate or divergent line.
+- **Build of the paper.** `latexmk -lualatex -interaction=nonstopmode -outdir=build main.tex` in papers/ of the main worktree at commit de83184 exits with 0, with Latexmk 4.88, LuaHBTeX 1.17.0 of TeX Live 2023 and biber 2.20. The log reports no undefined reference, no undefined citation, no label that is defined more than once, no TeX error and no missing character, and build/main.blg holds no warning and no error. The PDF has 733 pages. The font UnBatang of TeX Live supplies the Hangul of the thesis in chapter 1.
+- **Build history on this branch.** The first run of latexmk after the lead wrote chapters 1 and 13 ended with exit status 12 and the message that LuaLaTeX needed too many passes, because latexmk stops after five passes and the auxiliary files were still changing. The next run ended with exit status 0. Three further passes of LuaLaTeX left the auxiliary files unchanged, so the document converges. The run after the step "Harmonizing" needed three passes and ended with exit status 0.
+- **Build from an empty build directory.** The lead copied papers/ at commit de83184 to the scratch directory and ran the same command there. The first run ended with exit status 12: LuaLaTeX cannot write build/chapters/01-intro.aux before the directory build/chapters/ exists, and after latexmk continued, the five passes ran out. The second run ended with exit status 0 without a new pass. The log of the last pass reports no undefined reference and no undefined citation, and it holds one request of biblatex to run LaTeX again because page breaks changed. The teammates of chapters 10 and 11 report the same behavior. The cause lies in papers/main.tex and in the configuration of latexmk, which the lead may not change.
+- **Warnings of the build.** The log reports 1348 overfull boxes and one float that is too large for its page by 13.3 points. Most overfull boxes come from full names of declarations in `\lean`, which do not hyphenate.
+- **Statements after harmonizing.** A script compared each chapter before and after commit de83184: every LaTeX environment `definition` and `theorem`, every label and the head of each chapter file are identical.
+- **Chapters 1 and 13.** The script of the lead reports no em dash, no word of the SPELLING block, no undefined label and no name in `\lean{...}` that is missing at commit C, and the first use of "hole" reads "definitional holes" in both chapters.
+- **Counts.** The lead computed the counts of chapter 12 and the tested judgment paragraphs of chapter 11 again with its own scripts, and each value equals the value of the chapter.
+- **Remote.** The lead compared the local head with `git ls-remote origin agent/t07-paper-team-lead` after each push. At commit de83184 the two were equal and the working tree was clean.
+
+### What was not done, with the reason
+
+- **No shared task list.** This session offers no tool that creates an agent team with a shared task list. The lead spawned each teammate with the Agent tool from the agent definition chapter-writer and kept the state of the eleven tasks in the table "Chapter tasks" of this report, which it committed after each merge. The lead marked no task completed in a task list, because no list exists.
+- **The description of a task.** The message that the lead sent to each teammate opens with the sentence that step 1 prescribes, with the task ID and the full hash of C. The lead added five facts about the computer after that sentence: the path of the clone and the branch of the lead; that the final message of a turn is the report; that the teammate does not run lake or lean, because a linked worktree holds no directory .lake and a run would download Mathlib; that the shell aliases rm, cp and mv to their interactive forms; and that the lead reviews under the section "Review" of its instructions. The teammates therefore checked the names of declarations by reading the Lean sources, and the lead checked them with Lean.
+- **Order of spawning.** The lead never ran more than five teammates at the same time. It spawned the teammate of the next task of the list after each merge, as step 4 states, and the last four teammates reported while the lead reviewed earlier chapters.
+- **No second review.** No chapter failed a review, so the lead sent no failing item and recorded no task as failed. The remarks in the task sections name divergences that no condition of the section "Review" covers, and the lead left them for the decision session.
+- **Appendices A and B.** No task of this team writes them. Chapters 1, 2 and 12 refer to them, and appendix B has to list the commands of the list "Numbers" above.
+- **Front matter.** Rule 1.6 (7) (b) asks for a statement in the front matter that points to the section on AI tools. The front matter stands in papers/main.tex, which the lead may not change, so chapter 1 names the appendix in its plan and the front matter stays as it was.
+- **papers/references.bib and the VOCAB block.** The lead added no bibliography entry and no row of the vocabulary. The lists above name the works and the terms for the decision session.
+- **The build from an empty directory.** The lead did not repair the failure of the first run in an empty build directory, because the repair belongs in papers/main.tex or in a configuration file of latexmk.
+- **Collisions of terms and overlaps of explanations.** The lead left the three collisions and the two overlaps that the section "Harmonizing" names.
+- **Full verification.** The lead did not run `bash scripts/verify.sh`. The instructions name `python3 scripts/chapters.py` and latexmk as the checks of this task, and the branch changes no file outside papers/.
+- **Rulings.** The lead wrote no ruling, no ledger entry and no minutes. The task sections and the lists above name each point that needs a ruling of the decision session.
