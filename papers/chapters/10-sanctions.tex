@@ -38,8 +38,8 @@ question takes an entity, a time and a network kind at that time, and it asks wh
 text in force at that time cuts the entity in that network. Its answer is a value of
 \lean{CrisisFramework.Observation.ObservedTruth}, which holds, fails, or is undetermined for a
 reason of \lean{CrisisFramework.Observation.UndeterminedReason} (\cref{ch:framework}). The ledger
-entry CF-4193 records that CQ-fin-3 passed into a definitional hole when the arc \texttt{network}
-closed, and the ledger entry CF-4438 records that the item left the definition gap in the phase
+entry CF-4193 records, in our translation, that CQ-fin-3 passed into a definitional hole when the arc
+\texttt{network} closed, and the ledger entry CF-4438 records that the item left the definition gap in the phase
 \texttt{sanction-6}, because a channel that takes an entity, a time and a network kind and returns
 whether the entity is cut then stood in the observation layer. The observation layer of this
 chapter assembles answers to CQ-fin-3 in \lean{CrisisFramework.Observation.sanctionCutVia} and
@@ -56,8 +56,8 @@ counting of the United States and of the United Kingdom. \Cref{sec:sanctions:tim
 period of a sanction measure, the grace for contracts concluded before a prohibition, and the
 family of readings of a sanction text over time. \Cref{sec:sanctions:messaging} defines financial
 messaging access, and \cref{sec:sanctions:cut} defines the prohibited deal kind and the sanctioned
-cut. \Cref{sec:sanctions:lowerbound} proves that reach and cut counted on published lower bounds of
-ownership shares are lower bounds of reach and cut counted on the true shares, and it describes the
+cut. In \cref{sec:sanctions:lowerbound} we prove that reach and cut counted on published lower bounds
+of ownership shares are lower bounds of reach and cut counted on the true shares, and we describe the
 channels of published ownership data. \Cref{sec:sanctions:capacity} carries the cut into the
 eligibility of collateral and the effective funding limit, and \cref{sec:sanctions:holes} names the
 definitional holes of the files of this chapter.
@@ -75,8 +75,8 @@ or a similar phrase gives, for each argument of a conjunction or a disjunction i
 configuration in which that argument alone decides the value. In our translation, the docstrings of
 such theorems state that without these configurations a copy of the definition with the connective
 flipped would pass the checks of the repository. Each structure of these files also has a value, such as
-\lean{CrisisFramework.Definition.Designation.trivial}, that shows that the structure is not empty under
-the rule A-3; we do not state these values. The observation layer describes each publication
+\lean{CrisisFramework.Definition.Designation.trivial}, whose existence witnesses that the structure is not
+empty under the rule A-3; we do not state these values. The observation layer describes each publication
 by a \emph{channel}: a structure whose fields state which questions the publication answers, and
 which holds no value that the publication reports.
 
@@ -297,7 +297,8 @@ the values true, true and false at \texttt{purposeOnly}; false, true and true at
 \Cref{decl:CrisisFramework.Definition.listedAnywhere_pins_each_ground} states that each ground alone
 makes an entity listed and that an entity listed under no ground is not listed.
 \Cref{decl:CrisisFramework.Definition.cut_pins_each_conjunct} states that the relief alone and the
-membership alone each decide the cut. Both docstrings classify the theorems as contributions.
+membership alone each decide the cut. In our translation, the T-3 classification of both docstrings
+calls the theorems contributions.
 
 \begin{theorem}[\lean{CrisisFramework.Definition.exists_criteria_met_but_not_listed}]
 \label{decl:CrisisFramework.Definition.exists_criteria_met_but_not_listed}
@@ -441,7 +442,7 @@ answer to the question on the order of the monetary hierarchy (CQ-fin-8, \cref{c
 The observation layer reads designations through the file
 CrisisFramework/Observation/DesignationChannel.lean. In our translation of its head, a channel of
 designation holds the specification of what a publication shows and holds no number, and the result
-of the file is that the individual relief, which reverses the effect of membership, has no
+of the file is that the individual relief, which releases the dealings that membership prohibits, has no
 measurement source.
 
 \begin{definition}[\lean{CrisisFramework.Observation.DesignationChannel}]
@@ -639,7 +640,8 @@ listed channels. \Cref{decl:CrisisFramework.Observation.designation_time_observe
 decl:CrisisFramework.Observation.designation_ground_observed_holds} state that the gap of source
 does not extend to all questions, and
 \cref{decl:CrisisFramework.Observation.designation_channel_answers_pin_each_field} states that each
-answer reads its own field. Each docstring classifies its theorem as a contribution.
+answer reads its own field. In our translation, the T-3 classification of each docstring calls its
+theorem a contribution.
 
 \section{Identification by names and by addresses}
 \label{sec:sanctions:identity}
@@ -1541,10 +1543,11 @@ Let \texttt{c} be the certificate \texttt{(listedFirst, [], [firstToJoint, relie
 jointHalves} is true.
 \end{theorem}
 
-The witness thresholds encode the US and UK rules on the grid of quarters: the threshold
-\texttt{quarter} with the strict comparison lets \texttt{half} and more count, as the US rule counts
-an ownership of one half or more, and the threshold \texttt{half} lets only more than one half count,
-as the UK regulations do (E-94~\S5-3; \cite{ofac-2014-50-percent-guidance, uk-si-2019-855}).
+In our translation of extraction record E-94, the US rule counts an ownership of one half or more and
+the UK regulations count only more than one half (E-94~\S5-3; \cite{ofac-2014-50-percent-guidance,
+uk-si-2019-855}). The witness thresholds encode these rules on the grid of quarters: the threshold
+\texttt{quarter} with the strict comparison lets \texttt{half} and more count, and the threshold
+\texttt{half} lets only \texttt{threeQuarter} and \texttt{whole} count.
 \Cref{decl:CrisisFramework.Definition.pooled_passes_whole_where_product_and_person_do_not} states
 that the chain of halves of the FAQ of the Office is blocked at its end under pooled-whole counting and
 not under chain-product counting or person-majority counting.
