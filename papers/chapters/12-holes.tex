@@ -30,8 +30,7 @@ The ledger, docs/arcs.json and docs/decisions/SPEC.md, which defines the schema 
 written in Korean. Where this chapter reports what a ledger entry, a field of docs/arcs.json or a
 passage of docs/decisions/SPEC.md states, the English text is our translation. Each count in this
 chapter is the output of a command run on the repository at the commit e5e15d9, and
-\cref{ch:repro} lists the commands. At that commit the ledger, docs/arcs.json and CrisisFramework/
-are the same as at the commit that \cref{ch:framework} names for the Lean declarations.
+\cref{ch:repro} lists the commands.
 
 \Cref{sec:holes:method} explains the method, the four registers of the ledger, the fields of a
 deferred item and of a retirement, and the field \texttt{holes} through which an arc of
@@ -62,8 +61,8 @@ the definition gap at the end is recorded as a hole, and it too counts as an out
 CQ-fin are the competency questions that CrisisFramework/Observation/CompetencyQuestion.lean states
 as declarations of the observation layer, and \cref{ch:framework} explains them. An item is in the
 definition gap while the quantity or the truth that it asks for has no definition in the formal
-layers. The ledger entry CF-1347 adds that an item whose answer splits by an argument or by a field
-leaves the definition gap only when it leaves the gap for every argument.
+layers. The ledger entry CF-1347 adds that an item whose answer splits by an argument
+leaves the definition gap only when it leaves the gap for every value of that argument.
 
 \subsection*{The four registers}
 
@@ -146,7 +145,7 @@ possible finding of the kind that P-1 seeks.
 
 A retirement carries the common fields and fields of its own. The field \texttt{target} names
 the entry that the retirement withdraws. The field \texttt{original} holds the wording of that
-entry. The field \texttt{reason} states, in the words of docs/decisions/SPEC.md, ``what failure the
+entry. The field \texttt{reason} states, in our translation of docs/decisions/SPEC.md, ``what failure the
 entry was set up to catch and why that frame broke''; for a deferred item, the reason states why
 the hole ends. The field \texttt{replaced\_by} names the entry that replaces the target, or it holds
 \texttt{null} when no entry replaces it. A target has at most one retirement. When the reason of a
@@ -154,8 +153,8 @@ retirement turns out to be wrong, the decision session writes a further retireme
 the wrong retirement, and the original target stays withdrawn.
 
 The field \texttt{replaced\_by} of a retirement whose target is a deferred item names a decision, a
-deferred item or a rejected candidate, or it names no entry. A decision as replacement states the definition or the answer
-that ends the hole. A deferred item as replacement states a hole that remains after the retirement.
+deferred item or a rejected candidate, or it names no entry. A decision as replacement states the
+definition or the answer that ends the hole. A deferred item as replacement states a hole that remains after the retirement.
 A rejected candidate as replacement records that the definition which the hole asked for was
 considered and rejected. A retirement without replacement ends the hole and states its grounds in
 the field \texttt{reason} alone. We call a sequence of deferred items in which the retirement of
@@ -167,7 +166,7 @@ docs/arcs.json divides the work into arcs and each arc into phases. Each arc car
 discriminator, which is the single question that bounds the arc, a list of phases, a status
 (\texttt{open}, \texttt{closed}, \texttt{reserved} or \texttt{out\_of\_scope}), the field
 \texttt{holes} and the field \texttt{cq}. The field \texttt{holes} of an arc lists the deferred
-items that the arc attaches. In the words of docs/decisions/SPEC.md, these are ``not the holes that
+items that the arc attaches. In our translation of docs/decisions/SPEC.md, these are ``not the holes that
 the arc produced but the holes that the arc must resolve.'' While an arc is open, each of its phases
 carries a field \texttt{holes} as well, and the ledger verifier requires that the holes of the
 phases together equal the holes of the arc and that no two phases share a hole. The field
@@ -184,8 +183,8 @@ the closing arc, or whose trigger is of the kind \texttt{artifact} or \texttt{ex
 \texttt{null}, can pass the closure of the arc only through a retirement. When such a hole ends
 while its definition is still missing, the retirement names a new deferred item as its
 replacement, and the reopen trigger of the new item names a later arc. The ledger entry CF-1114
-records this consequence for triggers of the kind \texttt{artifact}. The retirement CF-1602 in the
-phase \texttt{propagation-3} states the ground for a blocking trigger, in our translation: ``The
+records this consequence for triggers of the kind \texttt{artifact}. The retirement CF-1602 in the phase \texttt{propagation-3} states the ground for a hole whose trigger of the kind
+\texttt{arc\_phase} names the closing arc, in our translation: ``The
 deficiency remains, but the trigger points to this arc, so the hole does not carry over, and the
 ledger cannot be modified, so writing a retirement and writing a new hole together is the only
 way.'' The replacement chains of \cref{sec:holes:counts} arise in this way or because a phase
@@ -225,8 +224,8 @@ combinations of the judgment functions and in the extraction records of the bund
 cross-check them or dispose of them?
 \item[\texttt{contingency}] By what does one index the promises and the debt capacity that depend on
 states that are not realized?
-\item[\texttt{charter2}] Do the rules documents of the project hold the rules for the work on the
-English paper?
+\item[\texttt{charter2}] Do the session instructions, their appendix and CLAUDE.md hold the rules for
+the work on the English paper?
 \item[\texttt{paper}] Does each claim of the paper rest on a Lean declaration at a stated commit,
 on an opened work or on a command output?
 \end{description}
@@ -505,9 +504,10 @@ file reaches, the item names the chapter that explains how the replacement ended
 \item[CF-634] Definition layer, \texttt{claim-4}. ``There is no place to express a trigger whose
 firing depends on the procedural history of the examiner: with the same signal, the outcome reverses
 when the examiner misses a deadline.'' The retirement CF-3995 in \texttt{network-12} states that the
-phase built a structure that takes that history, the computation of preclusion and the disjunction
-that yields the payment obligation, and proved by an existence theorem a configuration in which the
-obligation arises without a complying presentation, so the place that the hole asked for stands. No
+phase built a structure that takes that history, the computation of preclusion, which
+\cref{ch:tradefinance} defines, and the disjunction
+that yields the payment obligation, and stated as an existence theorem that a configuration exists in which the obligation arises
+without a complying presentation, so the place that the hole asked for stands. No
 accounting identity links the amounts of such obligations, so the retirement calls the resolution
 half, and its replacement CF-3993 asks for that identity. \Cref{ch:tradefinance} names CF-3993 and
 how it ended.
@@ -585,7 +585,8 @@ CF-4165, which follows below and waits for the work through a trigger of the kin
 \item[CF-834] Observation layer, \texttt{collateral-5}, the replacement of CF-738. ``The sources that
 measure source collateral are estimates and industry aggregates, so they cannot be split by
 principal.'' The retirement CF-1609 in \texttt{propagation-3} states that the observation layer
-already records the absence of a source in the disclosure channel of pledges, and that this place is
+already records the absence of a source in the disclosure channel of pledges, a structure of the
+observation layer of the kind that \cref{ch:claims} defines, and that this place is
 a data gap that the procurement of data would end, which is not an axis that this project resolves.
 The replacement CF-1593 is the decision that states this.
 
@@ -679,7 +680,8 @@ of its cells. The replacement CF-1622 is the decision to build that channel, whi
 \cref{ch:hierarchy} explains.
 
 \item[CF-1295] Observation layer, \texttt{hierarchy-6}. ``No criterion separates whether collateral
-contains assets that the provider itself originated. Central bank policy lowers the grade in that case and ties the judgment to the structure of the issue, which the formal layers lack.'' The
+contains assets that the provider itself originated. Central bank policy lowers the grade in that
+case and ties the judgment to the structure of the issue, which the formal layers lack.'' The
 retirement CF-1608 in \texttt{propagation-3} states that the deficiency remains and that the identity
 of the issuer is a property of an edge, so the reserved arc of graph composition takes it. The
 replacement CF-1598 follows below.
@@ -732,7 +734,7 @@ retirement CF-4938 in \texttt{bypass1-5} states that the definition layer holds 
 holding strength makes the judgment true in both directions and conversely (CF-4122), and that the
 assembly of the item on the order of the hierarchy reports such pairs with the reason that the
 structure does not hold the object. That the structure cannot separate two entities whose money
-assets are instruments of the same category is therefore a proved property and a reason of the
+assets are instruments of the same category is therefore a property that a theorem states and a reason of the
 observation layer, and a settled decision states that what separates equal ranks lies outside the
 order of the monetary hierarchy. A finer ranking would have to take as structure either the ranking
 within categories in a footnote of the original work or an axis that another work indexes by asset,
@@ -742,8 +744,7 @@ place. No entry replaces the hole.
 \item[CF-1595] Definition layer, \texttt{propagation-3}, the replacement of CF-1189, with the same
 statement. The retirement CF-2313 in \texttt{holder-3} states that the deficiency is resolved: the
 phase built an enumeration of the fit of the decision horizon and built the decision unit from a
-mandate and that fit, so the field stands, and the excluded cases of the enumeration show through
-their different sources that the axis differs from maturity mismatch. No entry replaces the hole.
+mandate and that fit, so the field stands, and the excluded cases of the enumeration state, through their different sources, that the axis differs from maturity mismatch. No entry replaces the hole.
 \Cref{ch:nodes} explains the decision unit.
 
 \item[CF-1596] Definition layer, \texttt{propagation-3}. ``The structure does not say how much of the
@@ -813,7 +814,7 @@ CF-1956, which follows below, carries no reopen trigger.
 CQ-fin-8, the separation of entities of equal rank, to this hole. The retirement CF-4131 in
 \texttt{network-15} states that the hole set as its output the settlement of the character of that
 cell, from ``not yet built'' to ``what separates equal ranks lies outside the granularity of the
-holding map''. It states that the phase proved that equal holding strength makes the judgment true
+holding map''. It states that the phase built theorems stating that equal holding strength makes the judgment true
 in both directions and that truth in both directions implies equal strength, so equal rank is
 exactly characterized by the value of that map, and that the observation layer takes the question of separating
 equal ranks with the reason that the structure does not hold the object. A map to issuers would
@@ -849,7 +850,8 @@ asset-backed securities in every quarter, and short-term deposits in foreign cur
 broad money, so domestic holders stand on the short-term foreign currency liabilities of banks. The
 original work therefore assigns those cells to the noncore column because of the instrument and not
 because of the holder, except for call loans and call money, whose domestic holders are financial
-corporations only. The ultimacy of the creditor in the formal layers takes holder sectors only, so
+corporations only. The ultimacy of the creditor, which \cref{ch:hierarchy} defines, takes holder
+sectors only, so
 nothing new stands in the structure, and no entry replaces the hole.
 
 \item[CF-1842] Observation layer, \texttt{propagation-5}. ``The measurement correspondence of the
@@ -882,7 +884,7 @@ remains. The replacement CF-1954 follows below; the longest replacement chain of
 \item[CF-1845] Accounting layer, \texttt{propagation-5}. ``Capital is measured under several regimes,
 and the choice of regime changes leverage, but the formal layers do not hold that choice.'' The
 retirement CF-1959 in \texttt{propagation-6} states that the enumeration of regimes stands in the
-definition layer and that an existence theorem of the accounting layer shows that the choice
+definition layer and that an existence theorem of the accounting layer states that the choice
 reverses the direction of change between two dates, so the deficiency is gone. The replacement
 CF-1893 is the decision that states this, and \cref{ch:hierarchy} explains the file that carries its
 marker. Whether the regulatory measures belong to the same chain as the accounting measures remains,
@@ -922,8 +924,7 @@ to liquidity puts for each stage of credit intermediation takes no time, so the 
 hold the places where public measures changed that access.'' The retirement CF-3965 in
 \texttt{network-11} states that the object is the correspondence between the tiers of the hierarchy
 of liquidity puts and the puts, and not the stages of the chain of credit intermediation. It states that the
-phase built over that correspondence a family indexed by time and proved by an existence theorem a
-configuration in which its value changes over time; the inputs that set its values were not procured
+phase built over that correspondence a family indexed by time and stated as an existence theorem a configuration in which its value changes over time; the inputs that set its values were not procured
 and go to the observation layer as an absence of a source. What the public measures did was to
 create new nodes rather than to change access, so that axis remains, and the replacement CF-3963 asks
 for a set of nodes that varies over time. \Cref{ch:currency} names CF-3963 and how it ended.
@@ -931,7 +932,7 @@ for a set of nodes that varies over time. \Cref{ch:currency} names CF-3963 and h
 \item[CF-1954] Definition layer, \texttt{propagation-6}, the replacement of CF-1844, with the same
 statement. The retirement CF-3966 in \texttt{network-11} states that the phase took as the index
 whether the funding already stands as a liability, built an enumeration and judgments in the
-definition layer, and proved that the index separates the two forms and that increasing assets is the
+definition layer, and stated as theorems that the index separates the two forms and that increasing assets is the
 negation of that index. That the two forms reach different sides of the balance sheet stands only as
 a judgment of the definition layer, and no accounting identity links that direction to amounts, so
 the resolution is half, and the replacement CF-3964 asks for the identity. \Cref{ch:currency} names
@@ -989,8 +990,7 @@ explains the asset composition.
 assets do not stand as an object of the formal layers, so the regulatory ratios cannot be placed in
 the chain of the accounting measures.'' The retirement CF-2215 in \texttt{holder-2} states that the
 phase built in the accounting layer a function that takes weights and amounts as a list of pairs and
-returns their weighted sum, so risk-weighted assets stand as an object, and that a theorem shows
-through a configuration with different sums of amounts and equal weighted sums that this
+returns their weighted sum, so risk-weighted assets stand as an object, and that a theorem states, through a configuration with different sums of amounts and equal weighted sums that this
 denominator differs from total assets. Whether the ratios sit in the chain of the accounting measures
 does not stand: their numerator, regulatory capital, is built from book capital through deductions
 and additions, so it is not related to the other measures by inclusion and has no place in the nested
@@ -1012,7 +1012,7 @@ cells for the arguments of the judgment that the liability-side upper bound bind
 debt capacity and of the effective funding limit, so the measurement map of those declarations does
 not stand.'' The retirement CF-2523 in \texttt{holder-5} states that the phase built in the observation
 layer a channel structure with cells for equity, the total of liabilities and the upper bound of the
-constraint, and proved that no channel yields them together, so the requirement stands. No entry
+constraint, and stated as a theorem that no channel yields them together, so the requirement stands. No entry
 replaces the hole. \Cref{ch:framework} explains the channel of the inputs of the constraint.
 \end{description}
 
