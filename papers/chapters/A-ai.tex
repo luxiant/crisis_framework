@@ -4,6 +4,86 @@
 % the commit history and the ledger in docs/decisions/, and rule 1.6 (7) of
 % the writing rules in CLAUDE.md governs its content. The front matter of the
 % paper carries a short statement that points to this appendix.
+%
+% The paragraphs in square brackets wait for the confirmation of the author,
+% because rule 1.6 (7) (d) lets the decision session write a statement about
+% the reading of the author only after the author confirms it.
 
 \chapter{Use of AI tools}
 \label{ch:ai}
+
+This appendix states which AI tools took part in the work that this paper reports, which tasks the author delegated to them, which tasks the author kept, and how the outputs of each kind of task were checked. Each count in this appendix is the output of a command that \cref{ch:repro} lists, run on the repository at the commit 0202eb7.
+
+The author is the sole author of this paper and is responsible for the whole paper, including each part that an AI tool wrote. No AI tool is an author, a creator or a contributor of the paper or of its Zenodo record, and the paper cites no AI tool as the source of a fact.
+
+\section{Tools and dates of use}
+\label{sec:ai:tools}
+
+Every AI tool that took part used a model of the Claude family, which Anthropic develops. The author used the models through two interfaces: chat sessions on claude.ai, and Claude Code, which works in a copy of the repository and commits its changes to it.
+
+The commit message of a commit that a model wrote names the model in a co-author trailer. \Cref{tab:ai:trailers} counts the commits of the repository by the name in that trailer and gives the dates of the first and the last commit that carry each name. The table gives each name as the trailers write it. A commit carries the name of the model that wrote the commit, so the trailers do not name the models of the chat sessions whose outputs entered the repository through a commit of the author or of Claude Code.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrll}
+\toprule
+Name in the co-author trailer & Commits & First commit & Last commit \\
+\midrule
+Claude Opus 5 (1M context) & 95 & 2026-09-19 & 2026-09-23 \\
+Claude Opus 5.5 (1M context) & 10 & 2026-09-23 & 2026-09-25 \\
+Claude Opus 5 & 131 & 2026-09-28 & 2026-10-31 \\
+Claude Opus 5.5 & 418 & 2026-10-31 & 2026-12-04 \\
+Claude Fable 5.2 & 30 & 2026-12-04 & 2026-12-04 \\
+No co-author trailer & 37 & 2026-09-18 & 2026-11-08 \\
+\midrule
+All commits & 721 & 2026-09-18 & 2026-12-04 \\
+\bottomrule
+\end{tabular}
+\caption{Commits of the repository up to the commit 0202eb7, by the name of the model in the co-author trailer of each commit. The dates are the author dates of the commits in UTC. Source: the commit history of the repository; \cref{ch:repro} lists the command.}
+\label{tab:ai:trailers}
+\end{table}
+
+\textit{[To be written after the author confirms it: the period of the chat sessions on claude.ai and the models that they used.]}
+
+\section{Tasks delegated to the tools}
+\label{sec:ai:delegated}
+
+The author delegated the following kinds of tasks to the tools.
+
+\begin{description}
+\item[Lean formalization.] The tools wrote the Lean declarations in \texttt{CrisisFramework/} and their docstrings, which are in Korean.
+\item[Verification code.] The tools wrote \texttt{scripts/verify.sh}, the steps that it runs, the other programs in \texttt{scripts/} and the CI workflow in \texttt{.github/workflows/}.
+\item[Notebooks.] The tools wrote the notebooks in \texttt{notebooks/}, ran them on the data that the author collected, and committed them with their outputs.
+\item[Extraction records.] The tools read the works that the author collected and wrote the extraction records in \texttt{docs/extractions/}, each of which states what one work or a few works contribute to the formalization.
+\item[Rulings and the ledger.] Sessions that the project calls decision sessions wrote the rulings of the project and the entries of the ledger in \texttt{docs/decisions/}, together with the phase closures in \texttt{docs/phases/} and the file \texttt{BUILD\_LOG.md}. A decision session also wrote the instructions of each task that it gave to an agent.
+\item[Drafting.] A lead agent of Claude Code drafted chapters 1 and 13 and started one agent for each of chapters 2 to 12 from the agent definition in \texttt{.claude/agents/}. Each of these agents drafted its chapter under the instructions in \texttt{papers/tasks/} that a decision session wrote, and the lead reviewed each chapter before it merged the chapter. The lead started the agents through the tool of Claude Code that starts an agent, because its session offered no tool that creates an agent team. A decision session drafted the appendices and the entries of the bibliography, and it corrected terms and references across the chapters.
+\item[Translation from Korean.] The tools translated into English the Korean docstrings and ledger entries that this paper renders, and the paper marks each such rendering as our translation.
+\end{description}
+
+\section{Tasks that the author kept}
+\label{sec:ai:author}
+
+The author kept three kinds of tasks. The author chose the direction in which the argument of the formalization and of this paper develops. The author collected the materials: the works that the extraction records open and the data that the data manifest lists. The author revised the text of this paper.
+
+\section{How the outputs were checked}
+\label{sec:ai:checks}
+
+\paragraph{Checks that a machine ran.} At the commit 0202eb7, the following checks ran on the repository and passed.
+\begin{itemize}
+\item The Lean kernel checked each declaration of \texttt{CrisisFramework/} when Lake built the library from a clean state.
+\item The script \texttt{scripts/verify.sh} ran the other steps that \texttt{scripts/vrun.py} lists. These steps confirm, among other properties, that the formal layers contain no forbidden construct such as \texttt{sorry}, that each declaration depends only on the axioms that \texttt{docs/baseline.md} permits for its layer, that the proof of each top-level theorem fails when its conclusion is negated, and that the ledger passes the checks that \texttt{docs/decisions/SPEC.md} lists.
+\item CI ran \texttt{scripts/verify.sh} on GitHub Actions for the push of that commit, as it does for each push to the repository.
+\item The script \texttt{scripts/chapters.py} confirmed that each Lean file, each notebook task directory and the data manifest has exactly one assigned chapter in this paper, and the build of this paper reported no undefined reference and no undefined citation.
+\end{itemize}
+These checks confirm that each declaration is well typed and that each proof is complete. They do not confirm that a definition represents the informal concept that its docstring and this paper describe, that an extraction record reports its work correctly, or that the English statement of a declaration in this paper matches its Lean statement.
+
+\paragraph{Readings by the tools.} Before a release, a decision session compares the English statement of each declaration that this paper states with the Lean statement of the declaration at commit \leancommit. A decision session checked the output of each agent before it merged or committed that output, as the writing rules in \texttt{CLAUDE.md} require. No machine check covers these readings.
+
+\paragraph{Reading by the author.} \textit{[To be written after the author confirms it: the parts of the paper and of the repository that the author read.]}
+
+\paragraph{Parts that neither a machine nor the author checked.} \textit{[To be written from the paragraph above.]}
+
+\section{History of the work}
+\label{sec:ai:history}
+
+The commit history of the repository, the file \texttt{BUILD\_LOG.md} and the ledger in \texttt{docs/decisions/} show how the tools worked and what was ruled. The ledger holds each ruling together with its grounds and the command outputs that support it. The rules documents that governed the decision sessions are not deposited with this paper.
