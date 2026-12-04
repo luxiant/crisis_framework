@@ -19,7 +19,7 @@ The table lists the eleven chapter tasks in the order in which the lead assigns 
 | 7 | t12-chapter-hierarchy | papers/chapters/06-hierarchy.tex | merged | 1 | b2453cecc8a9e21e470ca23ecdb65cb6e46c8959 |
 | 8 | t14-chapter-holders | papers/chapters/08-holders.tex | merged | 1 | 5743420b15f074b75569929ba41bc8f94397425e |
 | 9 | t15-chapter-tradefinance | papers/chapters/09-tradefinance.tex | merged | 1 | 937baac030febb68dfa433a8ea00c69078697e12 |
-| 10 | t17-chapter-auxiliary | papers/chapters/11-auxiliary.tex | assigned | 0 |  |
+| 10 | t17-chapter-auxiliary | papers/chapters/11-auxiliary.tex | merged | 1 | 60a88cbc3e1009cb6cb4d6c736e2e91221ef85d3 |
 | 11 | t18-chapter-holes | papers/chapters/12-holes.tex | assigned | 0 |  |
 
 ## How the lead reviews a chapter
@@ -1002,4 +1002,139 @@ I ran each command at the worktree root against C=e5e15d95385dd448d27ba044031a7d
 - **Named with `\lean` and a `\cref{ch:...}`, because their chapters are not merged:** `Ops`, `Claim.wellFormed`, `Trigger` and `TriggerFamily` (ch:claims), and `DisclosureRecipient` (ch:holders).
 
 I am waiting for your answer.
+````
+
+## Task t17-chapter-auxiliary
+
+The lead merged the branch agent/t17-chapter-auxiliary with the merge commit 60a88cbc3e1009cb6cb4d6c736e2e91221ef85d3. The chapter passed review 1 of 1. The merged head of the branch agent/t17-chapter-auxiliary is 5c9946ce31e024022fce549e436f763a87abde92.
+
+### Review of the lead
+
+Review 1 found no failing item. The chapter holds no LaTeX environment `definition` or `theorem`, as its task requires, and it holds nine tables. The build in the worktree of the teammate ends with exit status 0, and its log reports no undefined citation, no undefined reference and no label that is defined more than once.
+
+The lead ran four comparisons for the conditions of the section "Done when" of the task.
+
+- The lead extracted the 33 judgment paragraphs from the docstrings at commit C and compared each item of the list of the chapter with its paragraph by script: the grade of each factor, the constructor of `CrisisFramework.Observation.UndeterminedReason` of each unmeasurable factor, the combination, the combination after the bypasses and the ledger entry that receives the judgment. The comparison found no divergence in the 33 items. The lead read the claim, the site and the bypasses of each item in the chapter.
+- The first Markdown cell of each notebook names the declarations and the entries of the data manifest that the section of the notebook names, and the six cells name 11 declarations that carry a judgment paragraph. The data manifest holds 36 entries, the notebooks read 21 of them and one entry has `redistribution` false, as the chapter states.
+- The lead searched each number of the six sections on the notebooks in the outputs of the notebook and in the files that the notebook wrote in its directory, by script, and found each one. The lead then compared the rows of the nine tables with the files `configurations.csv`, `leverage_cycle_summary.csv`, `stress_windows.csv`, `expansion_comparisons.csv`, `category_changes.csv` and `early_withdrawal_bounds.csv` and with the outputs of the code cells that the captions name, and found no divergence. The chapter gives no value of the series of the entry `ecb-euribor-3m-monthly` and no value of the spread that the notebook computes from that series.
+- The last section names all 34 factors that the paragraphs grade unmeasurable, in 22 declarations, and all 22 declarations whose claims no notebook tests.
+
+Remarks that are not failing items:
+
+- The teammate reports that the build ends with exit status 12 when papers/build/ is empty, because LuaLaTeX cannot write an auxiliary file in build/chapters/ before that directory exists, and that the build ends with exit status 0 when the directory exists. The review ran the build in the worktree after the build of the teammate, where the directory existed.
+- The list of judgment paragraphs gives the reference `\cref{ch:<name>}` once for each group of declarations of one chapter, in the sentence that opens the group, and not in each item. The sections on the notebooks name some declarations again without the reference.
+- The chapter writes "the author" twice where it renders the ledger entry CF-5401 on the data that the author collected.
+- The chapter defines new terms that the VOCAB block lacks, among them "site", "link", "extension", "justification", "behavioral premise", "factor", "combination", "bypass" and the six forms of a bypass. Chapter 6 defines "data gap", which this chapter uses in the same sense.
+- The build log reports 33 overfull boxes.
+
+### Last report of the teammate
+
+The block below quotes the last report of the teammate in full.
+
+````text
+Chapter 11 is written and pushed: the branch `agent/t17-chapter-auxiliary` on origin is at `5c9946c`. Every check in "Done when" passes in my worktree. One build caveat: starting from an empty `papers/build/`, latexmk exits 12; it exits 0 when `build/chapters/` already exists (details under checks).
+
+The chapter covers what "Done when" asks for. It lists all 33 judgment paragraphs, grouped by assigned chapter. Each item gives the claim in our translation, its site, the grade of each factor, the combination, any bypasses with the combination after them, the receiving ledger entry, and the notebook that tests it. Of the 33, 11 are tested by a notebook. The chapter also has a section on the data manifest and `load`, one section per notebook, and a last section that names each unmeasurable factor and each untested claim and states that the assigned files have no definitional holes.
+
+Following `docs/phases/paper-1-closure.md`, the chapter reports notebook outputs at the granularity the notebook measured and leaves every grade unchanged. The judgment paragraphs are long, so some catalog items run long as well.
+
+**1. Files written or changed**
+- `/root/workspace/crisis_framework/.worktrees/t17-chapter-auxiliary/papers/chapters/11-auxiliary.tex` (589 lines, 9 tables). This is the only path changed relative to commit C.
+
+**2. Checks run and results**
+- `git diff --name-only e5e15d9 HEAD` prints only the chapter path.
+- `python3 scripts/chapters.py` exits 0 (153 in scope, 153 assignment lines, 0 misses, 0 ghosts, 0 duplicates).
+- `latexmk -lualatex -outdir=build main.tex` in `papers/` exits 0. The log has no undefined reference or citation and no multiply defined label.
+  - The caveat: from an empty `build/`, the first lualatex pass fails because `build/chapters/` does not exist yet, and latexmk then runs out of passes (exit 12, "lualatex needed too many passes").
+  - A clean build with `build/chapters/` created first exits 0 (tested in a scratch copy). The same clean build at C exits 0, because C needs one pass fewer.
+  - The paper-level cause is the missing subdirectory on the first pass. The extra pass comes from one citation that moves a page once the cross-references resolve.
+- Each `\lean{...}` name: a script matched all 38 distinct names to declarations or constructors in `CrisisFramework/` at C. None is missing.
+- Lint: no em dash in the chapter and no word from the SPELLING block. I reread every watchlist hit: "key" appears as a bibliography key and "leverage" in its finance sense.
+- Reserved words: "mismatch" appears only for currency and maturity mismatch, and "record" only qualified.
+- Reported, not fixed: 25 overfull-hbox warnings in chapter 11, almost all from `\lean` names longer than the text width.
+- The first prose use of "hole" reads "definitional holes". Every rendering of Korean text is marked as our translation.
+
+**3. Not done, with reason**
+- No notebook figures are included: the images are embedded in the notebooks, and I may change only the chapter file.
+- No value of the Euribor series or of the euro spread is given, because `ecb-euribor-3m-monthly` has `redistribution` false. The chapter uses only counts derived from that series.
+- I did not run a notebook, open `data/raw/`, or run lake or lean, per the constraints.
+- The catalog cites a work only where the claim names it, and leaves the citations for each factor to the assigned chapters.
+
+**4. Terms defined because the VOCAB block lacks them**
+- **site**: the place where an auxiliary claim stands (자리). It is one of the four below.
+- **link**: joins the structures of different works into one chain (이음).
+- **extension**: carries one work's structure to entities, markets or periods that the work does not treat (넓힘).
+- **justification**: supports the form of a definition by an actual practice (정당화).
+- **behavioral premise**: an assumption of a theorem, or a propositional field of a structure, that presupposes actual behavior or market outcomes (행태 전제).
+- **factor**: one of the parts on which the truth of an auxiliary claim rests (인자).
+- **combination**: the lowest grade among the factors (결합).
+- **bypass**: an argument in one of the CF-4873 forms that removes an unmeasurable factor (우회). **combination after the bypass**: the lowest grade among the remaining factors (우회 뒤의 결합).
+- The six bypass forms:
+  - **characterization** (특징짓기)
+  - **outside the question** (물음 밖)
+  - **exogenous input** (외생 입력)
+  - **absorption by an existing rule** (기존 규율의 흡수)
+  - **out of scope** (범위 밖)
+  - **assertion at the place of use** (쓰는 자리의 단언)
+  
+  Each is defined as in CF-4873.
+- **tests**: a notebook tests an auxiliary claim when its first Markdown cell names the declaration whose judgment paragraph states the claim.
+- **dollar liabilities of banks outside the United States** and **euro liabilities of banks in the euro area**: the two BIS amounts that the t03 notebook defines.
+
+**5. Works needed that have no entry in papers/references.bib**
+- None.
+
+**6. Each number in the chapter and its source**
+
+Exec numbers below are the execution counts of the notebook's code cells.
+
+- **Chapter-level counts (commands run at C)**
+  - 33 paragraphs: `grep -rn "보조 논증 판정:" CrisisFramework --include=*.lean | wc -l`
+  - 24 files: `grep -rln "보조 논증 판정:" CrisisFramework --include=*.lean | wc -l`
+  - 6 notebook directories: `ls -d notebooks/t*/ | wc -l`
+  - 11 tested paragraphs: a Python one-liner over the first Markdown cells finds 12 `CrisisFramework.*` names. One of them, `moneyMatrixAssetFamily`, has no judgment paragraph (`grep -c "보조 논증 판정:" CrisisFramework/Definition/Hierarchy.lean` gives 0).
+  - 36 manifest entries and 1 with `redistribution` false: Python over `data/manifest.json`.
+  - 21 entries read by the notebooks: Python over the "Entries of the data manifest" line of each first cell.
+- **Versions**: Python 3.13.18, pandas 3.1.2, NumPy 2.5.5 and Matplotlib 3.11.2 come from exec 1 of each notebook.
+- **t01 (`money_hierarchy.ipynb`)**
+  - First quarter with both fund series positive, 2010:Q4: exec 2.
+  - 10 log-point threshold; counts 103/69/19, 103/11/5, 103/11/3, 62/7/1; period 2000:Q4–2026:Q2; configuration quarters 2009:Q2, 2010:Q2, 2024:Q2 and 2020:Q3: exec 4 (`configurations.csv`).
+  - Open market paper 688.4 and 506.0, Treasury securities 181.8 and 470.4: exec 6.
+  - March 2020 changes of −12.0 and 27.0: exec 7.
+  - The whole deposit-share table, the "other four rows" and the largest difference of 0: exec 8.
+  - 87.0 percent: exec 9.
+- **t02 (`leverage_cycle.ipynb`)**
+  - Start quarter 1951:Q4: exec 2.
+  - 220, 78 and 298 quarters; four HAC lags; the 95 percent interval: exec 4 (`leverage_cycle_summary.csv`).
+  - The factor 100 in log points: the code of exec 3.
+  - Threshold 0.2 and the agreement classes: exec 6.
+  - All rounded ρ, slopes and standard errors: exec 7.
+- **t03 (`currency_funding.ipynb`)**
+  - Quantile 0.9; dollar threshold 0.43; 266 months (2004-09 to 2026-11); 15/12/12 months; the stress-window table: exec 3 (`stress_windows.csv`).
+  - 863 of 863 Wednesdays, 2010-05-26 to 2026-12-02, and the stress-quarter table: exec 6 (`quarterly_panel.csv`).
+  - 14/6/3; 12/4/0; 5 of 19; 8 of 14; 58.3; 9 quarters and 4 quarters, with the quarters each count lists: exec 8.
+  - 110 quarters (1999:Q1–2026:Q2); shares 33.5, 44.0, 35.1, 7.0, 12.1 and 7.4 with their quarters: exec 9.
+  - 114 periods (1995–2026:Q2); 50 percent; 56.52 in 2025:Q4; 36.1 in 2026:Q2; 4 periods with an imputed share and 4 that pass the test: exec 10 (`reserve_shares.csv`).
+- **t04 (`swap_onlending.ipynb`)**
+  - 569, 1578, 5 and 2142 swaps, 2007-12-20 to 2026-12-10; 989 of 989 Wednesdays, 2007-12-26 to 2026-12-02: exec 2.
+  - The drawings table, the 12 central banks (its rows) and 313.8 on 2008-12-10: exec 3.
+  - 1186 operations (2007-12-20 to 2026-12-03); 207 with neither allotment nor bidders; largest difference 0.5; the class table with 94.0: exec 4.
+  - The 12 unequal pairs (2008-09-30 to 2008-10-15, except one on 2008-12-23); 118 pairs (2008-10-16 to 2026-05-20, terms 1–6 days; 48 in 2008, 57 in 2009; 13 small-value): exec 5.
+  - 266 months, 27 and 27 stress months, 181,584, and the shares 10.2/42.8, 10.2/57.9 and 39 months 14.7/60.3: exec 7.
+  - 979 of 1186 operations with an allotment; bidders 1–91 with median 3: exec 9.
+- **t05 (`collateral_eligibility.ipynb`)**
+  - Annual 2004–2011 and quarterly 2012 Q1–2026 Q3; 0.716; seven marketable categories; the split from 2013 Q1: exec 2.
+  - Decision dates, compared periods and A- to BBB-: exec 3.
+  - The table values: exec 4 (`expansion_comparisons.csv`).
+  - 7 categories with higher use, 5 with a higher share; totals +77.3, +34.7, +61.3; credit +72.6, +110.3, +130.6: exec 6.
+- **t06 (`deposit_withdrawal.ipynb`)**
+  - 4796, 4756, 4724 and 4697 banks; the 3 thousand-dollar check; six categories: exec 2.
+  - 4753, 4721 and 4695 banks at both ends; closing dates and last reports; 161.5/93.9, 88.6/89.7 and 104.5/48.7: exec 3.
+  - The $250,000 size class (in the category labels), the change table, and 897 / −72.9 / −344.0: exec 4 (`category_changes.csv`).
+  - 10 percent threshold; 121 banks; 165.6, −216.6, +39.7 and +11.3; 26 banks; 162.5 and 139.8: exec 5.
+  - Lower bounds: 6 of 4610 banks with 34,315 (30,770 at banks that lost at least 90 percent); 6 of 4573 with 5,554; 7 of 4553 with 18,381: exec 8.
+
+**7. Labels of other chapters cited with `\cref`**
+- `ch:framework`, `ch:nodes`, `ch:claims`, `ch:collateral`, `ch:hierarchy`, `ch:currency`, `ch:holders`, `ch:tradefinance`, `ch:sanctions` and `ch:holes`.
+- The chapter cites no `decl:` label. It names each declaration with `\lean` and points to its chapter, so it adds no unresolved label.
 ````
