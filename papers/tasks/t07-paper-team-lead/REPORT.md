@@ -10,14 +10,133 @@ The table lists the eleven chapter tasks in the order in which the lead assigns 
 
 | Order | Task | Chapter file | State | Reviews | Merge commit |
 |---|---|---|---|---|---|
-| 1 | t08-chapter-framework | papers/chapters/02-framework.tex | assigned | 0 | |
-| 2 | t11-chapter-collateral | papers/chapters/05-collateral.tex | assigned | 0 | |
-| 3 | t13-chapter-currency | papers/chapters/07-currency.tex | assigned | 0 | |
-| 4 | t16-chapter-sanctions | papers/chapters/10-sanctions.tex | assigned | 0 | |
-| 5 | t09-chapter-nodes | papers/chapters/03-nodes.tex | assigned | 0 | |
-| 6 | t10-chapter-claims | papers/chapters/04-claims.tex | waiting | 0 | |
-| 7 | t12-chapter-hierarchy | papers/chapters/06-hierarchy.tex | waiting | 0 | |
-| 8 | t14-chapter-holders | papers/chapters/08-holders.tex | waiting | 0 | |
-| 9 | t15-chapter-tradefinance | papers/chapters/09-tradefinance.tex | waiting | 0 | |
-| 10 | t17-chapter-auxiliary | papers/chapters/11-auxiliary.tex | waiting | 0 | |
-| 11 | t18-chapter-holes | papers/chapters/12-holes.tex | waiting | 0 | |
+| 1 | t08-chapter-framework | papers/chapters/02-framework.tex | assigned | 0 |  |
+| 2 | t11-chapter-collateral | papers/chapters/05-collateral.tex | merged | 1 | 7230987e39a9b3a60c6549b0459804bc19a1dd45 |
+| 3 | t13-chapter-currency | papers/chapters/07-currency.tex | assigned | 0 |  |
+| 4 | t16-chapter-sanctions | papers/chapters/10-sanctions.tex | assigned | 0 |  |
+| 5 | t09-chapter-nodes | papers/chapters/03-nodes.tex | assigned | 0 |  |
+| 6 | t10-chapter-claims | papers/chapters/04-claims.tex | assigned | 0 |  |
+| 7 | t12-chapter-hierarchy | papers/chapters/06-hierarchy.tex | waiting | 0 |  |
+| 8 | t14-chapter-holders | papers/chapters/08-holders.tex | waiting | 0 |  |
+| 9 | t15-chapter-tradefinance | papers/chapters/09-tradefinance.tex | waiting | 0 |  |
+| 10 | t17-chapter-auxiliary | papers/chapters/11-auxiliary.tex | waiting | 0 |  |
+| 11 | t18-chapter-holes | papers/chapters/12-holes.tex | waiting | 0 |  |
+
+## How the lead reviews a chapter
+
+The lead checks the conditions of the section "Review" of its instructions with the procedure below. The procedure states the test that the lead applies where a condition leaves a case open, so that the decision session can judge each test.
+
+- **Paths, assignment and build.** The lead runs `git diff --name-only C agent/<task-id>` in the main worktree, `python3 scripts/chapters.py` at the root of the worktree of the teammate, and `latexmk -lualatex -interaction=nonstopmode -outdir=build main.tex` in papers/ of that worktree. The lead reads build/main.log for TeX errors, undefined citations, undefined references and labels that are defined more than once. The lead also compares the head of the chapter file, up to the label of the chapter, with the skeleton at commit C.
+- **Names.** The lead built the Lean library in the main worktree at commit C with `lake build`, imported every module under CrisisFramework/ in one Lean file outside the repository, and wrote each constant of those modules to a list with its kind, its module, its lines and its docstring. A name in `\lean{...}` passes when the list holds it.
+- **Contributions.** A theorem counts as a contribution when the first sentence of the T-3 paragraph of its docstring contains 기여다, 보조 보정이 아니다, 기여로 센다 or 기여 목록에 든다, and as an auxiliary lemma when that sentence contains 보조 보정이다, 보조 보정이며 or 주 정리의 전개만으로 따라온다. At commit C this rule classifies 377 theorems as contributions and 140 as auxiliary lemmas, and it leaves no T-3 paragraph unclassified. A contribution passes when its label `decl:<full name>` stands inside a LaTeX environment `theorem`.
+- **Holes.** The lead computes the holes of the assigned files from docs/decisions/deferred.json at commit C as papers/README.md defines them: the items whose field `layer` is not `meta` and whose ID stands in a docstring (`/-- ... -/`) of an assigned file, together with the items of the same layers whose field `related` contains an ID that a marker `-- DD:<ID>` of an assigned file names. A hole passes when its ID stands in the last section of the chapter.
+- **Statements.** The lead reads each LaTeX environment `definition` and `theorem` next to the Lean source, without the docstrings, of every declaration that the optional argument of the LaTeX environment names, and compares the hypotheses, the quantifiers and the conclusion.
+- **Wording.** A script lists each em dash, written as the character or as `---`, each word of the SPELLING block, and each pattern of the WATCHLIST block outside `leancode`. The lead rereads each sentence that the script lists. A watchlist word in its technical sense, such as leverage in finance, passes.
+- **Verbs.** A script lists each sentence with a verb of evidence or of cause, and the lead compares the verb with the class of evidence of the claim. The first use of "hole" passes when it reads "definitional hole".
+- **Translation.** A chapter passes when the reader can tell that an English rendering of a docstring or of a ledger entry is our translation. A statement at the head of the chapter that covers every such rendering of the chapter meets this test, and so does a statement at the rendering.
+- **Numbers.** Test: a numeral or a number word is a number in the sense of papers/README.md when it gives a count, an amount, a share or another value of the ledger, the formalization or data that a reader cannot verify from the names that the same passage lists. A count of items that the same passage names one by one, a literal inside a Lean statement, the year of an event that a cited work reports and a value that a cited work states are outside this test. Each number inside the test passes when it is a placeholder `[N = ?]` or when the report of the teammate gives the notebook output or the command for it.
+
+Each task section below lists the remarks of the lead that are not failing items. A remark names a divergence from the writing rules or from papers/README.md that no condition of the section "Review" covers, and the lead leaves it for the decision session.
+
+## Task t11-chapter-collateral
+
+The lead merged the branch agent/t11-chapter-collateral with the merge commit 7230987e39a9b3a60c6549b0459804bc19a1dd45. The chapter passed review 1 of 1. The merged head of the branch agent/t11-chapter-collateral is 36ae876f4b4fdc022005f71b78dcf58376c8dcc3.
+
+### Review of the lead
+
+Review 1 found no failing item. The chapter holds 201 LaTeX environments, 142 of the kind `definition` and 59 of the kind `theorem`, and 206 labels of declarations. All 52 contributions of the assigned files stand in a LaTeX environment `theorem`, and the last section names all 18 holes of the assigned files. The lead compared all 201 English statements with their Lean statements and found no divergence. The build ends with exit status 0, and its log reports no undefined citation, no undefined reference and no label that is defined more than once.
+
+Remarks that are not failing items:
+
+- The sentence on the first proposition of the cited work on debt capacity across investors ends with "so leverage begets leverage", and "begets" is a figurative verb (rule 1.4 (5)).
+- The chapter writes "the author" for the author of a cited work in five places, in the paragraphs on the source total via delivery and in the entries of the holes CF-741 and CF-835. Rule 1.6 (7) uses "the author" for the author of the paper, so a reader can mistake the referent.
+- The names `\lean{CrisisFramework.Definition.Term}` and `\lean{CrisisFramework.Definition.Ops}` stand without a `\cref{ch:claims}` in the same sentence. A reference to that chapter stands earlier in the same section in both cases.
+- Six sentences say that a docstring cites a work that has no entry in papers/references.bib. The teammate lists those works in section 5 of its report.
+- The chapter writes "environment" for the structure `CrisisFramework.Definition.Env` without a qualifier after its first use, and the VOCAB block asks for a qualifier.
+- The build log reports 153 overfull boxes, which come from long names in `\lean{...}`. The chapter sets `\sloppy` after its head and `\fussy` at its end, because the command `\lean` of papers/main.tex does not break a name.
+
+### Last report of the teammate
+
+The block below quotes the last report of the teammate in full.
+
+````text
+I've written chapter 5 (Collateral and debt capacity) and it passes every check in "Done when". The branch `agent/t11-chapter-collateral` on origin holds the last commit, 36ae876, and the build reports no undefined citation.
+
+The chapter opens with the question it answers, the three CQ-fin items its files answer (CQ-fin-4, CQ-fin-10 and CQ-fin-12) and the order of the sections. Eight concept sections follow, from pledges and collateral chains through to state-contingent capacity and continuation liquidity. The last section names the definitional holes of the assigned files.
+
+## 1. Files written or changed
+- `/root/workspace/crisis_framework/.worktrees/t11-chapter-collateral/papers/chapters/05-collateral.tex`
+
+## 2. Checks run, with results
+- **`git diff --name-only e5e15d9 agent/t11-chapter-collateral`:** it prints only `papers/chapters/05-collateral.tex`.
+- **`python3 scripts/chapters.py` at the worktree root:** exits with 0. It reports 153 assignment lines with no misses, ghosts or duplicates, and 30 assigned files for 05-collateral.
+- **`latexmk -lualatex -outdir=build main.tex` (Latexmk 4.88):** exits with 0. The log has no undefined citation, no undefined reference and no label defined twice. Biber gives no warning. Chapter 5 leaves 150 overfull-hbox warnings, all from long names in `\lean{}`.
+- **Declaration check:** I parsed every Lean file at commit C with a script.
+  - All 268 distinct names in `\lean{}` are full names of declarations at C.
+  - All 30 assigned files are named at least once with `\lean`.
+  - The 206 `decl:` labels have no duplicates, and each belongs to a declaration of an assigned file.
+  - The script classifies 52 theorems as contributions under T-3, counting the wordings 기여다, 보조 보정이 아니다 and 기여로 센다. Each of the 52 stands in a `theorem` environment with its label.
+  - No auxiliary lemma stands in an environment.
+  - A token check confirms that every definition of the assigned files that appears in a contribution's statement is stated. That check added the two no-source channels, `CrisisFramework.Observation.ShareChannel.noSource` and `CrisisFramework.Observation.CollateralizedBorrowingChannel.noSource`.
+- **Holes:** a script applying the definition in papers/README.md finds 18 holes, all through the field `related`. All 18 are retired, so the last section names each one with its retirement's `reason` and `replaced_by` and states no open reopen trigger.
+- **Wording:**
+  - There is no em dash and no word from the SPELLING block.
+  - I reread every watchlist hit. "leverage" is used as the finance term and "key metrics template" is the Basel template's name; I rewrote one "acts as".
+  - Verbs for theorems are "states" or "proves".
+  - The first use of "hole" reads "definitional hole".
+  - An opening paragraph says that every rendering of a docstring or ledger entry is our translation.
+  - Sentences no longer open with "They", "It" or "Its" when the referent is not adjacent.
+
+## 3. What was not done, with the reason
+- **Overfull boxes:** 150 remain. `\lean` cannot break a long name and it is defined in main.tex, which is outside my path. I added `\sloppy` at the head of the chapter and `\fussy` at its end, which lowered the count from 232.
+- **Lean was not run:** the instructions forbid `lake` and `lean` in a linked worktree, so names were checked by parsing the source at C.
+- **Excluded cases whose work has no bibliography entry:** I state each such case and say that the docstring cites a work absent from the bibliography. Where an opened work documents the same case, the chapter cites that work instead (minko-2016 for Qingdao).
+- **Theorems without a T-3 paragraph:**
+  - Stated where the explanation needs them:
+    - `sourceTotal_le_pledgedTotal`
+    - `exists_pledgedTotal_pos_and_sourceTotal_eq_zero`
+    - `exists_claimCoverageTotal_gt_amount`
+    - the two ownership existence theorems
+    - `collateralCapacityOf_le_of_assetEligible_imp`
+    - `collateralCapacityAmountOf_le_of_assetEligible_imp`
+    - the two existence theorems of Definition/DebtCapacity
+    - `exists_effectiveFundingLimit_eq_collateralAmount`
+    - `debtCapacityHeadroom_lt_of_liabilityCap_lt`
+    - `effectiveFundingLimit_le_of_hierarchy_above`
+  - Named only: the three `_when_resolved` theorems.
+- **Judgment paragraphs:** the three (CF-5301, CF-4982 and CF-4986) are described by claim and grade with a reference to `\cref{ch:auxiliary}`. Measuring them is left to that chapter.
+
+## 4. Terms the VOCAB block lacks
+- **disclosure channel:** "a structure of the observation layer that records, field by field, which inputs of a definition a given disclosure regime or published report supplies, without holding any value". The chapter defines it in the opening paragraphs.
+- **Further terms:** the chapter also uses terms taken from Lean names that the definition environments define but the VOCAB block lacks. The decision session may want rows for them:
+  - chain head and chain head via delivery
+  - coverage total, pledged total, source total and claim coverage total
+  - effective funding limit and debt capacity headroom
+  - collateral capacity amount
+  - state branch and slack in a state
+  - continuation need and initial budget
+  - settlor path and entrustee path
+  - defeat of a security interest
+
+## 5. Works needed with no entry in papers/references.bib
+- **Reuters, June 2014:** report on the Qingdao metal financing, cited in the docstrings of Pledgeable, isClaimBacked, PledgeSet and PledgeChannel.answersStock.
+- **Reuters, December 2014:** report on commodity repos at Qingdao, cited in the docstring of Pledge.
+- **LME notice 01/122 A122:** cited for ShareSet, ShareSet.hasShareOfKind and ShareChannel.answersShare.
+- **LME publication of April 2025 on warehouse stocks:** cited for heldShareTotalOn, ShareFamily, ShareChannel and exchangeWarehouseChannel.
+- **BIS Bulletin No 77, September 2023:** cited for PledgeSet.debtCapacityDependsOn.
+- **"ISDA 2016":** named in the docstring of `Pledge.pledgeeHolds`. Its provenance line, E-43 §2-4, records annexes A and B of BCBS-IOSCO 2020 rather than an ISDA document. The chapter cites `bcbs-iosco-2020-margin` there and says so. This mismatch between the docstring and the extraction record is worth a look by the decision session.
+
+## 6. Numbers in the chapter
+- None in the README's sense, so no command is needed.
+- Digits that do appear:
+  - years of cases (2008, 2014, 2020, 2022)
+  - section identifiers (UCC 1-201, 2-403, 9-315, 9-320 and Rule 2a-7)
+  - "footnote 4" of aramonte-schrimpf-shin-2023
+  - literals inside Lean statements (time indices 0 and 1, `moneyMatrixTierAccess 0`)
+- Event years are not on the README's exempt list, so please judge whether they count.
+- The chapter states no count of holes or declarations.
+
+## 7. Labels of other chapters cited with `\cref`
+- `ch:claims`, `ch:framework`, `ch:nodes`, `ch:hierarchy`, `ch:currency`, `ch:holders`, `ch:sanctions`, `ch:auxiliary` and `ch:holes`.
+- No `\cref{decl:...}` points to another chapter. Declarations of other chapters appear as `\lean{}` with a `\cref{ch:...}`.
+````
