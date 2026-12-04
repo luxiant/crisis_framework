@@ -1016,7 +1016,7 @@ UNPOINTED=E-135|형식층의 어느 선언도 이 기록의 구조를 딛지 않
 `scripts/writingblock.py` 가 블록을 옮기면서 함께 심는다.
 
 <!-- WRITINGHASH:BEGIN -->
-WRITINGHASH_SHA256=d116a1128ba584519517d671242815c4565e20bedd4a12edf8547ea40199ca96
+WRITINGHASH_SHA256=61c4eb70b49e387d2890d278b835fb23b9c41ea10dc652dbe3a5474b0fd672eb
 <!-- WRITINGHASH:END -->
 
 **아래 네 블록은 공유 작성 블록이 지목하는 작성 규칙의 값이다.** 통제 어휘와 감시 목록과 철자의 쌍과 고정 꼴의 표를

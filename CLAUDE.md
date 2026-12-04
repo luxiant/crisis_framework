@@ -66,6 +66,7 @@ These rules govern every text that the decision session, a sub-agent or a Claude
 | Papers in papers/; README files; .zenodo.json; CITATION.cff | English | mode P |
 | Markdown cells of notebooks in notebooks/ | English | mode B |
 | Code comments in notebooks/; comments in LaTeX sources in papers/; the data manifest | English | 1.4 only |
+| Reports of agents; messages between agents | English | 1.4 only |
 | Ledger entries; Lean docstrings and comments; extraction records; reading queue; bundle inventory; phase closures; BUILD_LOG.md; the prose of docs/baseline.md, docs/decisions/SPEC.md and docs/arcs.json | Korean | 1.10 |
 | Minutes; blueprints; roadmap and roadmap annex | Korean | 1.10 |
 | Replies to the user | the language of the user's message | 1.10 when Korean |
