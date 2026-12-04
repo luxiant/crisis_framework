@@ -18,7 +18,7 @@ The table lists the eleven chapter tasks in the order in which the lead assigns 
 | 6 | t10-chapter-claims | papers/chapters/04-claims.tex | merged | 1 | e75c3a3a439fa258730621f6829a1a459df65103 |
 | 7 | t12-chapter-hierarchy | papers/chapters/06-hierarchy.tex | assigned | 0 |  |
 | 8 | t14-chapter-holders | papers/chapters/08-holders.tex | merged | 1 | 5743420b15f074b75569929ba41bc8f94397425e |
-| 9 | t15-chapter-tradefinance | papers/chapters/09-tradefinance.tex | assigned | 0 |  |
+| 9 | t15-chapter-tradefinance | papers/chapters/09-tradefinance.tex | merged | 1 | 937baac030febb68dfa433a8ea00c69078697e12 |
 | 10 | t17-chapter-auxiliary | papers/chapters/11-auxiliary.tex | assigned | 0 |  |
 | 11 | t18-chapter-holes | papers/chapters/12-holes.tex | assigned | 0 |  |
 
@@ -723,6 +723,149 @@ I ran each command at the worktree root at C with GNU grep and sed.
 ## 7. Labels of other chapters cited with `\cref`
 - The chapter cites `ch:framework`, `ch:nodes`, `ch:hierarchy`, `ch:auxiliary` and `ch:holes`.
 - It cites no `decl:` or `sec:` label of another chapter.
+
+I am waiting for your answer.
+````
+
+## Task t15-chapter-tradefinance
+
+The lead merged the branch agent/t15-chapter-tradefinance with the merge commit 937baac030febb68dfa433a8ea00c69078697e12. The chapter passed review 1 of 1. The merged head of the branch agent/t15-chapter-tradefinance is aeb54305f4d21251e9cb4d5925151c309a1c6124.
+
+### Review of the lead
+
+Review 1 found no failing item. The chapter holds 116 LaTeX environments, 84 of the kind `definition` and 32 of the kind `theorem`, and 116 labels of declarations. All 30 contributions of the assigned files stand in a LaTeX environment `theorem`, and the last section names all 14 holes of the assigned files. The lead compared all 116 English statements with their Lean statements and found no divergence. The build in the worktree of the teammate ends with exit status 0, and its log reports no undefined citation and no label that is defined more than once.
+
+Remarks that are not failing items:
+
+- The build log of the worktree reports eight undefined references. Each one is a label `decl:<full name>` that chapter 2, chapter 5 or chapter 7 defines on the branch of the lead: `CrisisFramework.Observation.ObservedTruth`, `CrisisFramework.Observation.ObservedValue`, `CrisisFramework.Observation.CQ.TradeFinanceCurrency`, `CrisisFramework.Observation.CQ.TradePaymentComposition` and `CrisisFramework.Observation.PaymentMethodShareChange` in chapter 2, `CrisisFramework.Definition.OutrightDelivery.takerHolds` and `CrisisFramework.Definition.PledgeSet.rightDefeatedByPath` in chapter 5, and `CrisisFramework.Observation.MeasurementProvenance` in chapter 7. The lead confirmed with grep that each label exists in the merged chapters.
+- Two theorems without a T-3 paragraph stand in a LaTeX environment `theorem`: `CrisisFramework.Accounting.exists_shareFell_eq_false` and `CrisisFramework.Definition.lcTradesSharingClaim_sameInvoiceCurrency`. The chapter says that they carry no classification.
+- The last section names three deferred items that are not holes of the assigned files under the rule of papers/README.md: CF-4167, CF-4171 and CF-4988. The chapter names each of them in the paragraph of a hole of the assigned files.
+- The chapter names `CrisisFramework.Definition.OutrightDelivery` once without a reference to chapter 5 in the same paragraph. The lead adds the reference in the step "Harmonizing".
+- The chapter defines the terms "witness", "disclosure channel", "answer assembly" and "falsification condition", which chapter 2 also defines. The lead keeps one definition in the step "Harmonizing".
+- The teammate reports three works that the chapter needs and papers/references.bib lacks: the source of the demand of March 2022 that buyers pay for Russian gas in rubles, the instructions of the form FFIEC 009, and the SWIFT message type MT 400.
+- The build log reports 88 overfull boxes.
+
+### Last report of the teammate
+
+The block below quotes the last report of the teammate in full.
+
+````text
+Chapter 9 is written and pushed on `agent/t15-chapter-tradefinance`. The local head and the remote head are both `aeb54305f4d21251e9cb4d5925151c309a1c6124`, and every check of "Done when" passes. In my worktree build, 8 cross-chapter `\cref{decl:...}` labels are undefined until merge. This is my report to the lead.
+
+The branch starts from `e5e15d95385dd448d27ba044031a7d42f39a4c83` (commit C) in the worktree `/root/workspace/crisis_framework/.worktrees/t15-chapter-tradefinance`. The chapter has six sections:
+- payment methods, their shares and the answer assembly of CQ-fin-1;
+- trade finance, the agreement of currencies in the letter of credit cell and the answer assembly of CQ-fin-2;
+- adjudicated conditions, which cover presentation and complying presentation, the examining bank and preclusion, the recovery of goods by a buyer, and their disclosure channels;
+- governing layers, the verdict that their order gives, the amendment of a credit, and their disclosure channels;
+- what counts as a conflict, nondocumentary conditions, the reading of provisions, and the disclosure channels of the texts of credits;
+- the definitional holes of the assigned files.
+
+**1. Files written or changed**
+- `/root/workspace/crisis_framework/.worktrees/t15-chapter-tradefinance/papers/chapters/09-tradefinance.tex` is the only file I changed.
+- The commits are 083cb8b, 627ab15, 745983b, 4e880d6, 85f5a9c, ada3020 and aeb5430. I pushed after each section.
+
+**2. Checks run, with results**
+- **`git diff --name-only C agent/t15-chapter-tradefinance`:** it prints only `papers/chapters/09-tradefinance.tex`. The head of the file, up to `\label{ch:tradefinance}`, is unchanged from the skeleton.
+- **`python3 scripts/chapters.py`** at the worktree root exits with 0. It reports 153 assignment lines with 0 misses, ghosts and duplicates, and 15 assigned files for 09-tradefinance.
+- **`latexmk -lualatex -outdir=build main.tex`** in `papers/`, run after `latexmk -C`, exits with 0.
+  - The log has no TeX error, no undefined citation and no label defined twice, and biber reports no warning.
+  - The tools were Latexmk 4.88, LuaHBTeX 1.17.0 (TeX Live 2023) and biber 2.20.
+- **Undefined references in my worktree build:** there are 8, and all are cross-chapter `\cref{decl:...}` labels. I checked that each one is defined on `agent/t07-paper-team-lead`, so they resolve after the merge:
+  - in 02-framework: `CQ.TradePaymentComposition`, `CQ.TradeFinanceCurrency`, `PaymentMethodShareChange`, `ObservedValue` and `ObservedTruth`;
+  - in 05-collateral: `OutrightDelivery.takerHolds` and `PledgeSet.rightDefeatedByPath`;
+  - in 07-currency: `MeasurementProvenance`.
+- **Names:** a script reads every `.lean` file at C with `git show`, tracks the namespace lines and collects the full name of each declaration.
+  - All 164 distinct names in `\lean{...}` exist at C.
+  - All 116 `decl:` labels exist at C, with no duplicate.
+  - Each label equals the `\lean` name in the optional argument of its environment, and the kind of environment matches the kind of declaration.
+  - The script found one error, which I fixed. I had placed the amendment theorems under `AmendmentRecord.`, but they are declared at the top of `CrisisFramework.Definition`, for example `CrisisFramework.Definition.accepted_monotone`.
+- **Environments:** there are 116, with one declaration each: 84 of the kind `definition` and 32 of the kind `theorem`.
+- **Contributions:** I applied your T-3 rule to the 47 theorems of the assigned files.
+  - All 30 contributions stand in a `theorem` environment with their label.
+  - The 15 auxiliary lemmas appear only by name.
+  - Two theorems have no T-3 paragraph: `CrisisFramework.Accounting.exists_shareFell_eq_false` and `CrisisFramework.Definition.lcTradesSharingClaim_sameInvoiceCurrency`. Both stand in `theorem` environments. The second carries a judgment paragraph (CF-5002), which the chapter reports by its factors and grades with `\cref{ch:auxiliary}`.
+- **Statements:** I wrote each English statement from the Lean source and compared the hypotheses, quantifiers and conclusions again for the involved ones. Those are `lcCurrencyAgrees`, `ExaminerConduct.precluded`, `AmendmentRecord.accepted`, `PledgeSet.rightDefeatedByQualification`, `Presentation.noConflictNarrowed`, `tradeFinanceAmountFrom`, `paymentMethodShareChangeFrom` and the existence theorems.
+- **Holes:** a script applies the definition of `papers/README.md` to `deferred.json` and finds 14 holes, all through the field `related`. They are CF-657, CF-658, CF-697, CF-698, CF-699, CF-3992, CF-3993, CF-4028, CF-4029, CF-4030, CF-4031, CF-4730, CF-5001 and CF-5088.
+  - Each one heads a `\paragraph` in the last section.
+  - Each one has a retirement, so the section gives its `reason` and its `replaced_by`, and follows the chain where the replacement is itself a hole: CF-3993 to CF-4167 and CF-4722, and CF-4028 to CF-4171 and CF-5274.
+  - No hole is open, so no reopen trigger is left to state.
+- **Wording:**
+  - There is no em dash and no `---`. The only en dash is the year range 2008--09.
+  - No word of the SPELLING block appears.
+  - I reread each hit of the watchlist and of the reserved words:
+    - I rewrote three "stands as" sentences;
+    - I qualified every noun "record" (amendment record, court record, dispute ruling record, extraction record);
+    - I replaced the noun "observation" outside "observation layer" with "finding";
+    - I removed "gap";
+    - I used "trigger grammar" and "exogenous signal" (the glossary constructor `exogenousSignal`) throughout;
+    - I replaced sentences that opened with "It" with "The docstring", "The item", "The file" or "The module comment".
+  - "Resolve" appears only for the end of a hole and as the Lean name `AuthorityVerdict.resolve`, and "scope" appears only in the file name `ConflictScope.lean`.
+- **First use of "hole":** it reads "the definitional holes of the assigned files".
+- **Translation:** a paragraph at the head of the chapter states that every rendering is our translation, and each rendering also says so where it stands.
+- **Remote:** `origin/agent/t15-chapter-tradefinance` points to aeb5430, the same commit as the local head.
+
+**3. Not done, with reasons**
+- **Lean:** I did not run lake or lean, because your message forbids it. I checked names by parsing the source at C.
+- **Cross-chapter labels:** the 8 references in item 2 are undefined in my worktree build. They resolve after the merge.
+- **Overfull boxes:** 85 remain in chapter 9. They come from long names and from formulas in `\mathtt`. I set `\sloppy` after the label and `\fussy` at the end, as other chapters do.
+- **Witnesses:** I state them in prose with `\lean`.
+  - The exceptions are `PaymentMethodChannel.noSource` and `TradeFinanceChannel.noSource`, which have full D-2 docstrings and stand in `definition` environments. The contribution `tradeFinanceAmountFrom_pins_attribution_branch` uses the second one.
+  - The `.constant` functions of the families are also in prose.
+- **Cases stated without a citation**, because no bibliography entry exists for them:
+  - the March 2022 demand by Russia for payment of gas in rubles, an excluded case of `TradeTerms`;
+  - the Colombian credit registry as the excluded case of `TradeFinanceChannel.answers`;
+  - the table rows "SWIFT MT700 and MT400" and "U.S. FFIEC 009".
+
+**4. Terms that the chapter defines because the VOCAB block lacks them**
+- **Reused from chapter 2, with the same definitions:** witness, disclosure channel, answer assembly, falsification condition and ledger marker. Your harmonizing step can keep the first definition.
+- **adjudicated condition** (판정 기관이 내리는 이진 판정; `AdjudicatedCondition`): a truth value on a subject whose criterion lies outside the text of the contract, which an adjudicating body gives.
+- **adjudicating body** (판정 기관): the party that gives an adjudicated condition, such as the examining bank or a court.
+- **examining bank** (판정자; `ExaminerConduct`): the bank that examines a presentation under a letter of credit and decides whether to refuse it.
+- **preclusion** (실권; `ExaminerConduct.precluded`): the state in which the examining bank can no longer claim that a presentation does not comply, because it missed the deadline for notice or did not state all the defects. This matches CLAUDE.md 1.10 (2)(f).
+- **governing layer** (준거 층; `CreditAuthority`): one of the three sources on which the examination of documents under a credit rests, namely the credit terms, the incorporated rules and international standard banking practice. The chapter always writes it in full so that it does not collide with the formal layers.
+- **amendment record** (조건변경의 기록): a value of `AmendmentRecord`.
+- **dispute ruling record** (분쟁의 판정 기록; `arbitralAwardRecord`): the written record of the judgments that a court or an arbitral tribunal gives when a dispute arises.
+- **Used without a VOCAB row; the decision session may want rows for them:**
+  - trigger grammar (발동조건 문법 and 조항 문법, which chapter 4 explains);
+  - granularity of a link (대응의 입도);
+  - standing as a requirement and standing as a criterion of conflict (요건의 지위, 저촉 기준의 지위);
+  - weakening (무르게 함);
+  - the verdict that the order of the governing layers gives (the function `resolve`, written this way so that "resolve" stays reserved for holes);
+  - kind of difference that is not a conflict (저촉이 아닌 차이의 갈래).
+
+**5. Works without an entry in `papers/references.bib`**
+- The Russian demand of March 2022 for payment of gas in rubles. The docstring of `TradeTerms` names it without an extraction record.
+- The U.S. FFIEC 009 report. It is a row of the table in the docstring of `PaymentMethodChannel`, with no source given.
+- The SWIFT MT400 collection message. It is in the same table, and `swift-category7` covers only category 7.
+
+**6. Numbers in the chapter, with the command or source that gives each**
+
+I ran each command at the worktree root against C=e5e15d95385dd448d27ba044031a7d42f39a4c83, with GNU sed 4.9, GNU grep 3.11 and git 2.54.0.
+
+- **Counts of items that the same passage names one by one:**
+  - 5 cells of `TradePaymentMethod`: `git show C:CrisisFramework/Definition/TradePayment.lean | sed -n '/^inductive TradePaymentMethod where/,/deriving/p' | grep -cE '^\s*\| '`
+  - 3 constructors of `FinanceLinkage`, 3 of `CreditAuthority` and 4 of `NonConflictKind`: the same command on `Observation/TradeFinanceChannel.lean`, `Definition/AdjudicationAuthority.lean` and `Definition/ConflictScope.lean`, with the type name changed.
+  - 5 Boolean cells of `AdjudicatedConditionChannel`: `git show C:CrisisFramework/Observation/AdjudicatedConditionChannel.lean | sed -n '/^structure AdjudicatedConditionChannel/,/deriving/p' | grep -cE '^\s*reads[A-Za-z]+ : Bool'`
+  - 3 Boolean cells of `AdjudicationAuthorityChannel` and 4 of `CreditTextChannel`: `git show C:<file> | sed -n '/^structure <Name>/,/^$/p' | grep -cE '^\s*shows[A-Za-z]+ : Bool'`
+  - 5 conjuncts of `TradeFinanceChannel.answers` and 5 of `PledgeSet.rightDefeatedByQualification`: `sed -n '/^def <name>/,/^$/p' | grep -o '&&' | wc -l` gives 4 in each, plus one.
+  - 3 factors of the judgment paragraph: `git show C:CrisisFramework/Definition/TradeFinance.lean | grep -c '^- 인자'`
+  - 3 conditions of preclusion, 4 equalities of `tradeFinanceAmountFrom_pins_attribution_branch` and 4 terms reused from chapter 2: these are read from the statement or the passage itself.
+- **Values that a cited work states:**
+  - five banking days (`ucp600`, E-21 §9-2);
+  - peaks in 1998 and 2008, and the IMF and BAFT survey of 2009 (`niepmann-schmidt-eisenlohr-2014`);
+  - the crisis of 2008--09 (`cgfs-2014`);
+  - the fourth quarter of 2008 to the second quarter of 2009 (`antras-foley-2015`);
+  - March 2022 (from the docstring).
+- **Identifiers, which are not numbers:** box 22, box 28, fields 32B and 45A, MT 700, ISO 4217, code 12, ISBP paragraphs A21 (d), A22, A23, A26, A33 and A34, articles 2 and 18 (a), and the Lean literals 0 and 1.
+- **No count of holes, declarations or theorems appears in the chapter.**
+
+**7. Labels of other chapters that the chapter cites with `\cref`**
+- **Chapter labels:** ch:framework, ch:claims, ch:collateral, ch:currency, ch:holders, ch:nodes, ch:auxiliary and ch:holes.
+- **Declaration labels, all defined on `agent/t07-paper-team-lead`:**
+  - in 02-framework: `decl:CrisisFramework.Observation.CQ.TradePaymentComposition`, `decl:CrisisFramework.Observation.CQ.TradeFinanceCurrency`, `decl:CrisisFramework.Observation.PaymentMethodShareChange`, `decl:CrisisFramework.Observation.ObservedValue` and `decl:CrisisFramework.Observation.ObservedTruth`;
+  - in 05-collateral: `decl:CrisisFramework.Definition.OutrightDelivery.takerHolds` and `decl:CrisisFramework.Definition.PledgeSet.rightDefeatedByPath`;
+  - in 07-currency: `decl:CrisisFramework.Observation.MeasurementProvenance`.
+- **Named with `\lean` and a `\cref{ch:...}`, because their chapters are not merged:** `Ops`, `Claim.wellFormed`, `Trigger` and `TriggerFamily` (ch:claims), and `DisclosureRecipient` (ch:holders).
 
 I am waiting for your answer.
 ````
