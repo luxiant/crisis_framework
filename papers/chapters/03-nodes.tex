@@ -26,3 +26,192 @@
 
 \chapter{Nodes, decision units and networks}
 \label{ch:nodes}
+
+This chapter answers the question of what a node of a network is in the formalization, and of how the formalization follows nodes, the links between nodes and the events of nodes over time. The glossary layer defines the decision unit as the smallest unit in which one decision on balance-sheet management is taken, and it states that this concept defines the node (\lean{CrisisFramework.Glossary.Concept.decisionUnit}). Decision J-1 of the ledger, entry CF-122, treats institution types, stages of intermediation, desks and legal entities as projections of the decision unit that data record. The chapter therefore keeps apart two things that data usually join: the entity that a filing names and the node that takes a decision.
+
+The files of the chapter answer CQ-fin-3 through the index of a network. CQ-fin-3 is the competency question \lean{CrisisFramework.Observation.CQ.SanctionTextCut}, which \cref{ch:framework} introduces and which asks whether the text of a sanction cuts an entity at a time in a kind of network. \Cref{sec:nodes:networks} assembles an answer to it from the disclosure channels that index networks, and \cref{ch:sanctions} explains the sanctions that CQ-fin-3 asks about together with the other answers to the same item. The decision unit of this chapter is also the type of nodes with which the observation layer answers CQ-fin-7, the question about claims by decision unit, and \cref{ch:holders} explains that answer (\lean{CrisisFramework.Observation.claimsByDecisionUnit}).
+
+The sections follow the concepts of the files. \Cref{sec:nodes:decision-units} defines the decision unit and the assignment of parties to holder sectors and describes the disclosure channels that read them. \Cref{sec:nodes:granularity} separates entities from nodes and states the aggregation theorem for balance sheets, which says when nodes can be merged without changing aggregate credit supply. \Cref{sec:nodes:networks} classifies networks by kind, defines the links between nodes, models links that constraints induce and describes the disclosure channels that index networks. \Cref{sec:nodes:node-set} lets the set of nodes change over time. \Cref{sec:nodes:events} defines the events of a node, their aggregation and the map from accounting values to events. \Cref{sec:nodes:composition} composes several claims on one network and proves that aggregation preserves net assets. \Cref{sec:nodes:holes} names the definitional holes of the files.
+
+The docstrings of the declarations and the entries of the ledger are written in Korean. Each English rendering of them in this chapter, including the excluded cases, the rejected alternative definitions, the auxiliary claims, the statements of holes and the reasons of retirements, is our translation. Inside a statement, we write a declaration of the same file by its short name in typewriter type, and we write \texttt{true} and \texttt{false} for the values of the Lean type \texttt{Bool}. The chapter uses the following terms. A \emph{disclosure channel} is a structure of the observation layer whose fields state which quantities one published source gives; the files that hold these structures end in \texttt{Channel}. The \emph{falsification condition} of a theorem is the paragraph of its docstring that states what would have to be found for the statement to be false (rule T-2). The answer \emph{no measurement source} is the reason \lean{CrisisFramework.Observation.UndeterminedReason.noMeasurementSource}, which the observation layer gives when no disclosure channel gives a quantity. Rule T-3 classifies each theorem whose proof follows by unfolding definitions as an auxiliary lemma and keeps the other theorems on its list of contributions. The chapter states each contribution and names each auxiliary lemma only where the explanation of another declaration needs it.
+
+\section{Decision units and holder sectors}
+\label{sec:nodes:decision-units}
+
+This section explains CrisisFramework/Definition/DecisionUnit.lean and the part of CrisisFramework/Observation/DecisionUnitChannel.lean that reads holder sectors, decision horizons and capital regulation. \Cref{sec:nodes:granularity} explains the remaining part of that disclosure channel.
+
+\subsection{The decision unit}
+
+Decision units differ by their holder mandate and by their decision horizon. The holder mandate, which \cref{ch:holders} defines (\lean{CrisisFramework.Definition.HolderMandate}), fixes the form of the constraint that binds a unit. The decision horizon, the time until a decision on balance-sheet management is evaluated, fixes where an aggregation of units stops. In the model of \textcite{plantin-sapra-shin-2007}, the manager rather than the institution takes the decision, the manager maximizes the expected book value at an intermediate date, and the distortion that the model studies arises only when the maturity of the assets exceeds the horizon of the manager. The formalization keeps only the comparison between the horizon and the maturity of the assets.
+
+\begin{definition}[\lean{CrisisFramework.Definition.DecisionHorizonFit}]
+\label{decl:CrisisFramework.Definition.DecisionHorizonFit}
+The inductive type \texttt{DecisionHorizonFit} has the constructors \texttt{horizonCoversMaturity}, under which a decision is evaluated after the cash flows of the assets of the unit are realized, and \texttt{maturityExceedsHorizon}, under which a decision is evaluated before those cash flows are realized.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.DecisionUnit}]
+\label{decl:CrisisFramework.Definition.DecisionUnit}
+A decision unit is an element of the structure \texttt{DecisionUnit}, whose fields are \texttt{mandate}, of type \lean{CrisisFramework.Definition.HolderMandate}, and \texttt{horizonFit}, of type \texttt{DecisionHorizonFit}.
+\end{definition}
+
+The formalization defines the decision unit by these fields rather than by an enumeration of the pairs of a mandate and a horizon fit. The auxiliary lemma \lean{CrisisFramework.Definition.mandate_does_not_determine_horizonFit} records that the fields do not constrain each other, so that a mandate leaves the horizon fit open.
+
+\subsection{Assignment of parties to holder sectors}
+
+\Cref{ch:hierarchy} assigns the ultimacy of a creditor to holder sectors (\lean{CrisisFramework.Definition.ClaimHolderSector.ultimacy}), while the order that the holdings of money assets induce takes parties. A map from parties to holder sectors joins the two.
+
+\begin{definition}[\lean{CrisisFramework.Definition.SectorAssignment}]
+\label{decl:CrisisFramework.Definition.SectorAssignment}
+For a type \texttt{Party}, a sector assignment is an element of the structure \texttt{SectorAssignment Party}, whose single field is
+\[ \mathtt{sectorOf} : \mathtt{Party} \to \mathtt{Option}\ \mathtt{ClaimHolderSector}, \]
+where \texttt{ClaimHolderSector} is the type \lean{CrisisFramework.Definition.ClaimHolderSector} of \cref{ch:hierarchy}. The value \texttt{none} states that the party belongs to no holder sector.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.SectorSampleParty}]
+\label{decl:CrisisFramework.Definition.SectorSampleParty}
+The inductive type \texttt{SectorSampleParty} has the constructors \texttt{centralBank}, \texttt{multiPersonHousehold}, \texttt{institutionalHousehold}, \texttt{quasiCorporation}, \texttt{multiBeneficiaryFamilyTrust} and \texttt{internationalOrganisation}.
+\end{definition}
+
+The constructors copy the parties that the System of National Accounts names where it draws the boundaries between sectors \parencite{sna-2025}. The docstring states that the enumeration corresponds to no informal concept and serves as the domain of the counterexamples below.
+
+\begin{definition}[\lean{CrisisFramework.Definition.sectorSampleAssignment}]
+\label{decl:CrisisFramework.Definition.sectorSampleAssignment}
+The sector assignment \texttt{sectorSampleAssignment : SectorAssignment SectorSampleParty} sends \texttt{centralBank} to \texttt{none}, \texttt{multiPersonHousehold} and \texttt{institutionalHousehold} to \texttt{some household}, \texttt{quasiCorporation} to \texttt{some nonfinancialFirm}, \texttt{multiBeneficiaryFamilyTrust} to \texttt{some financialInstitution} and \texttt{internationalOrganisation} to \texttt{some externalSector}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.SectorAssignment.ultimacyOf}]
+\label{decl:CrisisFramework.Definition.SectorAssignment.ultimacyOf}
+For a sector assignment \texttt{A : SectorAssignment Party} and a party \texttt{p}, the ultimacy of \texttt{p} under \texttt{A} is
+\[ \mathtt{A.ultimacyOf}\ p = \mathtt{Option.map}\ \mathtt{ClaimHolderSector.ultimacy}\ (\mathtt{A.sectorOf}\ p), \]
+which is \texttt{none} when \texttt{A} gives \texttt{p} no sector and otherwise the ultimacy (\lean{CrisisFramework.Definition.CreditorUltimacy}) of the sector of \texttt{p}.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.sectorSampleAssignment_not_total}, \lean{CrisisFramework.Definition.ultimacyOf_not_total}, \lean{CrisisFramework.Definition.sectorSampleAssignment_not_injective}, \lean{CrisisFramework.Definition.exists_undetermined_ultimacy_of_party}]
+\label{decl:CrisisFramework.Definition.sectorSampleAssignment_not_total}
+\label{decl:CrisisFramework.Definition.ultimacyOf_not_total}
+\label{decl:CrisisFramework.Definition.sectorSampleAssignment_not_injective}
+\label{decl:CrisisFramework.Definition.exists_undetermined_ultimacy_of_party}
+Write $\sigma$ for \texttt{sectorSampleAssignment}. The following statements hold.
+\begin{enumerate}
+\item (\texttt{sectorSampleAssignment\_not\_total}) There exists $p : \mathtt{SectorSampleParty}$ with $\sigma.\mathtt{sectorOf}\ p = \mathtt{none}$.
+\item (\texttt{ultimacyOf\_not\_total}) There exists $p : \mathtt{SectorSampleParty}$ with $\sigma.\mathtt{ultimacyOf}\ p = \mathtt{none}$.
+\item (\texttt{sectorSampleAssignment\_not\_injective}) There exist $p, q : \mathtt{SectorSampleParty}$ with $p \neq q$ and $\sigma.\mathtt{sectorOf}\ p = \sigma.\mathtt{sectorOf}\ q$.
+\item (\texttt{exists\_undetermined\_ultimacy\_of\_party}) There exists $p : \mathtt{SectorSampleParty}$ with $\sigma.\mathtt{ultimacyOf}\ p = \mathtt{some}\ \mathtt{undetermined}$.
+\end{enumerate}
+\end{theorem}
+
+The docstrings of these theorems carry no T-3 classification. The proofs take the central bank for the first and second statements, the multi-person household and the institutional household for the third, and the quasi-corporation for the fourth. The falsification condition of the first statement argues that it would be false only if the external standards gave the central bank a single holder sector. They do not: the System of National Accounts places the central bank among financial corporations as an exception to the test of market producers \parencite{sna-2025}, and the reporting guidelines of the international banking statistics assign the central bank differently in the locational and in the consolidated statistics \parencite{bis-lbs-2019}. The sector assignment therefore leaves the value of the central bank empty instead of choosing one of these assignments.
+
+\subsection{Sector assignments over time}
+
+The System of National Accounts separates a quasi-corporation from the household sector by the existence of a complete set of accounts \parencite{sna-2025}, so the same unincorporated enterprise belongs to different sectors before and after it keeps such accounts. Rule L-13 requires the objects of the definition layer to be families indexed by time, and the formalization lifts the sector assignment to such a family.
+
+\begin{definition}[\lean{CrisisFramework.Definition.SectorAssignmentFamily}]
+\label{decl:CrisisFramework.Definition.SectorAssignmentFamily}
+For a type \texttt{Party}, a family of sector assignments is a function
+\[ \mathtt{SectorAssignmentFamily}\ \mathtt{Party} := \mathbb{N} \to \mathtt{SectorAssignment}\ \mathtt{Party}. \]
+\end{definition}
+
+The definition \lean{CrisisFramework.Definition.SectorAssignment.constant} sends an assignment to the constant family, so declarations that do not use time keep the assignment of the previous subsection.
+
+\begin{definition}[\lean{CrisisFramework.Definition.AccountingSeparationParty}]
+\label{decl:CrisisFramework.Definition.AccountingSeparationParty}
+The inductive type \texttt{AccountingSeparationParty} has the constructors \texttt{separatingEnterprise}, an unincorporated enterprise that keeps complete accounts and separates as a quasi-corporation, and \texttt{stayingEnterprise}, an unincorporated enterprise that keeps no accounts of its own and stays in the household sector.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.accountingSeparationFamily}]
+\label{decl:CrisisFramework.Definition.accountingSeparationFamily}
+The family \texttt{accountingSeparationFamily : SectorAssignmentFamily AccountingSeparationParty} gives at time $0$ every party the sector \texttt{some household}. At every time $t + 1$ it gives \texttt{separatingEnterprise} the sector \texttt{some nonfinancialFirm} and \texttt{stayingEnterprise} the sector \texttt{some household}.
+\end{definition}
+
+The docstring states that, when the family was written, it was the first declaration of the repository that splits time by a pattern, because every earlier instance of a family indexed by time was constant.
+
+\begin{theorem}[\lean{CrisisFramework.Definition.accountingSeparationFamily_varies}]
+\label{decl:CrisisFramework.Definition.accountingSeparationFamily_varies}
+There exist $p : \mathtt{AccountingSeparationParty}$ and $t, u \in \mathbb{N}$ such that
+\[ (\mathtt{accountingSeparationFamily}\ t).\mathtt{sectorOf}\ p \neq (\mathtt{accountingSeparationFamily}\ u).\mathtt{sectorOf}\ p. \]
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.accountingSeparationFamily_fixes_some}]
+\label{decl:CrisisFramework.Definition.accountingSeparationFamily_fixes_some}
+There exists $p : \mathtt{AccountingSeparationParty}$ such that for all $t, u \in \mathbb{N}$,
+\[ (\mathtt{accountingSeparationFamily}\ t).\mathtt{sectorOf}\ p = (\mathtt{accountingSeparationFamily}\ u).\mathtt{sectorOf}\ p. \]
+\end{theorem}
+
+\Cref{decl:CrisisFramework.Definition.accountingSeparationFamily_varies} states that a sector assignment must take time, and \cref{decl:CrisisFramework.Definition.accountingSeparationFamily_fixes_some} states that lifting the assignment to a family does not move every party. The falsification conditions argue that either statement would be false only if the declarations misread the condition of the System of National Accounts, which makes complete accounts a necessary condition of a quasi-corporation \parencite{sna-2025}.
+
+\subsection{Excluded cases and rejected alternative definitions}
+
+The docstrings give the following excluded cases and rejected alternative definitions, in our translation.
+
+\begin{itemize}
+\item \texttt{DecisionHorizonFit}. The enumeration excludes the comparison of funding maturity with asset maturity, that is, maturity mismatch. That comparison pairs the maturity structure of liabilities with the maturity of assets and is measured from the maturity structure of liabilities, whereas the enumeration pairs the decision horizon with the maturity of assets and is measured from the cycles of executive pay and the tenure of executives \parencite{plantin-sapra-shin-2007}. Because a different method of measurement makes a different concept, the enumeration does not hold the funding side. The docstring rejects an enumeration of horizon intervals such as intraday, daily, quarterly and several years, because no work of the bundle gives such intervals and an excluded case would have no provenance line. It rejects a horizon given by a natural number, because that number would not be a time index and would break the restriction of the definition layer to time indices, and because the source gives no unit for the length. It rejects a third constructor for a horizon that equals the maturity, because the source sets one threshold and describes no behavior at the threshold. The docstring does not claim that the constructors exhaust the relation between horizon and maturity (rule V-7).
+\item \texttt{DecisionUnit}. The structure excludes a node that spans several legal entities and a legal entity that splits into several nodes. \textcite{pozsar-2011} reports that an institutional cash pool is a single legal entity that manages the cash balances of several legal entities and whose investment decisions a single decision maker takes, so legal entities and nodes correspond many to many. The structure has no field for the boundary of a legal entity; the parameter for the type of parties of a claim carries both directions (\cref{sec:nodes:granularity}), and the observation layer records that no channel gives the boundary of a decision. The docstring rejects an enumeration of the products of mandates and horizon fits, because no work of the bundle names an actor for each product and the structure would admit products without actors, as the formalization found earlier for the strength of money claims. It rejects a field for the horizon in the structure of node states, because changing that declaration would move its witness and its ledger markers. It rejects equivalence classes of parties with the same constraint, because the equality of constraints is not decidable when the eligibility of assets is a function, so the boundary of a unit could not be read from the structure.
+\item \texttt{SectorAssignment}. The structure excludes a family trust with several beneficiaries that moves from the household sector to financial corporations. The System of National Accounts links a trust with one beneficiary to the household and treats a trust with several beneficiaries as a separate institutional unit in a subsector of financial corporations \parencite{sna-2025}; the assignment takes parties as given and does not split a party by the number of beneficiaries. The docstring rejects a map from sectors to sets of parties, because a membership predicate would let a party belong to several sectors without any basis, while the System of National Accounts assigns each resident institutional unit to exactly one sector. It rejects a total function, because the central bank belongs to none of the holder sectors and the external standards disagree on its sector. It rejects maps in both directions without a theorem that they are inverse, because the two declarations could diverge and a theorem that prevents it would need data on the distribution of holders by instrument, which the project did not procure.
+\item \texttt{SectorSampleParty}. The enumeration excludes the subsectors of households by deciles of income and wealth, which an annex of the System of National Accounts sets as standard subsectors \parencite{sna-2025}. The enumeration holds only the places where boundaries between sectors arise. The docstring adds that the code list of the deciles in that annex gives two codes the same number and omits one, which looks like an editing error but is not confirmed. The docstring rejects parties given as a parameter whose values the caller supplies, because the reason why a counterexample holds would then lie outside the repository. It rejects an enumeration with the central bank alone, because the theorem that the assignment is not injective needs two parties with the same sector.
+\item \texttt{sectorSampleAssignment}. The assignment excludes placing the central bank in the sector of financial institutions. The System of National Accounts places the central bank among financial corporations as an exception to the test of market producers, groups it with market producers of financial services although it mainly produces non-market services, and exempts it both from the statement that corporations do not consume and from the statement that corporations produce for the market \parencite{sna-2025}. Because the external standards give different assignments, the formalization leaves the value empty. The docstring rejects giving the central bank the financial sector and recording the exception only in prose, because the structure would then lose the counterexample and the divergence of external standards would be removed from the structure instead of recorded. It rejects leaving international organizations empty, because the System of National Accounts treats them as non-residents of the territory in which they are located and the external sector consists of all non-resident units. It rejects placing quasi-corporations in the household sector, because complete accounts make an unincorporated enterprise a corporation in that standard.
+\item \texttt{SectorAssignment.ultimacyOf}. The composition excludes a firm with access to market funding that issues bonds and deposits the proceeds at banks. \textcite{shin-shin-2010} argue that such a firm acts like an intermediary and should not be counted in the core, and they give Japan as an example. The composition passes through sectors, cannot separate two parties of one sector and gives the middle value. The docstring rejects a separate map from parties to ultimacy, because it could diverge from the composition and the source gives ultimacy only by sector. It rejects a total composition that gives the middle value where no sector exists, because the middle value states that the sector does not decide ultimacy, which differs from the absence of a sector.
+\item \texttt{SectorAssignmentFamily}. The family excludes splitting one party into the household as consumer and the household as producer, which the System of National Accounts requires to be separable down to financial assets and cash \parencite{sna-2025}; the family takes a type of parties that does not depend on time. The docstring rejects a field that takes time inside the structure of assignments, because every existing declaration would have to fill it. It rejects a separate structure that takes time, because two types would name one thing.
+\item \texttt{AccountingSeparationParty}. The enumeration excludes splitting quasi-corporations by size. The System of National Accounts states that an additional criterion of size is not useful and that an enterprise that does not operate like a corporation and keeps no accounts of its own cannot be a quasi-corporation however large it is \parencite{sna-2025}. The docstring rejects the central bank as the party, because its sector in a crisis would have to be invented, and it rejects parties given as a parameter for the reason given for \texttt{SectorSampleParty}.
+\item \texttt{accountingSeparationFamily}. The family excludes splitting partnerships by liability. The System of National Accounts keeps partnerships with unlimited liability in the household sector and treats partnerships with limited liability as corporations \parencite{sna-2025}, which moves a party by another criterion; the family holds only the separation of accounts. The docstring rejects splitting time by a comparison with a threshold, because the threshold would be a number that is not a time index and no source gives its value. It rejects a constant family that leaves the change to the caller, because no evidence in the repository would then show that the family changes.
+\end{itemize}
+
+\subsection{An auxiliary claim}
+
+The docstring of \texttt{DecisionUnit} carries a judgment paragraph. The auxiliary claim is that each actual decision unit carries exactly one of the mandates that the source distinguishes, which extends to units a frame that the source applies to classes of holders. The paragraph grades the combination of its factors as unmeasurable: the boundary of a decision has no measurement source, and the attribution of one decision to one mandate is not unique for holders outside the classes of the source and for holders that move the shares of several mandates by one decision. After a bypass that leaves the boundary of decisions outside the question and narrows the claim to units that carry one of the mandates, the paragraph grades the combination as restricted measurement, because some mandates are fixed only in supervisory reports or in documents between the parties. Ledger entry CF-5004 receives the judgment, and \cref{ch:auxiliary} explains how the project measures auxiliary claims.
+
+\subsection{Disclosure channels for sectors and horizons}
+
+The holder sector of a party, the holder sector of each instrument, the decision horizon of a party and the fit of that horizon come from different disclosures or from none. The observation layer therefore keeps them in separate fields, so that a source for one quantity does not cover the absence of a source for another.
+
+\begin{definition}[\lean{CrisisFramework.Observation.DecisionUnitChannel}]
+\label{decl:CrisisFramework.Observation.DecisionUnitChannel}
+For a type \texttt{Entity}, the structure \texttt{DecisionUnitChannel Entity} has the fields
+\begin{itemize}
+\item \texttt{coversSectorAssignment : Entity → Bool}, whether the channel sees the holder sector of the entity;
+\item \texttt{resolvesInstrumentHolder : Bool}, whether the channel gives the holder sector for each instrument;
+\item \texttt{coversDecisionHorizon : Entity → Bool}, whether the channel sees the decision horizon of the entity;
+\item \texttt{resolvesHorizonFit : Bool}, whether the channel compares the decision horizon with the maturity of assets and gives the fit;
+\item \texttt{coversNodeGranularity : Entity → Bool}, whether the channel gives the granularity at which the entity is grouped into nodes;
+\item \texttt{resolvesDecisionBoundary : Bool}, whether the channel gives that granularity as the boundary of a decision;
+\item \texttt{coversCapitalRegulationType : Entity → Bool}, whether the channel sees which kind of capital regulation binds the entity;
+\item \texttt{resolvesRegulationSplit : Bool}, whether the channel separates entities with the same mandate by that regulation.
+\end{itemize}
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.locationalBankingStatisticsChannel}, \lean{CrisisFramework.Observation.consolidatedBankingStatisticsChannel}, \lean{CrisisFramework.Observation.executiveCompensationFilingChannel}]
+\label{decl:CrisisFramework.Observation.locationalBankingStatisticsChannel}
+\label{decl:CrisisFramework.Observation.consolidatedBankingStatisticsChannel}
+\label{decl:CrisisFramework.Observation.executiveCompensationFilingChannel}
+For every type \texttt{Entity}, the channels \texttt{locationalBankingStatisticsChannel} and \texttt{consolidatedBankingStatisticsChannel} of type \texttt{DecisionUnitChannel Entity} set \texttt{coversSectorAssignment} and \texttt{coversNodeGranularity} to the constant function \texttt{true} and every other field to \texttt{false} or to the constant function \texttt{false}. The channel \texttt{executiveCompensationFilingChannel} sets \texttt{coversDecisionHorizon} to the constant function \texttt{true} and every other field to \texttt{false} or to the constant function \texttt{false}.
+\end{definition}
+
+The first channel reads the locational banking statistics, whose reporting guidelines allocate financial assets and liabilities to counterparty sectors \parencite{bis-lbs-2019}. On the liability side the counterparty is the holder, so the allocation indexes holder sectors. The second channel reads the consolidated banking statistics of the same guidelines, which allocate claims to counterparty sectors on a consolidated basis. The third channel reads the items on executive pay in regulatory filings, which give the cycles of pay and the tenure that \textcite{plantin-sapra-shin-2007} take as the measurement source of the decision horizon. The witness \lean{CrisisFramework.Observation.DecisionUnitChannel.noSource} sets every field to \texttt{false}.
+
+\begin{theorem}[\lean{CrisisFramework.Observation.channels_resolve_neither_instrument_holder_nor_horizon_fit}]
+\label{decl:CrisisFramework.Observation.channels_resolve_neither_instrument_holder_nor_horizon_fit}
+For every type \texttt{Entity}, the field \texttt{resolvesInstrumentHolder} and the field \texttt{resolvesHorizonFit} equal \texttt{false} in each of \texttt{locationalBankingStatisticsChannel}, \texttt{consolidatedBankingStatisticsChannel} and \texttt{executiveCompensationFilingChannel}.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.sector_and_horizon_channels_are_disjoint}]
+\label{decl:CrisisFramework.Observation.sector_and_horizon_channels_are_disjoint}
+For every type \texttt{Entity} and every $e : \mathtt{Entity}$, \texttt{locationalBankingStatisticsChannel.coversSectorAssignment e = true}, \texttt{locationalBankingStatisticsChannel.coversDecisionHorizon e = false}, \texttt{executiveCompensationFilingChannel.coversSectorAssignment e = false} and \texttt{executiveCompensationFilingChannel.coversDecisionHorizon e = true}.
+\end{theorem}
+
+The docstrings of these theorems carry no T-3 classification. Their falsification conditions argue as follows, in our translation. The dataset that indexes holder sectors splits instruments only by negotiability, the dataset that splits instruments finely removes repurchase agreements and debt securities issued from the allocation to counterparties, and the filings on executive pay give no maturity of assets. The banking statistics index the sector, the country and the currency of the counterparty and not the governance of the reporting institution, and the filings on executive pay do the converse.
+
+\begin{theorem}[\lean{CrisisFramework.Observation.no_channel_resolves_regulation_split}]
+\label{decl:CrisisFramework.Observation.no_channel_resolves_regulation_split}
+For every type \texttt{Entity} and every $e : \mathtt{Entity}$, \texttt{coversCapitalRegulationType e = false} in \texttt{locationalBankingStatisticsChannel} and in \texttt{consolidatedBankingStatisticsChannel}, and \texttt{resolvesRegulationSplit = false} in each of \texttt{locationalBankingStatisticsChannel}, \texttt{consolidatedBankingStatisticsChannel} and \texttt{executiveCompensationFilingChannel}.
+\end{theorem}
+
+The docstring states that \cref{decl:CrisisFramework.Observation.no_channel_resolves_regulation_split} does not record an absence of sources. The guidelines of the banking statistics list hedge funds, securities brokers and money market funds in the sector of non-bank financial institutions under a single code \parencite{bis-lbs-2019}, so these channels do not separate entities with the same mandate by their capital regulation. Reports that carry the values of that regulation exist and go to different recipients: banks disclose the leverage ratio every quarter \parencite{bcbs-2026-basel-framework}, the net capital of a dealer appears in its annual statement of financial condition and in the notes to the statements sent to customers \parencite{sec-rule-17a-5}, the portfolio reports of registered funds become public for the last month of each quarter \parencite{sec-form-n-port}, and the reports on private funds go only to supervisors \parencite{sec-cftc-2011-form-pf}. The reading that the report an entity files reveals its regulation belongs to the extraction record and not to these works, so the structure does not list these reports as channels.
+
+The docstrings of the channel declarations give the following excluded cases and rejected alternative definitions, in our translation.
+
+\begin{itemize}
+\item \texttt{DecisionUnitChannel}. The structure excludes the table of the consolidated banking statistics that lists the items without allocation to counterparties: repurchase agreements, reverse repurchase agreements and short-term and long-term debt securities issued, which are reported only as worldwide consolidated totals \parencite{bis-lbs-2019}. The fields of the structure look at holder sectors, so that table does not fill the field for the holder of each instrument. The docstring rejects a structure with one field for the sector and one for the horizon, because the assignment of sectors is partly readable and the holder of each instrument is not, and one field would let the readable part cover the other; the disclosure channel for holder mandates separates its fields for the same reason. It rejects fields that are constant over entities, because channels read the sector of some entities better than others and some entities appear as counterparties without being reporters.
+\item \texttt{locationalBankingStatisticsChannel}. The channel excludes the subdivision of non-bank financial institutions. The guidelines define that sector as private or public financial institutions other than banks that mainly provide services auxiliary to financial intermediation, list special purpose vehicles, hedge funds, securities brokers, money market funds and other kinds under it, and give all of them one code, while another part of the guidelines notes that the balance of payments subdivides the sector more finely \parencite{bis-lbs-2019}. The docstring rejects a channel that resolves the holder of each instrument, because the cross-table of these statistics splits instruments only into broad classes and lists repurchase agreements and asset-backed securities as examples inside them. It rejects a channel that sees the decision horizon, because the statistics index the counterparty and not the governance of the reporter.
+\item \texttt{consolidatedBankingStatisticsChannel}. The channel excludes the holders of negotiable liabilities that the reporting bank issued. The guidelines state that reporting banks may have difficulty identifying the holders of the debt securities and other negotiable liabilities they issued, and the definition of the unallocated sector states that a bank knows the counterparties of its claims but not always those of its liabilities \parencite{bis-lbs-2019}, so the sectors that this channel gives lean toward claims. The docstring rejects a channel that resolves the holder of each instrument, because the finer split of instruments removes exactly the repurchase agreements, the reverse repurchase agreements and the debt securities issued from the allocation to counterparties. It rejects replacing this channel by the locational one, because the guidelines state that the two datasets assign the central bank differently.
+\item \texttt{executiveCompensationFilingChannel}. The channel excludes the relation between earners of income and households. The System of National Accounts states that individuals earn income while households consume, so that no natural relation joins an earner and the household \parencite{sna-2025}; filings on executive pay give the cycle of pay of an individual and not the decision unit of the individual. The docstring rejects a channel that gives the horizon fit, because the fit compares the horizon with the maturity of assets, whose source is the reporting of maturity structures. It rejects a channel that sees holder sectors, because the filings index the governance of the reporter and not the holders of its claims.
+\end{itemize}
