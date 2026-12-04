@@ -20,7 +20,7 @@ The table lists the eleven chapter tasks in the order in which the lead assigns 
 | 8 | t14-chapter-holders | papers/chapters/08-holders.tex | merged | 1 | 5743420b15f074b75569929ba41bc8f94397425e |
 | 9 | t15-chapter-tradefinance | papers/chapters/09-tradefinance.tex | merged | 1 | 937baac030febb68dfa433a8ea00c69078697e12 |
 | 10 | t17-chapter-auxiliary | papers/chapters/11-auxiliary.tex | merged | 1 | 60a88cbc3e1009cb6cb4d6c736e2e91221ef85d3 |
-| 11 | t18-chapter-holes | papers/chapters/12-holes.tex | assigned | 0 |  |
+| 11 | t18-chapter-holes | papers/chapters/12-holes.tex | merged | 1 | ff7f4a49ea0f3aa10d1cc94dfe59d61c0d2dcbab |
 
 ## How the lead reviews a chapter
 
@@ -1137,4 +1137,304 @@ Exec numbers below are the execution counts of the notebook's code cells.
 **7. Labels of other chapters cited with `\cref`**
 - `ch:framework`, `ch:nodes`, `ch:claims`, `ch:collateral`, `ch:hierarchy`, `ch:currency`, `ch:holders`, `ch:tradefinance`, `ch:sanctions` and `ch:holes`.
 - The chapter cites no `decl:` label. It names each declaration with `\lean` and points to its chapter, so it adds no unresolved label.
+````
+
+## Task t18-chapter-holes
+
+The lead merged the branch agent/t18-chapter-holes with the merge commit ff7f4a49ea0f3aa10d1cc94dfe59d61c0d2dcbab. The chapter passed review 1 of 1. The merged head of the branch agent/t18-chapter-holes is 00db21c108cbd317f7aa9ff9130a3430d898edf0.
+
+### Review of the lead
+
+Review 1 found no failing item. The chapter holds no LaTeX environment `definition` or `theorem`, as its task requires, and it holds seven tables. The build in the worktree of the teammate ends with exit status 0, and its log reports no undefined citation and no label that is defined more than once.
+
+The lead ran three comparisons for the conditions of the section "Done when" of the task.
+
+- The lead computed the counts of the chapter again from docs/decisions/ and docs/arcs.json at commit C with its own script: the entries of each register, the deferred items by layer and by kind of reopen trigger, the three columns of the table of arcs, the deferred items that no arc attaches, the endings by the register of the entry that `replaced_by` names, the ends of the replacement chains, the holes that the assigned files of each chapter reach and the holes that no assigned file reaches. Each count of the chapter equals the count of the lead.
+- The section on the holes that no assigned file reaches holds one item for each of the 102 holes and no other item. The lead compared by script the layer, the phase, the retirement, the phase of the retirement and the entry that `replaced_by` names in each item with the ledger and found no divergence. The lead read seven items next to the Korean fields `statement` and `reason` of their entries and found that each English account renders them.
+- The table of the dispositions of CQ-fin equals the field `cq_disposition` of the 21 decisions that carry it, with the phase of each and the mark of each retired decision.
+
+The lead decided one open case. The section "Done when" asks for the number of deferred items by the way in which their retirements ended them, as the fields `replaced_by` and `reason` give it. The chapter counts the endings by the field `replaced_by` and by the end of each replacement chain, and it renders the field `reason` with one example of each kind and with the grounds of each of the 102 holes, but it gives no count by `reason`. The lead accepted the chapter, because the field `reason` is prose without a category, so a count by `reason` would rest on a reading and not on a command, and the task requires that a command compute each count of the chapter.
+
+Remarks that are not failing items:
+
+- The mechanical check of the first use of "hole" reported the title of the chapter, "Definitional holes", which the skeleton fixes. The first sentence of the prose reads "definitional holes".
+- The build log of the worktree reports undefined references to the labels `decl:CrisisFramework.Observation.CQ.<Name>` of the 13 items of CQ-fin. Chapter 2 defines these labels on the branch of the lead.
+- The chapter states that the appendix with the label `ch:repro` lists the commands that give its counts. No task of this team writes that appendix, and the report of the teammate holds the commands.
+- The chapter writes the commit as e5e15d9 in its text and in the captions of its tables.
+- The chapter marks each term that it defines with bold type, where the other chapters use emphasis.
+- The chapter defines "dynamics layer", which chapter 2 also defines, and "data gap", which chapter 6 also defines. The lead keeps one definition of each term in the step "Harmonizing".
+- The teammate reports a divergence of the ledger that the chapter leaves out: the retirement CF-2695 calls the reopen trigger of CF-734 a blocking trigger, and the field `reopen_when` of CF-734 holds `null`.
+- The teammate reports one work that the chapter needs and papers/references.bib lacks: the bill of the legislature of South Carolina that carries the official comments to sections 9-315 and 9-320 of the Uniform Commercial Code, which the extraction record E-66 records.
+
+### Last report of the teammate
+
+The block below quotes the last report of the teammate in full.
+
+````text
+Chapter 12 is finished on branch agent/t18-chapter-holes, and the last commit (00db21c) is pushed to origin. Every check under "Done when" passes. One item is covered only partly: the chapter counts how the retirements ended the deferred items by the field `replaced_by`, not by the field `reason` (the third item of the last list explains why).
+
+**Files written or changed**
+- /root/workspace/crisis_framework/.worktrees/t18-chapter-holes/papers/chapters/12-holes.tex is the only file. The skeleton's comment lines, `\chapter` title and `\label{ch:holes}` are unchanged. The chapter has the opening paragraphs and six sections:
+  - `sec:holes:method`: the method, the four registers and the fields of a deferred item, a retirement and an arc.
+  - `sec:holes:counts`: the counts.
+  - `sec:holes:reached`: the holes that the assigned files reach.
+  - `sec:holes:unreached`: one item for each of the 102 holes that no assigned file reaches.
+  - `sec:holes:meta`: the deferred items of the layer `meta`.
+  - `sec:holes:cqfin`: the disposition of each item of CQ-fin.
+- It also has seven tables, labeled `tab:holes:layers`, `triggers`, `arcs`, `endings`, `reached`, `meta` and `cqfin`.
+- Commits: 274ab56, 4a0d4f9, dd5988d, c7ea2cb, 1888155, 00db21c.
+
+**Checks run and results**
+- `git diff --name-only e5e15d9 origin/agent/t18-chapter-holes` prints only papers/chapters/12-holes.tex. Local HEAD and the remote branch both point to 00db21c.
+- `python3 scripts/chapters.py` at the worktree root exits with 0. It reports scope 153, 0 misses, 0 ghosts, 0 duplicates and 15 includes.
+- latexmk 4.88 is installed. `latexmk -lualatex -outdir=build main.tex` in papers/ exits with 0, and the log has no undefined citation and no error. All 39 citation keys have entries in references.bib.
+  - Only the 13 references `decl:CrisisFramework.Observation.CQ.<Name>` are undefined. Chapter 2 defines those labels, and it is a skeleton at commit C.
+  - The two overfull boxes come from the bibliography, not from this chapter.
+- `\lean{...}` appears once, as `\lean{CrisisFramework.Definition.Claim}`. That structure is in CrisisFramework/Definition/Claim.lean (line 65), inside the namespace `CrisisFramework.Definition`.
+- No `definition` or `theorem` environment is used.
+- Style checks:
+  - The chapter has no em dash and no en dash.
+  - No word of the SPELLING block appears.
+  - The WATCHLIST hits are "leverage", used in its finance sense, and "harness", the name of an arc. Every "only" restricts a statement and does not belittle a task.
+- Verbs and translations:
+  - "Prove" is used only for "a statement that cannot be proved". Other theorem-related verbs were changed to "states" or "built".
+  - "Hole" first appears as "definitional hole".
+  - Each rendering of the ledger or of docs/decisions/SPEC.md says it is our translation.
+- The 13 `\cref{decl:…}` names match the 13 names in the CQFIN block.
+- A script confirmed that `sec:holes:unreached` has exactly one item for each of the 102 holes.
+
+**What was not done, and why**
+- The South Carolina bill is not cited. Retirement CF-4760 says the official comments to UCC sections 9-315 and 9-320 came from a bill of the South Carolina legislature, which E-66 records. The bill has no entry in papers/references.bib, so the chapter cites `ali-ulc-ucc` and calls it "a bill of a state legislature".
+- The 13 `decl:` references stay undefined until chapter 2 is merged.
+- I did not count the deferred items by the content of the field `reason`.
+  - That field is free Korean prose with no category field.
+  - Keyword counts did not separate the groups reliably when I compared them with my reading. For example, the pattern for "the trigger names the closing arc" matched only 8 of the 90 relevant reasons.
+  - The chapter therefore counts endings by the register that `replaced_by` names, and by where each replacement chain ends. It describes the kinds of reason with one rendered example each, and states the reason for every hole in `sec:holes:unreached`.
+- The chapter leaves out a ledger divergence, because ruling on it belongs to the decision session. Retirement CF-2695 says the trigger of CF-734 is a blocking trigger that names the closing arc, but CF-734 has `reopen_when: null`.
+
+**Terms that the VOCAB block lacks, defined in the chapter**
+- **deferred item**: an entry of the register deferred.json.
+- **live**: describes an entry that no retirement names as its target.
+- **fires**: said of a reopen trigger when its condition holds (Korean 발화).
+- **carries over**: a hole carries over when its reopen trigger is of the kind `arc_phase` or `blocking` and names an arc other than the one that is closing (Korean 이월 or 이관).
+- **replacement chain**: a sequence of deferred items in which each item's retirement names the next item as its replacement.
+- **dynamics layer**: the layer that the value `dynamics` of the field `layer` names. It would hold the determination of prices and other values, and CrisisFramework/ has no directory for it.
+- **data gap**: the state in which a quantity is defined but no available publication supplies it (Korean 데이터 공백).
+- The chapter also uses three terms that other chapters define, and refers to those chapters instead of defining them again: "disclosure channel" (`\cref{ch:claims}`), "preclusion" (`\cref{ch:tradefinance}`) and "ultimacy of the creditor" (`\cref{ch:hierarchy}`).
+
+**Works needed that have no entry in papers/references.bib**
+- The South Carolina legislative bill that carries the official comments to UCC sections 9-315 and 9-320, as recorded in E-66 and named by retirement CF-4760.
+
+**Numbers and the commands that give them** (all run at the root of the worktree at commit e5e15d9)
+
+Command A is `ls docs/decisions/*.json | wc -l`, and its output is 4 (the four registers).
+
+Command B is `python3 counts.py`, with this program:
+```python
+# Counts of the ledger for chapter 12. Run at the root of the worktree at commit C:
+#   python3 counts.py
+import json, collections
+L = lambda f: json.load(open(f'docs/decisions/{f}.json'))[f]
+regs = {n: L(n) for n in ['decisions', 'deferred', 'rejected', 'retirements']}
+reg = {e['id']: n for n, xs in regs.items() for e in xs}
+D, R = regs['deferred'], regs['retirements']
+ids = {e['id'] for e in D}
+layer = {e['id']: e['layer'] for e in D}
+kind = lambda e: (e['reopen_when'] or {}).get('kind') or 'null'
+C = collections.Counter
+print('1 entries per register:', {n: len(xs) for n, xs in regs.items()})
+print('2 retirements by register of target:', C(reg.get(r['target']) for r in R))
+ret = {r['target']: r for r in R}
+print('3 deferred items with a retirement:', sum(i in ret for i in ids), 'without:', sum(i not in ret for i in ids))
+print('4 deferred by layer:', C(layer.values()))
+print('5 deferred by trigger kind:', C(kind(e) for e in D))
+print('6 trigger kind, meta:', C(kind(e) for e in D if e['layer'] == 'meta'))
+print('7 trigger kind, not meta:', C(kind(e) for e in D if e['layer'] != 'meta'))
+arcs = json.load(open('docs/arcs.json'))['arcs']
+att = {}
+for a in arcs:
+    for h in a['holes']:
+        att.setdefault(h, []).append(a['name'])
+issued = C(e['origin']['arc'] for e in D)
+issued_meta = C(e['origin']['arc'] for e in D if e['layer'] == 'meta')
+print('8 per arc: name status | issued (meta) | attached (meta) | phases')
+for a in arcs:
+    n = a['name']
+    print('  ', n, a['status'], '|', issued[n], issued_meta[n], '|', len(a['holes']),
+          sum(layer.get(h) == 'meta' for h in a['holes']), '|', len(a['phases']))
+print('9 attached ids', sum(len(a['holes']) for a in arcs), 'distinct', len(att),
+      'by more than one arc', sum(len(v) > 1 for v in att.values()),
+      'not in deferred', sum(h not in ids for h in att))
+na = [i for i in ids if i not in att]
+print('10 deferred attached by no arc:', len(na), 'by layer', C(layer[i] for i in na),
+      'by origin arc', C(next(e for e in D if e['id'] == i)['origin']['arc'] for i in na))
+def cls(i):
+    rb = ret[i].get('replaced_by')
+    return reg.get(rb, 'none') if rb else 'none'
+print('11 ending by register of replaced_by:', C(cls(i) for i in ids))
+print('12 replaced_by null:', sum('replaced_by' in ret[i] and ret[i]['replaced_by'] is None for i in ids),
+      'field absent:', sum('replaced_by' not in ret[i] for i in ids))
+print('13 ending, meta:', C(cls(i) for i in ids if layer[i] == 'meta'),
+      'not meta:', C(cls(i) for i in ids if layer[i] != 'meta'))
+def terminal(i):
+    n = 0
+    while cls(i) == 'deferred':
+        i = ret[i]['replaced_by']; n += 1
+    return cls(i), n
+print('14 end of the chain of replacements:', C(terminal(i)[0] for i in ids),
+      'longest chain (replacements):', max(terminal(i)[1] for i in ids))
+print('15 replaced by a deferred item of another layer:',
+      sum(cls(i) == 'deferred' and layer[ret[i]['replaced_by']] != layer[i] for i in ids))
+print('16 meta by origin arc:', C(e['origin']['arc'] for e in D if e['layer'] == 'meta'))
+print('17 meta by origin arc and trigger kind:',
+      sorted(C((e['origin']['arc'], kind(e)) for e in D if e['layer'] == 'meta').items()))
+print('18 retired in each arc:', C(ret[i]['origin']['arc'] for i in ids))
+print('19 attached meta in total:', sum(layer.get(h) == 'meta' for a in arcs for h in a['holes']))
+orig = {e['id']: e['origin']['arc'] for e in D}
+print('20 unattached retired in the arc in which they were written:',
+      sum(ret[i]['origin']['arc'] == orig[i] for i in na), 'in another arc:',
+      sum(ret[i]['origin']['arc'] != orig[i] for i in na))
+longest = max(ids, key=lambda i: terminal(i)[1])
+chain = [longest]
+while cls(chain[-1]) == 'deferred':
+    chain.append(ret[chain[-1]]['replaced_by'])
+print('21 longest replacement chain:', ' -> '.join(chain), '-> ends in', cls(chain[-1]),
+      ret[chain[-1]].get('replaced_by'))
+print('22 items without replaced_by field:', sorted((r['id'], r['target']) for r in R if r['target'] in ids and 'replaced_by' not in r))
+print('23 deferred items not meta:', sum(layer[i] != 'meta' for i in ids))
+```
+- Line 1 gives the register sizes: 3745 decisions, 292 deferred items, 961 rejected candidates and 405 retirements.
+- Line 2 gives the retirements by target: 292 deferred items, 69 decisions and 44 rejected candidates.
+- Line 3 gives 292 deferred items with a retirement and 0 without one, so none is live.
+- Line 4 gives the layer column of `tab:holes:layers`: glossary 9, definition 94, accounting 53, observation 47 and meta 89. `dynamics` is absent from the Counter, which gives 0.
+- Lines 5 to 7 give `tab:holes:triggers`.
+  - Line 6 (meta): artifact 19, extraction 4, arc_phase 18, blocking 1, null 47 (the "47 of the 89" in `sec:holes:meta`).
+  - Line 7 (other layers): artifact 4, extraction 37, arc_phase 69, blocking 60, null 33.
+  - Line 5 (all): artifact 23, extraction 41, arc_phase 87, blocking 61, null 80.
+- Line 8 gives the Written and Attached columns of `tab:holes:arcs`, and line 18 gives its Retired column. These include the figures 63 and 39 for `housekeeper1` and 33 for `charter`.
+- Line 9 gives 263 attached identifiers, 0 attached by two arcs and 0 that are missing from deferred.json.
+- Line 10 gives the 29 items that no arc attaches.
+  - By layer: glossary 1, definition 10, accounting 6, observation 2, meta 10.
+  - By the arc that wrote them: propagation 8, charter 8, hierarchy 6, network 3, claim 2, sanction 1, currency 1.
+- Line 11 gives the endings: 88 by a decision, 90 by a deferred item, 1 by a rejected candidate and 113 with no replacement.
+- Line 12 splits the 113 into 108 with `null` and 5 without the field.
+- Line 13 gives `tab:holes:endings`: meta 22, 15, 0 and 52; other layers 66, 75, 1 and 61. These are also the "52, 22 and 15" in `sec:holes:meta`.
+- Line 14 gives the chain ends (140 in a decision, 1 in a rejected candidate, 151 with no replacement) and the longest chain, which has 7 replacements.
+- Line 15 gives 26 replacements that move a hole to another layer.
+- Lines 16 and 17 give `tab:holes:meta`.
+- Line 19 gives 79 attached items of the layer meta.
+- Line 20 gives 19 items retired in the arc that wrote them and 10 retired in another arc.
+- Line 21 gives the longest chain: CF-1844, CF-1954, CF-3964, CF-4166, CF-4598, CF-4751, CF-4819, CF-4854, ending in the decision CF-4896.
+- Line 22 gives the 5 retirements without the field: CF-1398, CF-1399, CF-1400, CF-3904 and CF-3905.
+- Line 23 gives 203 deferred items that are not meta.
+
+Command C is `python3 reach.py . counts` and `python3 reach.py . chains`, with this program:
+```python
+# Compute the holes that the assigned files of chapters 2 to 10 reach (papers/README.md, "Holes").
+import json, re, glob, collections, sys
+root = sys.argv[1] if len(sys.argv) > 1 else '.'
+D = json.load(open(f'{root}/docs/decisions/deferred.json'))['deferred']
+nonmeta = {e['id']: e for e in D if e['layer'] != 'meta'}
+assign = {}
+for ch in sorted(glob.glob(f'{root}/papers/chapters/*.tex')):
+    name = ch.split('/')[-1][:-4]
+    for line in open(ch, encoding='utf-8'):
+        m = re.match(r'^% assigned: (\S+)$', line.rstrip('\n'))
+        if m and m.group(1).endswith('.lean'):
+            assign.setdefault(name, []).append(m.group(1))
+DOC = re.compile(r'/-[-!](.*?)-/', re.S)
+IDRE = re.compile(r'CF-\d+')
+DD = re.compile(r'^\s*-- DD:(CF-\d+)', re.M)
+per_chapter = {}
+per_file = {}
+named_by_docstring = set()
+for ch, files in assign.items():
+    s = set()
+    for f in files:
+        text = open(f'{root}/{f}', encoding='utf-8').read()
+        named = set()
+        for d in DOC.findall(text):
+            named |= set(IDRE.findall(d))
+        markers = set(DD.findall(text))
+        named_by_docstring |= {i for i in named if i in {e['id'] for e in D}}
+        h = {i for i in named if i in nonmeta}
+        h |= {i for i, e in nonmeta.items() if set(e.get('related', [])) & markers}
+        per_file[f] = h
+        s |= h
+    per_chapter[ch] = s
+reached = set().union(*per_chapter.values())
+mode = sys.argv[2] if len(sys.argv) > 2 else 'counts'
+if mode == 'counts':
+    for ch, s in per_chapter.items():
+        print(ch, len(s))
+    print('reached (union)', len(reached))
+    print('nonmeta', len(nonmeta))
+    print('unreached nonmeta', len(set(nonmeta) - reached))
+    multi = collections.Counter(i for s in per_chapter.values() for i in s)
+    print('reached by more than one chapter', sum(1 for v in multi.values() if v > 1))
+    print('deferred items that a docstring of an assigned file names', len(named_by_docstring))
+    print('unreached by layer', collections.Counter(nonmeta[i]['layer'] for i in set(nonmeta) - reached))
+    print('unreached by origin arc', collections.Counter(nonmeta[i]['origin']['arc'] for i in set(nonmeta) - reached))
+    print('assigned Lean files', sum(len(v) for v in assign.values()))
+elif mode == 'unreached':
+    for i in sorted(set(nonmeta) - reached, key=lambda x: int(x[3:])):
+        e = nonmeta[i]
+        print(i, e['layer'], e['origin']['phase'], (e['reopen_when'] or {}).get('kind'), '|', e['statement'])
+if mode == 'chains':
+    R = json.load(open(f'{root}/docs/decisions/retirements.json'))['retirements']
+    ret = {r['target']: r for r in R}
+    unr = set(nonmeta) - reached
+    allD = {e['id']: e for e in D}
+    def path(i):
+        out = [i]
+        while True:
+            rb = ret[out[-1]].get('replaced_by')
+            if rb in allD:
+                out.append(rb)
+            else:
+                return out, rb
+    into_reached = [i for i in unr if any(j in reached for j in path(i)[0][1:])]
+    into_meta = [i for i in unr if any(allD[j]['layer'] == 'meta' for j in path(i)[0][1:])]
+    print('unreached whose chain leads to a reached hole', len(into_reached))
+    print('unreached whose chain passes to a meta item', len(into_meta), sorted(into_meta))
+    print('unreached whose replacement is an unreached hole', sum(ret[i].get('replaced_by') in unr for i in unr))
+```
+- The counts mode gives `tab:holes:reached`: chapter 2 has 5 holes, chapter 3 has 8, chapter 4 has 10, chapter 5 has 18, chapter 6 has 16, chapter 7 has 19, chapter 8 has 4, chapter 9 has 14 and chapter 10 has 17.
+- It also gives these figures:
+  - 101 holes reached in total, out of 203.
+  - 102 holes that no assigned file reaches.
+  - 9 holes reached by more than one chapter.
+  - 0 deferred items named in a docstring.
+  - 146 assigned Lean files.
+  - The unreached holes by layer: definition 43, accounting 29, observation 22, glossary 8.
+- The chains mode gives 22: the number of unreached holes whose replacement chain leads to a hole that an assigned file reaches.
+
+Command D is `python3 cqfin.py`, with this program:
+```python
+# For each item of CQ-fin, the dispositions in docs/decisions/decisions.json and the latest live one.
+import json, re
+Dec = json.load(open('docs/decisions/decisions.json'))['decisions']
+dead = {r['target'] for r in json.load(open('docs/decisions/retirements.json'))['retirements']}
+block = open('docs/baseline.md', encoding='utf-8').read().split('<!-- CQFIN:BEGIN -->')[1].split('<!-- CQFIN:END -->')[0]
+items = [l.split('|') for l in block.strip().split('\n')]
+num = lambda i: int(i[3:])
+results = []
+for it in items:
+    n, name = it[0].split('=')[1], it[1]
+    cq = f'CQ-fin-{n}'
+    ds = [(e['origin']['date'], num(e['id']), e['id'], c['kind'], e['id'] in dead, e['origin']['phase'])
+          for e in Dec for c in (e.get('cq_disposition') or []) if c['cq'] == cq]
+    live = sorted(d for d in ds if not d[4])
+    last = live[-1] if live else None
+    results.append(last[3] if last else None)
+    print(cq, name, 'dispositions', [(d[2], d[3], d[5], 'retired' if d[4] else 'live') for d in sorted(ds)],
+          '| latest live:', (last[2], last[3], last[5]) if last else None)
+print('items', len(items), 'latest live disposition cleared:', results.count('cleared'), 'hole:', results.count('hole'))
+```
+- It gives 13 items of CQ-fin. All 13 have `cleared` as their latest live disposition, and none has `hole`. The rows of `tab:holes:cqfin` come from its output.
+- The years 2015 and 2017 are the years of two works. The phase names, check numbers, chapter numbers and ledger and extraction IDs are identifiers, not numbers in the README's sense.
+
+**Labels of other chapters cited with `\cref`**
+- `ch:repro`, `ch:framework`, `ch:nodes`, `ch:claims`, `ch:collateral`, `ch:hierarchy`, `ch:currency`, `ch:holders`, `ch:tradefinance`, `ch:sanctions`.
+- `decl:CrisisFramework.Observation.CQ.TradePaymentComposition`, `.TradeFinanceCurrency`, `.SanctionTextCut`, `.DebtCapacityCollateralDependence`, `.ClaimsByHolderConstraintKind`, `.SwapLineReach`, `.ClaimsByDecisionUnit`, `.MonetaryHierarchyOrder`, `.RepaymentAndAdjustment`, `.PledgedClaimsAndStock`, `.ClaimsOnMismatchedDebtors`, `.ClaimPledgeMultiple`, `.DebtAssetCurrencyPairing`.
 ````
