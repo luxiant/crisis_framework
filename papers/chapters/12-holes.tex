@@ -1489,4 +1489,198 @@ requirement of the minimum, so the ledger does not split the concept and records
 replacement is the decision CF-5298, which \cref{ch:collateral} explains.
 \end{description}
 
+\section{Deferred items of the layer \texttt{meta}}
+\label{sec:holes:meta}
+
+The register deferred.json holds 89 deferred items whose field \texttt{layer} is \texttt{meta}. They
+defer work that no formal layer confines: open questions of the research that predate the formal
+layers, coverage gaps of the checks and of the verification facility, revisions of the rules and of
+the schema of the ledger, and the bookkeeping of arcs and holes. This section does not explain them
+one by one. \Cref{tab:holes:meta} counts them by the arc whose phase wrote them and by the kind of
+their reopen trigger, and the fields \texttt{holes} of the arcs attach 79 of them, as
+\cref{tab:holes:arcs} shows.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Deferred items of the layer \texttt{meta} by the arc whose phase wrote them and by the
+field \texttt{kind} of their reopen trigger. Arcs that wrote no such item are omitted. Source:
+docs/decisions/deferred.json at the commit e5e15d9.}
+\label{tab:holes:meta}
+\begin{tabular}{lrrrrrr}
+\toprule
+Arc & \texttt{artifact} & \texttt{extraction} & \texttt{arc\_phase} & \texttt{blocking} &
+\texttt{null} & All \\
+\midrule
+\texttt{charter} & 19 & 3 & 6 & 0 & 5 & 33 \\
+\texttt{claim} & 0 & 0 & 1 & 1 & 0 & 2 \\
+\texttt{collateral} & 0 & 0 & 0 & 0 & 1 & 1 \\
+\texttt{propagation} & 0 & 0 & 2 & 0 & 9 & 11 \\
+\texttt{network} & 0 & 0 & 1 & 0 & 0 & 1 \\
+\texttt{currency} & 0 & 1 & 2 & 0 & 3 & 6 \\
+\texttt{hierarchy} & 0 & 0 & 5 & 0 & 1 & 6 \\
+\texttt{holder} & 0 & 0 & 0 & 0 & 4 & 4 \\
+\texttt{sanction} & 0 & 0 & 0 & 0 & 7 & 7 \\
+\texttt{harness} & 0 & 0 & 0 & 0 & 12 & 12 \\
+\texttt{orchestration} & 0 & 0 & 0 & 0 & 3 & 3 \\
+\texttt{housekeeper1} & 0 & 0 & 0 & 0 & 1 & 1 \\
+\texttt{housekeeper2} & 0 & 0 & 0 & 0 & 1 & 1 \\
+\texttt{bypass2} & 0 & 0 & 1 & 0 & 0 & 1 \\
+\midrule
+All arcs & 19 & 4 & 18 & 1 & 47 & 89 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The 33 items of the arc \texttt{charter} are the open questions that the phase \texttt{charter-6}
+carried into the ledger when it wrote its first entries. They concern concepts and the reading of
+works rather than a missing definition of a formal layer: whether the assumption of riskless debt
+makes the monetary hierarchy flat, whether two definitions of shadow banking denote the same set,
+whether two types of runs are one concept, whether the scale of propagation is proportional to the
+structure of connections, and which measurement corresponds to the actual risk in the works of
+\textcite{danielsson-shin-zigrand-2004,danielsson-shin-zigrand-2012}. Most of their reopen triggers
+name a path in the repository, a work to be read or an arc. Several of them were later restated as holes of the formal layers;
+the holes CF-1188, CF-1189 and CF-1190 of \cref{sec:holes:unreached}, for example, replaced items of
+this group whose triggers named files that the project did not plan to build.
+
+The items written after \texttt{charter-6} defer work of several kinds. Some record coverage
+gaps of checks, such as a negative control whose injection into the ledger verifier detects nothing,
+an exemption of the check of pointers that lets the name of a missing extraction record pass, or a
+mutation check that counts the absence of the build tool as a rejected mutation. Some record
+changes of structure of the verification facility that the phase that found them did not take up, such as moving a measuring
+script into the repository or rewriting the orchestration of the verification steps in one place.
+Some defer revisions of the rules and of the schema of the ledger, such as the time zone
+of the dates in the field \texttt{origin} of a ledger entry, the way to correct a retirement whose
+reason is wrong, and the places where a count is written. Some keep the books of arcs and holes,
+such as the remainders of holes that the arc \texttt{currency} passed to the arc \texttt{network}
+and an item of CQ-fin that no arc listed in its field \texttt{cq}. A few carry questions about
+concepts that the ledger did not assign to one layer, such as the correspondence between decision
+units and accounting units in CF-631.
+
+Of the 89 items, 47 carry \texttt{null} as their reopen trigger; the ledger calls such an item a
+deferred item whose trigger cannot be written. The ledger entry CF-4200
+of the phase \texttt{sanction-1} sets how such items are taken up: when an arc opens, it selects by
+its discriminator the live items that no trigger selects. The ledger entry CF-4665 records that the
+arc \texttt{housekeeper1} selected its holes in that way from all live deferred items, and that arc
+attaches 63 deferred items, 39 of them of the layer \texttt{meta}. As \cref{tab:holes:endings} shows, the
+retirements of the items of the layer \texttt{meta} end 52 of them without replacement, 22 with a
+decision and 15 with another deferred item.
+
+\section{CQ-fin and the definition gap}
+\label{sec:holes:cqfin}
+
+The CQFIN block of docs/baseline.md fixes 13 items of CQ-fin, and \cref{ch:framework} states each of
+them as a declaration of the observation layer. A decision records its disposition of an item in the
+field \texttt{cq\_disposition}, with the kind \texttt{cleared} when the item leaves the definition gap
+and the kind \texttt{hole} when it stays there and becomes a hole. The ledger entry CF-597 limits the
+kinds to these two, because the end condition of the project admits only those two outcomes.
+
+An item may carry several dispositions, written in different phases. A later disposition does not
+retire an earlier one when the earlier one was true at its time: the ledger entry CF-4438 states, in
+our translation, that the earlier entry ``is a record that the arc did not bring the question out of
+the definition gap and passed it on as a hole, and that record is true for its time.'' We therefore take
+the latest live disposition of an item as the disposition that holds for it. \Cref{tab:holes:cqfin} lists
+the dispositions of each item and the latest live one.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Dispositions of the items of CQ-fin in the field \texttt{cq\_disposition} of
+docs/decisions/decisions.json, in the order in which they were written, with the phase of each. A
+dagger marks a disposition that a retirement withdrew. The last column gives the latest live
+disposition. Source: docs/decisions/ and the CQFIN block of docs/baseline.md at the commit
+e5e15d9.}
+\label{tab:holes:cqfin}
+\begin{tabular}{lp{6.2cm}l}
+\toprule
+Item & Dispositions & Latest live \\
+\midrule
+CQ-fin-1 & CF-690 \texttt{cleared} (\texttt{claim-6}) & \texttt{cleared} \\
+CQ-fin-2 & CF-696 \texttt{cleared} (\texttt{claim-6}) & \texttt{cleared} \\
+CQ-fin-3 & CF-4193 \texttt{hole} (\texttt{network-17}); CF-4438 \texttt{cleared}
+(\texttt{sanction-6}) & \texttt{cleared} \\
+CQ-fin-4 & CF-937 \texttt{cleared} (\texttt{collateral-6}) & \texttt{cleared} \\
+CQ-fin-5 & CF-2585 \texttt{cleared} (\texttt{holder-6}) & \texttt{cleared} \\
+CQ-fin-6 & CF-3270 \texttt{cleared} (\texttt{currency-8}) & \texttt{cleared} \\
+CQ-fin-7 & CF-2586 \texttt{cleared} (\texttt{holder-6}) & \texttt{cleared} \\
+CQ-fin-8 & CF-1222 \texttt{cleared}$^\dagger$, CF-1223 \texttt{hole}$^\dagger$
+(\texttt{hierarchy-4}); CF-1638 \texttt{hole}$^\dagger$ (\texttt{propagation-4}); CF-4922
+\texttt{cleared} (\texttt{bypass1-5}); CF-4971 \texttt{cleared} (\texttt{bypass2-3}) &
+\texttt{cleared} \\
+CQ-fin-9 & CF-1314 \texttt{cleared}, CF-1315 \texttt{hole}$^\dagger$ (\texttt{hierarchy-6});
+CF-2011 \texttt{cleared} (\texttt{propagation-7}) & \texttt{cleared} \\
+CQ-fin-10 & CF-852 \texttt{hole} (\texttt{collateral-5}); CF-982 \texttt{cleared}
+(\texttt{collateral-7}) & \texttt{cleared} \\
+CQ-fin-11 & CF-3285 \texttt{cleared} (\texttt{currency-9}) & \texttt{cleared} \\
+CQ-fin-12 & CF-853 \texttt{cleared} (\texttt{collateral-5}) & \texttt{cleared} \\
+CQ-fin-13 & CF-4537 \texttt{cleared} (\texttt{funding-4}) & \texttt{cleared} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For each of the 13 items, the latest live disposition has the kind \texttt{cleared}. Each item
+therefore has, by the record of the ledger, a definition of what it stands on, and no item stays in
+the definition gap. Where a disposition states what remains after an item leaves the gap, the
+remainder is a matter of data or of scope and not of definition.
+\begin{description}
+\item[CQ-fin-1] (\cref{decl:CrisisFramework.Observation.CQ.TradePaymentComposition}). The decision
+CF-690 states that the item left the definition gap after the phase \texttt{claim-5} built the
+enumeration of payment methods, the judgment of shares and the specification of the disclosure
+channel.
+\item[CQ-fin-2] (\cref{decl:CrisisFramework.Observation.CQ.TradeFinanceCurrency}). The decision
+CF-696 states that the item left the definition gap.
+\item[CQ-fin-3] (\cref{decl:CrisisFramework.Observation.CQ.SanctionTextCut}). The decision CF-4193
+passed the item on as a hole, because the bundle then held no wording of sanctions. The decision
+CF-4438 states that the phase \texttt{sanction-6} built a channel that takes an entity, a date and a
+kind of network and yields whether the entity was cut off, so the item left the definition gap and
+entered a data gap: no publication gives the three together, which procurement of data would end.
+\item[CQ-fin-4] (\cref{decl:CrisisFramework.Observation.CQ.DebtCapacityCollateralDependence}). The
+decision CF-937 states that the item left the definition gap and entered a data gap.
+\item[CQ-fin-5] (\cref{decl:CrisisFramework.Observation.CQ.ClaimsByHolderConstraintKind}). The
+decision CF-2585 states that the item left the definition gap and that what remains is a lack of
+measurement sources, which procurement would end.
+\item[CQ-fin-6] (\cref{decl:CrisisFramework.Observation.CQ.SwapLineReach}). The decision CF-3270
+transcribes a ruling of the phase \texttt{currency-7} that the item left the definition gap and that
+what remains is a lack of measurement sources, and it rests on the finding that the observation layer
+assembles the answer to the item.
+\item[CQ-fin-7] (\cref{decl:CrisisFramework.Observation.CQ.ClaimsByDecisionUnit}). The decision
+CF-2586 states the same as CF-2585 for the amounts of claims by decision unit.
+\item[CQ-fin-8] (\cref{decl:CrisisFramework.Observation.CQ.MonetaryHierarchyOrder}). The answer splits
+by whether the two entities have equal rank, so under CF-1347 the item leaves the gap only when both
+kinds of pairs leave it. The decision CF-4922 states that the pairs of equal rank left the gap,
+because equal rank is exactly equal holding strength, and what separates equal ranks lies outside
+this order and is a boundary of the structure rather than a hole; the hole CF-1685 of
+\cref{sec:holes:unreached} records the same settlement. The decision CF-4971 states that the pairs of
+unequal rank left the gap and that their remainder is an absence of a source, because the collateral framework of the
+Bank of England reserves the right to apply further haircuts at its discretion and keeps the implicit part of its
+backing outside its disclosures.
+\item[CQ-fin-9] (\cref{decl:CrisisFramework.Observation.CQ.RepaymentAndAdjustment}). The answer has a
+part for repayment failure and a part for adjustment. The decision CF-1314 states that the part of
+repayment failure left the gap and entered a data gap, and the decision CF-2011 states that the part
+of adjustment left the gap once the phase \texttt{propagation-7} built the axis that separates the
+reasons for adjustment, which removed the ground of the disposition CF-1315.
+\item[CQ-fin-10] (\cref{decl:CrisisFramework.Observation.CQ.PledgedClaimsAndStock}). The decision
+CF-852 states that the first value of the answer is one that the structure yields and disclosures do
+not give, a data gap, and that the second value has no place in the structure, the definition gap. The decision CF-982 states that the
+reason for the second value changed from a deficiency of the structure to a boundary of scope: the
+definition layer now yields the share of an external asset, but the value of the physical stock needs
+a price, whose determination lies in the dynamics layer, outside the scope of the project. In our
+translation, CF-982 states that ``the change of the reason is the leaving of the definition gap.''
+\item[CQ-fin-11] (\cref{decl:CrisisFramework.Observation.CQ.ClaimsOnMismatchedDebtors}). The decision
+CF-3285 states that the item left the definition gap and that what remains is a lack of measurement
+sources.
+\item[CQ-fin-12] (\cref{decl:CrisisFramework.Observation.CQ.ClaimPledgeMultiple}). The decision CF-853
+states that the item stands outside the definition gap and in a data gap.
+\item[CQ-fin-13] (\cref{decl:CrisisFramework.Observation.CQ.DebtAssetCurrencyPairing}). The decision
+CF-4537 states that the item left the definition gap and that what remains is a lack of measurement
+sources, which procurement would end.
+\end{description}
+
+The end condition of CF-117 is that all of CQ-fin leaves the definition gap. By the dispositions in
+the ledger at the commit e5e15d9, each item has left it, and every deferred item of the ledger has a
+retirement, so no hole of the formal layers is live. We conclude from these dispositions that the
+formalization meets the end condition of CF-117 at that commit. The holes that the formalization
+exposed on the way are its outputs, and \cref{sec:holes:reached,sec:holes:unreached} account for
+each of them.
+
 \fussy
