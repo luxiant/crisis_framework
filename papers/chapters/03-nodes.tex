@@ -215,3 +215,118 @@ The docstrings of the channel declarations give the following excluded cases and
 \item \texttt{consolidatedBankingStatisticsChannel}. The channel excludes the holders of negotiable liabilities that the reporting bank issued. The guidelines state that reporting banks may have difficulty identifying the holders of the debt securities and other negotiable liabilities they issued, and the definition of the unallocated sector states that a bank knows the counterparties of its claims but not always those of its liabilities \parencite{bis-lbs-2019}, so the sectors that this channel gives lean toward claims. The docstring rejects a channel that resolves the holder of each instrument, because the finer split of instruments removes exactly the repurchase agreements, the reverse repurchase agreements and the debt securities issued from the allocation to counterparties. It rejects replacing this channel by the locational one, because the guidelines state that the two datasets assign the central bank differently.
 \item \texttt{executiveCompensationFilingChannel}. The channel excludes the relation between earners of income and households. The System of National Accounts states that individuals earn income while households consume, so that no natural relation joins an earner and the household \parencite{sna-2025}; filings on executive pay give the cycle of pay of an individual and not the decision unit of the individual. The docstring rejects a channel that gives the horizon fit, because the fit compares the horizon with the maturity of assets, whose source is the reporting of maturity structures. It rejects a channel that sees holder sectors, because the filings index the governance of the reporter and not the holders of its claims.
 \end{itemize}
+
+\section{Entities, nodes and the aggregation of balance sheets}
+\label{sec:nodes:granularity}
+
+This section explains CrisisFramework/Definition/NodeGranularity.lean and CrisisFramework/Accounting/Aggregation.lean, together with the theorem of CrisisFramework/Observation/DecisionUnitChannel.lean on the boundary of decisions. The question is when several parties form one node and when one party forms several nodes.
+
+\subsection{Merging and splitting parties}
+
+The accounting layer moves the parties of claims to nodes with a function from parties to nodes (\lean{CrisisFramework.Definition.ClaimSet.mapParty}, \cref{ch:claims}), and its aggregation identities hold for any such function. A function can send several parties to one node, but it cannot send one party to several nodes. The ledger answered this limitation in decision CF-3695: the type of parties is a parameter without constraints, so a caller that instantiates it with pairs of an entity and a slot gives two slots of one entity different nodes while the map stays a function, and the identities hold unchanged because they carry no hypotheses. The file gives evidence that this instantiation works.
+
+The docstring of the file argues that splitting is not the inverse of merging. Merging keeps the set of claims and moves only the parties. Splitting changes the set of claims: one flow of goods inside one decision unit appears once in the totals as inventory, but the same flow between two decision units appears in both totals as a receivable. The file therefore proves existence statements and no inverse identity (decision CF-3696).
+
+The sources of the examples are works on banks and on supply chains. \textcite{avdjiev-mccauley-shin-2016} describe a European global bank that borrows dollars from money market funds through its New York branch and lends to Asian borrowers through its Hong Kong branch, so that its liabilities stand in New York, its assets in Hong Kong and its head office elsewhere. \textcite{bruno-shin-2014} identify the consolidated balance sheet, and not the national border, as the unit that best captures the decision unit of balance-sheet management. In the model of \textcite{bruno-kim-shin-2018}, each stage of a production chain is a node and a multinational firm may own several stages, and \textcite{kim-shin-2023} add that each stage may be read as a plant of a multi-plant firm and that the model does not say where on the chain the boundary of the firm lies.
+
+\begin{definition}[\lean{CrisisFramework.Definition.NodeGranularityParty}]
+\label{decl:CrisisFramework.Definition.NodeGranularityParty}
+The inductive type \texttt{NodeGranularityParty} has the constructors \texttt{headOffice}, \texttt{newYorkBranch} and \texttt{hongKongBranch}, the places of the global bank, and \texttt{multinationalFirm}, a firm that owns several stages of a production chain.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.NodeGranularityNode}]
+\label{decl:CrisisFramework.Definition.NodeGranularityNode}
+The inductive type \texttt{NodeGranularityNode} has the constructors \texttt{globalBank}, \texttt{upstreamStage} and \texttt{downstreamStage}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.NodeGranularitySlot}]
+\label{decl:CrisisFramework.Definition.NodeGranularitySlot}
+The inductive type \texttt{NodeGranularitySlot} has the constructors \texttt{whole}, a place where the decisions of the party are not split, and \texttt{upstream} and \texttt{downstream}, the places where the upstream and the downstream decisions are taken.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.nodeGranularityAssignment}]
+\label{decl:CrisisFramework.Definition.nodeGranularityAssignment}
+The function
+\[ \mathtt{nodeGranularityAssignment} : \mathtt{NodeGranularityParty} \times \mathtt{NodeGranularitySlot} \to \mathtt{NodeGranularityNode} \]
+sends $(\mathtt{headOffice}, s)$, $(\mathtt{newYorkBranch}, s)$ and $(\mathtt{hongKongBranch}, s)$ to \texttt{globalBank} for every slot $s$, sends $(\mathtt{multinationalFirm}, \mathtt{upstream})$ to \texttt{upstreamStage}, and sends $(\mathtt{multinationalFirm}, \mathtt{whole})$ and $(\mathtt{multinationalFirm}, \mathtt{downstream})$ to \texttt{downstreamStage}.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.nodeGranularityAssignment_merges}]
+\label{decl:CrisisFramework.Definition.nodeGranularityAssignment_merges}
+There exist $p, q : \mathtt{NodeGranularityParty}$ with $p \neq q$ and
+\[ \mathtt{nodeGranularityAssignment}\ (p, \mathtt{whole}) = \mathtt{nodeGranularityAssignment}\ (q, \mathtt{whole}). \]
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.nodeGranularityAssignment_splits}]
+\label{decl:CrisisFramework.Definition.nodeGranularityAssignment_splits}
+There exist $p : \mathtt{NodeGranularityParty}$ and $s, t : \mathtt{NodeGranularitySlot}$ with $s \neq t$ and
+\[ \mathtt{nodeGranularityAssignment}\ (p, s) \neq \mathtt{nodeGranularityAssignment}\ (p, t). \]
+\end{theorem}
+
+The proofs take the head office and the New York branch for \cref{decl:CrisisFramework.Definition.nodeGranularityAssignment_merges} and the upstream and downstream slots of the multinational firm for \cref{decl:CrisisFramework.Definition.nodeGranularityAssignment_splits}. The falsification condition of the first theorem argues that it would be false only if the places of the global bank were different decision units, which would misread the point of \textcite{avdjiev-mccauley-shin-2016} that one balance sheet spans these places. The falsification condition of the second argues that it would be false only if the stages owned by the multinational firm formed one decision unit, while \textcite{bruno-kim-shin-2018} put one node at each stage and leave the boundary of the firm open.
+
+The enumerations of the file are not families indexed by time. Rule L-13 binds types and not predicates on them, and a family would need an input that states, at each time, which party receives which node. The relationship records of the Global Legal Entity Identifier Foundation and the bulk data of the National Information Center of the Federal Reserve give relations of consolidation and control between legal entities with dates \parencite{gleif-rr-cdf-2-1,nic-2025-bulk-data-dictionary}, but they give relations between legal entities and not the groups that act as one decision unit. The file therefore defines no rule that derives an assignment from those relations; \cref{sec:nodes:holes} reports how the ledger ended the corresponding definitional hole.
+
+\subsection{The aggregation theorem}
+
+Decision J-9 of the ledger, entry CF-130, made the aggregation theorem the first target of the formalization, and CrisisFramework/Accounting/Aggregation.lean holds it. The accounting layer works over $\mathbb{Z}$: an amount is an integer multiple of the smallest unit of its currency, the cap is a dimensionless ratio that the layer represents as a scaled integer, and the identities below are homogeneous in cap and equity, so the scaling cancels on both sides.
+
+\begin{definition}[\lean{CrisisFramework.Accounting.creditSupply}]
+\label{decl:CrisisFramework.Accounting.creditSupply}
+For $\mathit{cap}, \mathit{equity} \in \mathbb{Z}$, the credit supply of a node is $\mathtt{creditSupply}\ \mathit{cap}\ \mathit{equity} = \mathit{cap} \cdot \mathit{equity}$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.aggregationError}]
+\label{decl:CrisisFramework.Accounting.aggregationError}
+For a type $\iota$, a finite set $S$ of elements of $\iota$ and functions $\mathit{cap}, \mathit{equity} : \iota \to \mathbb{Z}$,
+\[ \mathtt{aggregationError}\ S\ \mathit{cap}\ \mathit{equity} = |S| \cdot \sum_{i \in S} \mathit{cap}_i\, \mathit{equity}_i - \Bigl(\sum_{i \in S} \mathit{cap}_i\Bigr)\Bigl(\sum_{i \in S} \mathit{equity}_i\Bigr). \]
+\end{definition}
+
+The aggregation error is $|S|$ times the difference between the sum of the credit supplies of the nodes of $S$ and the credit supply of a single node whose cap is the average cap of $S$ and whose equity is the total equity of $S$. Multiplying by $|S|$ avoids the division by $|S|$ and keeps the value in $\mathbb{Z}$.
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.two_mul_aggregationError_eq_pairwise}]
+\label{decl:CrisisFramework.Accounting.two_mul_aggregationError_eq_pairwise}
+For every type $\iota$, every finite set $S$ of elements of $\iota$ and all functions $\mathit{cap}, \mathit{equity} : \iota \to \mathbb{Z}$,
+\[ 2 \cdot \mathtt{aggregationError}\ S\ \mathit{cap}\ \mathit{equity} = \sum_{i \in S} \sum_{j \in S} (\mathit{cap}_i - \mathit{cap}_j)(\mathit{equity}_i - \mathit{equity}_j). \]
+\end{theorem}
+
+The docstring calls \cref{decl:CrisisFramework.Accounting.two_mul_aggregationError_eq_pairwise} the main theorem of the file and carries no T-3 classification for it. It describes the theorem as a refinement of the claim that a set of nodes with identical constraints can be treated as one node: that claim states a sufficient condition, and the identity gives the exact size of the error. The auxiliary lemma \lean{CrisisFramework.Accounting.aggregationError_eq_zero_of_constant_cap} derives that claim from the identity, and the docstring concludes that the claim is a corollary and not a theorem in its own right. The identity also gives a second corollary, which the docstring describes as absent from the literature from which the formalization started.
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.aggregationError_eq_zero_of_constant_equity}]
+\label{decl:CrisisFramework.Accounting.aggregationError_eq_zero_of_constant_equity}
+For every type $\iota$, every finite set $S$ of elements of $\iota$, every function $\mathit{cap} : \iota \to \mathbb{Z}$ and every $e \in \mathbb{Z}$, the value of \texttt{aggregationError} at $S$, $\mathit{cap}$ and the constant function with value $e$ equals $0$.
+\end{theorem}
+
+Equal equity therefore makes aggregation exact even when the constraints differ, so homogeneity of constraints is not a necessary condition for aggregation. The docstring of the main theorem states the consequence for decision J-1: a node has to be split when its constraints differ and its sizes differ, not when its constraints differ alone, because a pair with equal constraints or equal sizes adds nothing to the error. The auxiliary lemma \lean{CrisisFramework.Accounting.aggregationError_pair} computes the error on a set of two distinct indices as the product of the difference of caps and the difference of equities, and the following contribution closes the converse direction on such sets.
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.aggregationError_ne_zero_of_pair_differs}]
+\label{decl:CrisisFramework.Accounting.aggregationError_ne_zero_of_pair_differs}
+For every type $\iota$ with decidable equality, all $i, j : \iota$ with $i \neq j$ and all functions $\mathit{cap}, \mathit{equity} : \iota \to \mathbb{Z}$ with $\mathit{cap}_i \neq \mathit{cap}_j$ and $\mathit{equity}_i \neq \mathit{equity}_j$,
+\[ \mathtt{aggregationError}\ \{i, j\}\ \mathit{cap}\ \mathit{equity} \neq 0. \]
+\end{theorem}
+
+The docstring argues that the set $\{i, j\}$ is the widest form in which the converse holds, because on larger sets the products of different pairs can cancel. The falsification condition of the main theorem names the case that would refute it: a pair of nodes whose caps differ and whose equities differ, for which the aggregate credit supply equals the sum of the credit supplies of the nodes, while the identity allows this only when the product of the differences vanishes.
+
+\subsection{Disclosure channels for the boundary of decisions}
+
+The locational and the consolidated banking statistics split entities into legal entities and branches, so they give a granularity at which entities are grouped. That granularity comes from the boundaries of accounting units, by residence in the locational statistics and by nationality in the consolidated statistics, and not from the boundary of decisions.
+
+\begin{theorem}[\lean{CrisisFramework.Observation.no_channel_resolves_decision_boundary}]
+\label{decl:CrisisFramework.Observation.no_channel_resolves_decision_boundary}
+For every type \texttt{Entity} and every $e : \mathtt{Entity}$, \texttt{coversNodeGranularity e = true} in \texttt{locationalBankingStatisticsChannel} and in \texttt{consolidatedBankingStatisticsChannel}, and \texttt{resolvesDecisionBoundary = false} in each of \texttt{locationalBankingStatisticsChannel}, \texttt{consolidatedBankingStatisticsChannel} and \texttt{executiveCompensationFilingChannel}.
+\end{theorem}
+
+The docstring states that this theorem records an absence of sources under rule L-14: the definition layer holds the granularity at which entities form nodes, and no disclosure channel measures that granularity as the boundary of decisions. Its falsification condition argues that one of the banking statistics would need an item that gives the boundary of decisions separately. \textcite{avdjiev-mccauley-shin-2016} report earlier work in which the international bonds outstanding on a nationality basis exceed those on a residence basis by a wide margin, so the same claim is attributed to different countries depending on the basis, and the two channels give different answers.
+
+\subsection{Excluded cases and rejected alternative definitions}
+
+The docstrings give the following excluded cases and rejected alternative definitions, in our translation.
+
+\begin{itemize}
+\item \texttt{NodeGranularityParty}. The enumeration excludes dividing the stages of a chain by the number of workers or plants. \textcite{bruno-kim-shin-2018} attach each worker to one plant and chain the plants with a length that is a parameter of the model, so holding that axis would bring a number into the definition layer. The docstring rejects parties given as a parameter, because the reason why the evidence holds would then lie outside the repository; the enumeration of parties that the System of National Accounts names follows the same pattern (\cref{sec:nodes:decision-units}). It rejects an enumeration with the places of the global bank alone, because the evidence that one party splits into several nodes does not hold among them.
+\item \texttt{NodeGranularityNode}. The enumeration excludes the flow of inputs and outputs between stages, in which the output of one plant is the input of the next plant downstream \parencite{bruno-kim-shin-2018}. The enumeration holds only the places where decisions are cut, and the enumeration of kinds of network in \cref{sec:nodes:networks} also has no element for flows of inputs and outputs. The docstring rejects a separate node for each place of the global bank, because the point of the source is that one balance sheet spans these places. It rejects folding the stages of the chain into one node, because the evidence that one party splits into several nodes would disappear.
+\item \texttt{NodeGranularitySlot}. The enumeration excludes measuring the split by ownership shares. \textcite{bruno-kim-shin-2018} leave the boundary of the firm open and state only that its location changes the form of the balance sheets, so no source gives the shares. The docstring rejects slots given by natural numbers, because those numbers would not be time indices and no source gives the number of slots. It rejects an enumeration without the slot \texttt{whole}, because the slot that each place of the global bank receives would then be arbitrary and one assignment could not hold both parties that split and parties that do not.
+\item \texttt{nodeGranularityAssignment}. The assignment excludes assigning one legal entity differently on a residence basis and on a nationality basis. \textcite{avdjiev-mccauley-shin-2016} report that the same claim is attributed to different countries depending on the basis, so that axis separates the paths that measure the assignment and belongs to the observation layer. The docstring rejects an assignment from parties to nodes without slots, because the direction that splits a party would then need a relation, the map that the aggregation identities take would stop being a function, and the totals after merging would be undefined. It rejects an assignment with optional values, because the sources assign every party of the enumeration to a decision unit and no source would justify an empty value.
+\item \texttt{creditSupply}. The definition excludes the state in which the constraint does not bind, because it assumes that the cap always binds. The docstring argues from an empirical regression of leverage on risk, whose coefficient falls short of its predicted value and comes close to it only in crises, that the constraint is an inequality that shows only when it binds; it names no work for this regression. The docstring rejects the inequality between credit and the product of cap and equity, because the aggregation theorem concerns the aggregation of the cap itself and the equation suffices there, and it defers the inequality to the treatment of binding constraints.
+\item \texttt{aggregationError}. The docstring gives no excluded case and no rejected alternative definition. It explains the form of the definition, which multiplies by the number of nodes to avoid a denominator.
+\end{itemize}
