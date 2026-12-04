@@ -2551,3 +2551,172 @@ template reports their total in one row \parencite{bcbs-2026-basel-framework}. T
 one field for possible and stipulated states, structures without a recipient field, a field for the
 realized state, one field for carrying values, a structure without an eligibility field, one field
 for reserves, and the opposite value for each field that the channels fix.
+
+\section{The definitional holes of this chapter}
+\label{sec:collateral:holes}
+
+Following papers/README.md, the holes of the assigned files are the deferred items of
+docs/decisions/deferred.json whose layer is not \texttt{meta} and that a docstring of a file names,
+together with the deferred items of the same layers whose field \texttt{related} names a ledger
+entry that a marker \texttt{-- DD:<ID>} of a file names. No docstring of the assigned files names a
+deferred item; every hole below enters through the field \texttt{related}. The ledger has retired
+every one of them, so none has an open reopen trigger. For each hole the list gives its ledger ID,
+the layer and the phase that issued it, its statement in our translation, the files that reach it,
+and the retirement that ended it with its fields \texttt{reason} and \texttt{replaced\_by}, also in
+our translation. \Cref{ch:holes} explains the method of holes and the registers of the ledger.
+
+\begin{description}
+\item[CF-741] Accounting layer, \texttt{collateral-2}. ``It is unconfirmed whether the denominator
+and the numerator of the collateral velocity count the same objects.'' The file
+CrisisFramework/Definition/Collateral.lean reaches it through CF-740. The retirement CF-821 in
+\texttt{collateral-4} states that the question has its answer, which is that they do not: the
+numerator counts every link of the rehypothecation chain and the denominator counts only the
+zeroth-order term. It splits the problem of delivery by sale into a new hole and formalizes the
+missing denominator under cycles as an existence statement. Its replacement is the decision CF-802,
+which takes all pledges received with the right of rehypothecation as the numerator and the chain
+heads among them as the denominator.
+
+\item[CF-743] Observation layer, \texttt{collateral-2}. ``The disclosed value of rehypothecatable
+collateral differs from the value derived in the structure.'' CrisisFramework/Definition/Collateral.lean
+reaches it through CF-742. The retirement CF-822 in \texttt{collateral-4} states that the divergence
+came from the definition in the structure: the disclosed value is the fair value of instruments that
+may be delivered or re-pledged, which corresponds to all pledges received with the right rather than
+to those not yet re-pledged. Its replacement is CF-802.
+
+\item[CF-823] Definition layer, \texttt{collateral-4}. ``Reuse is wider than rehypothecation, so the
+chain that the structure derives is shorter than the chain of the author.''
+CrisisFramework/Definition/Collateral.lean reaches it through CF-740, and
+CrisisFramework/Accounting/Collateral.lean through CF-802. The retirement CF-856 in
+\texttt{collateral-5} states that the width of reuse comes from delivery by sale, which requires the
+structure to accept transfers that are not pledges and lies outside the discriminator of the
+collateral arc; since the trigger pointed at that arc, the ledger retired the hole and issued the
+replacement CF-835, which states that the structure does not hold delivery by sale. The retirement
+CF-3813 in \texttt{network-7} ended CF-835 without replacement, because the outright delivery of
+\cref{sec:collateral:delivery} makes the chain of the structure as long as the chain of the author.
+
+\item[CF-1005] Definition layer, \texttt{collateral-7}. ``The structure does not hold how much of an
+asset each pledge demands.'' CrisisFramework/Definition/Ownership.lean reaches it through CF-958. The
+retirement CF-1606 in \texttt{propagation-3} states that the gap remained while the trigger pointed
+at the current arc, so it issued the replacement CF-1596 with the same statement for the network arc.
+The retirement CF-3851 in \texttt{network-8} ended CF-1596 without replacement, because the
+accounting decision of the share and the derived headroom of \cref{sec:collateral:margin} answer
+both statements that its trigger named.
+
+\item[CF-1007] Definition layer, \texttt{collateral-7}. ``The constraint holds only the eligibility
+of assets and not holdings, so collateral capacity does not enter the constraint.''
+CrisisFramework/Definition/Ownership.lean reaches it through CF-958. The retirement CF-1961 in
+\texttt{propagation-6} states that the glossary layer partitions the constraint into the liability
+cap and asset eligibility, so a third field is barred, and that the accounting layer instead takes
+totals of holdings indexed by holder, which links collateral capacity to the constraint. Its
+replacement is the decision CF-1878, which places collateral capacity in the accounting layer, and
+no new hole was issued.
+
+\item[CF-1949] Accounting layer, \texttt{propagation-6}. ``The link by which collateral capacity
+supports debt capacity stays broken in the formal layers.'' CrisisFramework/Accounting/Ownership.lean
+reaches it through CF-1881. The retirement CF-2116 in \texttt{propagation-7} states that taking
+carrying values as arguments does not break the separation of layers, so the link closes in the
+effective funding limit, and that the measurement source of carrying values goes to a new hole. Its
+replacement is the decision CF-2015, which defines the effective funding limit.
+
+\item[CF-3811] Definition layer, \texttt{network-7}. ``It is not settled which of the two chain-head
+predicates the denominator of the collateral velocity counts.''
+CrisisFramework/Definition/OutrightDelivery.lean reaches it through CF-3802 and CF-3806. The
+retirement CF-4949 in \texttt{bypass1-6} states that the two heads differ exactly at the pledges into
+which a delivery bridges, so the totals stand in order, and that the author measures the denominator
+by the kind of party, so no fixed predicate would match the measurement; no answer of a competency
+question uses the heads. Its replacement is the decision CF-4942, which adds the equality and the
+implication of \cref{sec:collateral:delivery}.
+
+\item[CF-3812] Definition layer, \texttt{network-7}. ``The bundle does not hold the general rule that
+a security interest survives disposition or the exception for buyers in the ordinary course.''
+CrisisFramework/Definition/OutrightDelivery.lean reaches it through CF-3805. The retirement CF-3853
+in \texttt{network-8} states that the extraction record of the four provisions fired the trigger and
+that only the official comment on the scope of the provisions remained missing, a gap of procurement
+rather than of definition. Its replacement CF-3849 records that gap; the retirement CF-4760 in
+\texttt{housekeeper1-5} ended it once the comments on sections 9-315 and 9-320 were procured and
+issued CF-4750 for the comments on sections 1-201 and 2-403, which the retirement CF-4829 in
+\texttt{housekeeper1-7} ended without replacement.
+
+\item[CF-3846] Definition layer, \texttt{network-8}. ``The question asks for the originator of the
+assets that back a pledged item, but the structure has no relation from what points to what is
+pointed to.'' CrisisFramework/Definition/Collateral.lean reaches it through CF-959, and
+CrisisFramework/Definition/IssuerIdentity.lean through CF-3837. The retirement CF-3904 in
+\texttt{network-9} ended it without replacement, because the asset backing and the originator
+judgment of \cref{sec:collateral:issuer} stand; deeper nesting lies outside the statement of the
+hole.
+
+\item[CF-3847] Definition layer, \texttt{network-8}. ``The formal layers lack the path of defeat on
+which the settlor of a security interest sells.''
+CrisisFramework/Observation/PledgeDefeatChannel.lean reaches it through CF-3809. The retirement
+CF-3905 in \texttt{network-9} ended it without replacement, because the settlor judgment and the
+defeat by a path of \cref{sec:collateral:delivery} stand and no gap remains.
+
+\item[CF-3848] Definition layer, \texttt{network-8}. ``Possession acts as an axis of defeat in two
+directions, but the formal layers have no place for possession.''
+CrisisFramework/Observation/PledgeDefeatChannel.lean reaches it through CF-3809. The retirement
+CF-3906 in \texttt{network-9} states that the possession state and the judgments of possession by the
+secured party and by the buyer resolve half of the hole, and that the right of the buyer to recover
+the goods from the seller remains. Its replacement is CF-3901.
+
+\item[CF-3900] Accounting layer, \texttt{network-9}. ``The constraint of the enforcer does not follow
+from its position in the hierarchy, so the part that would amend the branch to accept the enforcer
+remains.'' CrisisFramework/Accounting/EnforcerConstraint.lean reaches it through CF-3877. The
+retirement CF-4934 in \texttt{bypass1-5} states that no answer of a competency question uses the
+widening or the enforcer judgment, that the universal theorem states that the enforcer always
+receives the base eligibility, and that the existence theorem and the universal theorem record the
+opposite direction of the ruling that treats the central bank as unconstrained. Its replacement is
+the decision CF-4923.
+
+\item[CF-3901] Definition layer, \texttt{network-9}. ``The status of a buyer is the disjunction of
+obtaining possession and of a right to recover the goods from the seller, but the structure receives
+only the first.'' CrisisFramework/Definition/CollateralPossession.lean reaches it through CF-3878.
+The retirement CF-3996 in \texttt{network-12} ended it without replacement, because that phase added
+the input of the right, a predicate of the disjunction and a configuration in which the two
+judgments of defeat differ.
+
+\item[CF-4309] Definition layer, \texttt{sanction-3}. ``When several ownership paths reach one
+entity, the procured text does not state the criterion for summing the shares of the paths.''
+CrisisFramework/Definition/Ownership.lean reaches it through CF-973. The retirement CF-4355 in
+\texttt{sanction-4} states that the procured text now holds the criterion for one provision, so the
+statement became false, while it remains open whether the criterion extends to designated persons.
+Its replacement is CF-4351, whose further history \cref{ch:sanctions} reports.
+
+\item[CF-4752] Definition layer, \texttt{housekeeper1-5}. ``The judgment of defeat covers only the
+two statutory paths for buyers of goods, but its asset is not restricted to goods; the gap is issued
+as a deferral whose trigger cannot be written.'' CrisisFramework/Definition/CollateralPossession.lean
+reaches it through CF-3883. The retirement CF-4950 in \texttt{bypass1-6} states that the transfers of
+negotiable documents, documents of title and investment securities depend on events, control and
+tracing that the exogenous signal cannot absorb, so the scope of the judgments is restricted to
+deliveries of items that are not claims. Its replacement is the decision CF-4943, which writes that
+scope into the docstrings.
+
+\item[CF-4967] Accounting layer, \texttt{bypass2-2}. ``The judgment on the effective funding limit
+links collateral availability to debt capacity only at the level of upper bounds, so whether the
+change passes to actual funding, and the reading of the repayment and hierarchy theorems as the
+fourth clause, rest on the counterfactual that funding reaches the limit, and no data measure that
+counterfactual.'' CrisisFramework/Accounting/DebtCapacity.lean reaches it through CF-1997, CF-2015
+and CF-4966. The retirement CF-5303 in \texttt{structure1-8} states that the data its trigger named
+now stand in extraction records: the discount window data report actual borrowing and the
+collateral-side limit for one lender \parencite{frb-2026-discount-window-lending}, and
+\textcite{van-bekkum-gabarro-irani-2018} identify the passage of an exogenous change in eligibility
+to loan supply. The factor becomes a restricted measurement, and the remaining limits stay in the
+judgment paragraph. Its replacement is the decision CF-5301.
+
+\item[CF-4988] Observation layer, \texttt{bypass2-5}. ``The answer assembly of CQ-fin-4 has no place
+for the holding judgment and the channel that sees it, so its false side cannot stand although
+unpledged holdings stand in the formal layers.'' CrisisFramework/Definition/Ownership.lean,
+CrisisFramework/Accounting/Ownership.lean and CrisisFramework/Observation/OwnershipChannel.lean reach
+it through CF-958, CF-973, CF-1878 and CF-977. The retirement CF-5191 in \texttt{bypass2-22} states
+that the decision to count unpledged eligible holdings as dependence and the new assembly of
+\cref{sec:collateral:capacity} settle both parts, and that whether the collateral-side bound binds
+belongs to CF-4967. Its replacement is the decision CF-5163.
+
+\item[CF-5363] Definition layer, \texttt{grounding1-4}. ``The formal layers lack a state-contingent
+index for the debt capacity of unrealized states and for the slack left in them.''
+CrisisFramework/Accounting/ContinuationLiquidity.lean reaches it through CF-5360. The retirement
+CF-5395 in \texttt{contingency-3} states that the state branch, the state-by-state constraint and
+slack, and the theorem that values on the realized path do not determine the slack in an unrealized
+state of \cref{sec:collateral:states} stand; the absence of disclosures of unrealized values is a
+missing measurement source in the observation layer, and the probabilities and prices of states
+remain in the dynamics layer. Its replacement is the decision CF-5387, and no new hole was issued.
+\end{description}
