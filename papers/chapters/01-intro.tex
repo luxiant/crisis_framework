@@ -62,7 +62,8 @@ When a definition that a statement needs does not exist, the formalization does 
 The decision session, which is the session that decides the rulings of the project, records the missing definition in the ledger in \texttt{docs/decisions/}, and the statement that cannot be proved is an output of the formalization together with the hole that blocks it.
 \Cref{ch:framework} explains this method once for the whole paper, and \cref{ch:holes} explains how the ledger records a hole, passes it from one unit of work to the next and ends it.
 
-The ledger consists of registers of decisions, of deferred items, of rejected candidates and of retirements.
+The ledger consists of four registers, which hold the decisions, the holes together with the open questions of the research, the rejected candidates and the retirements.
+We call an entry of the register \texttt{deferred} a \emph{deferred item}.
 A hole is a deferred item, and it carries a reopen trigger, the condition under which the item is taken up again.
 No entry of the ledger changes after it is written, so a hole ends only through a retirement, which names the hole and the entry that replaces it, if one does.
 The work proceeds in arcs, and each arc is bounded by a single question, its discriminator, and consists of phases.

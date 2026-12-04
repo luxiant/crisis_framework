@@ -68,7 +68,7 @@ a retirement, the report is our translation of the Korean text, and each such pa
 give the provenance line of an excluded case as the number of the extraction record and the section
 of that record, such as E-68~\S2-6, followed by the work that the extraction record opened; the
 section number belongs to the extraction record and not to the work. Many theorems of this chapter
-are statements about a \emph{witness}, a concrete value that a file defines so that a statement can
+are statements about a witness in the sense of \cref{ch:framework}: a file declares a concrete value so that a statement can
 name a configuration in which a property holds, and the proof of such a theorem evaluates the
 witness. A theorem whose name ends in \texttt{pins\_each\_conjunct}, \texttt{pins\_each\_disjunct}
 or a similar phrase gives, for each argument of a conjunction or a disjunction in a definition, a
@@ -77,8 +77,8 @@ such theorems state that without these configurations a copy of the definition w
 flipped would pass the checks of the repository. Each structure of these files also has a value, such as
 \lean{CrisisFramework.Definition.Designation.trivial}, whose existence witnesses that the structure is not
 empty under the rule A-3; we do not state these values. The observation layer describes each publication
-by a \emph{channel}: a structure whose fields state which questions the publication answers, and
-which holds no value that the publication reports.
+by a disclosure channel in the sense of \cref{ch:framework}, which this chapter calls a channel for short: its fields state which questions the
+publication answers, and it holds no value that the publication reports.
 
 \section{Designation and authority discretion}
 \label{sec:sanctions:designation}
@@ -3450,9 +3450,8 @@ coverage that the source of collateral received by other recipients has no measu
 \section{Definitional holes of the sanction files}
 \label{sec:sanctions:holes}
 
-The holes of the files of this chapter are the deferred items of the ledger outside the layer
-\texttt{meta} that a docstring of the files names or whose field \texttt{related} names a ledger entry
-that a marker \texttt{-- DD:<ID>} of the files names. No docstring of the files names a deferred item; the
+The holes of the files of this chapter are the deferred items that \cref{sec:framework:holes} defines as
+the holes of a file. No docstring of the files names a deferred item; the
 IDs that the docstrings name, CF-4266, CF-5117, CF-5133, CF-5134 and CF-5170, are retirements and
 decisions. The markers of the files reach the holes below through the field \texttt{related}. The ledger
 has retired each of them, so none waits for a reopen trigger. For each hole we state, in our translation

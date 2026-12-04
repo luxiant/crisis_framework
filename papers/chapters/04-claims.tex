@@ -59,9 +59,7 @@ reports what a docstring or a ledger entry states, in particular each excluded c
 rejected alternative definition, each definitional hole and each retirement, the English text is
 our translation.
 
-The chapter uses one term that the controlled vocabulary lacks. A \textbf{disclosure channel} is
-a structure of the observation layer that records, field by field, which inputs of a definition a
-given disclosure regime or published report supplies, without holding any value; the Lean
+The chapter uses the term disclosure channel as \cref{ch:framework} defines it. A disclosure channel holds no value, and the Lean
 structures of this kind carry names that end in \texttt{Channel}.
 
 The sections proceed from the single claim to the networks of claims and the losses that run
@@ -2259,10 +2257,8 @@ the gap of the shares would then be absorbed into the gap of the binding.
 \section{Definitional holes of the assigned files}
 \label{sec:claims:holes}
 
-Following papers/README.md, the holes of the assigned files are the deferred items of
-docs/decisions/deferred.json whose layer is not \texttt{meta} and that a docstring of a file names,
-together with the deferred items of the same layers whose field \texttt{related} names a ledger
-entry that a marker \texttt{-- DD:<ID>} of a file names. No docstring of the assigned files names a
+The holes of the assigned files are the deferred items that \cref{sec:framework:holes} defines as
+the holes of a file. No docstring of the assigned files names a
 deferred item, so every hole below enters through the field \texttt{related}. The ledger has
 retired every one of them, so none has an open reopen trigger. For each hole the list gives its
 ledger ID, the layer and the phase that issued it, its statement in our translation, the files that
@@ -2410,8 +2406,8 @@ the decision CF-5276 behind \lean{CrisisFramework.Accounting.crossDefaultVerdict
 hole.
 \end{description}
 
-The docstrings of the assigned files also cite retirements of deferred items that papers/README.md
-does not count as holes of these files. The retirements CF-666, CF-3946 and CF-4069 ended the
+The docstrings of the assigned files also cite retirements of deferred items that the definition of
+\cref{sec:framework:holes} does not count as holes of these files. The retirements CF-666, CF-3946 and CF-4069 ended the
 deferred items CF-213, CF-166 and CF-169, whose layer is \texttt{meta}: the relativity of
 verifiability to pairs of parties, the clause that the scale of propagation is proportional to the
 structure of connections, and the question whether the two kinds of run are one concept. The

@@ -74,8 +74,7 @@ the checks of the ledger verifier that read them.
 decisions, and the findings of readings. Besides the common fields, a
 decision carries a tier, a layer and the rule IDs that it establishes, and it may carry the field
 \texttt{cq\_disposition}, which records how the entry disposed of an item of CQ-fin.
-\item[deferred.json] holds the definitional holes and the open questions of the research. We call
-an entry of this register a \textbf{deferred item}. Besides the common fields, a deferred item
+\item[deferred.json] holds the definitional holes and the open questions of the research. An entry of this register is a deferred item, as \cref{ch:intro} defines the term. Besides the common fields, a deferred item
 carries the fields \texttt{layer} and \texttt{reopen\_when}, which the next subsection explains.
 \item[rejected.json] holds the rejected candidates: definitions that were considered and not
 adopted, each with the wording of the candidate, the reason for rejecting it and the concept that
@@ -96,7 +95,7 @@ refers to.
 
 The ledger is append-only. Once an entry is written, no field of it changes. The decision session
 withdraws an entry only by writing a retirement that names the entry, and the withdrawn entry stays
-in its register. We call an entry \textbf{live} when no retirement names it as its target. The
+in its register. An entry is live, in the sense of \cref{ch:framework}, when no retirement names it as its target. The
 ledger stores no field that says whether an entry is live, and a reader derives that property
 from the register retirements.json. When a hole is resolved, the decision session therefore writes
 a new decision and a retirement that names the hole; the hole stays in deferred.json, and it moves
@@ -110,9 +109,8 @@ values \texttt{glossary}, \texttt{definition}, \texttt{accounting}, \texttt{dyna
 and the value \texttt{meta} marks an item that no layer confines, such as a coverage gap of a check or an open
 question about the rules. The formal layers that have directories in CrisisFramework/ are the
 glossary layer in Glossary/, the definition layer in Definition/, the accounting layer in
-Accounting/ and the observation layer in Observation/. We use the term \textbf{dynamics layer} for
-the layer that the value \texttt{dynamics} names. That layer would hold the determination of prices
-and other values, and CrisisFramework/ has no directory for it.
+Accounting/ and the observation layer in Observation/. The value \texttt{dynamics} names the dynamics layer, which \cref{ch:framework} defines, and
+CrisisFramework/ has no directory for that layer.
 
 The field \texttt{reopen\_when} holds the reopen trigger of a deferred item, which states the
 condition under which the item is taken up again. The trigger is either the value \texttt{null}
@@ -424,9 +422,8 @@ measurement correspondences do not differ blocks the split. The replacement CF-4
 groups. In some, a phase built the missing structure, as in CF-3813, where the phase
 \texttt{network-7} built the transfer of ownership by sale as a separate structure. In some, what
 remains after a phase built the structure is a lack of published data rather than of a
-definition. The ledger calls that state a \textbf{data gap}: the quantity is defined, but no
-available publication supplies it, as the retirement CF-4613 states for the amount of the shares
-of a rights offering that nobody subscribed. In some, the reading of an extraction record answered the
+definition. The ledger calls that state a data gap, which \cref{ch:hierarchy} defines, and the retirement
+CF-4613 states it for the amount of the shares of a rights offering that nobody subscribed. In some, the reading of an extraction record answered the
 question, as in CF-4735, which rests on E-74 and E-75. In some, the procedure that the item
 concerned was withdrawn, as in CF-4679, which ends an item about counts in the prose of annexes
 after the decision session stopped producing annexes. In others, the item duplicated another item,
@@ -436,10 +433,9 @@ as in CF-4791.
 \section{Holes that the assigned files reach}
 \label{sec:holes:reached}
 
-papers/README.md defines the holes of an assigned file of chapters 2 to 10. They are the deferred
-items whose layer is not \texttt{meta} and which a docstring of the file names, together with the
-deferred items of the same layers whose field \texttt{related} names a ledger entry that a marker
-\texttt{-- DD:<ID>} of the file names. The last section of each of those chapters names the holes of
+\Cref{sec:framework:holes} defines the holes of an assigned file of chapters 2 to 10, through the
+docstrings of the file and through the ledger markers that the field \texttt{related} of a deferred
+item names. The last section of each of those chapters names the holes of
 its assigned files, states the missing definition of each and states how the ledger ended it, so
 this chapter does not explain those holes again.
 
@@ -454,7 +450,7 @@ of the formal layers, and the other 102 holes are reached by no assigned file.
 \begin{table}[ht]
 \centering
 \caption{Holes of the formal layers that the assigned files of each of chapters 2 to 10 reach, as
-papers/README.md defines them. A hole that files of two chapters reach counts in both rows. Source:
+\cref{sec:framework:holes} defines them. A hole that files of two chapters reach counts in both rows. Source:
 the assignment lines of papers/chapters/, the Lean files that they name and
 docs/decisions/deferred.json at the commit e5e15d9.}
 \label{tab:holes:reached}
@@ -478,7 +474,7 @@ Chapters 2 to 10, each hole counted once & 101 \\
 \end{table}
 
 A hole that no assigned file reaches has a retirement, as every deferred item has. The definition
-of papers/README.md follows the field \texttt{related} of a hole and not the field
+of \cref{sec:framework:holes} follows the field \texttt{related} of a hole and not the field
 \texttt{replaced\_by} of its retirement, so a hole whose replacement an assigned file reaches is
 itself unreached. For 22 of the 102 holes that no assigned file reaches, the replacement chain that runs from
 the hole leads to a hole that an assigned file reaches, and the chapter of that file explains how
@@ -586,7 +582,7 @@ CF-4165, which follows below and waits for the work through a trigger of the kin
 measure source collateral are estimates and industry aggregates, so they cannot be split by
 principal.'' The retirement CF-1609 in \texttt{propagation-3} states that the observation layer
 already records the absence of a source in the disclosure channel of pledges, a structure of the
-observation layer of the kind that \cref{ch:claims} defines, and that this place is
+observation layer of the kind that \cref{ch:framework} defines, and that this place is
 a data gap that the procurement of data would end, which is not an axis that this project resolves.
 The replacement CF-1593 is the decision that states this.
 

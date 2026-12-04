@@ -82,9 +82,7 @@ capacity of investors that hold claims on each other and the limits that measure
 an entity leaves in each state and the liquidity that carries an entity through a shock. The last
 section, \cref{sec:collateral:holes}, names the definitional holes of the assigned files.
 
-The chapter uses one term that the controlled vocabulary lacks. A \textbf{disclosure channel} is a
-structure of the observation layer that records, field by field, which inputs of a definition a
-given disclosure regime or published report supplies, without holding any value; the Lean
+The chapter uses the term disclosure channel as \cref{ch:framework} defines it. A disclosure channel holds no value, and the Lean
 structures of this kind carry names that end in \texttt{Channel}.
 
 \section{Pledges, collateral chains and the collateral book}
@@ -2587,10 +2585,8 @@ for reserves, and the opposite value for each field that the channels fix.
 \section{The definitional holes of this chapter}
 \label{sec:collateral:holes}
 
-Following papers/README.md, the holes of the assigned files are the deferred items of
-docs/decisions/deferred.json whose layer is not \texttt{meta} and that a docstring of a file names,
-together with the deferred items of the same layers whose field \texttt{related} names a ledger
-entry that a marker \texttt{-- DD:<ID>} of a file names. No docstring of the assigned files names a
+The holes of the assigned files are the deferred items that \cref{sec:framework:holes} defines as
+the holes of a file. No docstring of the assigned files names a
 deferred item; every hole below enters through the field \texttt{related}. The ledger has retired
 every one of them, so none has an open reopen trigger. For each hole the list gives its ledger ID,
 the layer and the phase that issued it, its statement in our translation, the files that reach it,
