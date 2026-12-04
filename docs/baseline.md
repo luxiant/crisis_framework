@@ -1083,6 +1083,8 @@ WRITINGHASH_SHA256=d116a1128ba584519517d671242815c4565e20bedd4a12edf8547ea40199c
 | 재대출 | onlending | n. | the lending of a currency by a central bank that receives the currency through a central bank swap line to institutions in its jurisdiction | relending | the structure OnlendingEligibility in CrisisFramework/Definition/CentralBankSwapLine.lean, whose docstring calls it 재대출 적격성 |
 | 긴급 조달 단계 | emergency funding tier | n. | the tier of an entity in the hierarchy of liquidity puts, from money funds through dealers and banks to the sovereign | level | the inductive type EmergencyFundingTier in CrisisFramework/Definition/EmergencyFunding.lean |
 | 달러·일 | dollar-days | n. | in the notebook of t04, the amount of each swap times the days for which it is outstanding, added over swaps | | new |
+| 소속 장 | assigned chapter | n. | the one chapter or appendix of the paper whose file names a formal-layer file, a notebook task directory or the data manifest in an assignment line, and which explains it | home chapter | new; "home" is reserved for its senses in finance |
+| 배정 줄 | assignment line | n. | a comment line of the form `% assigned: <path>` at the head of a chapter file of the paper | | new |
 | (domain concepts) | the words of each constructor, such as decision unit, liquidity put, par promise strength, rehypothecation and moneyness | n. | the concept as the glossary layer defines it | | Concept in CrisisFramework/Glossary/Core.lean |
 
 | Word | Reserved for | Written otherwise as |
@@ -1169,4 +1171,6 @@ amongst=among
 | docstring paragraph heads | the forms of the HEADING block | the ledger verifier |
 | placeholder for a number not yet computed | `[N = ?]` | the release check, planned |
 | markers of the shared writing block | `<!-- BEGIN WRITINGRULES -->` and `<!-- END WRITINGRULES -->` | check 79 and scripts/writingblock.py |
+| assignment line at the head of a chapter file of papers/chapters/ | `% assigned: <path>` | scripts/chapters.py |
+| inclusion of a chapter file in papers/main.tex | `\include{chapters/<name>}` | scripts/chapters.py |
 <!-- FIXEDFORM:END -->

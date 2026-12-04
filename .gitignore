@@ -29,6 +29,9 @@
 # 노트북 실행의 부산물
 .ipynb_checkpoints/
 
+# 논문의 LaTeX 빌드 산출물. 원천만 추적하고 PDF 는 공개가 태그한 커밋에서 세운다.
+/papers/build/
+
 # 파이썬 바이트코드 (검증기 실행의 산출물)
 __pycache__/
 *.pyc

@@ -1,0 +1,52 @@
+% This file is the main file of the paper. It holds the preamble and includes each chapter
+% file of papers/chapters/ in the order of the paper. README.md of this
+% directory states how to build the paper.
+\documentclass[11pt,a4paper]{report}
+
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
+\usepackage[style=authoryear,backend=biber]{biblatex}
+\addbibresource{references.bib}
+\usepackage{fancyvrb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+\usepackage{cleveref}
+
+% The command \lean typesets the full name of a Lean declaration.
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+% The environment leancode typesets Lean source copied from CrisisFramework/.
+\DefineVerbatimEnvironment{leancode}{Verbatim}{fontsize=\small}
+
+\title{A Lean formalization of a framework for interpreting economic crises}
+\author{luxiant}
+\date{}
+
+\begin{document}
+\maketitle
+\pagenumbering{roman}
+\tableofcontents
+\cleardoublepage
+\pagenumbering{arabic}
+
+\include{chapters/01-intro}
+\include{chapters/02-framework}
+\include{chapters/03-nodes}
+\include{chapters/04-claims}
+\include{chapters/05-collateral}
+\include{chapters/06-hierarchy}
+\include{chapters/07-currency}
+\include{chapters/08-holders}
+\include{chapters/09-tradefinance}
+\include{chapters/10-sanctions}
+\include{chapters/11-auxiliary}
+\include{chapters/12-holes}
+\include{chapters/13-conclusion}
+
+\appendix
+\include{chapters/A-ai}
+\include{chapters/B-repro}
+
+\printbibliography
+\end{document}
