@@ -186,23 +186,27 @@ For a type \texttt{Entity}, the structure \texttt{DecisionUnitChannel Entity} ha
 For every type \texttt{Entity}, the channels \texttt{locationalBankingStatisticsChannel} and \texttt{consolidatedBankingStatisticsChannel} of type \texttt{DecisionUnitChannel Entity} set \texttt{coversSectorAssignment} and \texttt{coversNodeGranularity} to the constant function \texttt{true} and every other field to \texttt{false} or to the constant function \texttt{false}. The channel \texttt{executiveCompensationFilingChannel} sets \texttt{coversDecisionHorizon} to the constant function \texttt{true} and every other field to \texttt{false} or to the constant function \texttt{false}.
 \end{definition}
 
-The first channel reads the locational banking statistics, whose reporting guidelines allocate financial assets and liabilities to counterparty sectors \parencite{bis-lbs-2019}. On the liability side the counterparty is the holder, so the allocation indexes holder sectors. The second channel reads the consolidated banking statistics of the same guidelines, which allocate claims to counterparty sectors on a consolidated basis. The third channel reads the items on executive pay in regulatory filings, which give the cycles of pay and the tenure that \textcite{plantin-sapra-shin-2007} take as the measurement source of the decision horizon. The witness \lean{CrisisFramework.Observation.DecisionUnitChannel.noSource} sets every field to \texttt{false}.
+The first channel reads the locational banking statistics, whose reporting guidelines allocate financial assets and liabilities to counterparty sectors \parencite{bis-lbs-2019}. On the liability side the counterparty is the holder, so the allocation indexes holder sectors. The second channel reads the consolidated banking statistics of the same guidelines, which allocate claims to counterparty sectors on a consolidated basis. The third channel reads the items on executive pay in regulatory filings, which give the cycles of pay and the tenure that \textcite{plantin-sapra-shin-2007} take as the measurement source of the decision horizon. The witness \lean{CrisisFramework.Observation.DecisionUnitChannel.noSource} sets every field to \texttt{false}. In the statements below, $L$, $C$ and $X$ stand for \texttt{locationalBankingStatisticsChannel}, \texttt{consolidatedBankingStatisticsChannel} and \texttt{executiveCompensationFilingChannel} at the type \texttt{Entity}.
 
 \begin{theorem}[\lean{CrisisFramework.Observation.channels_resolve_neither_instrument_holder_nor_horizon_fit}]
 \label{decl:CrisisFramework.Observation.channels_resolve_neither_instrument_holder_nor_horizon_fit}
-For every type \texttt{Entity}, the field \texttt{resolvesInstrumentHolder} and the field \texttt{resolvesHorizonFit} equal \texttt{false} in each of \texttt{locationalBankingStatisticsChannel}, \texttt{consolidatedBankingStatisticsChannel} and \texttt{executiveCompensationFilingChannel}.
+For every type \texttt{Entity}, the field \texttt{resolvesInstrumentHolder} and the field \texttt{resolvesHorizonFit} equal \texttt{false} in each of $L$, $C$ and $X$.
 \end{theorem}
 
 \begin{theorem}[\lean{CrisisFramework.Observation.sector_and_horizon_channels_are_disjoint}]
 \label{decl:CrisisFramework.Observation.sector_and_horizon_channels_are_disjoint}
-For every type \texttt{Entity} and every $e : \mathtt{Entity}$, \texttt{locationalBankingStatisticsChannel.coversSectorAssignment e = true}, \texttt{locationalBankingStatisticsChannel.coversDecisionHorizon e = false}, \texttt{executiveCompensationFilingChannel.coversSectorAssignment e = false} and \texttt{executiveCompensationFilingChannel.coversDecisionHorizon e = true}.
+For every type \texttt{Entity} and every $e : \mathtt{Entity}$,
+\begin{gather*}
+L.\mathtt{coversSectorAssignment}\ e = \mathtt{true}, \qquad L.\mathtt{coversDecisionHorizon}\ e = \mathtt{false},\\
+X.\mathtt{coversSectorAssignment}\ e = \mathtt{false}, \qquad X.\mathtt{coversDecisionHorizon}\ e = \mathtt{true}.
+\end{gather*}
 \end{theorem}
 
 The docstrings of these theorems carry no T-3 classification. Their falsification conditions argue as follows, in our translation. The dataset that indexes holder sectors splits instruments only by negotiability, the dataset that splits instruments finely removes repurchase agreements and debt securities issued from the allocation to counterparties, and the filings on executive pay give no maturity of assets. The banking statistics index the sector, the country and the currency of the counterparty and not the governance of the reporting institution, and the filings on executive pay do the converse.
 
 \begin{theorem}[\lean{CrisisFramework.Observation.no_channel_resolves_regulation_split}]
 \label{decl:CrisisFramework.Observation.no_channel_resolves_regulation_split}
-For every type \texttt{Entity} and every $e : \mathtt{Entity}$, \texttt{coversCapitalRegulationType e = false} in \texttt{locationalBankingStatisticsChannel} and in \texttt{consolidatedBankingStatisticsChannel}, and \texttt{resolvesRegulationSplit = false} in each of \texttt{locationalBankingStatisticsChannel}, \texttt{consolidatedBankingStatisticsChannel} and \texttt{executiveCompensationFilingChannel}.
+For every type \texttt{Entity} and every $e : \mathtt{Entity}$, $L.\mathtt{coversCapitalRegulationType}\ e = \mathtt{false}$ and $C.\mathtt{coversCapitalRegulationType}\ e = \mathtt{false}$, and the field \texttt{resolvesRegulationSplit} equals \texttt{false} in each of $L$, $C$ and $X$.
 \end{theorem}
 
 The docstring states that \cref{decl:CrisisFramework.Observation.no_channel_resolves_regulation_split} does not record an absence of sources. The guidelines of the banking statistics list hedge funds, securities brokers and money market funds in the sector of non-bank financial institutions under a single code \parencite{bis-lbs-2019}, so these channels do not separate entities with the same mandate by their capital regulation. Reports that carry the values of that regulation exist and go to different recipients: banks disclose the leverage ratio every quarter \parencite{bcbs-2026-basel-framework}, the net capital of a dealer appears in its annual statement of financial condition and in the notes to the statements sent to customers \parencite{sec-rule-17a-5}, the portfolio reports of registered funds become public for the last month of each quarter \parencite{sec-form-n-port}, and the reports on private funds go only to supervisors \parencite{sec-cftc-2011-form-pf}. The reading that the report an entity files reveals its regulation belongs to the extraction record and not to these works, so the structure does not list these reports as channels.
@@ -313,7 +317,7 @@ The locational and the consolidated banking statistics split entities into legal
 
 \begin{theorem}[\lean{CrisisFramework.Observation.no_channel_resolves_decision_boundary}]
 \label{decl:CrisisFramework.Observation.no_channel_resolves_decision_boundary}
-For every type \texttt{Entity} and every $e : \mathtt{Entity}$, \texttt{coversNodeGranularity e = true} in \texttt{locationalBankingStatisticsChannel} and in \texttt{consolidatedBankingStatisticsChannel}, and \texttt{resolvesDecisionBoundary = false} in each of \texttt{locationalBankingStatisticsChannel}, \texttt{consolidatedBankingStatisticsChannel} and \texttt{executiveCompensationFilingChannel}.
+For every type \texttt{Entity} and every $e : \mathtt{Entity}$, with $L$, $C$ and $X$ as in \cref{sec:nodes:decision-units}, $L.\mathtt{coversNodeGranularity}\ e = \mathtt{true}$ and $C.\mathtt{coversNodeGranularity}\ e = \mathtt{true}$, and the field \texttt{resolvesDecisionBoundary} equals \texttt{false} in each of $L$, $C$ and $X$.
 \end{theorem}
 
 The docstring states that this theorem records an absence of sources under rule L-14: the definition layer holds the granularity at which entities form nodes, and no disclosure channel measures that granularity as the boundary of decisions. Its falsification condition argues that one of the banking statistics would need an item that gives the boundary of decisions separately. \textcite{avdjiev-mccauley-shin-2016} report earlier work in which the international bonds outstanding on a nationality basis exceed those on a residence basis by a wide margin, so the same claim is attributed to different countries depending on the basis, and the two channels give different answers.
@@ -329,4 +333,288 @@ The docstrings give the following excluded cases and rejected alternative defini
 \item \texttt{nodeGranularityAssignment}. The assignment excludes assigning one legal entity differently on a residence basis and on a nationality basis. \textcite{avdjiev-mccauley-shin-2016} report that the same claim is attributed to different countries depending on the basis, so that axis separates the paths that measure the assignment and belongs to the observation layer. The docstring rejects an assignment from parties to nodes without slots, because the direction that splits a party would then need a relation, the map that the aggregation identities take would stop being a function, and the totals after merging would be undefined. It rejects an assignment with optional values, because the sources assign every party of the enumeration to a decision unit and no source would justify an empty value.
 \item \texttt{creditSupply}. The definition excludes the state in which the constraint does not bind, because it assumes that the cap always binds. The docstring argues from an empirical regression of leverage on risk, whose coefficient falls short of its predicted value and comes close to it only in crises, that the constraint is an inequality that shows only when it binds; it names no work for this regression. The docstring rejects the inequality between credit and the product of cap and equity, because the aggregation theorem concerns the aggregation of the cap itself and the equation suffices there, and it defers the inequality to the treatment of binding constraints.
 \item \texttt{aggregationError}. The docstring gives no excluded case and no rejected alternative definition. It explains the form of the definition, which multiplies by the number of nodes to avoid a denominator.
+\end{itemize}
+
+\section{Kinds of network and the links between nodes}
+\label{sec:nodes:networks}
+
+This section explains CrisisFramework/Definition/NetworkKind.lean, CrisisFramework/Definition/InducedTopology.lean, CrisisFramework/Observation/NetworkIndexChannel.lean and CrisisFramework/Observation/InducedLinkChannel.lean. It also assembles the answer to CQ-fin-3 that the index of a network gives.
+
+\subsection{Kinds of network}
+
+Earlier files of the formalization define chains of collateral pledges, the ownership of asset shares, swap agreements between central banks, the transmission of currency mismatch into constraints and the legs of trade finance, and \cref{ch:collateral,ch:currency,ch:tradefinance} explain them. Before NetworkKind.lean, no declaration stated that these networks are different graphs on one set of nodes. The structures for pledges, asset shares and swap networks are pairs of a finite index set and an assignment function. When the phase \texttt{bypass2-12} measured, in a copy outside the build target, the axioms of theorems that take such a structure in their signature, the output contained quotient soundness and propositional extensionality, while the axiom baseline of the observation layer is empty. Because the accounting layer uses these sums throughout, the file does not replace them; it adds a predicate on kinds of network that uses no index set, so that the observation layer can take networks and keep its axiom baseline empty.
+
+\begin{definition}[\lean{CrisisFramework.Definition.NetworkKind}]
+\label{decl:CrisisFramework.Definition.NetworkKind}
+The inductive type \texttt{NetworkKind} has the constructors \texttt{collateralPledge} (chains of collateral pledges), \texttt{ownershipShare} (ownership of asset shares), \texttt{centralBankSwap} (swap agreements between central banks), \texttt{currencyMismatchTransmission} (transmission of currency mismatch into constraints), \texttt{tradeFinanceLink} (legs of funding attached to trade) and \texttt{financialMessaging} (links through which financial messages pass).
+\end{definition}
+
+The docstring states that the enumeration corresponds to no informal concept: each constructor copies the name of a formal structure, and the enumeration indexes the graphs on one set of nodes.
+
+Kinds of network appear over time, so not every kind exists at every time. CQ-fin-3 takes the kind of network as a type that depends on time (\lean{CrisisFramework.Observation.CQ.SanctionTextCut}). If that type differed between times, the codomain of the answer would differ between times and break the fixed signature of the question. The file therefore fills the slot with a constant family of types and states by a separate predicate whether a kind exists at a time.
+
+\begin{definition}[\lean{CrisisFramework.Definition.NetworkVintage}]
+\label{decl:CrisisFramework.Definition.NetworkVintage}
+The structure \texttt{NetworkVintage} has the single field $\mathtt{present} : \mathbb{N} \to \mathtt{NetworkKind} \to \mathtt{Bool}$, which states whether a kind of network exists at a time.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.NetworkMembership}]
+\label{decl:CrisisFramework.Definition.NetworkMembership}
+For a type \texttt{Node}, the structure \texttt{NetworkMembership Node} has the single field
+\[ \mathtt{linked} : \mathtt{NetworkKind} \to \mathtt{Node} \to \mathtt{Node} \to \mathtt{Bool}, \]
+which states whether the first node is linked to the second in a network of the given kind.
+\end{definition}
+
+We call the value of \texttt{linked} the \emph{link} between two nodes in a kind of network. The pledges, asset shares and swap agreements define links through their index sets and assignment functions, and the transmission of currency mismatch and the correspondence of trade finance define them as Boolean relations. The structure takes links directly, without those derivations.
+
+\begin{definition}[\lean{CrisisFramework.Definition.NetworkMembershipFamily}]
+\label{decl:CrisisFramework.Definition.NetworkMembershipFamily}
+For a type \texttt{Node}, a family of links over time is a function
+\[ \mathtt{NetworkMembershipFamily}\ \mathtt{Node} := \mathbb{N} \to \mathtt{NetworkMembership}\ \mathtt{Node}. \]
+\end{definition}
+
+The definition \lean{CrisisFramework.Definition.NetworkMembership.constant} gives the constant family of a membership, and \lean{CrisisFramework.Definition.NetworkMembership.linkedInBoth} gives, for kinds $k_1$ and $k_2$ and nodes $a$ and $b$, the conjunction of the links of $a$ and $b$ in $k_1$ and in $k_2$. The docstring of the latter argues that the discriminator of the arc \texttt{network}, which asks how graphs on nodes compose, presupposes a place where one pair belongs to several graphs. The following declarations carry the evidence for the existence theorems of the file.
+
+\begin{definition}[\lean{CrisisFramework.Definition.NetworkWitnessNode}]
+\label{decl:CrisisFramework.Definition.NetworkWitnessNode}
+The inductive type \texttt{NetworkWitnessNode} has the constructors \texttt{inBoth}, a node that belongs to networks of both kinds of the evidence, and \texttt{inOne}, a node that belongs to a network of one kind only.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.networkMembershipWitness}]
+\label{decl:CrisisFramework.Definition.networkMembershipWitness}
+The membership \texttt{networkMembershipWitness : NetworkMembership NetworkWitnessNode} gives $\mathtt{linked}\ k\ a\ b = \mathtt{true}$ exactly for the triples $(\mathtt{centralBankSwap}, \mathtt{inBoth}, \mathtt{inBoth})$, $(\mathtt{centralBankSwap}, \mathtt{inBoth}, \mathtt{inOne})$, $(\mathtt{collateralPledge}, \mathtt{inBoth}, \mathtt{inBoth})$ and $(\mathtt{collateralPledge}, \mathtt{inOne}, \mathtt{inBoth})$, and \texttt{false} for every other triple.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.networkVintageWitness}]
+\label{decl:CrisisFramework.Definition.networkVintageWitness}
+The vintage \texttt{networkVintageWitness : NetworkVintage} gives $\mathtt{present}\ 0\ \mathtt{tradeFinanceLink} = \mathtt{false}$ and $\mathtt{present}\ t\ k = \mathtt{true}$ for every other pair of a time $t$ and a kind $k$.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_kind_absent_at_some_time}]
+\label{decl:CrisisFramework.Definition.exists_kind_absent_at_some_time}
+There exist $t \in \mathbb{N}$ and $k : \mathtt{NetworkKind}$ with $\mathtt{networkVintageWitness.present}\ t\ k = \mathtt{false}$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_pair_linked_in_one_kind_only}]
+\label{decl:CrisisFramework.Definition.exists_pair_linked_in_one_kind_only}
+There exist $a, b : \mathtt{NetworkWitnessNode}$ with
+\begin{gather*}
+\mathtt{networkMembershipWitness.linked}\ \mathtt{centralBankSwap}\ a\ b = \mathtt{true},\\
+\mathtt{networkMembershipWitness.linked}\ \mathtt{collateralPledge}\ a\ b = \mathtt{false}.
+\end{gather*}
+\end{theorem}
+
+\Cref{decl:CrisisFramework.Definition.exists_kind_absent_at_some_time} states that the structure holds the dependence of kinds on time while the codomain of the question stays fixed. \Cref{decl:CrisisFramework.Definition.exists_pair_linked_in_one_kind_only} states that one pair can be linked in one kind of network and not in another, which the composition of graphs presupposes. The falsification condition of the second theorem argues that if every pair linked in one kind were linked in every kind, the networks would fold into one graph and the question of the arc \texttt{network} would not arise. The auxiliary lemma \lean{CrisisFramework.Definition.linkedInBoth_pins_each_conjunct} shows that each conjunct of \texttt{linkedInBoth} changes its value alone, as rule A-8 requires of each logical combination.
+
+The header of the file names the deferred item K-8, entry CF-151, on the dependence of the enumeration of stages on an era. Retirement CF-4718 resolved that item, and the header keeps the pointer as a historical record of why a predicate on kinds holds the dependence on time. The ledger records K-8 in the layer \texttt{meta}, so it is not a definitional hole of the file in the sense of \cref{sec:nodes:holes}.
+
+\subsection{Links that constraints induce}
+
+NetworkKind.lean takes links as exogenous and has no place where a tightening of constraints cuts a link or keeps it. The Bank of England announced that from a set date the bonds of firms that earn revenue from thermal coal mining become ineligible as collateral \parencite{boe-2026-eligibility}, so the link through which a bank pledges such bonds to it stops from that date. The same disclosures reserve the right to apply additional haircuts to any individual security at any time \parencite{boe-2026-level-b,boe-2026-haircuts}, so a tightening can also keep a link and reduce its value. Ineligibility removes the links through the excluded asset and not every pair that has the node at one end.
+
+\begin{definition}[\lean{CrisisFramework.Definition.ConstraintInducedLink}]
+\label{decl:CrisisFramework.Definition.ConstraintInducedLink}
+For types \texttt{Party}, \texttt{Node}, \texttt{Num}, \texttt{Currency} and \texttt{Asset}, the structure \texttt{ConstraintInducedLink Party Node Num Currency Asset} has the single field
+\[ \mathtt{induce} : \mathbb{N} \to \mathtt{NodeStateAssignment}\ \mathtt{Party}\ \mathtt{Num}\ \mathtt{Currency}\ \mathtt{Asset} \to \mathtt{NetworkMembership}\ \mathtt{Node}, \]
+which takes a time and the assignment of node states at that time and gives the links at that time. The type \lean{CrisisFramework.Definition.NodeStateAssignment} is the assignment of node states of \cref{ch:framework}.
+\end{definition}
+
+The structure takes the state of the constraints as input and does not compute it. The test that separates layers asks whether a model computes a value or takes it, and a declaration that computed the state would leave the definition layer. The file does not assert that the induced links agree with an exogenous family of links: a statement of that agreement would narrow the family to the image of the induction and close the path by which links are taken as exogenous. The structure takes time as an argument, as \texttt{NetworkVintage} does.
+
+\begin{definition}[\lean{CrisisFramework.Definition.constraintStateBy}, \lean{CrisisFramework.Definition.constraintInducedLinkWitness}]
+\label{decl:CrisisFramework.Definition.constraintStateBy}
+\label{decl:CrisisFramework.Definition.constraintInducedLinkWitness}
+For $\mathit{eligible} \in \mathtt{Bool}$, the assignment \texttt{constraintStateBy eligible : NodeStateAssignment Unit Unit Unit Unit} gives the single party a node state whose equity and liability cap are constant functions with the unit value and whose asset eligibility is the constant function with value $\mathit{eligible}$. The induction \texttt{constraintInducedLinkWitness : ConstraintInducedLink Unit Unit Unit Unit Unit} sends every time $t$ and every assignment $a$ to the membership whose link, for every kind and every pair of nodes, is the asset eligibility of the unit asset in the node state that $a$ gives the single party, and \texttt{false} when $a$ gives that party no state.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_induce_split_by_constraint}]
+\label{decl:CrisisFramework.Definition.exists_induce_split_by_constraint}
+The following equations hold:
+\begin{align*}
+(\mathtt{constraintInducedLinkWitness.induce}\ 0\ (\mathtt{constraintStateBy}\ \mathtt{true})).\mathtt{linked}\ \mathtt{collateralPledge}\ ()\ () &= \mathtt{true},\\
+(\mathtt{constraintInducedLinkWitness.induce}\ 0\ (\mathtt{constraintStateBy}\ \mathtt{false})).\mathtt{linked}\ \mathtt{collateralPledge}\ ()\ () &= \mathtt{false}.
+\end{align*}
+\end{theorem}
+
+The theorem states that a link can be a function of the constraint: the same induction gives different links for states that differ only in the eligibility of the asset. Its falsification condition argues that if every induction gave the same links for different constraints, the structure would have nothing to hold and the topology would not be endogenous. The witness \lean{CrisisFramework.Definition.ConstraintInducedLink.trivial} gives no link at any time and supports no theorem.
+
+\subsection{Disclosure channels that index networks}
+
+Whether a source gives the link of one pair and whether it gives all pairs of a network are different quantities. A disclosure that gives only its own pairs would count as a disclosure of the whole network if one field held both, and the absence of the second quantity would disappear.
+
+\begin{definition}[\lean{CrisisFramework.Observation.NetworkIndexChannel}]
+\label{decl:CrisisFramework.Observation.NetworkIndexChannel}
+For a type \texttt{Node}, the structure \texttt{NetworkIndexChannel Node} has the fields
+\begin{itemize}
+\item \texttt{readsKind : NetworkKind → Bool}, whether the channel gives networks of the kind;
+\item \texttt{readsMembership : Bool}, whether the channel gives whether one pair belongs to the network;
+\item \texttt{readsCompleteness : Bool}, whether the channel gives all pairs of the network;
+\item \texttt{coversOwnPairsOnly : Bool}, whether the channel gives only pairs that have its own node at one end;
+\item \texttt{readsVintage : Bool}, whether the channel gives whether the kind exists at a time;
+\item \texttt{recipient}, of type \lean{CrisisFramework.Observation.DisclosureRecipient} (\cref{ch:holders}), the recipient of the disclosure;
+\item \texttt{provenance}, of type \lean{CrisisFramework.Observation.MeasurementProvenance} (\cref{ch:currency}), the nature of the values that the channel gives.
+\end{itemize}
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.issuerCounterpartyTable}, \lean{CrisisFramework.Observation.thirdPartyNetworkStudy}, \lean{CrisisFramework.Observation.tradeFinanceRegistry}, \lean{CrisisFramework.Observation.correspondentBankingStatistics}, \lean{CrisisFramework.Observation.bicDirectoryPublication}, \lean{CrisisFramework.Observation.networkIndexChannels}]
+\label{decl:CrisisFramework.Observation.issuerCounterpartyTable}
+\label{decl:CrisisFramework.Observation.thirdPartyNetworkStudy}
+\label{decl:CrisisFramework.Observation.tradeFinanceRegistry}
+\label{decl:CrisisFramework.Observation.correspondentBankingStatistics}
+\label{decl:CrisisFramework.Observation.bicDirectoryPublication}
+\label{decl:CrisisFramework.Observation.networkIndexChannels}
+The channels of type \texttt{NetworkIndexChannel Unit} in the table below set \texttt{readsKind k} to \texttt{true} exactly for the kind $k$ in the column ``kind'' and set the other fields as the table gives. All of them have the recipient \texttt{publicReader}. The list \texttt{networkIndexChannels} consists of the channels in the order of the table. In the statements below, $N$ stands for \texttt{networkIndexChannels}.
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+channel & kind & membership & completeness & own pairs only & vintage & provenance\\
+\midrule
+\texttt{issuerCounterpartyTable} & \texttt{centralBankSwap} & \texttt{true} & \texttt{false} & \texttt{true} & \texttt{false} & \texttt{officialReport}\\
+\texttt{thirdPartyNetworkStudy} & \texttt{centralBankSwap} & \texttt{true} & \texttt{true} & \texttt{false} & \texttt{true} & \texttt{staffEstimate}\\
+\texttt{tradeFinanceRegistry} & \texttt{tradeFinanceLink} & \texttt{false} & \texttt{false} & \texttt{false} & \texttt{false} & \texttt{officialReport}\\
+\texttt{correspondentBankingStatistics} & \texttt{financialMessaging} & \texttt{false} & \texttt{false} & \texttt{false} & \texttt{false} & \texttt{officialReport}\\
+\texttt{bicDirectoryPublication} & \texttt{financialMessaging} & \texttt{false} & \texttt{false} & \texttt{false} & \texttt{false} & \texttt{officialReport}\\
+\bottomrule
+\end{tabular}}
+\end{center}
+\end{definition}
+
+The issuer counterparty table reads the page on policy instruments of a central bank that lists its swap counterparties \parencite{ecb-swap-lines}. The third-party study reads an analysis by a public institution that draws the whole network of central bank swap lines from another institution's paper, estimates the numbers of central banks and lines in it and states that the table of one issuer is not exhaustive \parencite{tresor-231}; a dataset that lists only officially announced lines also omits unannounced ones \parencite{bahaj-fuchs-reis-2026}. The trade finance registry reads the sources of data on trade finance that a report of the Committee on the Global Financial System compares \parencite{cgfs-2014}. The correspondent banking statistics read the publication of an international body that gives, by groups of countries, the numbers of active correspondent banks and of corridors \parencite{garratt-koo-wilkens-shin-2024}. The directory of business identifier codes reads the public directory in which the registration authority of the financial messaging system publishes the codes and the data record that the standard fixes \parencite{swift-2017-bic-policy,swift-2021-bic-registration,swift-2014-iso9362-white-paper,iso-9362-2022-fdis,swiftcodes-repository}. The witness \lean{CrisisFramework.Observation.NetworkIndexChannel.trivial} reads no kind and no quantity.
+
+\begin{definition}[\lean{CrisisFramework.Observation.readsNetworkCut}, \lean{CrisisFramework.Observation.readsNetworkCompleteness}]
+\label{decl:CrisisFramework.Observation.readsNetworkCut}
+\label{decl:CrisisFramework.Observation.readsNetworkCompleteness}
+For a type \texttt{Node}, a list \texttt{chs} of channels of type \texttt{NetworkIndexChannel Node} and a kind $k$,
+\begin{align*}
+\mathtt{readsNetworkCut}\ \mathtt{chs}\ k &= \mathtt{chs.any}\ (\lambda c.\ c.\mathtt{readsKind}\ k \mathbin{\&\&} c.\mathtt{readsMembership}),\\
+\mathtt{readsNetworkCompleteness}\ \mathtt{chs}\ k &= \mathtt{chs.any}\ (\lambda c.\ c.\mathtt{readsKind}\ k \mathbin{\&\&} c.\mathtt{readsCompleteness}).
+\end{align*}
+The first is \texttt{true} when some channel of the list gives networks of kind $k$ and gives the membership of pairs, and the second is \texttt{true} when some channel gives networks of kind $k$ and gives all their pairs.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.no_official_channel_reads_completeness}, \lean{CrisisFramework.Observation.completeness_read_only_by_estimate}]
+\label{decl:CrisisFramework.Observation.no_official_channel_reads_completeness}
+\label{decl:CrisisFramework.Observation.completeness_read_only_by_estimate}
+The following statements hold.
+\begin{enumerate}
+\item (\texttt{no\_official\_channel\_reads\_completeness}) For every channel $c$ of $N$, $c.\mathtt{readsCompleteness} = \mathtt{false}$ or $c.\mathtt{provenance} \neq \mathtt{officialReport}$; in Lean, $N.\mathtt{all}$ applied to the Boolean form of this disjunction equals \texttt{true}.
+\item (\texttt{completeness\_read\_only\_by\_estimate}) $\mathtt{thirdPartyNetworkStudy.readsCompleteness} = \mathtt{true}$, the Boolean decision of $\mathtt{thirdPartyNetworkStudy.provenance} = \mathtt{officialReport}$ is \texttt{false}, and $\mathtt{issuerCounterpartyTable.readsCompleteness} = \mathtt{false}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.cut_splits_across_kinds}]
+\label{decl:CrisisFramework.Observation.cut_splits_across_kinds}
+$\mathtt{readsNetworkCut}\ N\ \mathtt{centralBankSwap} = \mathtt{true}$ and $\mathtt{readsNetworkCut}\ N\ \mathtt{tradeFinanceLink} = \mathtt{false}$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.messaging_cut_unread_though_kind_read}, \lean{CrisisFramework.Observation.bicDirectoryPublication_reads_kind_without_pairs}]
+\label{decl:CrisisFramework.Observation.messaging_cut_unread_though_kind_read}
+\label{decl:CrisisFramework.Observation.bicDirectoryPublication_reads_kind_without_pairs}
+The following statements hold.
+\begin{enumerate}
+\item (\texttt{messaging\_cut\_unread\_though\_kind\_read}) $N.\mathtt{any}\ (\lambda c.\ c.\mathtt{readsKind}\ \mathtt{financialMessaging}) = \mathtt{true}$, $\mathtt{readsNetworkCut}\ N\ \mathtt{financialMessaging} = \mathtt{false}$ and $\mathtt{readsNetworkCompleteness}\ N\ \mathtt{financialMessaging} = \mathtt{false}$.
+\item (\texttt{bicDirectoryPublication\_reads\_kind\_without\_pairs}) $\mathtt{bicDirectoryPublication.readsKind}\ \mathtt{financialMessaging} = \mathtt{true}$, $\mathtt{bicDirectoryPublication.readsMembership} = \mathtt{false}$ and $\mathtt{readsNetworkCut}\ [\mathtt{bicDirectoryPublication}]\ \mathtt{financialMessaging} = \mathtt{false}$.
+\end{enumerate}
+\end{theorem}
+
+The docstring of the file names the result of these theorems: a channel that gives the whole network of central bank swap lines exists, but the values it gives are estimates and not official reports, so the absence of completeness comes from the discretion of publication and not from the absence of a source. \Cref{decl:CrisisFramework.Observation.cut_splits_across_kinds} states that measurability depends on the kind of network. The theorems on financial messaging state that the network that sanctions cut has a channel that names the kind but no channel that gives its pairs. The definition layer derives the messaging link between two entities from the connections of each entity to a messaging system (\cref{ch:sanctions}), so reading a pair would need the connection of each entity. That connection is an attribute of reference data that the operator of the system provides by subscription; it is not part of the data record that the standard fixes and that the registration authority publishes in its directory, the convention of reading non-connection from the eighth character of a code was withdrawn at the end of a transition period \parencite{swift-2014-iso9362-white-paper}, and the set of published codes is not the set of connected codes. The docstring limits the scope of this conclusion to the standard, the policy and the procedures of the registration authority, the implementation white paper, a preview of the latest edition, a public copy of the directory and the published aggregates of correspondent relations; the reference data of the operator lie outside that scope. The auxiliary lemma \lean{CrisisFramework.Observation.reads_pin_each_conjunct} shows that each conjunct of the two readings changes its value alone.
+
+\subsection{The answer to CQ-fin-3 through the index of a network}
+
+CQ-fin-3 asks whether the text of a sanction cuts an entity at a time in a kind of network. The file assembles an answer from the list of channels and a function that gives the cut. The docstring treats the cut itself as exogenous: whether an entity is cut at a time is a predicate of the definition layer, the sequence of cuts over time is data and not part of the model, and the assembly therefore takes the cut as a function and defines no new type in the definition layer.
+
+\begin{definition}[\lean{CrisisFramework.Observation.sanctionTextCutVia}]
+\label{decl:CrisisFramework.Observation.sanctionTextCutVia}
+For types \texttt{Time} and \texttt{Node}, a list \texttt{chs} of channels of type \texttt{NetworkIndexChannel Node} and a function $\mathit{cut} : \mathtt{Time} \to \mathtt{Node} \to \mathtt{NetworkKind} \to \mathtt{Bool}$, the element \texttt{sanctionTextCutVia chs cut} of \texttt{CQ.SanctionTextCut Time Node (fun \_ => NetworkKind)} has the answer that sends a node $n$, a time $t$ and a kind $k$ to \texttt{holds} if $\mathtt{readsNetworkCut}\ \mathtt{chs}\ k = \mathtt{true}$ and $\mathit{cut}\ t\ n\ k = \mathtt{true}$, to \texttt{fails} if $\mathtt{readsNetworkCut}\ \mathtt{chs}\ k = \mathtt{true}$ and $\mathit{cut}\ t\ n\ k = \mathtt{false}$, and to $\mathtt{undetermined}\ \mathtt{noMeasurementSource}$ if $\mathtt{readsNetworkCut}\ \mathtt{chs}\ k = \mathtt{false}$. The values \texttt{holds}, \texttt{fails} and \texttt{undetermined} are the constructors of \lean{CrisisFramework.Observation.ObservedTruth} (\cref{ch:framework}).
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.noSanctionCut}]
+\label{decl:CrisisFramework.Observation.noSanctionCut}
+The function $\mathtt{noSanctionCut} : \mathtt{Unit} \to \mathtt{Unit} \to \mathtt{NetworkKind} \to \mathtt{Bool}$ is the constant function with value \texttt{false}.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.sanction_answer_undetermined_when_kind_unread}, \lean{CrisisFramework.Observation.sanction_answer_splits_on_kind}]
+\label{decl:CrisisFramework.Observation.sanction_answer_undetermined_when_kind_unread}
+\label{decl:CrisisFramework.Observation.sanction_answer_splits_on_kind}
+Write $A$ for the answer of $\mathtt{sanctionTextCutVia}\ N\ \mathtt{noSanctionCut}$. Then
+\begin{enumerate}
+\item (\texttt{sanction\_answer\_undetermined\_when\_kind\_unread}) $A\ ()\ ()\ \mathtt{collateralPledge} = \mathtt{undetermined}\ \mathtt{noMeasurementSource}$;
+\item (\texttt{sanction\_answer\_splits\_on\_kind}) the Boolean decision of $A\ ()\ ()\ \mathtt{centralBankSwap} = A\ ()\ ()\ \mathtt{tradeFinanceLink}$ is \texttt{false}.
+\end{enumerate}
+\end{theorem}
+
+The first statement shows that the absence of a source is a value of the answer in the question that the arc \texttt{network} took up. The second shows that the third argument of the question, the kind of network, decides the answer under one family of cuts. Because \texttt{noSanctionCut} gives \texttt{false} everywhere, the difference between the answers comes from the composition of the channels and not from the values of the cut. The answer for central bank swaps is \texttt{fails} and the answer for trade finance is \texttt{undetermined noMeasurementSource}. \Cref{ch:sanctions} explains the other assemblies of CQ-fin-3, which read the cut from the texts of sanctions and from data on ownership.
+
+\subsection{Disclosure channels for links that constraints induce}
+
+Whether a disclosure gives the eligibility judgment of a constraint and whether it gives the pairs that this judgment links are different quantities. Eligibility is published as a function of time, while the notes required by accounting standards give the carrying amount of pledged inventory as a single amount without classification \parencite{iasb-ias-2}, the supervisory templates on asset encumbrance split assets by category but apply to credit institutions \parencite{eba-2014-encumbrance}, and neither names the party to which an asset is pledged \parencite{iasb-ifrs-7,eba-2014-encumbrance}.
+
+\begin{definition}[\lean{CrisisFramework.Observation.InducedLinkChannel}, \lean{CrisisFramework.Observation.InducedLinkChannel.answersInducedLink}]
+\label{decl:CrisisFramework.Observation.InducedLinkChannel}
+\label{decl:CrisisFramework.Observation.InducedLinkChannel.answersInducedLink}
+For a type \texttt{Node}, the structure \texttt{InducedLinkChannel Node} has the fields \texttt{readsInducingConstraint : Bool}, whether the channel gives the eligibility judgment of the constraint that the induction takes; \texttt{readsInducedMembership : Bool}, whether the channel gives whether a pair that this judgment links belongs to the network; \texttt{recipient}, of type \texttt{DisclosureRecipient}; and \texttt{provenance}, of type \texttt{MeasurementProvenance}. A channel \texttt{ch} answers the induced link when
+\[ \mathtt{ch.answersInducedLink} = \mathtt{ch.readsInducingConstraint} \mathbin{\&\&} \mathtt{ch.readsInducedMembership} \]
+is \texttt{true}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.eligibleCollateralList}, \lean{CrisisFramework.Observation.pledgedAssetNote}, \lean{CrisisFramework.Observation.inducedLinkChannels}, \lean{CrisisFramework.Observation.pledgeMembershipReadByIndex}]
+\label{decl:CrisisFramework.Observation.eligibleCollateralList}
+\label{decl:CrisisFramework.Observation.pledgedAssetNote}
+\label{decl:CrisisFramework.Observation.inducedLinkChannels}
+\label{decl:CrisisFramework.Observation.pledgeMembershipReadByIndex}
+The channel \texttt{eligibleCollateralList : InducedLinkChannel Unit} sets \texttt{readsInducingConstraint} to \texttt{true} and \texttt{readsInducedMembership} to \texttt{false}. The channel \texttt{pledgedAssetNote : InducedLinkChannel Unit} sets both fields to \texttt{false}. Both channels have the recipient \texttt{publicReader} and the provenance \texttt{officialReport}. The list \texttt{inducedLinkChannels} is \texttt{[eligibleCollateralList, pledgedAssetNote]}, and the Boolean \texttt{pledgeMembershipReadByIndex} is $\mathtt{readsNetworkCut}\ N\ \mathtt{collateralPledge}$.
+\end{definition}
+
+The first channel reads the list of eligible collateral that a central bank publishes, and the second reads the notes in which firms disclose the amounts of pledged assets. The Boolean \texttt{pledgeMembershipReadByIndex} measures the same quantity, the membership of pledged pairs, through the channels that index networks, so the formalization reads it from two independent lists of channels.
+
+\begin{definition}[\lean{CrisisFramework.Observation.inducedLinkObserved}]
+\label{decl:CrisisFramework.Observation.inducedLinkObserved}
+For a type \texttt{Node} and a list \texttt{chs} of channels of type \texttt{InducedLinkChannel Node}, the value \texttt{inducedLinkObserved chs} is \texttt{holds} if some channel of \texttt{chs} answers the induced link and $\mathtt{undetermined}\ \mathtt{noMeasurementSource}$ otherwise.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.no_channel_answers_induced_link}, \lean{CrisisFramework.Observation.induced_link_axes_split}, \lean{CrisisFramework.Observation.induced_link_observed_undetermined}]
+\label{decl:CrisisFramework.Observation.no_channel_answers_induced_link}
+\label{decl:CrisisFramework.Observation.induced_link_axes_split}
+\label{decl:CrisisFramework.Observation.induced_link_observed_undetermined}
+The following statements hold.
+\begin{enumerate}
+\item (\texttt{no\_channel\_answers\_induced\_link}) $\mathtt{inducedLinkChannels.all}\ (\lambda c.\ \lnot\, c.\mathtt{answersInducedLink}) = \mathtt{true}$.
+\item (\texttt{induced\_link\_axes\_split}) $\mathtt{eligibleCollateralList.readsInducingConstraint} = \mathtt{true}$, $\mathtt{inducedLinkChannels.all}\ (\lambda c.\ \lnot\, c.\mathtt{readsInducedMembership}) = \mathtt{true}$ and $\mathtt{pledgeMembershipReadByIndex} = \mathtt{false}$.
+\item (\texttt{induced\_link\_observed\_undetermined}) $\mathtt{inducedLinkObserved}\ \mathtt{inducedLinkChannels} = \mathtt{undetermined}\ \mathtt{noMeasurementSource}$.
+\end{enumerate}
+\end{theorem}
+
+These theorems state that a channel gives the eligibility judgment and that no channel gives the pairs that it links, so the absence lies in one quantity and not in both. The second statement measures the membership of pledged pairs both from the fields of this file and from the channels of NetworkIndexChannel.lean, so the value \texttt{false} does not come from the way this file sets its fields. The docstring of the third statement argues that the absence of a source is registered as a value of the observation layer for the induction that the definition layer holds. The auxiliary lemma \lean{CrisisFramework.Observation.induced_link_answer_pins_each_conjunct} shows that each field changes the value of \texttt{answersInducedLink} alone.
+
+\subsection{Excluded cases and rejected alternative definitions}
+
+The docstrings give the following excluded cases and rejected alternative definitions, in our translation.
+
+\begin{itemize}
+\item \texttt{NetworkKind}. The enumeration excludes the split of the network of central bank swap lines into a standing unlimited kind and a temporary capped kind. \textcite{tresor-231} uses that split as a summary of the main groups and not as an exhaustive classification; the split moves the term, the cap and the group of parties together, and the disclosure of another issuer shows standing lines with caps, so an enumeration of combinations would become false when the combinations separate. The docstring rejects kinds by function, such as collateral, funding and settlement, because one function spans several structures and an element would not name one declaration. It rejects a type class with an instance for each structure of a network, because a predicate cannot take a type class as a value and the competency question takes the kind as an argument.
+\item \texttt{NetworkVintage}. The structure excludes the bank payment obligation, which a report describes as a method that the industry introduced and under which banks confirm payment by matching data without handling documents \parencite{cgfs-2014}; a constant kind would erase that introduction. The docstring rejects a family of enumerations indexed by time, because the codomain of the answer of the competency question would differ between times, and the rejected alternative of that question already argues that a predicate on kinds adds triples without changing old answers. It rejects a field for the time at which each kind first exists, because it cannot hold kinds that disappear: the set of counterparties of an issuer grows and shrinks, and the shrinking is expiry and not retirement.
+\item \texttt{NetworkMembership}. The structure excludes reading links from the table of one issuer, which lists its own counterparties and not the agreements of its counterparties with each other or with third parties \parencite{ecb-swap-lines}; links derived from that table alone would show the other pairs as unlinked. The docstring rejects a structure with an index set and an assignment function for each kind, because theorems that take such a structure in their signature draw in quotient soundness and propositional extensionality and the empty axiom baseline of the observation layer would be exceeded. It rejects links indexed by claims, because the ownership of asset shares uses no claims as index.
+\item \texttt{NetworkMembershipFamily}. The family excludes the temporary swap lines that a central bank set up in an earlier crisis and let expire after the crisis subsided \parencite{frb-2020-swap-faq}; constant links would read a pair once linked as linked for ever. The docstring rejects a field that takes time inside the structure of links, for the reason given for \texttt{SectorAssignmentFamily}.
+\item \texttt{NetworkWitnessNode}. The enumeration excludes the unit type as the type of nodes of the evidence. \textcite{tresor-231} describes the network of advanced economies and a parallel network around one issuer as two networks on one set of nodes, so the evidence needs a pair that overlaps and a pair that does not. The docstring rejects \texttt{Bool} as the type of nodes, because \texttt{Bool} is the type of the judgment and the precedent builds an enumeration for each type of evidence.
+\item \texttt{networkMembershipWitness}. The evidence excludes reading every kind as linking the same pairs, because \textcite{tresor-231} writes that the network of advanced economies keeps excluding emerging economies although some of them sought swap agreements with its issuer. The docstring rejects using the witness of non-emptiness as evidence, because the value of a witness is accidental and an existence theorem that rests on it would change its meaning when the witness changes, as the phases \texttt{currency-3} and \texttt{currency-4} argued.
+\item \texttt{networkVintageWitness}. The evidence excludes reading every kind as present at every time, for the case of the bank payment obligation \parencite{cgfs-2014}. The docstring rejects evidence in which a kind disappears, because the theorem needs a kind that is absent at some time, either appearance or disappearance suffices, and evidence with both would blur which of them the theorem rests on.
+\item \texttt{ConstraintInducedLink}. The structure excludes a link that exchange controls cut by stopping settlement. A survey of the uniform rules for collections records that documents are not released when the immediate transfer of foreign currency is impossible \parencite{urc522}; that cut does not arise from the equity of a node or from its constraint and lies outside the state that the structure takes. The docstring rejects narrowing the family of links to the image of the induction, because links cut for reasons outside constraints, such as the excluded case, would have no place. It rejects a field for the constraint inside the structure of links, for the reason given for \texttt{SectorAssignmentFamily}.
+\item \texttt{NetworkIndexChannel} and \texttt{issuerCounterpartyTable}. Both exclude reading the table of one issuer as the whole network, because the extraction record notes that the table does not list the agreements of its counterparties with each other or with third parties \parencite{ecb-swap-lines}. The docstring of the structure rejects one field for both membership and completeness, because a disclosure of own pairs and a disclosure of all pairs would then take the same value. It rejects separate channels for each kind, because one disclosure gives several kinds and its recipient and provenance would repeat for each kind; the docstring of \texttt{issuerCounterpartyTable} rejects the same split for that table.
+\item \texttt{thirdPartyNetworkStudy}. The channel excludes reading the values of the study as official data, because the study notes that central banks give no details of the selection of counterparties and of the terms, so the measurement source is the estimate of researchers and not a disclosure \parencite{tresor-231}. The docstring rejects removing the study from the list, because the existence of a channel that gives completeness would disappear and the absence would read as an absence of values everywhere.
+\item \texttt{tradeFinanceRegistry}. The channel excludes reading the registry as giving the pairs of the legs of trade finance. \textcite{cgfs-2014} reports that bank-side sources see only the methods in which banks take part and that only firm-side sources separate prepayment from payment after delivery, so a source that gives the kind may fail to give some quantities. The docstring rejects removing the registry from the list, because a channel that gives no quantity for that kind would disappear and the registration of absent sources, which the observation layer reports as its main output, would not apply there.
+\item \texttt{correspondentBankingStatistics}. The channel excludes reading the aggregates as giving linked pairs, because a footnote of the publication states that an active correspondent bank is counted once for each corridor in which it is active, so the aggregates do not return a set of pairs \parencite{garratt-koo-wilkens-shin-2024}. The docstring rejects reading the aggregates as coarse pairs, because the unit of the publication is a group of countries and pairs are not that unit. It rejects a separate channel for each published series, because the series share one publication, one recipient, one provenance and one footnote.
+\item \texttt{bicDirectoryPublication}. The channel excludes reading the connection of a code from its eighth character. The implementation white paper kept, during a transition period, the convention that a code with a particular eighth character is not connected and withdrew it at the end of that period, so codes created later may be unconnected without that character \parencite{swift-2014-iso9362-white-paper}. The docstring rejects setting the membership field to \texttt{true} by that convention, because the convention was withdrawn, the public copy of the bundle fixes an undated earlier edition that its text does not show to be a copy of the operator's directory, unpublished connected codes exist and the unit of a code is a business party. It rejects listing the reference data service of the operator as a channel, because the white paper describes that service but the bundle does not hold it, it is available only by subscription, and the enumeration of recipients has no subscriber.
+\item \texttt{networkIndexChannels}. The list excludes removing channels that give no quantity. \textcite{cgfs-2014} compares sources by what each sees and does not see, which the extraction record takes as the reason to index specifications of measurement by sources; removing those channels would hide the fact that some sources give nothing. The docstring rejects filtering the channels by recipient, because every channel of the list has the public reader as recipient, so the filter removes nothing now, and a filter rebuilt at each use would make the judgments over the whole list depend on it.
+\item \texttt{readsNetworkCut}. The judgment excludes reading the pairs of a network from any channel that gives its kind, for the reason given for \texttt{tradeFinanceRegistry} \parencite{cgfs-2014}. The docstring rejects counting a kind as read when one channel gives the kind and another gives pairs, because a channel that gives pairs of another kind would then fill the links of this kind.
+\item \texttt{readsNetworkCompleteness}. The judgment excludes reading the table of one issuer as complete, because a value that needs the disclosures of two issuers would then follow from one \parencite{ecb-swap-lines}. The docstring rejects defining completeness as the negation of \texttt{coversOwnPairsOnly}, because a channel that gives nothing would then count as complete.
+\item \texttt{sanctionTextCutVia}. The assembly excludes attaching measurability to the entity. \textcite{tresor-231} writes that the network of advanced economies keeps excluding emerging economies, so the parties differ by kind and an answer measurable by entity could not hold a kind in which it is read and a kind in which it is not. The docstring rejects a structure of the definition layer for the predicate of the cut, because the sequence of cuts is an exogenous input and that structure would hold only a function. It rejects giving no answer when no channel gives completeness, because the question asks whether one entity is cut and not whether pairs are missing, and requiring completeness would narrow the answers too far.
+\item \texttt{noSanctionCut}. The value excludes reading the difference between the answers as coming from the values of the cut: since central banks give no details of their selection of counterparties \parencite{tresor-231}, the theorem has to locate the difference in the channels, and a cut that is false everywhere shows that. The docstring rejects a cut that is true for some kind, because the evidence would mix the value of the cut with the place where the cut can be read.
+\item \texttt{InducedLinkChannel}. The structure excludes reading a channel that publishes eligibility as giving the pairs that eligibility links, because the extraction record of the accounting standards notes that the pledged amount is a single amount to which no classification attaches \parencite{iasb-ias-2}. The docstring rejects taking the eligibility judgment from the fields of the earlier channel for constraint inputs (\cref{ch:framework}), because those fields give equity, total liabilities and the liability cap and not the eligibility of assets. It rejects removing the recipient and the provenance, because whether both quantities go to the same recipient and have the same nature decides how the absence could be resolved.
+\item \texttt{InducedLinkChannel.answersInducedLink}. The judgment excludes counting the induction as measured when two channels each give one quantity. The extraction record notes that the path that separates unpledged assets does not see trading firms, while the path that sees trading firms does not separate those assets \parencite{eba-2014-encumbrance,iasb-ias-2}, so the intersection of the paths is empty. The docstring rejects the disjunction of the fields, because a channel that gives only eligibility would then answer the induction.
+\item \texttt{eligibleCollateralList}. The channel excludes reading the published list as exhausting the eligibility judgment, because the Bank of England reserves the right to apply additional haircuts to any security at any time, including collateral already delivered \parencite{boe-2026-level-b,boe-2026-haircuts}. The docstring rejects omitting this channel and setting both quantities to \texttt{false}, because the publication of eligibility and the absence of pairs are different facts and folding them would not separate the part of the absence that procurement could resolve.
+\item \texttt{pledgedAssetNote}. The channel excludes reading the note as naming which asset was pledged, because the inventory standard requires carrying amounts by class but gives the pledged amount without the class \parencite{iasb-ias-2}. The docstring rejects setting the eligibility field to \texttt{true}, because the note gives a pledged amount and not a judgment on whether an asset is accepted as collateral.
+\item \texttt{inducedLinkChannels}. The list excludes removing a channel that gives no quantity, because the extraction record counts the empty intersections of the paths as elements \parencite{eba-2014-encumbrance,iasb-ias-2}. The docstring rejects a list with only the channels that give eligibility, because the existence of a channel whose pair quantity is \texttt{false} would disappear and the absence would read as an absence of channels.
+\item \texttt{pledgeMembershipReadByIndex}. The value excludes concluding from the fields of this file alone that pairs are unread, because the channels that index networks separate disclosures of own pairs from disclosures of all pairs and list a channel that gives no quantity for trade finance \parencite{cgfs-2014}. The docstring rejects omitting this value, because the same quantity would then come from one list only and could not separate the nature of disclosures from the way the file sets its fields.
+\item \texttt{inducedLinkObserved}. The value excludes answering when one of the quantities is read. The extraction record notes that inventory finance through repurchase agreements on commodities appears in no path for trading firms \parencite{eba-2014-encumbrance,iasb-ias-2}, so channels that each give one quantity do not measure the induction. The docstring rejects the reason that the structure lacks the target, because the definition layer holds the induction and the absence is one of disclosure. It rejects the answer \texttt{fails}, because \texttt{fails} states that a pair is not linked and the absence of a channel states nothing about the pair.
 \end{itemize}
