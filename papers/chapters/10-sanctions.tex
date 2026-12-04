@@ -2983,3 +2983,306 @@ measures in the definition layer that omits a measure of the regulation.
 without a channel of all axes the answer is undetermined even for a listed entity. The auxiliary lemma
 \lean{CrisisFramework.Observation.sanction_answer_pins_each_disjunct} gives the configurations in which
 listing and the propagated channel each decide the branch.
+
+\section{The lower bound of reach and published ownership data}
+\label{sec:sanctions:lowerbound}
+
+The countings of \cref{sec:sanctions:reach} read the shares of stakes, and the observation layer of that
+section left the share of a stake unasked. The phase \texttt{structure1-11} read published ownership
+data and asked whether a published lower bound of shares gives a lower bound of the cut. The file
+CrisisFramework/Definition/OwnershipLowerBound.lean defines no new declaration and holds only theorems.
+In our translation of its head, a \emph{lower-bound network} is a stake network whose edges have the
+same index, holders and issuers as the true network and whose shares are smaller or equal; the file asks
+whether the supports, derivations, certificates and chains that stand in such a network also stand in
+the true network. The question requires that the published edges match the true edges one by one, which
+is what the observation layer tests when it asks whether a channel separates direct holdings and whether
+its share is a share of the issued capital. The file takes the laws of the operations as hypotheses of
+each theorem, because the number system is a parameter and \lean{CrisisFramework.Definition.Ops} carries
+no laws. It also builds the certificate of a person who holds through a legal entity from the register
+of that entity, because the register of people with significant control of Companies House combines
+direct and indirect holdings in one band and does not give shares per edge, and the register of a
+company stops at the nearest registrable relevant legal entity of the chain, above which holders stand in
+the register of that entity (E-131~\S7-3; \cite{companies-house-psc-api,
+companies-house-psc-descriptions}; E-132~\S5-1; \cite{uk-companies-act-2006}).
+
+The hypotheses shared by the theorems below are these. Let \texttt{L} and \texttt{N} be stake networks
+over the same types. The hypothesis \texttt{hidx} states \texttt{L.index = N.index}. The hypothesis
+\texttt{hedge} states that for every \texttt{k ∈ N.index} the edges \texttt{L.assign k} and
+\texttt{N.assign k} have the same holder and the same issuer, and \texttt{ops.le} of the share of
+\texttt{L.assign k} and the share of \texttt{N.assign k} is true. The hypothesis \texttt{hadd} states
+that for all \texttt{a}, \texttt{a'}, \texttt{b} and \texttt{b'}, if \texttt{ops.le a a'} and
+\texttt{ops.le b b'} are true then \texttt{ops.le (ops.add a b) (ops.add a' b')} is true, and the
+hypothesis \texttt{hmul} states the same for \texttt{ops.mul}. The hypothesis \texttt{hlt} states that
+for all \texttt{a} and \texttt{b}, if \texttt{ops.lt C.threshold a} and \texttt{ops.le a b} are true then
+\texttt{ops.lt C.threshold b} is true.
+
+\begin{theorem}[\lean{CrisisFramework.Definition.StakeNet.reachesByCounting_of_lowerBound}]
+\label{decl:CrisisFramework.Definition.StakeNet.reachesByCounting_of_lowerBound}
+Let \texttt{EIdx} and \texttt{Entity} have decidable equality, and let an ownership counting, \texttt{ops},
+stake networks \texttt{L} and \texttt{N}, criteria \texttt{C}, a designation \texttt{D}, \texttt{chains},
+\texttt{derivations}, \texttt{majority}, \texttt{jointWith}, \texttt{certificates}, \texttt{actingFor},
+\texttt{principals} and an entity \texttt{e} be given. Assume \texttt{hidx}, \texttt{hedge},
+\texttt{hadd}, \texttt{hmul} and \texttt{hlt}. If \texttt{L.reachesByCounting} with these inputs is true
+at \texttt{e}, then \texttt{N.reachesByCounting} with the same inputs is true at \texttt{e}.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.cutByAnyMeasure_of_lowerBound}]
+\label{decl:CrisisFramework.Definition.cutByAnyMeasure_of_lowerBound}
+Let the inputs of \cref{decl:CrisisFramework.Definition.StakeNet.reachesByCounting_of_lowerBound} be
+given with a designation \texttt{Dg}, together with a reading \texttt{R}, a map \texttt{P}, a list
+\texttt{ms} of measures, a target \texttt{x}, an entity \texttt{e}, a time \texttt{t} and a kind
+\texttt{k}, and assume \texttt{hidx}, \texttt{hedge}, \texttt{hadd}, \texttt{hmul} and \texttt{hlt}. If
+\texttt{cutByAnyMeasure} with the network \texttt{L} and these inputs is true, then
+\texttt{cutByAnyMeasure} with the network \texttt{N} and the same inputs is true.
+\end{theorem}
+
+\Cref{decl:CrisisFramework.Definition.StakeNet.reachesByCounting_of_lowerBound} states that, under each
+counting, reach counted on lower bounds of the shares is a lower bound of reach counted on the true
+shares, and \cref{decl:CrisisFramework.Definition.cutByAnyMeasure_of_lowerBound} states the same for the
+cut. The proofs split the reach into its paths; the paths of listing and conduct do not read the network
+and carry over, and the path of ownership uses, for each counting, the auxiliary lemmas
+\lean{CrisisFramework.Definition.StakeNet.chainValue_of_lowerBound},
+\lean{CrisisFramework.Definition.StakeNet.pooledValid_of_lowerBound} and
+\lean{CrisisFramework.Definition.StakeNet.reachedByPerson_of_lowerBound}, which rest on
+\lean{CrisisFramework.Definition.StakeNet.supportSum_le_of_lowerBound},
+\lean{CrisisFramework.Definition.StakeNet.supports_of_lowerBound} and
+\lean{CrisisFramework.Definition.majorityChain_mono}. In our translation, the docstrings state that the
+matching of edges excludes a publication that gives a combined direct and indirect holding as one edge,
+such as the register of Companies House (E-131~\S7-3; \cite{companies-house-psc-api,
+companies-house-psc-descriptions}); that the comparison hypothesis excludes operations under which the
+strict and the non-strict order are not transitive together; and that the monotonicity of multiplication
+excludes negative shares. In our translation, the docstring of
+\cref{decl:CrisisFramework.Definition.cutByAnyMeasure_of_lowerBound} calls it the only place that
+states that this layer supports the contract which the assembly below places on its function of lower
+bounds, when that function is the cut computed on a network of published lower bounds.
+
+\begin{theorem}[\lean{CrisisFramework.Definition.StakeNet.reachedByPerson_of_majority_link}]
+\label{decl:CrisisFramework.Definition.StakeNet.reachedByPerson_of_majority_link}
+Let \texttt{EIdx} and \texttt{Entity} have decidable equality, and let \texttt{ops}, a stake network
+\texttt{N}, a threshold \texttt{θ}, a designation \texttt{D}, relations \texttt{majority} and
+\texttt{jointWith}, entities \texttt{p} and \texttt{b}, a list \texttt{chs} of lists of entities, a list
+\texttt{ks} of edges and an entity \texttt{e} be given. Assume that \texttt{D.listedAnywhere p} is true,
+that \texttt{majority p b} is true, that \texttt{majorityChain majority b ch} is true for every
+\texttt{ch} in \texttt{chs}, and that \texttt{N.supports ops θ elig e ks} is true for the predicate
+\texttt{elig h} that holds when \texttt{h = p}, when \texttt{jointWith p h} is true, when
+\texttt{h = b}, or when \texttt{h} is the last element of some \texttt{ch} in \texttt{chs}. Then
+\texttt{N.reachedByPerson ops θ D majority jointWith} is true at \texttt{e} for the set whose only
+certificate is \texttt{p} with the chains \texttt{[b]} and \texttt{b :: ch} for each \texttt{ch} in
+\texttt{chs}, and with the edges \texttt{ks}.
+\end{theorem}
+
+\Cref{decl:CrisisFramework.Definition.StakeNet.reachedByPerson_of_majority_link} joins registers: when
+the register of a company stops at a relevant legal entity, the majority stake that the register of that
+entity records and the holding of that entity that the register of the lower company records give the
+certificate of the person who holds through the entity. In our translation, its docstring states that
+the hypothesis of a majority stake excludes a person who holds the entity with less than a majority,
+whose holding through the entity the UK counting does not attribute to the person at all
+(E-94~\S4-2; \cite{uk-si-2019-855}). Its proof uses the auxiliary lemma
+\lean{CrisisFramework.Definition.StakeNet.supports_mono_eligible}, which states that a support stands
+under any wider eligibility.
+
+The file CrisisFramework/Observation/OwnershipDataChannel.lean describes the publications of ownership. In
+our translation of its head, the existing assembly of CQ-fin-3 returns no measurement source for an
+unlisted entity whenever a measure cuts the kind; published ownership data give lower ends of shares,
+so if a cut counted on those lower ends is a lower bound of the true cut, the answer that the entity is
+cut can stand on those data. A channel supports a counting when the recipient is the public and the value
+is reported, and when it gives the relation with both ends, a lower bound of the share in the issued
+capital, a registration identifier of corporate holders, and the dates of the relation itself; the
+counting by edges also needs the separation of direct holdings, and the person count needs majority
+stakes, because the person count adds direct and indirect holdings of the person and the registers stop
+at the nearest relevant legal entity. The dates of the relation are needed because the answer is given
+per time: the list resource of Companies House dates an entry from when the registry learned of it, and
+a company notifies the registry within a period after it confirms a change, so a register can change
+later than the holding (E-131~\S7-5; \cite{companies-house-psc-api}; E-132~\S5-3;
+\cite{uk-companies-act-2006}). The result of the file is that no procured channel supports any
+counting.
+
+\begin{definition}[\lean{CrisisFramework.Observation.OwnershipDataChannel}]
+\label{decl:CrisisFramework.Observation.OwnershipDataChannel}
+A channel \texttt{OwnershipDataChannel} has the truth values \texttt{readsRelation},
+\texttt{boundsCapitalShare}, \texttt{separatesDirectHolding}, \texttt{readsMajorityStake},
+\texttt{readsRelationDates} and \texttt{identifiesHolderByRegistration}, which state whether the channel
+gives a relation between two entities with both ends, a lower bound of the share in the issued capital,
+direct relations apart from relations through intermediate entities, majority stakes as a lower bound,
+the dates on which a relation began and ended as dates of the relation itself, and corporate holders by a
+registration identifier used outside the data; and the fields \texttt{recipient : DisclosureRecipient}
+and \texttt{provenance : MeasurementProvenance}.
+\end{definition}
+
+In our translation, the docstring excludes reading a published percentage as the lower end of the share
+that a sanctions rule counts: the data dictionary of the National Information Center defines its
+percentage as a share of one class of voting securities, which can exceed the share of the whole issued
+capital (E-86~\S9-1; \cite{nic-2025-bulk-data-dictionary}). It rejects one field for whether a channel
+bounds the share, which would give the same value to channels that fail for different reasons, and a
+channel per counting, which would repeat the fields of one publication. It states that the channel takes
+no prior registration in the glossary layer, because a channel is a vessel of a measurement map, and the
+glossary layer holds the ownership reach that it measures.
+
+\begin{definition}[\lean{CrisisFramework.Observation.nicRelationshipOwnershipChannel}]
+\label{decl:CrisisFramework.Observation.nicRelationshipOwnershipChannel}
+The channel \texttt{nicRelationshipOwnershipChannel} gives relations, separates direct holdings, gives
+the dates of relations and identifies holders by registration; it does not bound the share in the issued
+capital and does not give majority stakes; its recipient is \texttt{publicReader} and its provenance is
+\texttt{officialReport}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.ukPscRegisterOwnershipChannel}]
+\label{decl:CrisisFramework.Observation.ukPscRegisterOwnershipChannel}
+The channel \texttt{ukPscRegisterOwnershipChannel} gives relations, bounds the share in the issued
+capital, gives majority stakes and identifies holders by registration; it does not separate direct
+holdings and does not give the dates of relations; its recipient is \texttt{publicReader} and its
+provenance is \texttt{officialReport}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.gleifRelationshipOwnershipChannel}]
+\label{decl:CrisisFramework.Observation.gleifRelationshipOwnershipChannel}
+The channel \texttt{gleifRelationshipOwnershipChannel} gives relations, separates direct holdings, gives
+the dates of relations and identifies holders by registration; it does not bound the share in the issued
+capital and does not give majority stakes; its recipient is \texttt{publicReader} and its provenance is
+\texttt{officialReport}.
+\end{definition}
+
+The channels read the relationship table of the National Information Center of the Federal Reserve, the
+register of Companies House through the list resource of its public data API, and the relationship
+records of the Global Legal Entity Identifier Foundation. In our translation, their docstrings exclude
+the following readings. The equity field of the relationship table for non-bank companies is not the
+lower end of a share in the issued capital, since the dictionary states that it gives the lower value of
+a band of the share of one class of voting securities (E-86~\S9-1; \cite{nic-2025-bulk-data-dictionary}).
+The date fields of the list resource are not the dates of the relation, since the law puts the date on
+which a person became registrable among the registered particulars while the field records when the
+registry learned of it (E-132~\S5-3; \cite{uk-companies-act-2006}). The percentage of the relationship
+record is not a share of ownership, since the format enumerates only accounting consolidation as its
+method of measurement (E-86~\S9-4; \cite{gleif-rr-cdf-2-1}). The docstrings reject, for the table of the
+Center, a true bound on the share, because its exact percentages also refer to one class of voting
+shares, and true majority stakes, because its control indicator follows supervisory law and does not
+amount to a majority stake (E-86~\S3-2; \cite{nic-2025-bulk-data-dictionary}); for the register, true
+dates of relations (E-131~\S7-5; \cite{companies-house-psc-api}), a true separation of direct holdings,
+because one band combines direct and indirect holdings (E-131~\S4-5;
+\cite{companies-house-psc-descriptions}), and false majority stakes, because the band of voting rights
+above one half gives a lower bound of a majority of votes, the first case of a majority stake, and the
+registers are joined by such stakes (E-131~\S4-1 and \S2-3; \cite{companies-house-psc-descriptions,
+uk-companies-act-2006}; E-132~\S5-1; \cite{uk-companies-act-2006}); and for the records of the
+Foundation, a true bound on the share, a false separation of direct holdings, because direct and ultimate
+parents are recorded apart, and a provenance other than an official report, because the records are
+reports that the organization issuing the identifiers publishes with a level of validation (E-86~\S2-1 and \S2-4;
+\cite{gleif-rr-cdf-2-1}).
+
+\begin{definition}[\lean{CrisisFramework.Observation.ownershipDataChannels}]
+\label{decl:CrisisFramework.Observation.ownershipDataChannels}
+The list \texttt{ownershipDataChannels} is \texttt{[nicRelationshipOwnershipChannel,
+ukPscRegisterOwnershipChannel, gleifRelationshipOwnershipChannel]}.
+\end{definition}
+
+In our translation, the docstring excludes adding the fields of subsidiaries and parents of a sanctions
+list, because in the PDF form of the UK list the field of subsidiaries lists branches together with
+subsidiaries, so it does not give subsidiaries in the sense of company law
+(E-84~\S9-3; \cite{fcdo-2026-uk-sanctions-list}). It rejects one channel per regime, which would hide that
+the table of the Center and the records of the Foundation fail in the same field under different
+standards.
+
+\begin{definition}[\lean{CrisisFramework.Observation.OwnershipDataChannel.boundsDatedShare}]
+\label{decl:CrisisFramework.Observation.OwnershipDataChannel.boundsDatedShare}
+For a channel \texttt{c}, \texttt{c.boundsDatedShare} is true exactly when \texttt{c.recipient} is
+\texttt{publicReader}, \texttt{c.provenance} is \texttt{officialReport}, and \texttt{c.readsRelation},
+\texttt{c.boundsCapitalShare}, \texttt{c.identifiesHolderByRegistration} and
+\texttt{c.readsRelationDates} are true.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.OwnershipDataChannel.boundsCount}]
+\label{decl:CrisisFramework.Observation.OwnershipDataChannel.boundsCount}
+For a channel \texttt{c}, \texttt{c.boundsCount} maps \texttt{chainProduct} and \texttt{pooledWhole} to
+the conjunction of \texttt{c.boundsDatedShare} and \texttt{c.separatesDirectHolding}, and maps
+\texttt{personMajority} to the conjunction of \texttt{c.boundsDatedShare} and
+\texttt{c.readsMajorityStake}.
+\end{definition}
+
+In our translation, the docstring of \texttt{boundsDatedShare} excludes taking the band of a register at
+one time as a lower bound of the holding at that time, because a register can change later than the
+holding, and without the dates of the relation an ended holding would yield the answer that an entity is
+cut (E-132~\S5-3; \cite{uk-companies-act-2006}). It rejects leaving the soundness in time to the contract
+of the function of lower bounds, which the register alone cannot meet, and ignoring the recipient and the
+provenance, because a report to a supervisor or an estimate of the reader is not a lower bound that a
+general reader can use. The docstring of \texttt{boundsCount} excludes entering a combined band as the
+share of one edge under a counting by edges, because the combined band would add holdings through blocked
+intermediates to the share of the edge (E-131~\S7-3; \cite{companies-house-psc-api,
+companies-house-psc-descriptions}). It rejects the same test for every counting and a person count without
+majority stakes, which could not reach a person who holds through a relevant legal entity
+(E-132~\S5-1; \cite{uk-companies-act-2006}). The auxiliary lemmas
+\lean{CrisisFramework.Observation.OwnershipDataChannel.boundsDatedShare_pins_each_conjunct} and
+\lean{CrisisFramework.Observation.OwnershipDataChannel.boundsCount_pins_each_conjunct} give the
+configurations in which each field decides these judgments alone.
+
+\begin{definition}[\lean{CrisisFramework.Observation.sanctionCutViaOwnership}]
+\label{decl:CrisisFramework.Observation.sanctionCutViaOwnership}
+For types \texttt{Time} and \texttt{Entity}, a list \texttt{chs} of channels of the sanction text, a list
+\texttt{ochs} of ownership data channels, an ownership counting \texttt{counting}, predicates
+\texttt{listed} and \texttt{kindCut} as in \texttt{sanctionCutVia}, and functions \texttt{cut} and
+\texttt{ownedBelow} of type \texttt{Entity → Time → NetworkKind → Bool},
+\texttt{sanctionCutViaOwnership chs ochs counting listed kindCut cut ownedBelow} is the answer of type
+\texttt{CQ.SanctionTextCut Time Entity (fun \_ => NetworkKind)} whose value at \texttt{e}, \texttt{t} and
+\texttt{k} equals the value of \texttt{sanctionCutVia chs listed kindCut cut} except in one branch: when
+\texttt{readsThreeAxes chs} is true, \texttt{listed e t} and \texttt{readsPropagatedAxes chs} are false,
+and \texttt{kindCut t k} is true, the value is \texttt{holds} if some channel of \texttt{ochs} supports
+\texttt{counting} under \texttt{boundsCount} and \texttt{ownedBelow e t k} is true, and
+\texttt{undetermined noMeasurementSource} otherwise.
+\end{definition}
+
+In our translation, the docstring excludes answering that an unlisted entity is not cut because the lower
+bound of published data does not reach the threshold, since the general guidance of the UK states that a
+minority stake may not meet the condition of ownership while control does, so such an answer would leave
+an entity caught by control uncut (E-94~\S4-4; \cite{ofsi-2026-general-guidance}). It rejects changing the
+existing assembly, which would change the statements of its theorems and remove the comparison of the
+answers with and without ownership data, and deriving the counting from the channels, because the counting
+belongs to the regime that issued the measure. A further paragraph states that the implication from the
+function of lower bounds to the cut is a contract on the input, which covers the identity link between the
+list and the ownership data and the timing of the relation, and that
+\cref{decl:CrisisFramework.Definition.cutByAnyMeasure_of_lowerBound} meets that contract when the function
+is the cut computed on a lower-bound network.
+
+\begin{theorem}[\lean{CrisisFramework.Observation.ownershipDataChannels_bound_no_counting}]
+\label{decl:CrisisFramework.Observation.ownershipDataChannels_bound_no_counting}
+No channel of \texttt{ownershipDataChannels} supports \texttt{chainProduct}, no channel supports
+\texttt{pooledWhole}, and no channel supports \texttt{personMajority}, under \texttt{boundsCount}.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.ownershipDataChannels_each_lack_one_field}]
+\label{decl:CrisisFramework.Observation.ownershipDataChannels_each_lack_one_field}
+\texttt{nicRelationshipOwnershipChannel.boundsCapitalShare} is false, and the same channel with
+\texttt{boundsCapitalShare} set to true supports \texttt{pooledWhole};
+\texttt{gleifRelationshipOwnershipChannel.boundsCapitalShare} is false, and the same channel with
+\texttt{boundsCapitalShare} set to true supports \texttt{pooledWhole}; and
+\texttt{ukPscRegisterOwnershipChannel.readsRelationDates} is false, and the same channel with
+\texttt{readsRelationDates} set to true supports \texttt{personMajority}.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.cut_eq_true_of_sanctionCutViaOwnership_holds}]
+\label{decl:CrisisFramework.Observation.cut_eq_true_of_sanctionCutViaOwnership_holds}
+Let \texttt{chs}, \texttt{ochs}, \texttt{counting}, \texttt{listed}, \texttt{kindCut}, \texttt{cut},
+\texttt{ownedBelow}, an entity \texttt{e}, a time \texttt{t} and a kind \texttt{k} be given. Assume that
+\texttt{cut e t k} is true whenever \texttt{ownedBelow e t k} is true, and that the answer of
+\texttt{sanctionCutViaOwnership chs ochs counting listed kindCut cut ownedBelow} at \texttt{e},
+\texttt{t} and \texttt{k} is \texttt{holds}. Then \texttt{cut e t k} is true.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.sanctionCutViaOwnership_answer_eq_of_unbounded}]
+\label{decl:CrisisFramework.Observation.sanctionCutViaOwnership_answer_eq_of_unbounded}
+Let the inputs of \cref{decl:CrisisFramework.Observation.cut_eq_true_of_sanctionCutViaOwnership_holds}
+be given, and assume that no channel of \texttt{ochs} supports \texttt{counting} under
+\texttt{boundsCount}. Then the answer of \texttt{sanctionCutViaOwnership chs ochs counting listed kindCut
+cut ownedBelow} at \texttt{e}, \texttt{t} and \texttt{k} equals the answer of \texttt{sanctionCutVia chs
+listed kindCut cut} at \texttt{e}, \texttt{t} and \texttt{k}.
+\end{theorem}
+
+\Cref{decl:CrisisFramework.Observation.ownershipDataChannels_bound_no_counting} states the result of the
+file: no procured channel supports any counting.
+\Cref{decl:CrisisFramework.Observation.ownershipDataChannels_each_lack_one_field} states that each
+channel lacks one field for the counting of its regime, which, in our translation of its docstring,
+separates which publication the absent source awaits.
+\Cref{decl:CrisisFramework.Observation.cut_eq_true_of_sanctionCutViaOwnership_holds} states that the new
+branch is sound under the contract on the input, and
+\cref{decl:CrisisFramework.Observation.sanctionCutViaOwnership_answer_eq_of_unbounded} states that under
+the procured channels the new assembly answers as the existing one. In our translation, the retirement
+CF-5347 states that this gap is not a gap of definition: what must be measured is fixed by the fields of
+the channel, and what is missing is a publication of that value. The auxiliary lemma
+\lean{CrisisFramework.Observation.sanctionCutViaOwnership_pins_bound_and_lower} gives the configurations
+in which the support of a channel and the lower bound each decide the new branch.
