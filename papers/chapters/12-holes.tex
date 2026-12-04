@@ -231,4 +231,207 @@ English paper?
 on an opened work or on a command output?
 \end{description}
 
+\section{Counts of deferred items}
+\label{sec:holes:counts}
+
+The register deferred.json holds 292 deferred items. Each of them is the target of a retirement,
+so no deferred item is live at the commit e5e15d9. Of the 405 retirements, 292 withdraw deferred
+items, 69 withdraw decisions and 44 withdraw rejected candidates. This section counts the deferred
+items by layer, by reopen trigger, by arc and by the way in which their retirements ended them.
+
+\subsection*{Layers and reopen triggers}
+
+\Cref{tab:holes:layers} counts the deferred items by the field \texttt{layer}. The 203 items whose
+layer is not \texttt{meta} are the holes of the formal layers, and the definition layer holds the
+largest number of them. No deferred item belongs to the dynamics layer. The last column counts the
+items that the field \texttt{holes} of no arc lists, which the subsection on arcs below discusses.
+
+\begin{table}[ht]
+\centering
+\caption{Deferred items by the field \texttt{layer}, with the number of them that no arc of
+docs/arcs.json attaches. Source: docs/decisions/deferred.json and docs/arcs.json at the commit
+e5e15d9.}
+\label{tab:holes:layers}
+\begin{tabular}{lrr}
+\toprule
+Layer & Deferred items & Attached by no arc \\
+\midrule
+\texttt{glossary} & 9 & 1 \\
+\texttt{definition} & 94 & 10 \\
+\texttt{accounting} & 53 & 6 \\
+\texttt{dynamics} & 0 & 0 \\
+\texttt{observation} & 47 & 2 \\
+\texttt{meta} & 89 & 10 \\
+\midrule
+All layers & 292 & 29 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:holes:triggers} counts the deferred items by the kind of their reopen trigger. The holes
+of the formal layers mostly wait for an arc, either through a trigger of the kind
+\texttt{arc\_phase} or through a blocking trigger, or wait for the reading of a work. The items of
+the layer \texttt{meta} more often carry \texttt{null}, and the triggers of the kind
+\texttt{artifact} among them all belong to items that the phase \texttt{charter-6} wrote. That
+phase wrote the first entries of the ledger, and \cref{sec:holes:meta} discusses both groups.
+
+\begin{table}[ht]
+\centering
+\caption{Deferred items by the field \texttt{kind} of their reopen trigger, for the layer
+\texttt{meta} and for the other layers. Source: docs/decisions/deferred.json at the commit
+e5e15d9.}
+\label{tab:holes:triggers}
+\begin{tabular}{lrrr}
+\toprule
+Kind of trigger & Layer \texttt{meta} & Other layers & All \\
+\midrule
+\texttt{artifact} & 19 & 4 & 23 \\
+\texttt{extraction} & 4 & 37 & 41 \\
+\texttt{arc\_phase} & 18 & 69 & 87 \\
+\texttt{blocking} & 1 & 60 & 61 \\
+\texttt{null} & 47 & 33 & 80 \\
+\midrule
+All kinds & 89 & 203 & 292 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Arcs}
+
+\Cref{tab:holes:arcs} gives, for each arc of docs/arcs.json, the number of deferred items that
+phases of the arc wrote, the number of deferred items that its field \texttt{holes} attaches, and
+the number of deferred items whose retirements phases of the arc wrote. The fields \texttt{holes}
+of the arcs list 263 identifiers, no deferred item appears in the field of two arcs, and each listed
+identifier names an entry of deferred.json. Of the 263 attached items, 79 belong to the layer
+\texttt{meta}. Every arc except \texttt{paper} is closed.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Deferred items by arc: the items that phases of the arc wrote, the items that the field
+\texttt{holes} of the arc attaches, and the items whose retirements phases of the arc wrote, each
+with the number that belongs to the layer \texttt{meta}. Source: docs/decisions/deferred.json,
+docs/decisions/retirements.json and docs/arcs.json at the commit e5e15d9.}
+\label{tab:holes:arcs}
+\begin{tabular}{llrrrrr}
+\toprule
+& & \multicolumn{2}{c}{Written} & \multicolumn{2}{c}{Attached} & Retired \\
+Arc & Status & All & \texttt{meta} & All & \texttt{meta} & All \\
+\midrule
+\texttt{primary} & closed & 0 & 0 & 0 & 0 & 0 \\
+\texttt{charter} & closed & 33 & 33 & 0 & 0 & 1 \\
+\texttt{claim} & closed & 14 & 2 & 2 & 1 & 4 \\
+\texttt{collateral} & closed & 15 & 1 & 10 & 3 & 11 \\
+\texttt{propagation} & closed & 44 & 11 & 27 & 7 & 38 \\
+\texttt{network} & closed & 34 & 1 & 49 & 10 & 52 \\
+\texttt{currency} & closed & 15 & 6 & 12 & 1 & 12 \\
+\texttt{hierarchy} & closed & 33 & 6 & 6 & 6 & 15 \\
+\texttt{holder} & closed & 12 & 4 & 14 & 0 & 14 \\
+\texttt{sanction} & closed & 15 & 7 & 3 & 0 & 4 \\
+\texttt{funding} & closed & 16 & 0 & 16 & 0 & 17 \\
+\texttt{harness} & closed & 12 & 12 & 0 & 0 & 0 \\
+\texttt{orchestration} & closed & 3 & 3 & 4 & 4 & 4 \\
+\texttt{housekeeper1} & closed & 16 & 1 & 63 & 39 & 63 \\
+\texttt{housekeeper2} & closed & 5 & 1 & 4 & 1 & 4 \\
+\texttt{bypass1} & closed & 3 & 0 & 24 & 6 & 24 \\
+\texttt{bypass2} & closed & 17 & 1 & 14 & 1 & 14 \\
+\texttt{structure1} & closed & 1 & 0 & 11 & 0 & 11 \\
+\texttt{grounding1} & closed & 4 & 0 & 3 & 0 & 3 \\
+\texttt{contingency} & closed & 0 & 0 & 1 & 0 & 1 \\
+\texttt{charter2} & closed & 0 & 0 & 0 & 0 & 0 \\
+\texttt{paper} & open & 0 & 0 & 0 & 0 & 0 \\
+\midrule
+All arcs & & 292 & 89 & 263 & 79 & 292 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The table separates two kinds of arcs. The arcs \texttt{claim} to \texttt{funding} have a domain
+discriminator, and they wrote most of the holes of the formal layers as their phases met missing
+definitions. The arcs \texttt{housekeeper1}, \texttt{bypass1} and \texttt{structure1} attach many more
+deferred items than their phases wrote, because their discriminators select items that other arcs
+left. The arc \texttt{housekeeper1} attaches 63 items, 39 of them of the layer \texttt{meta}. The
+arc \texttt{charter} wrote 33 items, all of them in the phase \texttt{charter-6}, and attaches
+none.
+
+The fields \texttt{holes} attach 263 of the 292 deferred items, so 29 deferred items are attached
+by no arc. Of these 29 items, 8 were written in the arc \texttt{propagation}, 8 in the arc
+\texttt{charter}, 6 in the arc \texttt{hierarchy}, 3 in the arc \texttt{network}, 2 in the arc
+\texttt{claim}, 1 in the arc \texttt{sanction} and 1 in the arc \texttt{currency}. For 19 of them a
+phase of the arc that wrote the item also wrote its retirement, and for the other 10 a phase of
+another arc wrote it. Each of the 29 has a retirement, so none of them is left without an arc that
+ended it.
+
+\subsection*{How the retirements ended the deferred items}
+
+\Cref{tab:holes:endings} counts the deferred items by the register of the entry that the field
+\texttt{replaced\_by} of their retirement names. Of the 113 retirements without replacement, 108
+hold the value \texttt{null} and 5 do not carry the field: CF-1398, CF-1399 and CF-1400, which the
+phase \texttt{hierarchy-6} wrote, and CF-3904 and CF-3905, which the phase \texttt{network-9}
+wrote. The field \texttt{reason} of each of these five states, like the reasons of the 108, why no
+entry replaces the target.
+
+\begin{table}[ht]
+\centering
+\caption{Deferred items by the register of the entry that the field \texttt{replaced\_by} of their
+retirement names, for the layer \texttt{meta} and for the other layers. ``None'' counts the
+retirements whose field holds \texttt{null} or is absent. Source: docs/decisions/ at the commit
+e5e15d9.}
+\label{tab:holes:endings}
+\begin{tabular}{lrrr}
+\toprule
+Replacement & Layer \texttt{meta} & Other layers & All \\
+\midrule
+A decision & 22 & 66 & 88 \\
+A deferred item & 15 & 75 & 90 \\
+A rejected candidate & 0 & 1 & 1 \\
+None & 52 & 61 & 113 \\
+\midrule
+All & 89 & 203 & 292 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A retirement whose replacement is a deferred item does not end the definitional problem; it
+passes the remainder to a new item. Following each replacement chain to its last item gives the
+way in which the ledger finally ended each deferred item. For 140 deferred items, the replacement
+chain that runs from the item ends in a decision; for 1 it ends in a rejected candidate; and for the
+other 151 it ends in a retirement without replacement. The longest
+chain runs through 7 replacements: CF-1844, CF-1954, CF-3964, CF-4166, CF-4598, CF-4751, CF-4819
+and CF-4854, whose retirement names the decision CF-4896. Of the 90 replacements by a deferred
+item, 26 move the remainder to another layer.
+
+The field \texttt{reason} states in prose why each hole ended. We render one example of each kind
+here, and \cref{sec:holes:unreached} gives the reason for each hole that no assigned file reaches.
+\begin{description}
+\item[A decision as replacement.] The retirement CF-1008 in the phase \texttt{collateral-7} ends
+the hole CF-730, which states that the definition layer holds no definition of an equity claim. In
+our translation, the reason states that ``the statement that the hole required was written and was
+not blocked'': when the amount of an equity claim is built as the product of a constant share and a
+signal of the equity of the issuer, the structure \lean{CrisisFramework.Definition.Claim}, which
+\cref{ch:claims} explains, holds the equity claim without being widened. The replacement CF-957 is the decision to hold the equity claim in that way.
+\item[A deferred item as replacement.] The retirement CF-2314 in the phase \texttt{holder-3} ends
+the hole CF-2099, which states that no map from sectors to entities exists. The reason states that
+the phase built the assignment from entities to sectors, which resolves the hole in part, but that
+the codomain of that assignment has four sectors where the international manual that the hole
+cites has five, so where the two remaining sectors go is not settled. The replacement CF-2312
+states that remainder as a new hole.
+\item[A rejected candidate as replacement.] The retirement CF-4904 in the phase
+\texttt{bypass1-3} ends the hole CF-1274, which asks whether three paths of failure are separate
+concepts. The reason states that repayment failure is measured on each path by the same two
+amounts, the amount owed and the amount paid, so the rule not to separate two things whose
+measurement correspondences do not differ blocks the split. The replacement CF-4899 is the rejected candidate of that split.
+\item[No replacement.] The reasons of the retirements without replacement fall into several
+groups. In some, a phase built the missing structure, as in CF-3813, where the phase
+\texttt{network-7} built the transfer of ownership by sale as a separate structure. In some, what
+remains after a phase built the structure is a lack of published data rather than of a
+definition. The ledger calls that state a \textbf{data gap}: the quantity is defined, but no
+available publication supplies it, as the retirement CF-4613 states for the amount of the shares
+of a rights offering that nobody subscribed. In some, the reading of an extraction record answered the
+question, as in CF-4735, which rests on E-74 and E-75. In some, the procedure that the item
+concerned was withdrawn, as in CF-4679, which ends an item about counts in the prose of annexes
+after the decision session stopped producing annexes. In others, the item duplicated another item,
+as in CF-4791.
+\end{description}
+
 \fussy
