@@ -1269,3 +1269,88 @@ For every tier $t$ and put $p$, $\mathtt{TierPutReach.panicBaseline}.\mathtt{rea
 \end{theorem}
 
 The docstrings classify both theorems as not auxiliary lemmas, in our translation. \Cref{decl:CrisisFramework.Definition.exists_backstopAt_varying} is the only statement of the reason for the family; the existential form fits because the source ties the exercise of the option to time without giving the input that decides when, and the observation layer records that the input has no measurement source. \Cref{decl:CrisisFramework.Definition.panicBaseline_reaches_eq} states that the existing access map stays as the baseline of a panic, so that a later change of that map cannot pass this file unnoticed. The auxiliary lemma \lean{CrisisFramework.Definition.TierPutReachFamily.backstopAt_constant} states that a constant family has the same backstop entry at every time.
+
+\subsection{The amounts that a funding failure leaves unfilled}
+
+The file \texttt{CrisisFramework/Accounting/FundingShortfall.lean} states the amount of the unfilled amount in each currency and the totals of the nodes on which that amount stands after each form of funding failure. Its module comment states, in our translation, that the identities compare the totals of a realized set with those of the planned set, and that the two sides of an identity can refer to different nodes: in the forms in which a commitment takes on the amount, the amount does not leave the liabilities of the seeker and appears among the holdings of the bearer, so the identity does not close within one node, and a conservation theorem over all nodes states that the amount does not vanish. The file uses \cref{decl:CrisisFramework.Accounting.claimTotalOfHolder} and \lean{CrisisFramework.Accounting.liabilityTotalOf} without redefining them.
+
+\begin{definition}[\lean{CrisisFramework.Accounting.shortfallTotal}, \lean{CrisisFramework.Accounting.purchasedAssetTotal}]
+\label{decl:CrisisFramework.Accounting.shortfallTotal}
+\label{decl:CrisisFramework.Accounting.purchasedAssetTotal}
+For an environment $e$, a claim set $S$ over the integers, a finite set $D$ of indices and a currency $c$, $\mathtt{shortfallTotal}\ e\ S\ D\ c$ is the sum, over the indices $i$ of $S$, of the evaluated amount of $S.\mathtt{assign}\ i$ when $i \in D$ and its currency is $c$, and of zero otherwise. $\mathtt{purchasedAssetTotal}\ e\ S\ A\ c$ is the same sum for a finite set $A$ of indices of purchased assets.
+\end{definition}
+
+The docstring of \texttt{shortfallTotal} excludes, in our translation, the share of each underwriter when several underwriters take up one issue, which the table of underwriters gives as committed amounts that can differ from the amounts actually taken up \parencite{krx-issuance-report-forms}. It rejects the amount counted as a liability of the bearer, because the duty to pay the purchase price disappears at settlement and the bearer then holds the security. The docstring of \texttt{purchasedAssetTotal} excludes the fair value at which the buyer records assets obtained in a transfer accounted for as a sale \parencite{call-report-commitments-and-letters-of-credit}: the sum collects recorded amounts, and the valuation belongs to the dynamics layer. It rejects the price paid, which depends on the state of the market, and the reuse of \texttt{shortfallTotal} under its name for purchased assets.
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.liabilityTotalOf_realize_of_borneByCommitment}]
+\label{decl:CrisisFramework.Accounting.liabilityTotalOf_realize_of_borneByCommitment}
+For an environment $e$, a form $k$, parties $\mathit{seeker}$, $\mathit{bearer}$ and $p$, a currency $c$, a finite set $D$ and a claim set $S$, if $k.\mathtt{borneByCommitment} = \mathtt{true}$, then $\mathtt{liabilityTotalOf}\ e\ (k.\mathtt{realize}\ \mathit{seeker}\ \mathit{bearer}\ D\ S)\ p\ c = \mathtt{liabilityTotalOf}\ e\ S\ p\ c$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.claimTotalOfHolder_realize_of_borneByCommitment}]
+\label{decl:CrisisFramework.Accounting.claimTotalOfHolder_realize_of_borneByCommitment}
+For $e$, $k$, $\mathit{seeker}$, $\mathit{bearer}$, $c$, $D$ and $S$, if $k.\mathtt{borneByCommitment} = \mathtt{true}$ and the holder of $S.\mathtt{assign}\ i$ differs from $\mathit{bearer}$ for every index $i$ of $S$ in $D$, then $\mathtt{claimTotalOfHolder}\ e\ (k.\mathtt{realize}\ \mathit{seeker}\ \mathit{bearer}\ D\ S)\ \mathit{bearer}\ c = \mathtt{claimTotalOfHolder}\ e\ S\ \mathit{bearer}\ c + \mathtt{shortfallTotal}\ e\ S\ D\ c$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.claimTotalOfHolder_realize_of_enlargesAssets}]
+\label{decl:CrisisFramework.Accounting.claimTotalOfHolder_realize_of_enlargesAssets}
+For $e$, $k$, $\mathit{seeker}$, $\mathit{bearer}$, $c$, $D$ and $S$, if $k.\mathtt{enlargesAssets} = \mathtt{true}$ and the holder of $S.\mathtt{assign}\ i$ differs from $\mathit{seeker}$ for every index $i$ of $S$ in $D$, then $\mathtt{claimTotalOfHolder}\ e\ (k.\mathtt{realize}\ \mathit{seeker}\ \mathit{bearer}\ D\ S)\ \mathit{seeker}\ c = \mathtt{claimTotalOfHolder}\ e\ S\ \mathit{seeker}\ c + \mathtt{shortfallTotal}\ e\ S\ D\ c$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.liabilityTotalOf_realize_add_of_shrinksFunding}]
+\label{decl:CrisisFramework.Accounting.liabilityTotalOf_realize_add_of_shrinksFunding}
+For $e$, $k$, $\mathit{seeker}$, $\mathit{bearer}$, $c$, $D$ and $S$, if $k.\mathtt{shrinksFunding} = \mathtt{true}$ and the obligor of $S.\mathtt{assign}\ i$ is $\mathit{seeker}$ for every index $i$ of $S$ in $D$, then $\mathtt{liabilityTotalOf}\ e\ (k.\mathtt{realize}\ \mathit{seeker}\ \mathit{bearer}\ D\ S)\ \mathit{seeker}\ c + \mathtt{shortfallTotal}\ e\ S\ D\ c = \mathtt{liabilityTotalOf}\ e\ S\ \mathit{seeker}\ c$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.claimTotalOfHolder_realize_add_of_shrinksFunding}]
+\label{decl:CrisisFramework.Accounting.claimTotalOfHolder_realize_add_of_shrinksFunding}
+For $e$, $k$, parties $\mathit{seeker}$, $\mathit{bearer}$ and $p$, $c$, $D$ and $S$, if $k.\mathtt{shrinksFunding} = \mathtt{true}$ and the holder of $S.\mathtt{assign}\ i$ is $p$ for every index $i$ of $S$ in $D$, then $\mathtt{claimTotalOfHolder}\ e\ (k.\mathtt{realize}\ \mathit{seeker}\ \mathit{bearer}\ D\ S)\ p\ c + \mathtt{shortfallTotal}\ e\ S\ D\ c = \mathtt{claimTotalOfHolder}\ e\ S\ p\ c$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.sum_claimTotalOfHolder_realize_add}]
+\label{decl:CrisisFramework.Accounting.sum_claimTotalOfHolder_realize_add}
+For a finite type \texttt{Party} with decidable equality, and $e$, $k$, $\mathit{seeker}$, $\mathit{bearer}$, $c$, $D$ and $S$, $\sum_{p} \mathtt{claimTotalOfHolder}\ e\ (k.\mathtt{realize}\ \mathit{seeker}\ \mathit{bearer}\ D\ S)\ p\ c$, plus $\mathtt{shortfallTotal}\ e\ S\ D\ c$ if $k.\mathtt{shrinksFunding} = \mathtt{true}$ and zero otherwise, equals $\sum_{p} \mathtt{claimTotalOfHolder}\ e\ S\ p\ c$, where both sums range over all parties.
+\end{theorem}
+
+The docstrings classify these six theorems as contributions, in our translation. \Cref{decl:CrisisFramework.Accounting.liabilityTotalOf_realize_of_borneByCommitment} states that, when a commitment takes on the same claim, the funding of the seeker stands as planned. \Cref{decl:CrisisFramework.Accounting.claimTotalOfHolder_realize_of_borneByCommitment} places the amount of a funding failure on the bearer and not on the seeker, so the two sides of the identity refer to different nodes; its second hypothesis excludes an underwriter that already received part of the amount as a subscriber. \Cref{decl:CrisisFramework.Accounting.claimTotalOfHolder_realize_of_enlargesAssets} places the returned issues on the holdings of the seeker, and its second hypothesis excludes a seeker that planned to keep part of its own issue. \Cref{decl:CrisisFramework.Accounting.liabilityTotalOf_realize_add_of_shrinksFunding} states by how much a runoff or a lapse reduces the liabilities of the seeker, and its second hypothesis excludes an unfilled amount that mixes in claims on which another node is the obligor. \Cref{decl:CrisisFramework.Accounting.claimTotalOfHolder_realize_add_of_shrinksFunding} states by how much the same forms reduce the holdings of the holder of the amount, which pairs with the liability identity of the issuer. Its docstring adds that this identity receives the path through the financial assets of an entity with a funding link mismatch: when the entity withdraws a short-term claim on another entity, the issuer suffers a rollover failure, and \textcite{bruno-shin-2018} place the financial assets of nonfinancial firms, held as bank deposits, shadow banking products and short-term instruments of other firms, on the path by which a mismatch reaches the financial sector. \Cref{decl:CrisisFramework.Accounting.sum_claimTotalOfHolder_realize_add} is the conservation over all nodes, which the identities node by node do not give.
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.liabilityTotalOf_realizeDrawn_of_borneByCommitment}]
+\label{decl:CrisisFramework.Accounting.liabilityTotalOf_realizeDrawn_of_borneByCommitment}
+For $e$, $k$, parties $\mathit{seeker}$, $\mathit{bearer}$ and $p$, $c$, $D$, a map $\mathit{drawn}$ from claims to claims and a claim set $S$, if $k.\mathtt{borneByCommitment} = \mathtt{true}$ and $\mathit{drawn}\ x$ has the obligor, the currency and the amount of $x$ for every claim $x$, then $\mathtt{liabilityTotalOf}\ e\ (k.\mathtt{realizeDrawn}\ \mathit{seeker}\ \mathit{bearer}\ D\ \mathit{drawn}\ S)\ p\ c = \mathtt{liabilityTotalOf}\ e\ S\ p\ c$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.exists_shortTermLiabilityOf_realizeDrawn_lt_realize}]
+\label{decl:CrisisFramework.Accounting.exists_shortTermLiabilityOf_realizeDrawn_lt_realize}
+There exist an environment $e$ of type \texttt{Env ℤ Unit Unit Unit}, a claim set $S$ of type \texttt{ClaimSet Unit Bool ℤ Unit Unit Unit Unit} and a map $\mathit{drawn}$ from claims to claims such that, with $k = \mathtt{rolloverFailure}\ (\mathtt{shifted}\ \mathtt{claim})$, the seeker \texttt{true}, the bearer \texttt{false} and $D = \{()\}$, \lean{CrisisFramework.Accounting.shortTermLiabilityOf} of $k.\mathtt{realizeDrawn}\ \mathtt{true}\ \mathtt{false}\ \{()\}\ \mathit{drawn}\ S$ at the party \texttt{true}, the currency $()$, the time $0$ and the horizon $1$ is less than the same quantity for $k.\mathtt{realize}\ \mathtt{true}\ \mathtt{false}\ \{()\}\ S$.
+\end{theorem}
+
+The docstrings classify both theorems as contributions, in our translation. \Cref{decl:CrisisFramework.Accounting.liabilityTotalOf_realizeDrawn_of_borneByCommitment} states that a replacement of the amount by a claim with other terms leaves the liability identity unchanged and changes only maturity and trigger; its second hypothesis excludes a bearer that lends in another currency or another amount. \Cref{decl:CrisisFramework.Accounting.exists_shortTermLiabilityOf_realizeDrawn_lt_realize} shows that the place where a form of funding failure enters the amount due in the judgment of repayment failure depends on the maturity of the replacing claim. The existential form fits because that maturity does not follow from the structure.
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.liabilityTotalOf_realizeAssetPurchase_add_of_transfersAssets}]
+\label{decl:CrisisFramework.Accounting.liabilityTotalOf_realizeAssetPurchase_add_of_transfersAssets}
+For $e$, $k$, $\mathit{seeker}$, $\mathit{bearer}$, $c$, finite sets $D$ and $A$ and a claim set $S$, if $k.\mathtt{transfersAssets} = \mathtt{true}$ and the obligor of $S.\mathtt{assign}\ i$ is $\mathit{seeker}$ for every index $i$ of $S$ in $D$, then $\mathtt{liabilityTotalOf}\ e\ (k.\mathtt{realizeAssetPurchase}\ \mathit{seeker}\ \mathit{bearer}\ D\ A\ S)\ \mathit{seeker}\ c + \mathtt{shortfallTotal}\ e\ S\ D\ c = \mathtt{liabilityTotalOf}\ e\ S\ \mathit{seeker}\ c$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.claimTotalOfHolder_realizeAssetPurchase_add_of_transfersAssets}]
+\label{decl:CrisisFramework.Accounting.claimTotalOfHolder_realizeAssetPurchase_add_of_transfersAssets}
+For $e$, $k$, $\mathit{seeker}$, $\mathit{bearer}$, $c$, $D$, $A$ and $S$, if $k.\mathtt{transfersAssets} = \mathtt{true}$, $\mathit{seeker} \ne \mathit{bearer}$, the holder of $S.\mathtt{assign}\ i$ is $\mathit{seeker}$ for every index $i$ of $S$ in $A$, and the holder of $S.\mathtt{assign}\ i$ differs from $\mathit{seeker}$ for every index $i$ of $S$ in $D$, then $\mathtt{claimTotalOfHolder}\ e\ (k.\mathtt{realizeAssetPurchase}\ \mathit{seeker}\ \mathit{bearer}\ D\ A\ S)\ \mathit{seeker}\ c + \mathtt{purchasedAssetTotal}\ e\ S\ A\ c = \mathtt{claimTotalOfHolder}\ e\ S\ \mathit{seeker}\ c$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.claimTotalOfHolder_realizeAssetPurchase_of_transfersAssets}]
+\label{decl:CrisisFramework.Accounting.claimTotalOfHolder_realizeAssetPurchase_of_transfersAssets}
+For $e$, $k$, $\mathit{seeker}$, $\mathit{bearer}$, $c$, $D$, $A$ and $S$, if $k.\mathtt{transfersAssets} = \mathtt{true}$, $\mathit{seeker} \ne \mathit{bearer}$, the holder of $S.\mathtt{assign}\ i$ is $\mathit{seeker}$ for every index $i$ of $S$ in $A$, no index of $S$ in $A$ lies in $D$, and the holder of $S.\mathtt{assign}\ i$ differs from $\mathit{bearer}$ for every index $i$ of $S$ in $D$, then $\mathtt{claimTotalOfHolder}\ e\ (k.\mathtt{realizeAssetPurchase}\ \mathit{seeker}\ \mathit{bearer}\ D\ A\ S)\ \mathit{bearer}\ c = \mathtt{claimTotalOfHolder}\ e\ S\ \mathit{bearer}\ c + \mathtt{purchasedAssetTotal}\ e\ S\ A\ c$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.sum_claimTotalOfHolder_realizeAssetPurchase_add}]
+\label{decl:CrisisFramework.Accounting.sum_claimTotalOfHolder_realizeAssetPurchase_add}
+For a finite type \texttt{Party} with decidable equality, and $e$, $k$, $\mathit{seeker}$, $\mathit{bearer}$, $c$, $D$, $A$ and $S$, $\sum_{p} \mathtt{claimTotalOfHolder}\ e\ (k.\mathtt{realizeAssetPurchase}\ \mathit{seeker}\ \mathit{bearer}\ D\ A\ S)\ p\ c$, plus $\mathtt{shortfallTotal}\ e\ S\ D\ c$ if $k.\mathtt{shrinksFunding} = \mathtt{true}$ and zero otherwise, equals $\sum_{p} \mathtt{claimTotalOfHolder}\ e\ S\ p\ c$, where both sums range over all parties.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.claimTotalOfHolder_liabilityTotalOf_realizeAssetPurchase_add_of_par}]
+\label{decl:CrisisFramework.Accounting.claimTotalOfHolder_liabilityTotalOf_realizeAssetPurchase_add_of_par}
+For $e$, $k$, $\mathit{seeker}$, $\mathit{bearer}$, $c$, $D$, $A$ and $S$, if $k.\mathtt{transfersAssets} = \mathtt{true}$, $\mathit{seeker} \ne \mathit{bearer}$, the holder of $S.\mathtt{assign}\ i$ is $\mathit{seeker}$ for every index $i$ of $S$ in $A$, the holder of $S.\mathtt{assign}\ i$ differs from $\mathit{seeker}$ and its obligor is $\mathit{seeker}$ for every index $i$ of $S$ in $D$, and $\mathtt{purchasedAssetTotal}\ e\ S\ A\ c = \mathtt{shortfallTotal}\ e\ S\ D\ c$, then, writing $S'$ for $k.\mathtt{realizeAssetPurchase}\ \mathit{seeker}\ \mathit{bearer}\ D\ A\ S$, both $\mathtt{claimTotalOfHolder}\ e\ S'\ \mathit{seeker}\ c + \mathtt{shortfallTotal}\ e\ S\ D\ c = \mathtt{claimTotalOfHolder}\ e\ S\ \mathit{seeker}\ c$ and $\mathtt{liabilityTotalOf}\ e\ S'\ \mathit{seeker}\ c + \mathtt{shortfallTotal}\ e\ S\ D\ c = \mathtt{liabilityTotalOf}\ e\ S\ \mathit{seeker}\ c$ hold.
+\end{theorem}
+
+The docstrings classify these five theorems as contributions, in our translation. At the asset landing, the liabilities of the seeker fall by the unrenewed amount, its holdings fall by the purchased assets, the holdings of the bearer rise by the purchased assets, and the conservation over all nodes holds again. The hypotheses exclude a node that buys its own assets, a commitment that buys the assets of another node, a seeker that held a claim it issued, a commitment that buys the vehicle's commercial paper itself, which is the claim landing, and a bearer that already held part of the unrenewed amount. The docstring of \cref{decl:CrisisFramework.Accounting.claimTotalOfHolder_realizeAssetPurchase_of_transfersAssets} adds a case outside its hypotheses: the quarterly report of the bank that gave the commitment states that it exercised liquidity commitments to buy assets from vehicles and separately bought commercial paper that the vehicles issued \parencite{merrill-2007-q3-10q}, so the holdings of the bearer rise by less than the purchased assets when part of that paper is unrenewed. \Cref{decl:CrisisFramework.Accounting.claimTotalOfHolder_liabilityTotalOf_realizeAssetPurchase_add_of_par} joins the two identities of the seeker under a purchase at par: \textcite{acharya-schnabl-suarez-2013} write that the sponsor's guarantee usually covers the rollover risk of the conduit and then requires the sponsor to buy back the assets at par, while under a liquidity guarantee that repays commercial paper only for assets not in default, the purchased amount can fall short of the unrenewed amount and the theorem does not apply.
+
+The hole CF-3964 of the definition file and the holes CF-4598, CF-4751 and CF-4854 of this file, which concern the identities between the amounts of the forms and the publication of the amount of returned issues, are named in \cref{sec:currency:holes}.
