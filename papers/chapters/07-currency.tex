@@ -223,3 +223,89 @@ For types \texttt{Time} and \texttt{Currency}, schedules $\mathit{reserveSchedul
 \end{theorem}
 
 The docstring states, in our translation, that a reader of the three channels together obtains the reach in every role and that only the pre-eminent step remains unread. The hypotheses exclude a date at which one statistic places the currency in its residual group, such as a date before the reserve statistic lists the renminbi separately.
+
+\section{The domestic currency}
+\label{sec:currency:domestic}
+
+\subsection{The concept and its sources}
+
+\textcite{shin-2012} separates the residence basis and the nationality basis on which an entity is assigned to a country, and writes that the U.S. branch of a foreign bank is a U.S. bank on the residence basis and a European bank on the nationality basis. The file \texttt{CrisisFramework/Definition/DomesticCurrency.lean} defines whether a currency is the domestic currency of a node, which is a different object from the standing of \cref{sec:currency:standing}: the standing attaches to a currency, and the domestic currency attaches to a pair of a node and a currency. Its module comment states, in our translation, that the structure carries the jurisdiction basis together with the assignment, so that one instance holds the relation under one basis and the use of both bases needs two instances. The file states no theorem.
+
+\begin{definition}[\lean{CrisisFramework.Definition.JurisdictionBasis}]
+\label{decl:CrisisFramework.Definition.JurisdictionBasis}
+The inductive type \texttt{JurisdictionBasis} has the constructors \texttt{residence}, which fixes the host country by where the entity physically is, and \texttt{nationality}, which fixes it by where the parent bank belongs.
+\end{definition}
+
+The docstring excludes, in our translation, a basis fixed as one with the other derived from it, because \textcite{shin-2012} shows that the two bases point to different sets. It rejects fixing the residence basis alone. Disclosures give the residence statistics at a finer grain, but \textcite{shin-2012} writes that a credit risk analysis on the residence view starts from the wrong footing and that treating losses with the capital of banks located in the United Kingdom, rather than of banks owned there, is a larger error. It also rejects a third basis of ultimate risk, because neither source uses that basis to decide the domestic currency.
+
+\begin{definition}[\lean{CrisisFramework.Definition.DomesticCurrencyMap}]
+\label{decl:CrisisFramework.Definition.DomesticCurrencyMap}
+For types \texttt{Node} and \texttt{Currency}, a structure \texttt{DomesticCurrencyMap Node Currency} has the fields \texttt{basis : JurisdictionBasis} and \texttt{isDomestic : Node → Currency → Bool}, whether the currency is the domestic currency of the node under that basis.
+\end{definition}
+
+The docstring excludes, in our translation, a domestic currency defined by the equality of the country of the node and the country that issues the currency. \textcite{shin-2012} describes the cross-border domestic currency assets and liabilities of euro area banks after 1999 as cross-border lending and borrowing in euros, whose borrowers stand in other countries, so the equality of countries would drop that lending. The docstring rejects two alternatives: a field of the standing structure, because the standing is indexed by currency and this assignment by a pair, and rule D-4 requires a definition that matches two informal concepts to be split; and a basis taken as a function argument, because one instance would then hold both bases and the fact that different disclosures give the assignment under each basis would disappear from the structure.
+
+\begin{definition}[\lean{CrisisFramework.Definition.DomesticCurrencyMapFamily}]
+\label{decl:CrisisFramework.Definition.DomesticCurrencyMapFamily}
+For types \texttt{Node} and \texttt{Currency}, \texttt{DomesticCurrencyMapFamily Node Currency} abbreviates $\mathbb{N} \to \mathtt{DomesticCurrencyMap\ Node\ Currency}$.
+\end{definition}
+
+The docstring excludes, in our translation, an assignment constant in time, because the series of \textcite{shin-2012} changes its meaning at the introduction of the euro. It rejects a reading that puts the change in the set of nodes, because after the introduction of the euro the same bank remains under the same name and only the answer to whether the euro is its domestic currency changes.
+
+\subsection{How the observation layer reads the domestic currency}
+
+The file \texttt{CrisisFramework/Observation/DomesticCurrencyChannel.lean} asks which disclosure gives the domestic currency of a node under each basis. Its module comment states, in our translation, that the output of the file is the fact that the consolidated international banking statistics give the residence basis and not the nationality basis, held in two separate fields, and that the nationality breakdown of the locational statistics enters as two channels that differ in the nodes they cover.
+
+\begin{definition}[\lean{CrisisFramework.Observation.DomesticCurrencyChannel}]
+\label{decl:CrisisFramework.Observation.DomesticCurrencyChannel}
+For a type \texttt{Node}, a structure \texttt{DomesticCurrencyChannel Node} has the fields \texttt{coversNode : Node → Bool}, \texttt{resolvesResidenceBasis : Bool} and \texttt{resolvesNationalityBasis : Bool}.
+\end{definition}
+
+The docstring excludes, in our translation, a single field for both bases: \textcite{shin-2012} writes that, within the consolidated statistics, international claims exclude local claims in local currency, that is, in the currency of the host country, so the residence side stands in the disclosure and a single field would let it cover the gap on the nationality side. It rejects a field indexed by basis, because the bases are fixed and their gaps stand in different places, and it rejects a structure without \texttt{coversNode}, because the range of nodes is one axis of the gap.
+
+\begin{definition}[\lean{CrisisFramework.Observation.DomesticCurrencyChannel.answersDomestic}]
+\label{decl:CrisisFramework.Observation.DomesticCurrencyChannel.answersDomestic}
+For a channel $C$ and a node $n$, $C.\mathtt{answersDomestic}\ n$ is the Boolean conjunction of $C.\mathtt{coversNode}\ n$, $C.\mathtt{resolvesResidenceBasis}$ and $C.\mathtt{resolvesNationalityBasis}$.
+\end{definition}
+
+The docstring excludes, in our translation, the reading that the predicate is read once one basis is read, because \textcite{avdjiev-mccauley-shin-2016} write that the same claim is attributed to different countries depending on the basis. It rejects a judgment that requires one basis only, because the definition layer holds the basis as a field and the two bases give different instances.
+
+\begin{definition}[\lean{CrisisFramework.Observation.bisConsolidatedDomesticChannel}]
+\label{decl:CrisisFramework.Observation.bisConsolidatedDomesticChannel}
+For a type \texttt{Node}, the channel \texttt{bisConsolidatedDomesticChannel} has \texttt{coversNode} constantly \texttt{true}, \texttt{resolvesResidenceBasis} equal to \texttt{true} and \texttt{resolvesNationalityBasis} equal to \texttt{false}.
+\end{definition}
+
+The docstring excludes, in our translation, the reading that the consolidated statistics give the nationality basis: the reporting guidelines state that the consolidated basis does not collect the currency of denomination of cross-border claims \parencite{bis-lbs-2019}. It rejects a true nationality field, because classifying by nationality and deciding whether the currency of denomination is domestic under that classification are different facts. The docstring also states that the nationality breakdown of the locational statistics is not merged into this channel, because that breakdown varies by node.
+
+\begin{theorem}[\lean{CrisisFramework.Observation.bisConsolidatedDomesticChannel_nationality_unresolved}]
+\label{decl:CrisisFramework.Observation.bisConsolidatedDomesticChannel_nationality_unresolved}
+For a type \texttt{Node}, \texttt{bisConsolidatedDomesticChannel} has $\mathtt{resolvesResidenceBasis} = \mathtt{true}$ and $\mathtt{resolvesNationalityBasis} = \mathtt{false}$, and $\mathtt{answersDomestic}\ n = \mathtt{false}$ for every node $n$.
+\end{theorem}
+
+The docstring states, in our translation, that the theorem supports the choice of the basis as a field of the structure: that the bases do not derive from each other is the requirement of the definition layer, and that only one of them is observed in the consolidated statistics is the gap of the observation layer.
+
+\begin{definition}[\lean{CrisisFramework.Observation.bisNationalityHomeCurrencyDomesticChannel}]
+\label{decl:CrisisFramework.Observation.bisNationalityHomeCurrencyDomesticChannel}
+For types \texttt{Time} and \texttt{Node}, a schedule $\mathit{published} : \mathtt{Time} \to \mathtt{Node} \to \mathtt{Bool}$ and a date $t$, the channel $\mathtt{bisNationalityHomeCurrencyDomesticChannel}\ \mathit{published}\ t$ has \texttt{coversNode} equal to $\mathit{published}\ t$ and both basis fields equal to \texttt{true}.
+\end{definition}
+
+The channel reads the published series of the locational statistics that divide the positions of reporting banks by parent nationality, currency of denomination and currency type. The docstring states, in our translation, that when the currency of the parent's country is published separately in the series of that nationality, the positions of the banks of that nationality divide into their own currency and other currencies, and the published currency type divides them into the currency of the reporting country and other currencies \parencite{bis-2026-lbs-sdmx-responses}. The nodes that the channel covers are confined to banks whose parent's currency is the U.S. dollar, the euro or the yen. Observations of the data set can be confidential, and reporting authorities classify much of the data as confidential \parencite{avdjiev-mcguire-wooldridge-2015}. The excluded case is the reading that the nationality basis is read for banks whose parent's currency is not published separately: in the nationality series, the pound, the Swiss franc, other currencies and the unallocated position are published only in the total over all nationalities, so the positions of British and Swiss banks are not divided by their own currency \parencite{bis-2026-lbs-sdmx-responses}. The docstring rejects two alternatives: a nationality field that is a function of the node, which would change the structure, its witness, the judgment and the consolidated channel together; and a docstring note without a channel, which would leave the reading that no channel gives both bases.
+
+\begin{theorem}[\lean{CrisisFramework.Observation.bisNationalityHomeCurrencyDomesticChannel_answersDomestic}]
+\label{decl:CrisisFramework.Observation.bisNationalityHomeCurrencyDomesticChannel_answersDomestic}
+For types \texttt{Time} and \texttt{Node}, a schedule $\mathit{published}$, a date $t$ and a node $n$, $(\mathtt{bisNationalityHomeCurrencyDomesticChannel}\ \mathit{published}\ t).\mathtt{answersDomestic}\ n = \mathit{published}\ t\ n$.
+\end{theorem}
+
+\begin{definition}[\lean{CrisisFramework.Observation.bisNationalityCurrencyTypeDomesticChannel}]
+\label{decl:CrisisFramework.Observation.bisNationalityCurrencyTypeDomesticChannel}
+For types \texttt{Time} and \texttt{Node}, a schedule $\mathit{published}$ and a date $t$, the channel $\mathtt{bisNationalityCurrencyTypeDomesticChannel}\ \mathit{published}\ t$ has \texttt{coversNode} equal to $\mathit{published}\ t$, \texttt{resolvesResidenceBasis} equal to \texttt{true} and \texttt{resolvesNationalityBasis} equal to \texttt{false}.
+\end{definition}
+
+The channel reads the same series for nodes whose parent's currency is not published separately and for which only the currency type is published. The domestic currency of the currency type is the currency of the country in which the bank stands, so the residence basis is read and the nationality basis is not. The docstring excludes, in our translation, the reading of the domestic currency of the currency type as the currency of the parent's country: the code list of the data portal names the domestic currency as the currency of the country in which the bank stands and the foreign currency as a currency foreign to that country \parencite{bis-2026-lbs-sdmx-responses}. It rejects leaving these nodes uncovered by the first channel without a channel of their own, because they would then look like nodes of a nationality for which nothing is published.
+
+\begin{theorem}[\lean{CrisisFramework.Observation.bisNationalityCurrencyTypeDomesticChannel_nationality_unresolved}]
+\label{decl:CrisisFramework.Observation.bisNationalityCurrencyTypeDomesticChannel_nationality_unresolved}
+For types \texttt{Time} and \texttt{Node}, a schedule $\mathit{published}$ and a date $t$, the channel $\mathtt{bisNationalityCurrencyTypeDomesticChannel}\ \mathit{published}\ t$ has $\mathtt{resolvesResidenceBasis} = \mathtt{true}$ and $\mathtt{resolvesNationalityBasis} = \mathtt{false}$, and $\mathtt{answersDomestic}\ n = \mathtt{false}$ for every node $n$.
+\end{theorem}
+
+The docstrings of \cref{decl:CrisisFramework.Observation.bisNationalityHomeCurrencyDomesticChannel_answersDomestic,decl:CrisisFramework.Observation.bisNationalityCurrencyTypeDomesticChannel_nationality_unresolved} state, in our translation, that the same statistic gives both bases for some nodes and only one for others, so the gap of the nationality basis attaches to the currency of the parent's country of a node and not to the statistic as a whole.
