@@ -3286,3 +3286,141 @@ CF-5347 states that this gap is not a gap of definition: what must be measured i
 the channel, and what is missing is a publication of that value. The auxiliary lemma
 \lean{CrisisFramework.Observation.sanctionCutViaOwnership_pins_bound_and_lower} gives the configurations
 in which the support of a channel and the lower bound each decide the new branch.
+
+\section{The cut in the funding constraint}
+\label{sec:sanctions:capacity}
+
+A cut matters for funding when it removes collateral. The accounting layer of \cref{ch:collateral} defines
+the effective funding limit of an entity as the smaller of its headroom of debt capacity and its
+collateral capacity, \lean{CrisisFramework.Accounting.effectiveFundingLimit}, and the collateral capacity
+as a sum over the holdings of an entity whose assets the constraint makes eligible,
+\lean{CrisisFramework.Accounting.collateralCapacityAmountOf}, where the constraint
+\lean{CrisisFramework.Definition.Constraint} of \cref{ch:framework} has a liability cap and an asset
+eligibility and the share set \lean{CrisisFramework.Definition.ShareSet} of \cref{ch:collateral} holds
+the holdings. In our translation of its head, the file CrisisFramework/Accounting/SanctionedCapacity.lean
+places the point at which a legal cut changes the constraint: the collateral capacity takes the asset
+eligibility as an argument, so narrowing that eligibility closes the chain from the cut to the limit. The
+file states the eligibility and the limit of one entity; the passing of the change to other entities,
+which the foundational thesis names as propagation, is not built here. The file builds no new constraint
+and has no currency guard, because its only definition sums nothing, and it takes no number system except
+through the definition that it narrows.
+
+\begin{definition}[\lean{CrisisFramework.Accounting.narrowedByCut}]
+\label{decl:CrisisFramework.Accounting.narrowedByCut}
+For a constraint \texttt{k : Constraint Num Currency Asset}, a map \texttt{sourceOf : Asset → Party}, a
+cut of edges \texttt{cutEdge : Party → Party → Bool} and a party \texttt{p},
+\texttt{narrowedByCut k sourceOf cutEdge p} is the constraint with the liability cap of \texttt{k} whose
+asset eligibility of an asset \texttt{a} is the conjunction of \texttt{k.assetEligible a} and the negation
+of \texttt{cutEdge p (sourceOf a)}.
+\end{definition}
+
+In our translation, the docstring states that the narrowing removes from eligibility all collateral that
+comes from a counterparty whose edge with the entity the law cuts, and that the removed amount is an upper
+bound of the collateral that cannot be used, because the text allows part of it to be received and
+enforced; the liability cap stays as it is. It excludes collateral under contracts that a grace covers:
+the regulation exempts contracts concluded before a date and the contracts needed to perform them until
+another date, so a deal depends also on when its contract was concluded, and the declaration takes the cut
+as given without carrying the grace, which belongs to whoever supplies the cut
+(E-68~\S2-9; \cite{eu-833-2014}). It rejects checking the cut inside the collateral capacity, which would
+require rebuilding the theorem that collateral capacity falls when eligibility narrows, and pressing the
+liability cap as well: an article prohibits new loans to listed entities, so the cut also reaches the
+liability side, but that pressure belongs to the liability cap, and folding the pressures of both sides
+into one argument would hide that the caps come from different sides (E-68~\S8-2; \cite{eu-833-2014}).
+
+The docstring carries a judgment paragraph. In our translation, its auxiliary claim is that, when the law
+cuts the edge with a counterparty, collateral from that counterparty cannot be used for funding. The
+paragraph grades how the law treats receiving and enforcing collateral from a cut counterparty as a
+published measurement, because the frequently asked questions of the Commission on asset freezes allow
+receiving such collateral as margin under contracts already concluded and tie enforcement to the
+exceptions to the freeze, and the French guidelines state that institutions take no new collateral from a
+designated person and do not set off without prior authorization (E-70~\S12-1, \S12-2 and \S12-3;
+\cite{ec-2026-asset-freeze-faq, ec-2022-consolidated-faqs, tresor-acpr-2026-gel-des-avoirs}). It grades
+whether the recipient may reuse received collateral as unmeasurable because the legal text is ambiguous
+(\texttt{legalTextAmbiguous}), since none of these texts addresses it (E-70~\S12-5;
+\cite{ec-2026-asset-freeze-faq, ec-2022-consolidated-faqs, tresor-acpr-2026-gel-des-avoirs}). It grades the
+source of the collateral that money market funds receive in repurchase agreements as a published
+measurement, because the monthly report of holdings gives the counterparty and the issuer of the
+collateral for each agreement (E-113~\S3-2, \S3-3 and \S4-1; \cite{sec-form-n-mfp}), and the source of
+collateral that other recipients receive as unmeasurable for lack of a measurement source
+(\texttt{noMeasurementSource}), because the scope of that report closes with the collateral of funds
+(E-113~\S4-3; \cite{sec-form-n-mfp}). The combination is unmeasurable. The paragraph bypasses the factor of
+reuse by characterization, through
+\cref{decl:CrisisFramework.Accounting.effectiveFundingLimit_between_of_eligible_between}, which states that
+the narrowed limit is a lower bound of the actual limit; it bypasses the factor of other recipients by
+narrowing the claim to recipients whose sources of collateral are disclosed, since treating collateral of
+unknown source as coming from a cut counterparty keeps the removed amount an upper bound; and it grades the
+combination after the bypasses as a published measurement. The ledger entry CF-5134 receives the judgment.
+The data on funds therefore show the source of collateral for the recipients that the claim covers after
+narrowing, and \cref{ch:auxiliary} reports how auxiliary claims are measured. The auxiliary lemmas
+\lean{CrisisFramework.Accounting.narrowedByCut_assetEligible_imp} and
+\lean{CrisisFramework.Accounting.narrowedByCut_pins_each_conjunct} state that the narrowed eligibility
+implies the original one and give the configurations in which each argument decides it alone.
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.collateralCapacityAmountOf_le_of_cut}]
+\label{decl:CrisisFramework.Accounting.collateralCapacityAmountOf_le_of_cut}
+Let \texttt{Party} have decidable equality, and let a share set \texttt{H : ShareSet SIdx Asset Party PIdx
+ℤ}, a constraint \texttt{k : Constraint ℤ Currency Asset}, a valuation \texttt{carrying : Asset → ℤ}, a
+party \texttt{p}, a map \texttt{sourceOf} and a cut \texttt{cutEdge} be given. Assume that for every
+\texttt{i ∈ H.index} the product of the share of \texttt{H.assign i} and the carrying value of its asset is
+non-negative. Then \texttt{collateralCapacityAmountOf H (narrowedByCut k sourceOf cutEdge p) carrying p} is
+at most \texttt{collateralCapacityAmountOf H k carrying p}.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.effectiveFundingLimit_le_of_collateralAmount_le}]
+\label{decl:CrisisFramework.Accounting.effectiveFundingLimit_le_of_collateralAmount_le}
+For integers \texttt{headroom}, \texttt{c₁} and \texttt{c₂} with \texttt{c₁ ≤ c₂},
+\texttt{effectiveFundingLimit headroom c₁ ≤ effectiveFundingLimit headroom c₂}.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.effectiveFundingLimit_le_of_cut}]
+\label{decl:CrisisFramework.Accounting.effectiveFundingLimit_le_of_cut}
+Under the inputs and the hypothesis of
+\cref{decl:CrisisFramework.Accounting.collateralCapacityAmountOf_le_of_cut}, and for an integer
+\texttt{headroom}, the effective funding limit with \texttt{headroom} and the collateral capacity under
+\texttt{narrowedByCut k sourceOf cutEdge p} is at most the effective funding limit with \texttt{headroom}
+and the collateral capacity under \texttt{k}.
+\end{theorem}
+
+\Cref{decl:CrisisFramework.Accounting.collateralCapacityAmountOf_le_of_cut} states that removing the
+collateral of cut edges does not raise the collateral capacity; its hypothesis excludes short positions
+held as negative shares and carrying values made negative by provisions, as the theorem
+\lean{CrisisFramework.Accounting.collateralCapacityAmountOf_le_of_assetEligible_imp} of
+\cref{ch:collateral}, on which the proof rests, requires.
+\Cref{decl:CrisisFramework.Accounting.effectiveFundingLimit_le_of_collateralAmount_le} states that the
+limit is monotone in the collateral capacity; in our translation, its docstring states that the accounting
+layer stated that the limit does not exceed either cap and that a smaller liability cap lowers the limit,
+but had no statement on the side of collateral.
+\Cref{decl:CrisisFramework.Accounting.effectiveFundingLimit_le_of_cut} composes the two; in our
+translation, its docstring states that the change of collateral availability then reaches the limit of
+one entity as a type, and that the propagation to other entities is not part of the statement.
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.effectiveFundingLimit_between_of_eligible_between}]
+\label{decl:CrisisFramework.Accounting.effectiveFundingLimit_between_of_eligible_between}
+Let the inputs of \cref{decl:CrisisFramework.Accounting.effectiveFundingLimit_le_of_cut} be given with an
+eligibility \texttt{eligible : Asset → Bool}. Assume the hypothesis of non-negativity, that
+\texttt{eligible a} is true for every asset \texttt{a} that \texttt{narrowedByCut k sourceOf cutEdge p}
+makes eligible, and that \texttt{k.assetEligible a} is true for every asset \texttt{a} with
+\texttt{eligible a} true. Let \texttt{k'} be \texttt{k} with its asset eligibility replaced by
+\texttt{eligible}. Then the effective funding limit with \texttt{headroom} and the collateral capacity under
+the narrowed constraint is at most the limit under \texttt{k'}, and the limit under \texttt{k'} is at most
+the limit under \texttt{k}.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.exists_cut_strictly_lowers_limit}]
+\label{decl:CrisisFramework.Accounting.exists_cut_strictly_lowers_limit}
+There exist a share set \texttt{H : ShareSet Unit Unit Unit Unit ℤ}, a constraint
+\texttt{k : Constraint ℤ Unit Unit}, a valuation \texttt{carrying}, a map \texttt{sourceOf}, a cut
+\texttt{cutEdge} and an integer \texttt{headroom} such that the effective funding limit with
+\texttt{headroom} and the collateral capacity of the party \texttt{()} under \texttt{narrowedByCut k
+sourceOf cutEdge ()} is strictly smaller than the limit with \texttt{headroom} and the collateral capacity
+of \texttt{()} under \texttt{k}.
+\end{theorem}
+
+\Cref{decl:CrisisFramework.Accounting.effectiveFundingLimit_between_of_eligible_between} carries the
+characterization of the judgment paragraph: if the collateral that cannot actually be used is a subset of
+the collateral from cut counterparties, then the actual eligibility lies between the narrowed and the
+original eligibility, and the actual limit lies between the narrowed and the original limit.
+\Cref{decl:CrisisFramework.Accounting.exists_cut_strictly_lowers_limit} states that the cut can lower the
+limit strictly, so the monotonicity is not an equality in every configuration; in our translation, its
+docstring calls it the only statement that separates this structure from one in which a legal cut changes
+nothing.
