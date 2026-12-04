@@ -1717,3 +1717,500 @@ of the file asked, which, in our translation of their docstrings, decide what a 
 look for, and \cref{decl:CrisisFramework.Observation.unasked_differs_from_no_source} states that an
 unasked field and a missing source are different values. \Cref{sec:sanctions:lowerbound} returns to
 the shares of stakes, which later extraction records read.
+
+\section{The timing of a prohibition}
+\label{sec:sanctions:timing}
+
+A prohibition applies from a time, and a deal may rest on a contract concluded before it. The
+glossary layer defines prohibition effective timing as the time from which a measure applies, which
+the publications of the sanctioning authority give in some forms and not in others, and contract
+conclusion timing as the axis that separates the grace for contracts already concluded, which no
+channel that publishes sanctions gives; this is our translation of the docstrings of
+\lean{CrisisFramework.Glossary.Concept.prohibitionEffectiveTiming} and
+\lean{CrisisFramework.Glossary.Concept.contractConclusionTiming}. In our translation of extraction
+record E-68, Article~5ac(1) of Council Regulation 833/2014 states in two places the dates from which a
+prohibition applies, so the same wording prohibits different things at different times; the same
+paragraph applies at an earlier date to the financial messaging system of the central bank of Russia
+and at a later date to every system with a messaging function that a legal person of that country
+built, so the targets widen; and Article~5ac(3) exempts until a later date the contracts concluded
+before a cutoff (E-68~\S2-7, \S2-8 and \S2-9; \cite{eu-833-2014}). In our translation of E-69, the
+period element of the advanced schema of the Office takes the start and the end as optional children
+and records for the year, the month and the day whether each is fixed, so a time is a pair of an
+interval and a definiteness rather than a value (E-69~\S3-3; \cite{ofac-sdn-advanced-xml-schema}).
+
+The file CrisisFramework/Definition/ProhibitionTiming.lean follows these texts. In our translation of
+its head, the file keeps the time of the prohibition and the time of the contract on separate axes,
+because the article states that a prohibition does not reach contracts concluded before one date until
+another date; it does not hold the chain of amendments, but receives for each time the reading of the
+version in force at that time; it defines its own enumeration of undetermined verdicts, because the
+enumeration of the observation layer asks whether a published path exists and this one asks whether a
+received interval separates a time; and it takes the targets of a cut and the kinds of measures as
+type parameters, because the phase \texttt{sanction-5} builds the network of targets and the
+extraction records do not name the kinds of measures.
+
+\begin{definition}[\lean{CrisisFramework.Definition.TimeDefiniteness}]
+\label{decl:CrisisFramework.Definition.TimeDefiniteness}
+A definiteness \texttt{TimeDefiniteness} has the fields \texttt{yearFixed}, \texttt{monthFixed} and
+\texttt{dayFixed} of type \texttt{Bool}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.TimeDefiniteness.allFixed}]
+\label{decl:CrisisFramework.Definition.TimeDefiniteness.allFixed}
+For a definiteness \texttt{d}, \texttt{d.allFixed} is the conjunction of \texttt{d.yearFixed},
+\texttt{d.monthFixed} and \texttt{d.dayFixed}.
+\end{definition}
+
+In our translation, the docstring of the structure excludes folding the three grains into one truth
+value, because the schema keeps a mandatory attribute for each, so a time fixed in the year and not in
+the month and the day occurs in it (E-69~\S3-3; \cite{ofac-sdn-advanced-xml-schema}); it rejects an
+enumeration of the smallest fixed grain, which would not carry a day fixed without a year, and keeping
+the definiteness outside the time value, which would lose the time to which it belongs. The docstring
+of \texttt{allFixed} excludes testing only the day, because the schema does not forbid a fixed day
+with an unfixed year (E-69~\S3-3; \cite{ofac-sdn-advanced-xml-schema}), and it rejects counting the
+unfixed grains, which would bring numbers into a judgment of truth values.
+
+\begin{definition}[\lean{CrisisFramework.Definition.SanctionPeriod}]
+\label{decl:CrisisFramework.Definition.SanctionPeriod}
+A period \texttt{SanctionPeriod} has the fields \texttt{onset : Option ℕ}, the time at which the
+period starts or \texttt{none} if it is not published, \texttt{terminus : Option ℕ}, the time at which
+it ends or \texttt{none} if it is not published, and \texttt{definiteness : TimeDefiniteness}.
+\end{definition}
+
+In our translation, the docstring states that an empty boundary means that the boundary is not
+published, not that the period is absent. It excludes making both boundaries mandatory, because the
+schema takes the start and the end of a period as optional children, so the structure would refuse
+entries without a published boundary or invent one (E-69~\S3-3; \cite{ofac-sdn-advanced-xml-schema}).
+It rejects a period with a start only, whose end comes from a delisting event, because the schema also
+takes a minimum and a maximum duration, so an end can be written in advance; and it rejects a
+definiteness for each boundary, because the schema carries one definiteness per period element.
+
+\begin{definition}[\lean{CrisisFramework.Definition.PeriodUndetermined}]
+\label{decl:CrisisFramework.Definition.PeriodUndetermined}
+The inductive type \lean{CrisisFramework.Definition.PeriodUndetermined} has the constructors
+\texttt{boundaryAbsent} and \texttt{granularityCoarse}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.PeriodVerdict}]
+\label{decl:CrisisFramework.Definition.PeriodVerdict}
+The inductive type \lean{CrisisFramework.Definition.PeriodVerdict} has the constructors
+\texttt{inside}, \texttt{outside} and \texttt{undetermined (reason : PeriodUndetermined)}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.PeriodVerdict.isInside}]
+\label{decl:CrisisFramework.Definition.PeriodVerdict.isInside}
+\texttt{PeriodVerdict.isInside} maps \texttt{inside} to true and maps \texttt{outside} and every
+\texttt{undetermined} verdict to false.
+\end{definition}
+
+In our translation, the docstring of \texttt{PeriodUndetermined} separates a boundary that is not
+published from a boundary whose grain is too coarse for the comparison, and excludes folding the two,
+because the schema states optional boundaries and the definiteness separately and an entry can lack
+either (E-69~\S3-3; \cite{ofac-sdn-advanced-xml-schema}); it rejects reusing the enumeration of the
+observation layer, which would reverse the direction of imports and ask a different question, and
+adding further reasons, which the extraction records do not support. The docstring of
+\texttt{PeriodVerdict} excludes closing the verdict in truth values, because entries with empty or
+coarse boundaries occur and would fall outside, read as not prohibited
+(E-69~\S3-3; \cite{ofac-sdn-advanced-xml-schema}); it rejects an option without a reason, which would
+fold the two reasons. The docstring of \texttt{isInside} excludes reading ``not outside'' as inside,
+because an entry without a published boundary would then enter the prohibition; the primary table of
+the list has no field that states when a designation applies (E-69~\S2-2;
+\cite{ofac-sdn-data-specification}). It rejects folding undetermined verdicts into inside, which
+looks safe because it widens the prohibition, but which would make a missing source equal to an
+applied prohibition and erase the gap that the formalization exposes.
+
+\begin{definition}[\lean{CrisisFramework.Definition.SanctionPeriod.onsetReached}]
+\label{decl:CrisisFramework.Definition.SanctionPeriod.onsetReached}
+For a period \texttt{P} and a time \texttt{t : ℕ}, \texttt{P.onsetReached t} is true if
+\texttt{P.onset} is \texttt{none}, and equals \texttt{a ≤ t} if \texttt{P.onset} is \texttt{some a}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.SanctionPeriod.terminusNotPassed}]
+\label{decl:CrisisFramework.Definition.SanctionPeriod.terminusNotPassed}
+For a period \texttt{P} and a time \texttt{t : ℕ}, \texttt{P.terminusNotPassed t} is true if
+\texttt{P.terminus} is \texttt{none}, and equals \texttt{t ≤ b} if \texttt{P.terminus} is
+\texttt{some b}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.SanctionPeriod.withinBounds}]
+\label{decl:CrisisFramework.Definition.SanctionPeriod.withinBounds}
+For a period \texttt{P} and a time \texttt{t}, \texttt{P.withinBounds t} is the conjunction of
+\texttt{P.onsetReached t} and \texttt{P.terminusNotPassed t}.
+\end{definition}
+
+In our translation, the docstrings of the boundary tests exclude treating an unpublished start or end
+as false: the schema has entries with only an end, which would never lie inside the period, and
+entries without a recorded delisting, so a prohibition in force would never lie inside its period
+(E-69~\S3-3, \cite{ofac-sdn-advanced-xml-schema}; E-69~\S3-1, \cite{ofac-sdn-advanced-xml-schema}).
+They reject returning an undetermined value for an empty boundary, which would make the tests
+three-valued and lose the entries with one published boundary. The docstring of
+\texttt{withinBounds} excludes testing one boundary, because an entry can carry both a minimum and a
+maximum duration and a lifted measure would still apply after it was lifted
+(E-69~\S3-3; \cite{ofac-sdn-advanced-xml-schema}); it rejects the disjunction of the tests, under which
+a deal before the start would enter the prohibition.
+
+\begin{definition}[\lean{CrisisFramework.Definition.SanctionPeriod.contains}]
+\label{decl:CrisisFramework.Definition.SanctionPeriod.contains}
+For a period \texttt{P} and a time \texttt{t}, \texttt{P.contains t} is
+\texttt{undetermined granularityCoarse} if \texttt{P.definiteness.allFixed} is false. If it is true,
+\texttt{P.contains t} is \texttt{undetermined boundaryAbsent} when both \texttt{P.onset} and
+\texttt{P.terminus} are \texttt{none}, and otherwise \texttt{inside} or \texttt{outside} according as
+\texttt{P.withinBounds t} is true or false.
+\end{definition}
+
+In our translation, the docstring excludes deciding by the boundaries without the definiteness,
+because the schema keeps the fixedness of year, month and day as mandatory attributes and an entry
+fixed only in the year would yield a definite verdict where the comparison is unstable
+(E-69~\S3-3; \cite{ofac-sdn-advanced-xml-schema}). It rejects returning \texttt{outside} when both
+boundaries are empty, which would equate an unpublished boundary with an absent prohibition, and
+comparing coarse boundaries without reporting the coarseness, which would hide the choice of a day
+within the year.
+
+\begin{definition}[\lean{CrisisFramework.Definition.CutScope}]
+\label{decl:CrisisFramework.Definition.CutScope}
+For a type \texttt{Target}, a target set \texttt{CutScope Target} has the field
+\texttt{covers : Target → Bool}, which states whether a target falls under the measure.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.ProhibitionTiming}]
+\label{decl:CrisisFramework.Definition.ProhibitionTiming}
+For types \texttt{Measure} and \texttt{Target}, a prohibition reading
+\texttt{ProhibitionTiming Measure Target} has the fields \texttt{period : Measure → SanctionPeriod}
+and \texttt{scope : Measure → CutScope Target}.
+\end{definition}
+
+We call a value of \lean{CrisisFramework.Definition.ProhibitionTiming} a \emph{prohibition reading}:
+the reading of a sanction text at one time, which gives for each sanction measure the period in which
+it applies and the set of targets that it cuts. In our translation, the docstring of the target set
+excludes a single target, because the earlier and the later targets of the same paragraph differ and
+the later include the earlier (E-68~\S2-8; \cite{eu-833-2014}); it rejects a list of targets, which
+would require decidable equality on targets, and an enumeration of named targets, which is the task of
+the phase \texttt{sanction-5}. The docstring of the reading excludes attaching one period to an
+entity, because the schema puts at least one measure element under each sanctions entry, with a
+mandatory period and an attribute for the kind of measure, so one period would fold different periods
+of different measures (E-69~\S3-2; \cite{ofac-sdn-advanced-xml-schema}). It rejects letting the
+structure compute the target set, which would hide that the enumeration is an act of the authority,
+and an enumeration of kinds of measures, whose names the extraction records do not give.
+
+\begin{definition}[\lean{CrisisFramework.Definition.ProhibitionTimingFamily}]
+\label{decl:CrisisFramework.Definition.ProhibitionTimingFamily}
+For types \texttt{Measure} and \texttt{Target},
+\texttt{ProhibitionTimingFamily Measure Target} is the type \texttt{ℕ → ProhibitionTiming Measure
+Target}.
+\end{definition}
+
+In our translation, the docstring of the family excludes a reading without time, because an article
+states in two places the dates from which a prohibition applies, so the same wording prohibits
+different things at different times (E-68~\S2-7; \cite{eu-833-2014}). It rejects a field of time in
+the reading and the chain of amendments as the index of the family, because the chain is the history
+that decides which version is in force, whereas the question of a cut uses only the reading of that
+version. A further paragraph states that one reading cannot hold a cut that lapses and resumes,
+because a reading gives each measure one start and one end, so its cut is convex in time; the rule of
+the Bureau on affiliates was suspended after it took effect and the suspension was extended, and the
+family, which takes the version in force at each time, holds that break by taking the suspended
+version as the reading of the times in between
+(E-94~\S5-6; \cite{bis-commerce-2025-affiliates-rule, bis-commerce-2025-affiliates-suspension,
+bis-commerce-2026-affiliates-extension}).
+
+The docstring of the family carries a judgment paragraph. In our translation, its auxiliary claim is
+that the text of the version in force at each time and the identity of a measure across versions are
+values received from published text. The paragraph grades the text of the version in force as a
+published measurement, because the consolidated text lists the amending acts at its head, marks the
+amendments in the text and places the authentic text in the Official Journal
+(E-68~\S2-1 and \S2-2; \cite{eu-833-2014}); it grades the identity across versions of a measure that
+matches one article as a published measurement, because the naming convention attaches to a work a
+permanent identifier that designates one article across versions, and the drafting rules of the Union
+do not renumber after an inserted article and link old and new numbers by a correlation table when a
+codification renumbers (E-87~\S3-2, \S4-1, \S2-2 and \S2-3; \cite{oasis-2019-akn-naming,
+eu-2025-joint-handbook, eu-2015-joint-practical-guide}); and it grades the identity across versions
+of a measure that is part of a paragraph or spans several articles as a proxy estimate, which the
+supplier of the family makes from the identifiers of articles under the premise that the mapping of
+measures to groups of articles persists across versions (E-87~\S4-1; \cite{oasis-2019-akn-naming}).
+The combination is a proxy estimate, and the ledger entry CF-5133 receives the judgment. The claim is
+therefore consistent with published text where a measure matches one article, and rests on an
+estimate elsewhere; \cref{ch:auxiliary} reports how auxiliary claims are measured.
+
+\begin{definition}[\lean{CrisisFramework.Definition.ProhibitionTiming.cutAt}]
+\label{decl:CrisisFramework.Definition.ProhibitionTiming.cutAt}
+For a reading \texttt{R}, a measure \texttt{m}, a target \texttt{x} and a time \texttt{t},
+\texttt{R.cutAt m x t} is the conjunction of \texttt{((R.period m).contains t).isInside} and
+\texttt{(R.scope m).covers x}.
+\end{definition}
+
+In our translation, the docstring excludes looking at the period without the target, because the
+targets of the earlier and later dates differ, so a target added later would read as cut from the
+earlier date (E-68~\S3-5; \cite{eu-833-2014}). It rejects returning the verdict of the period and
+leaving the target outside, which would answer the question of the cut in separate places, and
+treating an undetermined verdict as a cut.
+
+\begin{definition}[\lean{CrisisFramework.Definition.GraceWindow}]
+\label{decl:CrisisFramework.Definition.GraceWindow}
+A grace window \texttt{GraceWindow} has the fields \texttt{conclusionCutoff : ℕ}, the time before
+which a contract must be concluded, and \texttt{performanceDeadline : ℕ}, the time by which it must be
+performed.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.GraceWindow.exempts}]
+\label{decl:CrisisFramework.Definition.GraceWindow.exempts}
+For a grace window \texttt{G} and times \texttt{effective}, \texttt{concluded} and
+\texttt{performed}, \texttt{G.exempts effective concluded performed} is true exactly when
+\texttt{effective ≤ performed}, \texttt{concluded ≤ G.conclusionCutoff} and
+\texttt{performed ≤ G.performanceDeadline}.
+\end{definition}
+
+In our translation, the docstring of the window excludes a single deadline, because Article~5ac(3)
+exempts contracts concluded before one date until another date and Article~5ac(4) ties the receipt of
+payments due by one date to contracts performed by yet another date, so one deadline would fold the
+deadline of conclusion into that of performance (E-68~\S2-9; \cite{eu-833-2014}); it rejects a grace
+interval that covers the interval of the prohibition, which would measure conclusion and performance
+on one axis. The docstring of \texttt{exempts} states that a performance before the prohibition takes
+effect has nothing to exempt, and it excludes taking only two times, because the article sets the
+deadlines of conclusion and of performance apart from the time at which the prohibition takes effect
+(E-68~\S3-4; \cite{eu-833-2014}). It rejects replacing the time of conclusion by the time at which the
+prohibition takes effect, under which deals at the same time would no longer differ by the conclusion
+of their contracts, and folding the three times into the inclusion in one interval, which would lose
+the configuration in which conclusion follows performance.
+
+The theorems of the file rest on a witness. In our translation, the docstrings of its index types
+exclude real dates, because the dates of the article change by amendment and the effective-date column
+of the annex mixes two notations within one table (E-68~\S2-12; \cite{eu-833-2014}); a single unfixed
+grain, because the schema keeps a mandatory attribute for each grain (E-69~\S3-3;
+\cite{ofac-sdn-advanced-xml-schema}); real names of kinds of measures, which the extraction record does
+not give (E-69~\S3-2; \cite{ofac-sdn-advanced-xml-schema}); and real names of networks, which belong
+to the phase \texttt{sanction-5} (E-68~\S2-8; \cite{eu-833-2014}). They reject fewer instants, fewer
+configurations of definiteness, a single measure and fewer targets, under each of which some argument
+of a conjunction could not decide alone, and indices written directly in each witness, which would
+place the same time in several places.
+
+\begin{definition}[\lean{CrisisFramework.Definition.TimingWitnessInstant}]
+\label{decl:CrisisFramework.Definition.TimingWitnessInstant}
+The inductive type \lean{CrisisFramework.Definition.TimingWitnessInstant} has the constructors
+\texttt{early}, \texttt{cutoff}, \texttt{deadline} and \texttt{late}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.TimingWitnessInstant.index}]
+\label{decl:CrisisFramework.Definition.TimingWitnessInstant.index}
+\texttt{TimingWitnessInstant.index} maps \texttt{early}, \texttt{cutoff}, \texttt{deadline} and
+\texttt{late} to the times 0, 1, 2 and 3.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.TimingWitnessAxis}]
+\label{decl:CrisisFramework.Definition.TimingWitnessAxis}
+The inductive type \lean{CrisisFramework.Definition.TimingWitnessAxis} has the constructors
+\texttt{allFixed}, \texttt{yearUnfixed}, \texttt{monthUnfixed} and \texttt{dayUnfixed}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.TimingWitnessMeasure}]
+\label{decl:CrisisFramework.Definition.TimingWitnessMeasure}
+The inductive type \lean{CrisisFramework.Definition.TimingWitnessMeasure} has the constructors
+\texttt{boundedMeasure}, \texttt{unboundedMeasure} and \texttt{coarseMeasure}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.TimingWitnessTarget}]
+\label{decl:CrisisFramework.Definition.TimingWitnessTarget}
+The inductive type \lean{CrisisFramework.Definition.TimingWitnessTarget} has the constructors
+\texttt{inEarly}, \texttt{addedLater} and \texttt{neverCovered}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.timingDefiniteness}]
+\label{decl:CrisisFramework.Definition.timingDefiniteness}
+\texttt{timingDefiniteness} maps \texttt{allFixed} to the definiteness with all grains fixed, and
+maps \texttt{yearUnfixed}, \texttt{monthUnfixed} and \texttt{dayUnfixed} to the definiteness in which
+only the year, only the month or only the day, respectively, is not fixed.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.graceWitness}]
+\label{decl:CrisisFramework.Definition.graceWitness}
+The grace window \texttt{graceWitness} has the conclusion cutoff \texttt{cutoff.index} and the
+performance deadline \texttt{deadline.index}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.timingWitness}]
+\label{decl:CrisisFramework.Definition.timingWitness}
+The reading \texttt{timingWitness : ProhibitionTiming TimingWitnessMeasure TimingWitnessTarget} gives
+\texttt{boundedMeasure} the period with onset \texttt{some cutoff.index}, terminus \texttt{some
+deadline.index} and all grains fixed; gives \texttt{unboundedMeasure} the period with no onset, no
+terminus and all grains fixed; and gives \texttt{coarseMeasure} the period with onset \texttt{some
+early.index}, terminus \texttt{some late.index} and the definiteness \texttt{timingDefiniteness
+dayUnfixed}. For every measure, its target set covers exactly \texttt{inEarly}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.wideningWitness}]
+\label{decl:CrisisFramework.Definition.wideningWitness}
+The family \texttt{wideningWitness} gives at each time \texttt{t} the reading with the periods of
+\texttt{timingWitness} and, for every measure, the target set that covers \texttt{inEarly}, covers
+\texttt{addedLater} exactly when \texttt{cutoff.index ≤ t}, and does not cover
+\texttt{neverCovered}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.suspensionWitness}]
+\label{decl:CrisisFramework.Definition.suspensionWitness}
+The family \texttt{suspensionWitness} gives at each time \texttt{t} the reading in which every measure
+has the period with onset \texttt{some early.index} if \texttt{t ≤ early.index} and \texttt{some
+deadline.index} otherwise, no terminus, and all grains fixed, and whose target sets are those of
+\texttt{timingWitness}.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.allFixed_pins_each_axis}]
+\label{decl:CrisisFramework.Definition.allFixed_pins_each_axis}
+\texttt{(timingDefiniteness allFixed).allFixed} is true. For \texttt{yearUnfixed}, the fields
+\texttt{yearFixed}, \texttt{monthFixed} and \texttt{dayFixed} of \texttt{timingDefiniteness} are
+false, true and true; for \texttt{monthUnfixed} they are true, false and true; for
+\texttt{dayUnfixed} they are true, true and false; and \texttt{allFixed} is false for
+\texttt{yearUnfixed}, for \texttt{monthUnfixed} and for \texttt{dayUnfixed}.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.withinBounds_pins_each_bound}]
+\label{decl:CrisisFramework.Definition.withinBounds_pins_each_bound}
+Let \texttt{B} be \texttt{timingWitness.period boundedMeasure}. Then \texttt{B.withinBounds
+cutoff.index} is true; \texttt{B.onsetReached}, \texttt{B.terminusNotPassed} and
+\texttt{B.withinBounds} are false, true and false at \texttt{early.index}; and they are true, false
+and false at \texttt{late.index}.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.contains_splits_three_verdicts}]
+\label{decl:CrisisFramework.Definition.contains_splits_three_verdicts}
+With \texttt{B} as above, \texttt{B.contains cutoff.index} is \texttt{inside} and
+\texttt{B.contains late.index} is \texttt{outside};
+\texttt{(timingWitness.period unboundedMeasure).contains cutoff.index} is \texttt{undetermined
+boundaryAbsent}; and \texttt{(timingWitness.period coarseMeasure).contains cutoff.index} is
+\texttt{undetermined granularityCoarse}.
+\end{theorem}
+
+\Cref{decl:CrisisFramework.Definition.allFixed_pins_each_axis,%
+decl:CrisisFramework.Definition.withinBounds_pins_each_bound} state that each grain and each boundary
+decides alone. \Cref{decl:CrisisFramework.Definition.contains_splits_three_verdicts} states that the
+verdict on a period does not close in truth values and that its undetermined verdicts separate an
+absent boundary from a coarse grain; in our translation, its docstring states that the first is
+resolved by procurement and the second by reading another text.
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exempts_pins_each_conjunct}]
+\label{decl:CrisisFramework.Definition.exempts_pins_each_conjunct}
+Writing \texttt{E(a, b, c)} for \texttt{graceWitness.exempts a.index b.index c.index}, the value
+\texttt{E(early, early, deadline)} is true, and \texttt{E(late, early, deadline)},
+\texttt{E(early, deadline, deadline)} and \texttt{E(early, early, late)} are false.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.conclusion_time_splits_equal_performance}]
+\label{decl:CrisisFramework.Definition.conclusion_time_splits_equal_performance}
+With \texttt{E} as above, \texttt{E(early, early, deadline)} is true and \texttt{E(early, late,
+deadline)} is false.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.cutAt_pins_each_conjunct}]
+\label{decl:CrisisFramework.Definition.cutAt_pins_each_conjunct}
+\texttt{timingWitness.cutAt boundedMeasure inEarly cutoff.index} is true,
+\texttt{timingWitness.cutAt boundedMeasure inEarly late.index} is false, and
+\texttt{timingWitness.cutAt boundedMeasure addedLater cutoff.index} is false.
+\end{theorem}
+
+\Cref{decl:CrisisFramework.Definition.exempts_pins_each_conjunct} states that the time at which the
+prohibition takes effect, the time of conclusion and the time of performance each decide the grace.
+\Cref{decl:CrisisFramework.Definition.conclusion_time_splits_equal_performance} states that two deals
+performed at the same time differ by the time at which their contracts were concluded; in our
+translation, its docstring calls this the reason for keeping the two axes of time apart.
+\Cref{decl:CrisisFramework.Definition.cutAt_pins_each_conjunct} states that the period and the target
+set each decide the cut of a measure.
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_strictly_widening_scope}]
+\label{decl:CrisisFramework.Definition.exists_strictly_widening_scope}
+There exist a family \texttt{F : ProhibitionTimingFamily TimingWitnessMeasure TimingWitnessTarget},
+times \texttt{s} and \texttt{t} with \texttt{s ≤ t} and a measure \texttt{m} such that the target sets
+\texttt{(F s).scope m} and \texttt{(F t).scope m} both cover \texttt{inEarly}, the first does not
+cover \texttt{addedLater} and the second does, and neither covers \texttt{neverCovered}.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.ProhibitionTiming.cutAt_of_between}]
+\label{decl:CrisisFramework.Definition.ProhibitionTiming.cutAt_of_between}
+For a reading \texttt{R}, a measure \texttt{m}, a target \texttt{x} and times \texttt{a ≤ b ≤ c}, if
+\texttt{R.cutAt m x a} and \texttt{R.cutAt m x c} are true, then \texttt{R.cutAt m x b} is true.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_family_cut_lapses_and_resumes}]
+\label{decl:CrisisFramework.Definition.exists_family_cut_lapses_and_resumes}
+There exist a family \texttt{F : ProhibitionTimingFamily TimingWitnessMeasure TimingWitnessTarget},
+times \texttt{s ≤ t ≤ u} and a measure \texttt{m} such that \texttt{(F s).cutAt m inEarly s} is true,
+\texttt{(F t).cutAt m inEarly t} is false, and \texttt{(F u).cutAt m inEarly u} is true.
+\end{theorem}
+
+\Cref{decl:CrisisFramework.Definition.exists_strictly_widening_scope} states that the targets of a
+measure can widen strictly over time. \Cref{decl:CrisisFramework.Definition.ProhibitionTiming.cutAt_of_between}
+states that the cut of one reading is convex in time; its proof uses the auxiliary lemma
+\lean{CrisisFramework.Definition.SanctionPeriod.withinBounds_of_between}, which states the same for
+\texttt{withinBounds}. \Cref{decl:CrisisFramework.Definition.exists_family_cut_lapses_and_resumes}
+states that a family can cut, release and cut again, which one reading cannot do; the witness
+\texttt{suspensionWitness} delays the onset after the earliest time, as a suspension of a rule would.
+
+The observation layer reads the timing in the file
+CrisisFramework/Observation/ProhibitionTimingChannel.lean. In our translation of its head, the file
+indexes its specifications by forms of publication and not by publishers, because one publisher
+issues a form without a field of time and a form with a mandatory date for each event; it leaves empty
+the questions that no extraction record asks; and it records that the time at which a contract was
+concluded has no source, because the extraction records read sanction texts and lists, which do not
+give when private parties concluded contracts.
+
+\begin{definition}[\lean{CrisisFramework.Observation.TimingPublicationForm}]
+\label{decl:CrisisFramework.Observation.TimingPublicationForm}
+The inductive type \lean{CrisisFramework.Observation.TimingPublicationForm} has the constructors
+\texttt{flatListing}, \texttt{structuredSchema} and \texttt{statuteAnnexTable}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.ProhibitionTimingSourceSpec}]
+\label{decl:CrisisFramework.Observation.ProhibitionTimingSourceSpec}
+A specification \texttt{ProhibitionTimingSourceSpec} has the fields \texttt{effectiveTiming},
+\texttt{terminationTiming}, \texttt{timeGranularity}, \texttt{measureKind}, \texttt{scopeAtTime} and
+\texttt{contractConclusion}, each of type \texttt{Option ObservedTruth}; they state whether a form of
+publication shows when the prohibition starts, when it ends, to which grain its time is fixed, to
+which kind of measure the time belongs, which targets fall under it at that time, and when the
+contract on which a deal rests was concluded.
+\end{definition}
+
+In our translation, the docstring of the forms excludes indexing publications by publisher, because
+the flat primary tables carry no field of time while the advanced schema of the same publisher carries
+a mandatory date for each event (E-69~\S4-1; \cite{ofac-sdn-data-specification,
+ofac-sdn-advanced-xml-schema}); it rejects a free string and a division by file format, because one
+format can carry different fields. The docstring of the specification excludes folding the start and
+the end into one question, because the schema gives each measure a mandatory period whose start and
+end are optional (E-69~\S3-2; \cite{ofac-sdn-advanced-xml-schema}); it rejects folding the grain into
+the start and omitting the time of conclusion, which a rule requires because the phase
+\texttt{sanction-4} built that object in the definition layer. The value
+\lean{CrisisFramework.Observation.ProhibitionTimingSourceSpec.unasked} leaves every field empty.
+
+\begin{definition}[\lean{CrisisFramework.Observation.prohibitionTimingSpec}]
+\label{decl:CrisisFramework.Observation.prohibitionTimingSpec}
+\texttt{prohibitionTimingSpec : TimingPublicationForm → ProhibitionTimingSourceSpec} gives
+\texttt{flatListing} the value \texttt{some (undetermined noMeasurementSource)} for
+\texttt{effectiveTiming} and \texttt{contractConclusion} and \texttt{none} elsewhere; gives
+\texttt{structuredSchema} the value \texttt{some holds} for \texttt{effectiveTiming},
+\texttt{timeGranularity} and \texttt{measureKind}, the value \texttt{some (undetermined
+noMeasurementSource)} for \texttt{terminationTiming} and \texttt{contractConclusion}, and
+\texttt{none} for \texttt{scopeAtTime}; and gives \texttt{statuteAnnexTable} the value \texttt{some
+holds} for \texttt{effectiveTiming} and \texttt{scopeAtTime}, the value \texttt{some (undetermined
+noMeasurementSource)} for \texttt{contractConclusion}, and \texttt{none} elsewhere.
+\end{definition}
+
+In our translation, the docstring of \texttt{prohibitionTimingSpec} states that the published data in
+the advanced schema date the creation event of each entry to the day and give each measure a kind, but
+that the only kind of event is creation and the periods of measures are empty, so a delisting is not
+found in one version; this rests on extraction record E-84, which read the published file of the
+Office \parencite{ofac-2026-sdn-advanced-xml}.
+
+\begin{theorem}[\lean{CrisisFramework.Observation.forms_split_effective_timing}]
+\label{decl:CrisisFramework.Observation.forms_split_effective_timing}
+\texttt{(prohibitionTimingSpec flatListing).effectiveTiming} equals \texttt{some (undetermined
+noMeasurementSource)}, and \texttt{(prohibitionTimingSpec structuredSchema).effectiveTiming} equals
+\texttt{some holds}.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.contract_conclusion_has_no_measurement_source}]
+\label{decl:CrisisFramework.Observation.contract_conclusion_has_no_measurement_source}
+For each of \texttt{flatListing}, \texttt{structuredSchema} and \texttt{statuteAnnexTable}, the field
+\texttt{contractConclusion} of \texttt{prohibitionTimingSpec} equals \texttt{some (undetermined
+noMeasurementSource)}.
+\end{theorem}
+
+\Cref{decl:CrisisFramework.Observation.forms_split_effective_timing} states that the flat listing and
+the structured schema of one publisher answer the question of the start differently, so the
+specification must be indexed by form.
+\Cref{decl:CrisisFramework.Observation.contract_conclusion_has_no_measurement_source} states that one
+of the axes of the grace has no measurement source; in our translation, its docstring calls this gap
+the result of the phase \texttt{sanction-4}.
