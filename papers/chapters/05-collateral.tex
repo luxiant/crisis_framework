@@ -1310,3 +1310,276 @@ splitting possession into a provider field and a secured-party field, answering 
 and keeping the originator apart, dropping either channel, a supervisory recipient for the
 encumbrance channel, a schedule that reads the originator, an empty list, and a reason of missing
 target.
+
+\section{Ownership of external assets and collateral capacity}
+\label{sec:collateral:ownership}
+
+The pledge of \cref{sec:collateral:pledge} cannot tell whether two pledges of the same metal draw
+on the same stock. Fungible goods in a warehouse are commingled, and the holders of receipts share
+the commingled mass \parencite{ali-ulc-ucc}, so the formalization records shares of an external
+asset rather than quantities or identities of lots. A share is either held or pledged, and the sum
+of pledged shares can exceed the sum of held shares; that excess is double counting, as at Qingdao
+in 2014 \parencite{minko-2016}. The held shares that a constraint deems eligible form the
+collateral capacity of an entity, which \cref{sec:collateral:capacity} turns into an amount and
+into a limit on funding.
+
+\begin{definition}[\lean{CrisisFramework.Definition.ShareKind}]
+\label{decl:CrisisFramework.Definition.ShareKind}
+The kind of a share is either \texttt{held}, a share kept without being pledged, or
+\texttt{pledged}, a share bound to a pledge.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.AssetShare}]
+\label{decl:CrisisFramework.Definition.AssetShare}
+A share of an external asset over \texttt{Asset}, \texttt{Party}, \texttt{PIdx} and \texttt{Num}
+consists of an \texttt{asset}, a \texttt{holder}, a \texttt{share} of type \texttt{Num}, a
+\texttt{kind} and an optional pledge index \texttt{pledge}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.ShareSet}]
+\label{decl:CrisisFramework.Definition.ShareSet}
+A share set consists of a finite set \texttt{index} of share indices and an assignment
+\texttt{assign} from share indices to shares of external assets.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.ShareSet.hasShareOfKind}]
+\label{decl:CrisisFramework.Definition.ShareSet.hasShareOfKind}
+A share set $H$ has a share of kind $k$ of asset $a$ held by party $p$ exactly when some $i$ in the
+index of $H$ is assigned a share whose asset is $a$, whose holder is $p$ and whose kind is $k$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.PledgeSet.hasMultiplePledgesOn}]
+\label{decl:CrisisFramework.Definition.PledgeSet.hasMultiplePledgesOn}
+A pledge set $P$ has multiple pledges on the asset $a$ exactly when there are distinct $i$ and $j$
+in the index of $P$ whose pledged assets both equal $a$ and whose pledged items are both not
+claims.
+\end{definition}
+
+The predicate \lean{CrisisFramework.Definition.AssetShare.wellFormed} checks that a held share
+names no pledge and a pledged share names one, and \lean{CrisisFramework.Definition.ShareFamily}
+indexes share sets by time. The auxiliary lemmas
+\lean{CrisisFramework.Definition.ShareSet.hasShareOfKind_pins_each_conjunct} and
+\lean{CrisisFramework.Definition.PledgeSet.hasMultiplePledgesOn_pins_each_conjunct} pin the
+conjunctions of the two predicates.
+
+\paragraph{Excluded cases.}
+The kind of a share excludes inventory financed by a transfer of title, which leaves the books and
+falls into neither kind; a large part of the financing at Qingdao took that form
+\parencite{minko-2016}, so the two kinds do not cover all shares. The share excludes possession,
+because lots of fungible goods may be commingled and then belong to the holders in common
+\parencite{ali-ulc-ucc}; a unique possessor would make the several pledges on the same metal at
+Qingdao impossible \parencite{minko-2016}. The share also does not record the warehouse, so a
+warehouse registered with an exchange and a bonded warehouse take the same place. The share set
+excludes the rule by which an exchange aggregates related holdings when it measures concentration,
+and the predicate \texttt{hasShareOfKind} cannot tell a missing share from a holder that the public
+disclosure does not identify; for both cases the docstrings cite a notice of the London Metal
+Exchange that has no entry in the bibliography. The predicate of multiple pledges excludes pledges
+that repeat over time, as when goods in a bonded warehouse are sold back and financed again
+\parencite{tang-zhu-2016}; conversely, a lawful split of one asset among several receivers makes
+the predicate true, so a true value is not double counting.
+
+\paragraph{Rejected alternative definitions.}
+The docstrings reject recording whether a share is pledged as a Boolean, which leaves no place for
+the pledge index, and a third kind for title transfer, which moves the share to another holder.
+They reject quantities, whose units differ by good and which the dimensionless definition layer
+cannot hold, market values, whose determination lies in the dynamics layer, and two separate sets
+of held and pledged shares, which would need a correspondence of indices. They keep the sign of a
+share, because short positions appear as negative shares \parencite{aramonte-schrimpf-shin-2023}.
+They reject a finite set of shares and a function from pairs of party and asset to a share, under
+which a zero share and an unrecorded share would coincide. They reject requiring a positive share in
+\texttt{hasShareOfKind} and dropping the kind argument. They reject counting pledges in the
+definition layer, which may not use natural numbers outside time indices, and including pledged
+claims, whose index already groups them.
+
+\subsection*{The ownership book}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.heldShareTotalOn}]
+\label{decl:CrisisFramework.Accounting.heldShareTotalOn}
+For a share set $H$ over $\mathbb{Z}$ and an asset $a$, the held share total is the sum over $i$ in
+the index of $H$ of the share of $i$, counted only when its asset is $a$ and its kind is
+\texttt{held}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.pledgedShareTotalOn}]
+\label{decl:CrisisFramework.Accounting.pledgedShareTotalOn}
+The pledged share total on $a$ is the same sum counted only when the asset is $a$ and the kind is
+\texttt{pledged}.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.exists_pledgedShareTotalOn_gt_heldShareTotalOn}]
+\label{decl:CrisisFramework.Accounting.exists_pledgedShareTotalOn_gt_heldShareTotalOn}
+There exist a share set $H$ and an asset $a$ such that the held share total on $a$ is less than the
+pledged share total on $a$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.exists_multiplePledges_and_pledgedShareTotalOn_le_heldShareTotalOn}]
+\label{decl:CrisisFramework.Accounting.exists_multiplePledges_and_pledgedShareTotalOn_le_heldShareTotalOn}
+There exist a pledge set $P$, a share set $H$ and an asset $a$ such that $P$ has multiple pledges
+on $a$ and the pledged share total on $a$ does not exceed the held share total on $a$.
+\end{theorem}
+
+The first theorem states the formal form of double counting without an identity judgment on items;
+it states that the configuration is possible and not that it is unlawful, because over-issued
+receipts for fungible goods also give rights \parencite{ali-ulc-ucc}. The second theorem pairs with
+it: several pledges alone are not double counting, and counting pledges would misjudge a lawful
+split, which the comparison of the two totals avoids. The count
+\lean{CrisisFramework.Accounting.pledgeCountOn} of pledges on an asset records the scale of such a
+configuration and does not enter the judgment.
+
+\begin{definition}[\lean{CrisisFramework.Accounting.heldShareTotalOfHolderOn}]
+\label{decl:CrisisFramework.Accounting.heldShareTotalOfHolderOn}
+For $H$, a party $p$ and an asset $a$, the held share total of $p$ on $a$ is the sum over $i$ in the
+index of $H$ of the share of $i$, counted only when its holder is $p$, its asset is $a$ and its kind
+is \texttt{held}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.pledgedShareTotalOfHolderOn}]
+\label{decl:CrisisFramework.Accounting.pledgedShareTotalOfHolderOn}
+The pledged share total of $p$ on $a$ is the same sum counted only when the holder is $p$, the asset
+is $a$ and the kind is \texttt{pledged}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.collateralCapacityOf}]
+\label{decl:CrisisFramework.Accounting.collateralCapacityOf}
+For $H$, a constraint $k$ (\lean{CrisisFramework.Definition.Constraint}, \cref{ch:framework}) over
+$\mathbb{Z}$ and a party $p$, the collateral capacity of $p$ is the sum over $i$ in the index of $H$
+of the share of $i$, counted only when its holder is $p$, its kind is \texttt{held} and the asset
+eligibility of $k$ is true for its asset.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.meetsHolderPledgeLimit}]
+\label{decl:CrisisFramework.Accounting.meetsHolderPledgeLimit}
+The party $p$ meets the pledge limit on $a$ exactly when its pledged share total on $a$ does not
+exceed its held share total on $a$.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.collateralCapacityOf_le_of_assetEligible_imp}]
+\label{decl:CrisisFramework.Accounting.collateralCapacityOf_le_of_assetEligible_imp}
+For every share set $H$, constraints $k_1$ and $k_2$ and party $p$, if every share in the index of
+$H$ is nonnegative and every asset that $k_1$ deems eligible is also deemed eligible by $k_2$, then
+the collateral capacity of $p$ under $k_1$ does not exceed that under $k_2$.
+\end{theorem}
+
+This theorem is the first place where the propagation of collateral availability stands in the
+formalization: a wider eligibility does not lower the capacity. Reading the theorem as a statement
+about a central bank that widens its eligible collateral is an auxiliary claim, and the judgment
+paragraph of its docstring grades it; the ledger entry CF-4986 receives the judgment. The claim
+needs that the constraint of the entity follows the eligible collateral of the central bank, which
+is unmeasurable because participation in the facilities is confidential
+\parencite{boe-smf-participation-terms}, and that a published widening becomes actual acceptance,
+which is a proxy estimate whose premise is that the Bank of England does not use the discretion it
+reserves to reject any collateral \parencite{boe-2026-level-b,boe-2026-eligibility}. The
+combination is unmeasurable; after the paragraph narrows the claim to entities whose constraint
+follows the central bank, the grade is a proxy estimate. \Cref{ch:auxiliary} reports the
+measurement of this claim.
+
+\paragraph{Excluded cases and rejected alternatives.}
+The held share total mixes shares that a disclosure confirms with shares that it does not, because
+the exchange publishes stocks inside registered warehouses only; the docstring cites a publication
+of the London Metal Exchange that has no entry in the bibliography, and the metal at Qingdao lay in
+bonded warehouses outside that scope \parencite{minko-2016}. The pledged share total excludes
+inventory financed by a transfer of title, which leaves the disclosure of pledged inventories
+\parencite{iasb-ias-2,minko-2016}. The held total of a holder excludes a cash pool that one
+treasurer manages across several legal entities, because the holder field takes a legal entity
+\parencite{pozsar-2011}. The pledged total of a holder counts the same item twice when collateral
+received under rehypothecation is pledged again, because the provider still records its own pledge;
+reuse is wider than rehypothecation and includes sales and loans \parencite{singh-2011}. The
+collateral capacity excludes the supervisory discretion to count non-eligible assets in
+jurisdictions with very narrow eligibility lists \parencite{bcbs-2013-lcr}. The pledge limit
+excludes over-issued receipts for fungible goods, whose holders share the mass lawfully
+\parencite{ali-ulc-ucc}; a false value means that the constraint has passed the point where it
+binds, not that the configuration is unlawful. The docstrings reject weighting shares by valuation
+rates, summing across assets, summing per pledge, checking that the bound pledge exists, adding the
+holder as an argument of the existing total, taking a finite set of eligible assets, adding
+holdings as a third field of the constraint, which would break the partition of the constraint
+that the glossary layer registers, valuing shares by prices that the dynamics layer determines,
+and comparing shares with a liability total or with the collateral capacity.
+
+\subsection*{Disclosure channels of ownership}
+
+\begin{definition}[\lean{CrisisFramework.Observation.ShareChannel}]
+\label{decl:CrisisFramework.Observation.ShareChannel}
+A disclosure channel of shares over \texttt{Asset} consists of Booleans \texttt{reportsTotal},
+\texttt{reportsHolderShare}, \texttt{reportsPledgedShare}, \texttt{coversUnregistered} and
+\texttt{coversBonded}, a predicate \texttt{resolvesAsset} on assets, and Booleans
+\texttt{reportsCarryingAmount} and \texttt{reportsEligibility}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.exchangeWarehouseChannel}]
+\label{decl:CrisisFramework.Observation.exchangeWarehouseChannel}
+For a predicate \texttt{resolves} on assets, the channel of the warehouse publication of an
+exchange reports the total and covers unregistered stocks, resolves assets by \texttt{resolves},
+and reports neither holder shares nor pledged shares nor carrying amounts nor eligibility, and
+does not cover bonded warehouses.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.financialStatementShareChannel}]
+\label{decl:CrisisFramework.Observation.financialStatementShareChannel}
+The channel of financial statements reports pledged shares and covers unregistered stocks and
+bonded warehouses, resolves no asset, and reports neither the total nor holder shares nor carrying
+amounts nor eligibility.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.eligibleSecuritiesListChannel}]
+\label{decl:CrisisFramework.Observation.eligibleSecuritiesListChannel}
+For a predicate \texttt{resolves} on assets, the channel of the published list of eligible
+securities resolves assets by \texttt{resolves}, and every other field is false.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.ShareChannel.answersCarryingAmount}]
+\label{decl:CrisisFramework.Observation.ShareChannel.answersCarryingAmount}
+A channel answers the carrying amount of $a$ exactly when it resolves $a$ and reports holder
+shares, carrying amounts and eligibility.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.ShareChannel.answersEligibleHolding}]
+\label{decl:CrisisFramework.Observation.ShareChannel.answersEligibleHolding}
+A channel answers the eligible holding of $a$ exactly when it reports eligibility and holder
+shares, covers unregistered stocks and bonded warehouses, and resolves $a$.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.answersCarryingAmount_eq_false_on_all_channels}]
+\label{decl:CrisisFramework.Observation.answersCarryingAmount_eq_false_on_all_channels}
+For every predicate \texttt{resolves} on assets and every asset $a$, the channel
+\lean{CrisisFramework.Observation.ShareChannel.noSource}, the exchange warehouse channel, the
+financial statement channel and the eligible securities list channel each fail to answer the
+carrying amount of $a$, and each of the four reports no eligibility.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.answersEligibleHolding_pins_each_conjunct}]
+\label{decl:CrisisFramework.Observation.answersEligibleHolding_pins_each_conjunct}
+On assets of type \texttt{Unit}, the channel obtained from the no-source channel by setting holder
+shares, unregistered stocks, bonded warehouses, eligibility and the resolution of assets to true
+answers the eligible holding, and each channel that sets all of these but one to true does not.
+\end{theorem}
+
+The T-3 classifications call both theorems contributions. The first records that no channel fixes
+eligibility; the list of eligible securities enumerates eligibility and still leaves the field
+false, because the Bank of England states that it is not bound by the published list
+\parencite{boe-2026-level-b}. A disclosure that holds no eligibility and a disclosure that holds it
+without fixing it are different facts, and in the second the reservation itself is the reason of
+the gap. The second theorem carries the requirement to exhibit, for each conjunction that a
+judgment assembles, the case in which each argument alone decides the value. The predicate
+\lean{CrisisFramework.Observation.ShareChannel.answersShare} asks whether a channel reports held and
+pledged shares together, and the theorem
+\lean{CrisisFramework.Observation.exchangeWarehouseChannel_answersShare_when_resolved} states that
+the exchange channel answers it once holder shares, pledged shares and bonded warehouses are added
+and the asset is resolved, which stands in for a reopen trigger that cannot be written.
+
+The channel structure excludes the change of frequency and delay of the publication of
+unregistered stocks over time; the docstring cites a publication of the London Metal Exchange that
+has no entry in the bibliography. The exchange channel excludes stocks outside registered
+warehouses, where the metal of Qingdao lay \parencite{minko-2016}. The financial statement channel
+excludes inventories financed by a transfer of title \parencite{iasb-ias-2,minko-2016}. The list
+channel excludes the security whose eligibility depends on its holder
+\parencite{boe-2026-level-b}. The carrying amount answer excludes eligibility that results from a
+request and a review, for which the Bank of England may charge the participant
+\parencite{boe-2026-level-b}. The eligible holding answer excludes goods in a bonded warehouse
+against which a receipt is issued \parencite{tang-zhu-2016}, because a channel that does not cover
+bonded warehouses does not see them. The docstrings reject fields for frequency and delay and for
+article numbers, two judgments for the two shares, an answer from totals, an answer that ignores
+bonded warehouses, two channels for registered and unregistered stocks, reading amounts as holder
+shares, a resolved asset in financial statements, setting the eligibility field of the list to
+true, replacing the list channel by the financial statement channel, an answer without
+eligibility, a separate function for eligibility, an eligible holding answer with only holder
+shares and eligibility, and one that also asks for carrying amounts.
