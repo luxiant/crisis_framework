@@ -1106,3 +1106,166 @@ For a type \texttt{Entity}, a function $\mathit{listed}$ and an entity $e$, $(\m
 \end{theorem}
 
 The docstrings classify both theorems as contributions, in our translation: the absence of a source registered in the observation layer is a main output of the framework, and the theorems record that a real disclosure gives none of the fields of the link, and that the rules of counterparty eligibility give eligibility, the proxy of access, but not access.
+
+\section{Funding failure and the timing of liquidity puts}
+\label{sec:currency:failure}
+
+\subsection{The concept and its sources}
+
+\textcite{northern-rock} distinguishes the failure to roll over an existing liability from the failure of a planned sale to bring in cash: the run that brought down Northern Rock was the nonrenewal of maturing wholesale funding, which preceded the retail run, and the unsold issues of securitizations came back onto its balance sheet. \textcite{pozsar-adrian-ashcraft-boesky-2010} describe the chain in which asset-backed commercial paper could no longer be rolled and the private liquidity put, provided through contractual credit lines, was triggered. \textcite{acharya-schnabl-suarez-2013} describe liquidity guarantees to conduits as explicit legal commitments. The file \texttt{CrisisFramework/Definition/FundingFailure.lean} defines the forms of a funding failure, the judgments of where the unfilled amount lands, and the operations that place the unfilled amount of a planned claim set. Its module comment states, in our translation, that the file uses no numbers: the accounting layer states the amounts and the identities across nodes on the sets that these operations produce. Each form takes its subform as an argument, and the shifted subform of a rollover failure takes a further argument, the landing, which records whether the commitment takes on a claim or purchases assets.
+
+We use the following terms for the operations of this section. The \emph{seeker} of a funding is the node that sought it, the \emph{bearer} is the node that committed to take on the unfilled amount, and the \emph{unfilled amount} is the set of claims of the planned claim set that the funding failure leaves unfilled. A \emph{landing} is the place at which a backstop commitment lands, either as a claim or as purchased assets.
+
+\subsection{The forms of a funding failure}
+
+\begin{definition}[\lean{CrisisFramework.Definition.BackstopLanding}]
+\label{decl:CrisisFramework.Definition.BackstopLanding}
+The inductive type \texttt{BackstopLanding} has the constructors \texttt{claim}, in which the commitment buys the unrenewed claim or lends to the seeker, so that the amount stands as a claim of the bearer, and \texttt{assets}, in which the commitment buys assets of the seeker, the unrenewed claim is repaid from the proceeds, and the bearer holds the assets.
+\end{definition}
+
+The docstring excludes, in our translation, the note on commitments and guarantees in the quarterly report of the bank that gave the commitment, which reports the remaining balance net of both the assets purchased from the vehicles and the amounts lent to them in the quarter \parencite{merrill-2007-q3-10q}; one event takes one landing, so the drawings of that quarter must be split by landing. It rejects the five values that the EU template for asset-backed commercial paper gives for each commitment, because the glossary of the supervisory reporting instructions classifies repurchase agreements and participations under the test of whether control passed \parencite{call-report-commitments-and-letters-of-credit}, so those names do not fix the landing, and it rejects a Boolean argument whose meaning would stand only in prose. The docstring does not claim that the partition is complete (rule V-7), and it states that the parts are exclusive.
+
+\begin{definition}[\lean{CrisisFramework.Definition.RolloverFailureKind}, \lean{CrisisFramework.Definition.RolloverFailureKind.backstopped}]
+\label{decl:CrisisFramework.Definition.RolloverFailureKind}
+\label{decl:CrisisFramework.Definition.RolloverFailureKind.backstopped}
+The inductive type \texttt{RolloverFailureKind} has the constructors \texttt{shifted (landing : BackstopLanding)}, in which a commitment such as a contractual credit line takes on the unrenewed amount, and \texttt{runoff}, in which no commitment exists and the unrenewed liability runs off at maturity. The function \texttt{backstopped} returns \texttt{true} on \texttt{shifted} and \texttt{false} on \texttt{runoff}.
+\end{definition}
+
+The docstring of the type excludes, in our translation, the case in which banks took investment vehicles back onto their balance sheets without a legal obligation when market funding dried up; the record of \textcite{pozsar-adrian-ashcraft-boesky-2010} contrasts it with the triggered credit lines and attributes it to a work that has no entry in the bibliography. Without a commitment the form at the time of the blocked renewal is a runoff, and the later purchase, loan or consolidation is a new discretionary contract. It rejects a single subform enumeration shared with pipeline failures, which would admit meaningless combinations; a third constructor for an asset purchase beside \texttt{shifted} and \texttt{runoff}, which would contradict the ruling CF-5155 that a commitment existed and which the records order under the presence of a commitment \parencite{acharya-schnabl-suarez-2013,call-report-commitments-and-letters-of-credit,merrill-2007-q3-10q}; and the purchase recorded as a runoff followed by a sale. The docstring does not claim completeness, and it states that an amount that the commitment does not cover and the seeker cannot repay stays as a delinquent claim, which the judgment of repayment failure receives. The docstring of \texttt{backstopped} excludes the triggered private put of \textcite{pozsar-adrian-ashcraft-boesky-2010} as a case whose covered amount the index does not hold.
+
+\begin{definition}[\lean{CrisisFramework.Definition.PipelineFailureKind}, \lean{CrisisFramework.Definition.PipelineFailureKind.underwritten}]
+\label{decl:CrisisFramework.Definition.PipelineFailureKind}
+\label{decl:CrisisFramework.Definition.PipelineFailureKind.underwritten}
+The inductive type \texttt{PipelineFailureKind} has the constructors \texttt{shifted}, in which an underwriting commitment takes on the unsubscribed amount; \texttt{retained}, in which unsold issues remain as assets on the issuer's books; and \texttt{lapsed}, in which the new claim that the issuer meant to issue is not contracted and the amount stands on no book. The function \texttt{underwritten} returns \texttt{true} on \texttt{shifted} and \texttt{false} on the other constructors.
+\end{definition}
+
+The docstring of the type excludes, in our translation, the row of the Korean subscription and allotment table that receives the underwriter's take-up of forfeited shares together with other items \parencite{krx-issuance-report-forms}; the enumeration receives the event in the first form but not its amount. The docstring of \texttt{underwritten} excludes the disposition table of forfeited shares that gives the lead manager's take-up only in numbers of shares. The rejected alternatives are constructors added to the funding failure form instead of a subform enumeration, a commitment derived from the triggering of contingent claims, a retained form widened to amounts that are not claims, and an index given as the covered share, which needs a number. The docstring does not claim completeness, because the disclosure form shows allocations to third parties without an underwriting commitment, which the formalization takes as a lapsed form followed by a new claim.
+
+\begin{definition}[\lean{CrisisFramework.Definition.FundingFailureKind}, \lean{CrisisFramework.Definition.FundingFailureKind.onExistingLiability}]
+\label{decl:CrisisFramework.Definition.FundingFailureKind}
+\label{decl:CrisisFramework.Definition.FundingFailureKind.onExistingLiability}
+The inductive type \texttt{FundingFailureKind} has the constructors \texttt{rolloverFailure (kind : RolloverFailureKind)}, the renewal of a funding that already stands as a liability is blocked, and \texttt{pipelineFailure (kind : PipelineFailureKind)}, a planned allocation of a funding that does not yet stand as a liability is not filled. The function \texttt{onExistingLiability} returns \texttt{true} on every rollover failure and \texttt{false} on every pipeline failure.
+\end{definition}
+
+The docstring of the type excludes, in our translation, the unsold securitization issues that came back in full onto the balance sheet of Northern Rock \parencite{northern-rock}: the enumeration receives the event as a retained pipeline failure but not the returned amount, which no publication in the bundle gives. It rejects an index by maturity, which a funding not yet standing as a liability lacks, a class added to the partition by holder sector and maturity, which indexes the source of funding and not its stage, and a commitment field on the incidence. The docstring does not claim completeness, and it states that the two forms are exclusive. The docstring of \texttt{onExistingLiability} excludes the order of events at Northern Rock, where the wholesale run came first and the retail run later \parencite{northern-rock}; the index does not hold that order, which the family over time holds.
+
+\begin{definition}[\lean{CrisisFramework.Definition.FundingFailureKind.borneByCommitment}, \lean{CrisisFramework.Definition.FundingFailureKind.enlargesAssets}, \lean{CrisisFramework.Definition.FundingFailureKind.shrinksFunding}, \lean{CrisisFramework.Definition.FundingFailureKind.transfersAssets}]
+\label{decl:CrisisFramework.Definition.FundingFailureKind.borneByCommitment}
+\label{decl:CrisisFramework.Definition.FundingFailureKind.enlargesAssets}
+\label{decl:CrisisFramework.Definition.FundingFailureKind.shrinksFunding}
+\label{decl:CrisisFramework.Definition.FundingFailureKind.transfersAssets}
+The four judgments map each form to a Boolean as the following table gives.
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+Form & \texttt{borneByCommitment} & \texttt{enlargesAssets} & \texttt{shrinksFunding} & \texttt{transfersAssets} \\
+\midrule
+\texttt{rolloverFailure (shifted claim)} & true & false & false & false \\
+\texttt{rolloverFailure (shifted assets)} & false & false & true & true \\
+\texttt{rolloverFailure runoff} & false & false & true & false \\
+\texttt{pipelineFailure shifted} & true & false & false & false \\
+\texttt{pipelineFailure retained} & false & true & false & false \\
+\texttt{pipelineFailure lapsed} & false & false & true & false \\
+\bottomrule
+\end{tabular}
+\end{center}
+For a pipeline failure, \texttt{borneByCommitment} is defined as \texttt{underwritten} of its subform.
+\end{definition}
+
+The judgment \texttt{borneByCommitment} asks whether the unfilled amount stands as a claim of the bearer, \texttt{enlargesAssets} whether it stays on the asset side of the seeker, \texttt{shrinksFunding} whether the funding side of the seeker falls below plan, and \texttt{transfersAssets} whether assets of the seeker move to the bearer. The docstrings exclude, in our translation, the following cases: the allocation of forfeited shares to a third party, which moves the amount to another node without an underwriting commitment and which the formalization takes as a lapse followed by a new claim \parencite{krx-issuance-report-forms}; the lead manager's take-up after the public offering of forfeited shares, which enlarges the underwriter's assets, an amount that crosses nodes and that the accounting layer receives; the annual net outflow of Northern Rock when maturing wholesale funding was not renewed, which the judgment receives as true without the netting against new funding \parencite{northern-rock}; and the outflow rate that the liquidity coverage ratio applies to the loss of funding of asset-backed commercial paper and conduits, which covers assets that could return within thirty days and not the landing of an event that occurred \parencite{bcbs-2026-basel-framework}. The rejected alternatives are a judgment of transfer defined apart from the commitment, which would count the amount that a new contract moved twice; \texttt{borneByCommitment} lifted directly from \texttt{backstopped}, under which the asset landing would make two judgments true at once; a third direction for amounts that land on neither side; amounts of asset increase in the definition layer; \texttt{shrinksFunding} replaced by \texttt{onExistingLiability}, with which it diverges at the claim landing and at the lapsed form; and \texttt{transfersAssets} replaced by \texttt{shrinksFunding}, which is also true where no asset moves.
+
+\begin{theorem}[\lean{CrisisFramework.Definition.FundingFailureKind.onExistingLiability_ne}, \lean{CrisisFramework.Definition.RolloverFailureKind.backstopped_ne}, \lean{CrisisFramework.Definition.PipelineFailureKind.underwritten_ne}, \lean{CrisisFramework.Definition.FundingFailureKind.shrinksFunding_shifted_ne}, \lean{CrisisFramework.Definition.FundingFailureKind.enlargesAssets_pipelineFailure_ne}]
+\label{decl:CrisisFramework.Definition.FundingFailureKind.onExistingLiability_ne}
+\label{decl:CrisisFramework.Definition.RolloverFailureKind.backstopped_ne}
+\label{decl:CrisisFramework.Definition.PipelineFailureKind.underwritten_ne}
+\label{decl:CrisisFramework.Definition.FundingFailureKind.shrinksFunding_shifted_ne}
+\label{decl:CrisisFramework.Definition.FundingFailureKind.enlargesAssets_pipelineFailure_ne}
+For every $j$ of type \texttt{RolloverFailureKind} and $k$ of type \texttt{PipelineFailureKind}, $(\mathtt{rolloverFailure}\ j).\mathtt{onExistingLiability} \ne (\mathtt{pipelineFailure}\ k).\mathtt{onExistingLiability}$. For every landing $l$, $(\mathtt{shifted}\ l).\mathtt{backstopped} \ne \mathtt{runoff}.\mathtt{backstopped}$. $\mathtt{PipelineFailureKind.shifted.underwritten} \ne \mathtt{PipelineFailureKind.retained.underwritten}$. $(\mathtt{rolloverFailure}\ (\mathtt{shifted}\ \mathtt{claim})).\mathtt{shrinksFunding} \ne (\mathtt{rolloverFailure}\ (\mathtt{shifted}\ \mathtt{assets})).\mathtt{shrinksFunding}$. $(\mathtt{pipelineFailure}\ \mathtt{shifted}).\mathtt{enlargesAssets} \ne (\mathtt{pipelineFailure}\ \mathtt{retained}).\mathtt{enlargesAssets}$.
+\end{theorem}
+
+The docstrings classify each of these inequalities as not an auxiliary lemma, in our translation, because each is the only statement in the structure of the reason for an index: the stage of the funding, the presence of a commitment, the presence of an underwriting commitment, the landing, and the consequence that an underwriting commitment keeps the amount off the issuer's balance sheet. Without them those axes would stand only in prose.
+
+\begin{theorem}[\lean{CrisisFramework.Definition.RolloverFailureKind.backstopped_eq_borneByCommitment_or_transfersAssets}]
+\label{decl:CrisisFramework.Definition.RolloverFailureKind.backstopped_eq_borneByCommitment_or_transfersAssets}
+For every $j$ of type \texttt{RolloverFailureKind}, $j.\mathtt{backstopped} = ((\mathtt{rolloverFailure}\ j).\mathtt{borneByCommitment} \mathbin{||} (\mathtt{rolloverFailure}\ j).\mathtt{transfersAssets})$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.FundingFailureKind.landing_exclusive_and_exhaustive}]
+\label{decl:CrisisFramework.Definition.FundingFailureKind.landing_exclusive_and_exhaustive}
+For every form $k$, $(k.\mathtt{borneByCommitment} \mathbin{\&\&} k.\mathtt{enlargesAssets}) = \mathtt{false}$, $(k.\mathtt{borneByCommitment} \mathbin{\&\&} k.\mathtt{shrinksFunding}) = \mathtt{false}$, $(k.\mathtt{enlargesAssets} \mathbin{\&\&} k.\mathtt{shrinksFunding}) = \mathtt{false}$, and $(k.\mathtt{borneByCommitment} \mathbin{||} k.\mathtt{enlargesAssets} \mathbin{||} k.\mathtt{shrinksFunding}) = \mathtt{true}$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.FundingFailureKind.shrinksFunding_of_transfersAssets}]
+\label{decl:CrisisFramework.Definition.FundingFailureKind.shrinksFunding_of_transfersAssets}
+For every form $k$, if $k.\mathtt{transfersAssets} = \mathtt{true}$, then $k.\mathtt{shrinksFunding} = \mathtt{true}$.
+\end{theorem}
+
+The docstrings classify the three theorems as contributions, in our translation. \Cref{decl:CrisisFramework.Definition.RolloverFailureKind.backstopped_eq_borneByCommitment_or_transfersAssets} states that the commitment index splits into the transfer of the amount and the transfer of assets, which explains why \texttt{borneByCommitment} is not the index lifted to the form. \Cref{decl:CrisisFramework.Definition.FundingFailureKind.landing_exclusive_and_exhaustive} states that exactly one of the three judgments of where the amount lands holds for each form. \Cref{decl:CrisisFramework.Definition.FundingFailureKind.shrinksFunding_of_transfersAssets} places the asset landing among the forms that shrink funding, which the asset purchase realization and the identities of the accounting layer use.
+
+\subsection{Realizing a funding failure on a claim set}
+
+\begin{definition}[\lean{CrisisFramework.Definition.ClaimSet.reassignHolder}, \lean{CrisisFramework.Definition.ClaimSet.withoutIndices}, \lean{CrisisFramework.Definition.ClaimSet.replaceAt}]
+\label{decl:CrisisFramework.Definition.ClaimSet.reassignHolder}
+\label{decl:CrisisFramework.Definition.ClaimSet.withoutIndices}
+\label{decl:CrisisFramework.Definition.ClaimSet.replaceAt}
+For a claim set $S$ with index type $\iota$ with decidable equality and a finite set $D$ of indices: $S.\mathtt{reassignHolder}\ D\ b$ keeps the index of $S$ and assigns to each $i \in D$ the claim $S.\mathtt{assign}\ i$ with holder $b$, leaving the other claims unchanged; $S.\mathtt{withoutIndices}\ D$ has the index $S.\mathtt{index}$ filtered to the indices not in $D$ and the same assignment; and for a map $g$ from claims to claims, $S.\mathtt{replaceAt}\ D\ g$ keeps the index and assigns $g\ (S.\mathtt{assign}\ i)$ to each $i \in D$.
+\end{definition}
+
+The docstrings exclude, in our translation, a placement taken up by several underwriters, which the table of underwriters in the Korean report on issuance results gives by underwriter \parencite{krx-issuance-report-forms}, so the operations must be applied once per underwriter, and the later disposition of an uncontracted amount, which a new claim receives. They reject the amount added as a claim under a new index, which would widen the index type and separate the planned and realized index sets; an amount set to zero, which would leave a claim that does not exist in the set; and a map that changes only maturity and trigger.
+
+\begin{definition}[\lean{CrisisFramework.Definition.FundingFailureKind.realize}]
+\label{decl:CrisisFramework.Definition.FundingFailureKind.realize}
+For a form $k$, a seeker, a bearer, a finite set $D$ of indices and a claim set $S$, $k.\mathtt{realize}\ \mathit{seeker}\ \mathit{bearer}\ D\ S$ is $S.\mathtt{reassignHolder}\ D\ \mathit{bearer}$ if $k.\mathtt{borneByCommitment}$, else $S.\mathtt{reassignHolder}\ D\ \mathit{seeker}$ if $k.\mathtt{enlargesAssets}$, else $S.\mathtt{withoutIndices}\ D$.
+\end{definition}
+
+The docstring excludes, in our translation, a contractual credit line that takes on the unrenewed amount by lending to the vehicle \parencite{pozsar-adrian-ashcraft-boesky-2010}: this operation keeps the claim and changes only its holder, so the different maturity and trigger of the vehicle's borrowing do not stand in the realized set; the operation \texttt{realizeDrawn} below receives that case. It rejects a split of amounts without the claims.
+
+\begin{definition}[\lean{CrisisFramework.Definition.FundingFailureKind.realizeDrawn}]
+\label{decl:CrisisFramework.Definition.FundingFailureKind.realizeDrawn}
+For a form $k$, a seeker, a bearer, a set $D$, a map $\mathit{drawn}$ from claims to claims and a claim set $S$, $k.\mathtt{realizeDrawn}\ \mathit{seeker}\ \mathit{bearer}\ D\ \mathit{drawn}\ S$ is $S.\mathtt{replaceAt}\ D\ (\lambda x.\ \mathit{drawn}\ x \text{ with holder } \mathit{bearer})$ if $k.\mathtt{borneByCommitment}$ and $k.\mathtt{realize}\ \mathit{seeker}\ \mathit{bearer}\ D\ S$ otherwise.
+\end{definition}
+
+The docstring excludes, in our translation, the cash that the bearer pays out on the drawing counted as its own outflow, which the disclosure template of the liquidity coverage ratio counts among credit and liquidity facilities \parencite{bcbs-2026-basel-framework}; the operation places the claim on the bearer and does not receive the cash. It rejects a map added to the signature of \texttt{realize}, which would change the meaning of every identity built on it, and a map that also fixes the holder. The auxiliary lemma \lean{CrisisFramework.Definition.FundingFailureKind.realizeDrawn_id} states that \texttt{realizeDrawn} with the identity map equals \texttt{realize}.
+
+\begin{definition}[\lean{CrisisFramework.Definition.FundingFailureKind.realizeAssetPurchase}]
+\label{decl:CrisisFramework.Definition.FundingFailureKind.realizeAssetPurchase}
+For a form $k$, a seeker, a bearer, finite sets $D$ and $A$ of indices and a claim set $S$, $k.\mathtt{realizeAssetPurchase}\ \mathit{seeker}\ \mathit{bearer}\ D\ A\ S$ is $(S.\mathtt{withoutIndices}\ D).\mathtt{reassignHolder}\ A\ \mathit{bearer}$ if $k.\mathtt{transfersAssets}$ and $k.\mathtt{realize}\ \mathit{seeker}\ \mathit{bearer}\ D\ S$ otherwise.
+\end{definition}
+
+The docstring excludes, in our translation, a liquidity guarantee that repays commercial paper only when the conduit's assets are not in default \parencite{acharya-schnabl-suarez-2013}: the operation takes the set of purchased assets as an argument and not the test that selects them, which belongs to the contract. It rejects the enumeration unchanged with this operation added, under which the asset landing would stand as a shifted form and \texttt{realize} would reassign the unrenewed amount that was repaid, and it rejects the index set of purchased assets added to the signature of \texttt{realize}. The auxiliary lemma \lean{CrisisFramework.Definition.FundingFailureKind.realizeAssetPurchase_empty} states that the operation equals \texttt{realize} when no asset is purchased.
+
+\begin{definition}[\lean{CrisisFramework.Definition.FundingFailureIncidence}, \lean{CrisisFramework.Definition.FundingFailureIncidenceFamily}]
+\label{decl:CrisisFramework.Definition.FundingFailureIncidence}
+\label{decl:CrisisFramework.Definition.FundingFailureIncidenceFamily}
+For types \texttt{Node} and \texttt{Currency}, a structure \texttt{FundingFailureIncidence Node Currency} has one field \texttt{failedWith : Node → Currency → FundingFailureKind → Bool}, whether the node suffered a funding failure of the form in its funding in the currency. \texttt{FundingFailureIncidenceFamily Node Currency} abbreviates $\mathbb{N} \to \mathtt{FundingFailureIncidence\ Node\ Currency}$.
+\end{definition}
+
+The docstring of the structure excludes, in our translation, the fact that the withdrawals at Northern Rock came from institutional investors rather than individuals \parencite{northern-rock}: the structure records where a failure occurred and not who caused it, and the constraint structure receives the symmetry in which a tightened constraint of the creditor appears as a run on the borrower. It rejects an optional map from nodes to forms, which would allow one form per node, a map from forms to lists of nodes, and currencies kept only in the accounting layer. The docstring of the family excludes the point that coordination failure alone does not explain the run, so market-wide factors must enter \parencite{northern-rock}.
+
+The docstring of the structure carries a judgment paragraph. Its auxiliary claim is that funding across currencies can break in one currency while it stands in another. The repayment of foreign exchange swaps and forwards depends on new funding in the currency received \parencite{borio-mccauley-mcguire-2017}, a supervisor applied liquidity requirements to the positions of banks in each currency separately, central banks view swap lines as protection against temporary shortages of foreign currency \parencite{tresor-231}, and the European Central Bank states the purpose of its lines as easing shortages of euro funding outside the euro area under market stress \parencite{ecb-swap-lines}. The paragraph grades the single factor and the combination as published measurement, at the granularity of jurisdictions and banking systems, and the ledger entry CF-5155 receives the judgment. \Cref{ch:auxiliary} reports the measurement.
+
+\subsection{The timing of the response of a liquidity put}
+
+The file \texttt{CrisisFramework/Definition/LiquidityPutTiming.lean} lets the assignment of liquidity puts to tiers vary over time. Its module comment states, in our translation, that the access map of \cref{ch:hierarchy}, \lean{CrisisFramework.Definition.EmergencyFundingTier.reaches}, stays as the baseline assignment of a panic, because its docstring already rejects turning it into a family indexed by time, and that the new structure of this file holds the assignment at each time.
+
+\begin{definition}[\lean{CrisisFramework.Definition.TierPutReach}, \lean{CrisisFramework.Definition.TierPutReach.panicBaseline}, \lean{CrisisFramework.Definition.TierPutReachFamily}, \lean{CrisisFramework.Definition.TierPutReachFamily.backstopAt}]
+\label{decl:CrisisFramework.Definition.TierPutReach}
+\label{decl:CrisisFramework.Definition.TierPutReach.panicBaseline}
+\label{decl:CrisisFramework.Definition.TierPutReachFamily}
+\label{decl:CrisisFramework.Definition.TierPutReachFamily.backstopAt}
+A structure \texttt{TierPutReach} has one field \texttt{reaches : EmergencyFundingTier → LiquidityPutKind → Bool}, whether a tier reaches a put at the time, read without accumulation. \texttt{TierPutReach.panicBaseline} has \texttt{reaches} equal to \lean{CrisisFramework.Definition.EmergencyFundingTier.reaches}. \texttt{TierPutReachFamily} abbreviates $\mathbb{N} \to \mathtt{TierPutReach}$. For a family $F$ and a time $i$, $F.\mathtt{backstopAt}\ i$ is $(F\ i).\mathtt{reaches}\ \mathtt{sovereign}\ \mathtt{currencyBackstopAccess}$.
+\end{definition}
+
+The types \lean{CrisisFramework.Definition.EmergencyFundingTier} and \lean{CrisisFramework.Definition.LiquidityPutKind} belong to \cref{ch:hierarchy}. The docstring of the structure excludes, in our translation, the currency backstop option that is not exercised in normal times: \textcite{pozsar-2014} writes that the option was used mainly in wartime and more recently in financial crises, so the entry of the sovereign varies over time, and the family holds that variation. It rejects a time argument added to the existing access map, whose docstring and a rejected candidate of the ledger already exclude that change, and a structure indexed by entity rather than by tier. The docstring of the family excludes a public action that created a node instead of changing the access of a tier: a discount window for nonbank loan originators was considered and rejected, and the central bank set up a separate entity instead \parencite{ashcraft-malz-pozsar-2012}; the family does not hold changes in the set of nodes, which \lean{CrisisFramework.Definition.TimeVaryingNodeSet} of \cref{ch:nodes} holds. The docstring of \texttt{backstopAt} excludes the statement of \textcite{pozsar-2014} that banks rarely sell assets in fire sales, which concerns the need to sell and not access, and it rejects a comparison over all pairs of tiers and puts, because the source ties only this entry to time.
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_backstopAt_varying}]
+\label{decl:CrisisFramework.Definition.exists_backstopAt_varying}
+There exist a family $F$ of type \texttt{TierPutReachFamily} and times $i$ and $j$ such that $F.\mathtt{backstopAt}\ i \ne F.\mathtt{backstopAt}\ j$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.panicBaseline_reaches_eq}]
+\label{decl:CrisisFramework.Definition.panicBaseline_reaches_eq}
+For every tier $t$ and put $p$, $\mathtt{TierPutReach.panicBaseline}.\mathtt{reaches}\ t\ p = t.\mathtt{reaches}\ p$.
+\end{theorem}
+
+The docstrings classify both theorems as not auxiliary lemmas, in our translation. \Cref{decl:CrisisFramework.Definition.exists_backstopAt_varying} is the only statement of the reason for the family; the existential form fits because the source ties the exercise of the option to time without giving the input that decides when, and the observation layer records that the input has no measurement source. \Cref{decl:CrisisFramework.Definition.panicBaseline_reaches_eq} states that the existing access map stays as the baseline of a panic, so that a later change of that map cannot pass this file unnoticed. The auxiliary lemma \lean{CrisisFramework.Definition.TierPutReachFamily.backstopAt_constant} states that a constant family has the same backstop entry at every time.
