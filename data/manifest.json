@@ -1,3 +1,328 @@
 {
-  "entries": []
+  "entries": [
+    {
+      "id": "fed-z1-csv",
+      "issuer": "Board of Governors of the Federal Reserve System",
+      "series": "Financial Accounts of the United States (Z.1), release tables in CSV with data dictionaries",
+      "vintage": "Z.1 release of 2026-09-11, data through 2026:Q2; downloaded 2026-12-04",
+      "file": "D01_Federal_Reserve_Z1_2026-09-11_full_CSV.zip",
+      "sha256": "b63af9755437df0fb88b7cf346f8f9eaeb22bf1aa2b5df1709334135c43de4b6",
+      "redistribution": true
+    },
+    {
+      "id": "fed-z1-table-map",
+      "issuer": "Board of Governors of the Federal Reserve System",
+      "series": "Z.1 table mapping from the old table codes to the new table codes",
+      "vintage": "mapping current on 2026-12-04; downloaded 2026-12-04",
+      "file": "D02_Z1_table_mapping.csv",
+      "sha256": "2b1ebfb5ffc9f755ff36861ae6fa4c6cc802b814c6658f24b033b1aeb633f24f",
+      "redistribution": true
+    },
+    {
+      "id": "fdic-failed-banks",
+      "issuer": "Federal Deposit Insurance Corporation",
+      "series": "Failed Bank List",
+      "vintage": "latest closing date 2026-11-27; downloaded 2026-12-04",
+      "file": "D03_FDIC_Failed_Bank_List.csv",
+      "sha256": "61166c936ac1a07631ec3241e845ddc27f7cf300aad2796659a257275fea915e",
+      "redistribution": true
+    },
+    {
+      "id": "fed-mmf-domicile",
+      "issuer": "Board of Governors of the Federal Reserve System",
+      "series": "Money Market Funds: Investment Holdings Detail, Table 1, holdings by issuer domicile",
+      "vintage": "page last updated 2026-09-18, monthly observations 2010-12 through 2026-07; downloaded 2026-12-04",
+      "file": "D04_MMF_Table_1_money-market-funds-investment-holdings-historical.csv",
+      "sha256": "9141ff17eb85caed8b87ccc0caa5fdfb757a44620cc927068d241362779aa06e",
+      "redistribution": true
+    },
+    {
+      "id": "fed-mmf-domicile-dict",
+      "issuer": "Board of Governors of the Federal Reserve System",
+      "series": "Money Market Funds: Investment Holdings Detail, Table 1, data dictionary",
+      "vintage": "page last updated 2026-09-18, monthly observations 2010-12 through 2026-07; downloaded 2026-12-04",
+      "file": "D04_MMF_Table_1_money-market-funds-investment-holdings-historical.txt",
+      "sha256": "a88ef7def13e5a30737042e811ad9745cce4602ef0e8518c608ffd3e8af18b73",
+      "redistribution": true
+    },
+    {
+      "id": "fed-mmf-total",
+      "issuer": "Board of Governors of the Federal Reserve System",
+      "series": "Money Market Funds: Investment Holdings Detail, Table 3, holdings of all money market funds by instrument",
+      "vintage": "page last updated 2026-09-18, monthly observations 2010-12 through 2026-07; downloaded 2026-12-04",
+      "file": "D04_MMF_Table_3_total-money-market-funds-investment-holdings-historical.csv",
+      "sha256": "f84072d54f30ccbe6e557c34c250ae5956d2d8533b0767a5b42f57a4b792acc9",
+      "redistribution": true
+    },
+    {
+      "id": "fed-mmf-total-dict",
+      "issuer": "Board of Governors of the Federal Reserve System",
+      "series": "Money Market Funds: Investment Holdings Detail, Table 3, data dictionary",
+      "vintage": "page last updated 2026-09-18, monthly observations 2010-12 through 2026-07; downloaded 2026-12-04",
+      "file": "D04_MMF_Table_3_total-money-market-funds-investment-holdings-historical.txt",
+      "sha256": "06247ca02ee2b3bc8dfc04e3e2d3fe6a97c82181837a1552fe54d3ecfc8fe5f9",
+      "redistribution": true
+    },
+    {
+      "id": "fed-mmf-prime",
+      "issuer": "Board of Governors of the Federal Reserve System",
+      "series": "Money Market Funds: Investment Holdings Detail, Table 4, holdings of prime money market funds by instrument",
+      "vintage": "page last updated 2026-09-18, monthly observations 2010-12 through 2026-07; downloaded 2026-12-04",
+      "file": "D04_MMF_Table_4_prime-money-market-funds-investment-holdings-historical.csv",
+      "sha256": "c052e1e6608d0b8115eb7c3363d5f025a99492f4642c38e1493ce66ebbbe477b",
+      "redistribution": true
+    },
+    {
+      "id": "fed-mmf-prime-dict",
+      "issuer": "Board of Governors of the Federal Reserve System",
+      "series": "Money Market Funds: Investment Holdings Detail, Table 4, data dictionary",
+      "vintage": "page last updated 2026-09-18, monthly observations 2010-12 through 2026-07; downloaded 2026-12-04",
+      "file": "D04_MMF_Table_4_prime-money-market-funds-investment-holdings-historical.txt",
+      "sha256": "c1d453fbbbf40f028c66101c1a90b5b1a7c64ef2b32cb5d65ade955769c71c56",
+      "redistribution": true
+    },
+    {
+      "id": "fed-mmf-government",
+      "issuer": "Board of Governors of the Federal Reserve System",
+      "series": "Money Market Funds: Investment Holdings Detail, Table 5, holdings of government money market funds by instrument",
+      "vintage": "page last updated 2026-09-18, monthly observations 2010-12 through 2026-07; downloaded 2026-12-04",
+      "file": "D04_MMF_Table_5_government-money-market-funds-investment-holdings-historical.csv",
+      "sha256": "8c469018f67d52bb9d360763e6cda977b8c647f6a8e6824e9c9ca96b6b8b64f3",
+      "redistribution": true
+    },
+    {
+      "id": "fed-mmf-government-dict",
+      "issuer": "Board of Governors of the Federal Reserve System",
+      "series": "Money Market Funds: Investment Holdings Detail, Table 5, data dictionary",
+      "vintage": "page last updated 2026-09-18, monthly observations 2010-12 through 2026-07; downloaded 2026-12-04",
+      "file": "D04_MMF_Table_5_government-money-market-funds-investment-holdings-historical.txt",
+      "sha256": "8e0f15b22aa4c35b1b1badfd2d305e8e9682d097753f7aa3640835c010fe3e1e",
+      "redistribution": true
+    },
+    {
+      "id": "fed-mmf-tax-exempt",
+      "issuer": "Board of Governors of the Federal Reserve System",
+      "series": "Money Market Funds: Investment Holdings Detail, Table 6, holdings of tax-exempt money market funds by instrument",
+      "vintage": "page last updated 2026-09-18, monthly observations 2010-12 through 2026-07; downloaded 2026-12-04",
+      "file": "D04_MMF_Table_6_exempt-money-market-funds-investment-holdings-historical.csv",
+      "sha256": "3d03a0f47cc30c89e0b215c3098a8e3f51350b23f5a40a90a270eda70139473d",
+      "redistribution": true
+    },
+    {
+      "id": "fed-mmf-tax-exempt-dict",
+      "issuer": "Board of Governors of the Federal Reserve System",
+      "series": "Money Market Funds: Investment Holdings Detail, Table 6, data dictionary",
+      "vintage": "page last updated 2026-09-18, monthly observations 2010-12 through 2026-07; downloaded 2026-12-04",
+      "file": "D04_MMF_Table_6_exempt-money-market-funds-investment-holdings-historical.txt",
+      "sha256": "40315a5d83b6b202371421dfa8b9051aa39ba524e5f4e594e6afca243a4edd24",
+      "redistribution": true
+    },
+    {
+      "id": "bis-lbs",
+      "issuer": "Bank for International Settlements",
+      "series": "Locational banking statistics (WS_LBS_D_PUB), bulk CSV in column layout",
+      "vintage": "data through 2026-Q2, archive member dated 2026-10-27; downloaded 2026-12-04",
+      "file": "D06_BIS_Locational_Banking_Statistics_full_CSV.zip",
+      "sha256": "48312aed89ac30b6aed4619d4278b7351f289db7474bcd8f4c6e723b832a7777",
+      "redistribution": true
+    },
+    {
+      "id": "fed-cp-ddp",
+      "issuer": "Board of Governors of the Federal Reserve System",
+      "series": "Commercial Paper release, all data sets in SDMX XML from the Data Download Program",
+      "vintage": "CP release prepared 2026-12-03; downloaded 2026-12-04",
+      "file": "D07_CP_All_Data_SDMX_XML.zip",
+      "sha256": "8c2dc8baa79fd78bffc245995618c4d680f43842a4bd9993acb7e6f06330533a",
+      "redistribution": true
+    },
+    {
+      "id": "fed-cp-outstanding-weekly-nsa",
+      "issuer": "Board of Governors of the Federal Reserve System",
+      "series": "Commercial paper outstanding, weekly, not seasonally adjusted",
+      "vintage": "CP release prepared 2026-12-03; downloaded 2026-12-04",
+      "file": "D07_CP_Weekly_outstandings_not_seasonally_adjusted_full.csv",
+      "sha256": "bd04a22b3742a11962190ea89e530b2601bb6668a960d31ea7f95391a13e57d0",
+      "redistribution": true
+    },
+    {
+      "id": "fed-cp-outstanding-weekly-sa",
+      "issuer": "Board of Governors of the Federal Reserve System",
+      "series": "Commercial paper outstanding, weekly, seasonally adjusted",
+      "vintage": "CP release prepared 2026-12-03; downloaded 2026-12-04",
+      "file": "D07_CP_Weekly_outstandings_seasonally_adjusted_full.csv",
+      "sha256": "7f36c446112ba280ab4eb576ffdb694916ec775a075be763ff6c87dc401207a9",
+      "redistribution": true
+    },
+    {
+      "id": "fed-cp-outstanding-monthly-nsa",
+      "issuer": "Board of Governors of the Federal Reserve System",
+      "series": "Commercial paper outstanding, monthly, not seasonally adjusted",
+      "vintage": "CP release prepared 2026-12-03; downloaded 2026-12-04",
+      "file": "D07_CP_Monthly_outstandings_not_seasonally_adjusted_full.csv",
+      "sha256": "f7e74b2f8014ec99f0e55dd643a8a5c1887ac39c43dad70f02df19f796f97592",
+      "redistribution": true
+    },
+    {
+      "id": "fed-cp-outstanding-monthly-sa",
+      "issuer": "Board of Governors of the Federal Reserve System",
+      "series": "Commercial paper outstanding, monthly, seasonally adjusted",
+      "vintage": "CP release prepared 2026-12-03; downloaded 2026-12-04",
+      "file": "D07_CP_Monthly_outstandings_seasonally_adjusted_full.csv",
+      "sha256": "8468eb862dd251907e6ed734c01f6b41671820b0c5bbef5afd10a50bf54440b0",
+      "redistribution": true
+    },
+    {
+      "id": "fed-cp-outstanding-monthly-old",
+      "issuer": "Board of Governors of the Federal Reserve System",
+      "series": "Commercial paper outstanding, monthly, old outstanding structure",
+      "vintage": "CP release prepared 2026-12-03; downloaded 2026-12-04",
+      "file": "D07_CP_Monthly_outstandings_old_outstanding_structure_full.csv",
+      "sha256": "4edbe1ae31baa61aed2f75701e6cbafe1ad442f696665d35073094f645a60879",
+      "redistribution": true
+    },
+    {
+      "id": "fed-cp-outstanding-year-end",
+      "issuer": "Board of Governors of the Federal Reserve System",
+      "series": "Commercial paper outstanding, year-end",
+      "vintage": "CP release prepared 2026-12-03; downloaded 2026-12-04",
+      "file": "D07_CP_Year_end_outstandings_full.csv",
+      "sha256": "d82e9f8313f3ae150af3af297f9982a653dc10eb89b706c374f7156ddd861ce8",
+      "redistribution": true
+    },
+    {
+      "id": "fed-cp-rates-dealer-survey",
+      "issuer": "Board of Governors of the Federal Reserve System",
+      "series": "Commercial paper rates based on dealer survey data, historical package",
+      "vintage": "CP release prepared 2026-12-03; downloaded 2026-12-04",
+      "file": "D07_CP_Rates_based_on_dealer_survey_data_full.csv",
+      "sha256": "cd772cba57db889a63ddc6a6019cb12e9c685613f0c0917102405ebf5053359e",
+      "redistribution": true
+    },
+    {
+      "id": "fred-dtb3",
+      "issuer": "Board of Governors of the Federal Reserve System, distributed by FRED of the Federal Reserve Bank of St. Louis",
+      "series": "DTB3, 3-month Treasury bill secondary market rate, discount basis, daily (H.15)",
+      "vintage": "observations 1954-01-04 through 2026-12-02; downloaded 2026-12-04",
+      "file": "D08_FRED_DTB3_daily_full.csv",
+      "sha256": "d93bc8302ddf6adc99838ebcf16f1a20548fc6bd478b2ae522d610ddbe2483bf",
+      "redistribution": true
+    },
+    {
+      "id": "fred-swpt",
+      "issuer": "Board of Governors of the Federal Reserve System, distributed by FRED of the Federal Reserve Bank of St. Louis",
+      "series": "SWPT, central bank liquidity swaps held by the Federal Reserve, Wednesday level, weekly (H.4.1)",
+      "vintage": "observations 2002-12-18 through 2026-12-02; downloaded 2026-12-04",
+      "file": "D09_FRED_SWPT_weekly_full.csv",
+      "sha256": "b3e1d4962ca909ae8be7662787ea92580bb92e5dec3f063224eeaa75879f0116",
+      "redistribution": true
+    },
+    {
+      "id": "ecb-euribor-3m-monthly",
+      "issuer": "European Central Bank, series provided by Refinitiv",
+      "series": "FM.M.U2.EUR.RT.MM.EURIBOR3MD_.HSTA, Euribor 3-month, monthly average of historical close",
+      "vintage": "observations 1994-01 through 2026-11; downloaded 2026-12-04",
+      "file": "D10_ECB_EURIBOR_3month_monthly.csv",
+      "sha256": "fb8551f1dced6d08ee26f39981ac51cf5bbe65436ef88e8bf85cec7daa0ae4fe",
+      "redistribution": false
+    },
+    {
+      "id": "ecb-aaa-yield-3m",
+      "issuer": "European Central Bank",
+      "series": "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_3M, euro area AAA government yield curve, 3-month spot rate, daily",
+      "vintage": "observations 2004-09-06 through 2026-12-02; downloaded 2026-12-04",
+      "file": "D11_ECB_AAA_3month_yield_daily.csv",
+      "sha256": "410d2599b458ffbea35c704513a2ad0810b290dc6ba6e99b661903e71ac88abd",
+      "redistribution": true
+    },
+    {
+      "id": "fed-cbls-2007-2010",
+      "issuer": "Board of Governors of the Federal Reserve System",
+      "series": "Central bank liquidity swap transaction data, December 2007 through July 2010",
+      "vintage": "disclosure of 2010-12-01; downloaded 2026-12-04",
+      "file": "D12_Fed_Central_Bank_Liquidity_Swaps_2007-2010.csv",
+      "sha256": "6bfaf7f9fcaac3f17cc483205293f0bb31346852d345d4ca8c237d3f62f2afb1",
+      "redistribution": true
+    },
+    {
+      "id": "fed-cbls-definitions",
+      "issuer": "Board of Governors of the Federal Reserve System",
+      "series": "Data definitions for the central bank liquidity swap transaction data",
+      "vintage": "disclosure of 2010-12-01; downloaded 2026-12-04",
+      "file": "D12_Swap_Data_Definitions.csv",
+      "sha256": "2d5ecd694b52dd8ff39adc115b02006749ad4990baaf3ff46626a1c55ad77e63",
+      "redistribution": true
+    },
+    {
+      "id": "nyfed-fx-swaps",
+      "issuer": "Federal Reserve Bank of New York",
+      "series": "Central bank liquidity swap operations in U.S. dollars and in foreign currencies, Markets Data API",
+      "vintage": "operations 2010-05-18 through 2026-12-02; downloaded 2026-12-04",
+      "file": "D13_NYFed_Liquidity_Swap_Operations_2010_onward.csv",
+      "sha256": "d0831e6c23c686d5a69a75e2f56438cff06c3cddb9b40781e7343d33f31c455a",
+      "redistribution": true
+    },
+    {
+      "id": "ecb-omo-history",
+      "issuer": "European Central Bank",
+      "series": "History of all ECB open market operations (tops.zip), including U.S. dollar operations",
+      "vintage": "latest allotment 2026-12-02; downloaded 2026-12-04",
+      "file": "D14_ECB_History_All_Open_Market_Operations.zip",
+      "sha256": "8ff9edc8eb93afb47bbf4eeba6f46dad888a2ee0b88d5c007debf8c00d8e0dda",
+      "redistribution": true
+    },
+    {
+      "id": "ecb-collateral",
+      "issuer": "European Central Bank",
+      "series": "Eurosystem collateral data workbook with the sheets Use of collateral, Eligible assets and Credit",
+      "vintage": "data through 2026 Q3, workbook modified 2026-10-14; downloaded 2026-12-04",
+      "file": "D15_ECB_Collateral_all_data.xlsx",
+      "sha256": "8f62aac7172211572d99aa8715207e559503d113e0dbcad5e482d01b2b91be79",
+      "redistribution": true
+    },
+    {
+      "id": "ffiec-call-2022q3",
+      "issuer": "Federal Financial Institutions Examination Council, Central Data Repository",
+      "series": "Call Reports, single period, all schedules, tab delimited, report date 2022-09-30",
+      "vintage": "processed as of 2026-09-15; downloaded 2026-12-04",
+      "file": "D16_FFIEC_Call_Report_Single_Period_Tab_Delimited_2022-09-30.zip",
+      "sha256": "11a8c85f2d8706b8aa33faa065f6058964cbe5218ef60e2f0365133cd9f641c1",
+      "redistribution": true
+    },
+    {
+      "id": "ffiec-call-2022q4",
+      "issuer": "Federal Financial Institutions Examination Council, Central Data Repository",
+      "series": "Call Reports, single period, all schedules, tab delimited, report date 2022-12-31",
+      "vintage": "processed as of 2026-09-15; downloaded 2026-12-04",
+      "file": "D16_FFIEC_Call_Report_Single_Period_Tab_Delimited_2022-12-31.zip",
+      "sha256": "08e151307917e7baaa656d6eb17d6fe167688a7473ad577723c9a7d983b52247",
+      "redistribution": true
+    },
+    {
+      "id": "ffiec-call-2023q1",
+      "issuer": "Federal Financial Institutions Examination Council, Central Data Repository",
+      "series": "Call Reports, single period, all schedules, tab delimited, report date 2023-03-31",
+      "vintage": "processed as of 2026-11-14; downloaded 2026-12-04",
+      "file": "D16_FFIEC_Call_Report_Single_Period_Tab_Delimited_2023-03-31.zip",
+      "sha256": "423d194ea849fbc713def81e9d079b4bd550aa41365fec01318549076cd7d9bd",
+      "redistribution": true
+    },
+    {
+      "id": "ffiec-call-2023q2",
+      "issuer": "Federal Financial Institutions Examination Council, Central Data Repository",
+      "series": "Call Reports, single period, all schedules, tab delimited, report date 2023-06-30",
+      "vintage": "processed as of 2026-11-14; downloaded 2026-12-04",
+      "file": "D16_FFIEC_Call_Report_Single_Period_Tab_Delimited_2023-06-30.zip",
+      "sha256": "8882c93e19d982316ce98102cf12764a513e38d0833d40f0d7b8399d25778fac",
+      "redistribution": true
+    },
+    {
+      "id": "imf-cofer",
+      "issuer": "International Monetary Fund",
+      "series": "Currency Composition of Official Foreign Exchange Reserves (COFER), data set IMF.STA:COFER version 7.0.1",
+      "vintage": "published 2026-09-30; downloaded 2026-11-30",
+      "file": "dataset_2026-11-30T13_27_30.296999825Z_DEFAULT_INTEGRATION_IMF.STA_COFER_7.0.1.csv",
+      "sha256": "752cf82e897ffd9061d57a937ef155cf2f12d4f5d0f2a8c907cdca02b1a6edac",
+      "redistribution": true
+    }
+  ]
 }
