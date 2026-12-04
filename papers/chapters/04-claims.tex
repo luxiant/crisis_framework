@@ -25,11 +25,6 @@
 \chapter{Claims, triggers and losses}
 \label{ch:claims}
 
-% The full names of Lean declarations are long and do not hyphenate, so the chapter lets TeX
-% stretch interword space more than usual. The command \fussy at the end of the file restores
-% the default for the following chapters.
-\sloppy
-
 % The opening paragraphs state the question of the chapter, the items of CQ-fin that its files
 % define or answer and the order of its sections.
 
@@ -82,7 +77,7 @@ A contingent claim demands payment only when a condition holds. Rule C-10 of the
 the condition to a grammar over verifiable signals, which are audited accounting figures that the
 parties to a contract and a court can check, and it gives the meaning of the grammar as a
 computable function that returns a Boolean. The file CrisisFramework/Definition/Trigger.lean
-holds that grammar. It names section 10 of the extraction record E-06 as its counterpart in prose:
+holds that grammar. The file names section 10 of the extraction record E-06 as its counterpart in prose:
 \textcite{pozsar-adrian-ashcraft-boesky-2010} describe a sequence in which doubts about credit
 puts lowered the value of collateral, asset-backed commercial paper could no longer be rolled
 over, repo haircuts rose, and the private liquidity puts that banks had written as contractual
@@ -245,25 +240,25 @@ clause. The docstrings cite no extraction record for the case of BNP Paribas and
 The docstrings reject placing every unverifiable clause in the exogenous check, because a
 discretionary clause without even a set of values has no nominal level; such a clause stays outside
 the grammar, and the observation layer registers that it stays outside as an absence of a
-measurement source. They reject a constructor for division, because the primitive conditions of
+measurement source. The docstrings reject a constructor for division, because the primitive conditions of
 the original literature are all multiplicative inequalities and ratios are a later rearrangement
 for comparative statics; without the constructor, the practice that rule L-15 prescribes, which
-multiplies the denominator to both sides, holds by construction. They reject defining the trigger
+multiplies the denominator to both sides, holds by construction. The docstrings reject defining the trigger
 condition as a predicate in \texttt{Prop}: firing would no longer come out by computation, the
 decidability that rule C-3 demands would need separate instances, and the grammar would gain an
-expressive power that the institutions of contract do not have. They reject keeping the evaluation
+expressive power that the institutions of contract do not have. The docstrings reject keeping the evaluation
 environment as one time-indexed structure and assuming in each theorem that the operations do not
 depend on time, because each theorem would have to state the assumption and a theorem that forgets
 it would be wrong without a warning; the operations are fields rather than type classes, as
-the decision CF-605 settled. They reject a reading into \texttt{Option Num}, because the evaluation
+the decision CF-605 settled. The docstrings reject a reading into \texttt{Option Num}, because the evaluation
 of terms would have to propagate the absence of a value by a rule that no contract document
 contains; the absence of a value is a gap in what can be observed, and the observation layer registers it
-(rule L-14). They reject a single family of pairs of a reading and a clause, because a floating
-rate changes the reading while the clause stays the same. They reject the single structure that
+(rule L-14). The docstrings reject a single family of pairs of a reading and a clause, because a floating
+rate changes the reading while the clause stays the same. The docstrings reject the single structure that
 the evaluation environment was before the split, because it corresponds to two
-concepts and rule D-4 then requires the split. They reject an evaluation into \texttt{Prop} with a
-separate \texttt{Decidable} instance. They reject a constructor for negation, because the
-literature read so far does not settle that negation appears in contract clauses. They reject
+concepts and rule D-4 then requires the split. The docstrings reject an evaluation into \texttt{Prop} with a
+separate \texttt{Decidable} instance. The docstrings reject a constructor for negation, because the
+literature read so far does not settle that negation appears in contract clauses. The docstrings reject
 handling time only in the accounting layer and fixing one clause in the definition layer, because
 a definition layer without time could not serve a simulation over time.
 
@@ -389,7 +384,7 @@ gross basis and forbids closing them on a net basis, has the same purpose.
 
 A residual claim on the equity of an issuer demands an amount that is the product of a share and
 the equity of the issuer, so the amount is not a constant. The form below writes that amount in
-the grammar of terms. It falls inside the grammar of rule C-10 when the equity of the issuer
+the grammar of terms. The form falls inside the grammar of rule C-10 when the equity of the issuer
 is an audited accounting figure: the signal is then a verifiable signal, the product is a
 constructor of terms, and no division appears. Whether the equity of a given issuer is such
 a figure is a question about what the signal reads, which belongs to the observation layer; for an
@@ -418,7 +413,7 @@ $\mathtt{Obs} = \mathtt{Ext} = \mathtt{Lvl} = \mathtt{Unit}$ such that the evalu
 $\mathtt{equityClaimAmount}\ r\ o$ in $e_0$ differs from its evaluation in $e_1$.
 \end{theorem}
 
-The docstring of this theorem carries no T-3 classification. It calls the statement the formal
+The docstring of this theorem carries no T-3 classification. The docstring calls the statement the formal
 expression of residuality: a debt claim can set its amount to a constant, and the amount is then
 the same whatever the reading, while the amount of an equity claim cannot be. The statement takes
 the existential form of rule T-6, because a share rate of zero makes the amount independent of the
@@ -474,20 +469,20 @@ constants and is also false.
 \paragraph{Rejected alternative definitions.}
 The docstring of the claim rejects three alternatives. The first takes the state of a relation and
 its transitions as its axis, as the deterministic finite automaton of \textcite{flood-goodenough}
-does. It can hold triggers that depend on the history of a procedure, but it holds neither payments
+does. The first alternative can hold triggers that depend on the history of a procedure, but it holds neither payments
 nor amounts and so does not connect to the accounting layer, and its authors concede that without
 memory and recursion it is cumbersome as a computing engine, which fails rule P-2. The heavier
 reason is that the design leaves outside its scope the measurement that maps events of the world to
 a finite alphabet, and its authors state that much of the discretionary ambiguity of contracts
 moves from the logic of state transitions to the definition of events; rule C-10 stands where it
 blocks that move. The second takes what a contract pays as its axis and treats conditions as
-attachments of payments, as the combinators of \textcite{peyton-jones-eber-seward-2000} do. It
+attachments of payments, as the combinators of \textcite{peyton-jones-eber-seward-2000} do. The second alternative
 connects better to the accounting layer, but a condition cannot be an object of its own, and only
 an object of its own makes a block visible when it cannot be expressed (rule P-1). The formalization takes
 three ideas from that design: guarantees of opposite sign stated as theorems rather than built into
 the structure, more than one axis of time, and observables as a type distinct from contracts. The
 third keeps the currency field as a monetary denomination and records the delivery of collateral
-only as an excluded case. It has grounds, because acceleration and close-out netting convert
+only as an excluded case. The third alternative has grounds, because acceleration and close-out netting convert
 return obligations into money, but in normal times collateral moves as securities, which would then
 fall outside the structure and return in variation margin and coverage, where the accounting layer
 has little room to amend the definition layer.
@@ -523,7 +518,7 @@ claims, because the collateral of \cref{ch:collateral} points to a claim set thr
 split that index. The predicate of the equity form rejects a judgment by the kind of signal,
 because whether a signal reads the equity of the issuer is a property of the map from signals to
 data, which lives in the observation layer (rule L-14), and a definition layer that looked at it would
-reverse the direction of imports that rule L-9 fixes. It also rejects a field that records whether
+reverse the direction of imports that rule L-9 fixes. The predicate also rejects a field that records whether
 a claim is equity or debt, because the same fact would then live in the form of the amount and in
 the field, and the structure would not say which one holds when they diverge. The predicate looks
 at the form only: a term for which it is true is an equity claim only if its signal reads the
@@ -564,16 +559,16 @@ For all types $\iota$, \texttt{Party}, \texttt{Node}, \texttt{Obs}, \texttt{Ext}
 \texttt{Currency} such that \texttt{Party}, \texttt{Node} and \texttt{Currency} have decidable
 equality, and for every evaluation environment $e$ over $\mathbb{Z}$, currency $c$, function $f$
 from \texttt{Party} to \texttt{Node} and claim set $S$ over $\mathbb{Z}$,
-\[
-  \mathtt{grossTotal}\ e\ c\ S - \mathtt{grossTotal}\ e\ c\ (S.\mathtt{mapParty}\ f)
+\begin{multline*}
+  \mathtt{grossTotal}\ e\ c\ S - \mathtt{grossTotal}\ e\ c\ (S.\mathtt{mapParty}\ f)\\
   = \mathtt{newlyInternalized}\ e\ c\ f\ S .
-\]
+\end{multline*}
 \end{theorem}
 
 The T-3 classification of the docstring calls the theorem a contribution: the identity fixes what
-aggregation removes from the gross total, and it does not follow by unfolding the definitions. It
+aggregation removes from the gross total, and it does not follow by unfolding the definitions. The theorem
 takes no hypothesis beyond the instances of decidable equality, so it holds wherever its types are
-formed. It turns into an identity the finding of \textcite{bruno-kim-shin-2018} that one physical
+formed. The theorem turns into an identity the finding of \textcite{bruno-kim-shin-2018} that one physical
 flow stands once in the gross total as inventory when it stays inside one decision unit and twice,
 as receivables on both sides, when it crosses the boundary between two decision units: the
 boundary makes the gross total. The docstring names rehypothecation as the candidate that would
@@ -680,7 +675,7 @@ finding from the aggregate. The definition takes a currency and counts only the 
 currency for the reason that the gross total does. The docstring rejects net assets, all assets
 minus all liabilities, because net assets include assets that are not claims, such as inventory
 and cash, which the claim set of this layer does not hold, and the name would suggest that it holds
-them. It rejects filtering self claims, because the cancellation already holds and the filter would
+them. The docstring rejects filtering self claims, because the cancellation already holds and the filter would
 add a second form of the same value.
 
 \subsection*{Disclosure channels of the net position}
@@ -825,7 +820,7 @@ Such an atom would let the clause of a claim cite its own firing, and the gramma
 bar that self-reference; the phase \texttt{network-13} resolved that class of self-dependence by
 separating the wording of a clause from its effect, and atoms of the grammar would undo that
 remedy. The file therefore places the origin of signals in a structure outside the grammar and
-leaves the citation of signals unchanged. It also does not compute the value of a signal from
+leaves the citation of signals unchanged. The file also does not compute the value of a signal from
 firings, because that computation needs a continuous state and belongs to the dynamics layer; the
 file holds which claims a signal is tied to and not its value.
 
@@ -1384,7 +1379,7 @@ definition constrains only the range of the value.
 
 \paragraph{Rejected alternative definitions.}
 The guarded total rejects a sum of every claim in the currency without a selecting predicate,
-because cross default compares only the defaulted specified indebtedness with the threshold. It
+because cross default compares only the defaulted specified indebtedness with the threshold. The guarded total
 also rejects rewriting with this definition the earlier declarations of the accounting layer that
 write the guard of currency inline, because those guards also require that the obligor differ from
 the holder and their proofs rely on that form. The threshold specification rejects a single
@@ -1403,12 +1398,12 @@ the product of numerator and base is at most zero, and the theorem that needs a 
 excludes it by its hypothesis.
 
 The type of verdicts rejects a Boolean, because the case that needs a conversion would have to be
-folded to one side, and either side would assert something that may be false. It rejects taking
+folded to one side, and either side would assert something that may be false. The type of verdicts rejects taking
 the converted equivalent as an input of the judgment, because the place that fixes the equivalent
 is a choice of a party or empty, so no published source could fill the input. The verdict rejects
 comparing each currency separately with the threshold, because the threshold is fixed in one
 currency and the sum of each limb is compared with it, so a separate comparison would miss
-defaults in several currencies that reach the threshold together. It rejects adding the amounts of
+defaults in several currencies that reach the threshold together. The verdict rejects adding the amounts of
 the two limbs separately so that an agreement in both limbs counts twice: the form and the
 commentary do not settle how such an agreement counts under the 2002 form
 \parencite{isda-2002-master-agreement,isda-2003-users-guide}, and the definition counts each
@@ -1425,7 +1420,7 @@ first became capable of acceleration counts as cross default
 The combination rejects judging the 1992 form always limb by limb, because the commentary of the
 association that issued the form reports the reading of the two limbs as separate tests as the
 reading of some readers only \parencite{isda-2003-users-guide}; the combination serves where that
-reading is used, and the aggregating reading uses one predicate. It rejects folding
+reading is used, and the aggregating reading uses one predicate. The combination rejects folding
 \texttt{needsConversion} into \texttt{notMet} before combining, because a limb with that verdict
 may occur under some conversion, so the combination must carry the same verdict unless the other
 limb is \texttt{met}. The combination also serves the schedule with Gentex, under which the threshold
@@ -1549,7 +1544,7 @@ channel excludes the reading that an industry data standard supplies the electio
 the Common Domain Model has fields for the specified entities and the credit support providers among
 the elections of the ISDA agreements, but no field for the party to which cross default applies,
 the threshold amount or the specified indebtedness \parencite{finos-cdm-7}, so the structure takes
-the elections only from the wording of the schedule. It rejects reusing the channel of the signal
+the elections only from the wording of the schedule. The structure rejects reusing the channel of the signal
 origin, which takes Boolean fields and records that the wording of a clause does not supply the
 signal origin, because the state of default read through filters and the value of conversion that cannot
 be read at all would fall into one field; and it rejects bundling the inputs into one state of
@@ -1557,11 +1552,11 @@ default, because declared acceleration, the state in which acceleration can be d
 payments are read in different disclosures and in different forms.
 
 The channel of filed schedules takes the master agreements and schedules that companies filing with
-the United States Securities and Exchange Commission attached to their disclosures. It excludes the
+the United States Securities and Exchange Commission attached to their disclosures. The channel excludes the
 reading that the wording of a schedule supplies the equivalent in another currency: even where the
 schedule names the party that chooses the rate, the choice of that party is the input, and the rate
 stands neither in the contract nor in published figures, so the field of conversion is absent
-\parencite{jpmorgan-arcos-dorados-2009-schedule}. It rejects a complete field of elections, because
+\parencite{jpmorgan-arcos-dorados-2009-schedule}. The channel rejects a complete field of elections, because
 only agreements filed as exhibits stand in the channel, and it rejects a schedule that supplies the
 state of default, because a schedule sets the requirements of the event and does not record the
 defaults that occurred.
@@ -1586,7 +1581,7 @@ when the consequences are material to the filer \parencite{sec-form-8-k}; the ev
 filer and its subsidiaries \parencite{sec-2026-form-8-k-cdi}. The channel excludes the reading that
 it supplies the state in which acceleration can be declared, because the interpretations of the
 staff state that Item 2.04 is not triggered before a declaration or notice when the agreement
-requires one before acceleration \parencite{sec-2026-form-8-k-cdi}. It rejects a complete field of
+requires one before acceleration \parencite{sec-2026-form-8-k-cdi}. The channel rejects a complete field of
 declared acceleration, because the report is required only when the consequences are material, and
 a field of missed payments, because the report takes events that increase or accelerate an
 obligation and not a missed payment that has not led to acceleration.
@@ -1594,10 +1589,10 @@ obligation and not a missed payment that has not led to acceleration.
 The channel of quarterly reports takes the item of Form 10-Q on defaults upon senior securities,
 which reports a material default in payment, or another material default not cured within a set
 period, on indebtedness of the filer or of one of its main subsidiaries that exceeds a set share of
-consolidated total assets \parencite{sec-form-10-q}. It excludes the reading that it supplies a
+consolidated total assets \parencite{sec-form-10-q}. The channel excludes the reading that it supplies a
 missed payment before the grace period has run, because the instruction to the item narrows it to
 events that became defaults under the instrument after the grace period and the notice
-requirements. It rejects a complete field of missed payments, because the item filters by
+requirements. The channel rejects a complete field of missed payments, because the item filters by
 materiality, by the share of total assets and by the cure period, and a field of declared
 acceleration, because the item takes defaults without asking whether acceleration was declared.
 
@@ -1680,7 +1675,7 @@ $\mathit{exposure}$.
 The T-3 classification states that the identity is not an auxiliary lemma: it is the only
 statement that gives the completeness of the partition of bearers at the place of amounts, and the
 claim of the definition layer that the completeness follows from the definitions is checked by
-it. It needs no hypothesis that the collateral is nonnegative, because the two branches split on
+it. The identity needs no hypothesis that the collateral is nonnegative, because the two branches split on
 the same condition for any integers. The auxiliary lemma
 \lean{CrisisFramework.Accounting.survivorLossOf_eq_zero_of_le} states that the survivor capital
 burden is zero when the exposure is at most the collateral; it is a separate declaration because the
@@ -1695,11 +1690,10 @@ $\mathit{obligorCollateral}$ and $\mathit{reachedLoss}$, write $\sigma$ for
 $\mathtt{survivorLossOf}\ \mathit{exposure}\ \mathit{obligorCollateral}$ and $H(q)$ for
 $\mathtt{debtCapacityHeadroom}\ L\ \mathit{cap}\ q$. If $0 < \mathit{cap}$,
 $0 < \mathit{reachedLoss}$ and $\mathit{reachedLoss} \le \sigma$, then
-\[
-  H(\mathit{equity} - \sigma) \le H(\mathit{equity} - \mathit{reachedLoss})
-  \quad\text{and}\quad
+\begin{gather*}
+  H(\mathit{equity} - \sigma) \le H(\mathit{equity} - \mathit{reachedLoss}) \quad\text{and}\\
   H(\mathit{equity} - \mathit{reachedLoss}) < H(\mathit{equity}) .
-\]
+\end{gather*}
 \end{theorem}
 
 \begin{theorem}[\lean{CrisisFramework.Accounting.exists_effectiveFundingLimit_eq_of_collateral_binds}]
@@ -1770,7 +1764,7 @@ The judgment paragraph of the first theorem grades an auxiliary claim, and the l
 receives the judgment. The claim states that in a repayment failure the part above the collateral
 of the obligor leaves, at that amount, the equity on which the debt capacity of the surviving party
 rests; it links the survivor capital burden of the margin norm with the equity on which the leverage
-constraint of supervisory norms rests. It would be falsified by a repayment failure with a part
+constraint of supervisory norms rests. The claim would be falsified by a repayment failure with a part
 above the collateral in which the equity of the holder fell by a different amount or at a different
 time. The paragraph grades four factors. The part of a claim against an obligor in a bankruptcy case
 that exceeds the collateral of the obligor is a published measurement: the proof of claim of United
@@ -1814,7 +1808,7 @@ The loss bearer rejects a third bearer, such as a guarantee or public support be
 and equity: whether other resources cover the part above the collateral depends on whether those
 resources exist, which is a fact outside the enumeration, and liquidity norms state that private
 guarantees have no effect while government guarantees do, so one bearer would fold two bearers of
-different effect. It rejects naming bearers by entity, because the enumeration separates which
+different effect. The loss bearer rejects naming bearers by entity, because the enumeration separates which
 resource bears the loss, the entity that holds the resource follows from the two parties of the
 claim, and a name would put the same split in two places. The survivor capital burden rejects
 returning a negative value when the collateral exceeds the exposure, because the surviving party
@@ -1945,7 +1939,7 @@ the legal text, which is an ambiguity of the text and not an absence of a source
 returns only the absence of a source.
 
 The structure rejects one field for reading, because the attribution stands only as the conjunction
-of the amount and the failure, and one field would not show which one is missing. It rejects
+of the amount and the failure, and one field would not show which one is missing. The structure rejects
 dropping the field of the split, because the margin norm states the split in its own wording and is
 one of the channels, and without the field what the norm states and what figures supply could not
 be compared at one place. The answer rejects the conjunction of all three fields, because stating
@@ -2067,7 +2061,7 @@ change with time to a family.
 
 \paragraph{Excluded cases and rejected alternatives.}
 The basket obligation excludes identifying the binding inside one financial message. The extraction
-record of the SWIFT standard states that the amount of a letter of credit does not stand as one
+record of the SWIFT standard states that the amount of a letter of credit is not one
 number, because the currency code, the tolerance and the additional amounts together fix it
 \parencite{swift-category7}; if the amount of an obligation were the sum of its shares, the
 tolerance and the additional amounts would vanish from the sum. The family excludes a composition
@@ -2082,7 +2076,7 @@ a leg of a credit attaches to that credit only.
 The basket obligation rejects weights for each leg that would split the amount by currency, because
 a weighted sum meets the ban on conversion in the accounting layer the moment it is used, and the
 channels of trade documents in the observation layer do not supply the weights
-\parencite{swift-category7}. It rejects an equivalence relation on pairs of legs, because the
+\parencite{swift-category7}. The basket obligation rejects an equivalence relation on pairs of legs, because the
 transitivity of a relation on pairs needs its own proof, while a map to identifiers inherits it
 from equality in the codomain. The family rejects a field that takes a time inside the structure,
 because every declaration that builds the structure would have to fill the field, including those
@@ -2233,7 +2227,7 @@ not defined.
 
 The structure rejects folding currency and amount into one field: the mandatory field holds both,
 but optional fields add a tolerance and additional amounts, so the amount is not one number while
-the currency is not affected, and the two gaps would no longer be told apart. It rejects defining
+the currency is not affected, and the two gaps would no longer be told apart. The structure rejects defining
 the binding as the negation of the currency axis, because a channel that supplies no currency would
 then supply the binding, and a channel that supplies nothing would become a channel that supplies
 the binding. The answer of the binding rejects the conjunction of all three axes, because the amount
@@ -2291,7 +2285,7 @@ correspondence.'' CrisisFramework/Definition/Claim.lean reaches it through CF-61
 behind the claim and its map of parties. The retirement CF-3687 in \texttt{network-2} states that
 the correspondence is none of the four relations and that a relation can be judged only once the
 form of the map stands in the definition layer, so the ledger registered the accounting unit as a
-concept of the glossary layer and did not register its relation to the decision unit. It registered
+concept of the glossary layer and did not register its relation to the decision unit. The ledger registered
 the concept because the original work establishes the correspondence between decision units and
 accounting units in its own wording and acknowledges as its own limit that the correspondence is
 undefined. A question about the form of the map was already assigned to a later phase of the
@@ -2335,12 +2329,12 @@ the recipients; the reopen trigger pointed to the network arc and could not be c
 ledger retired the hole and issued again as replacement the deferred item CF-4168, whose reopen
 trigger names the file CrisisFramework/Accounting/NetAssetPreservation.lean. The retirement CF-5273 in
 \texttt{structure1-6} ended CF-4168 when that file defined net assets and stated their preservation,
-with the decision CF-5258 as replacement. It recorded three remaining places as outside the premise of
+with the decision CF-5258 as replacement. The retirement recorded three remaining places as outside the premise of
 the statement or outside the accounting layer: loans that the holder and the obligor record at
 different values, intra-group profits that consolidation removes and the costs of a transfer of
 ownership are excluded cases; net assets of nodes that no disclosure supplies are an absence of a
 source in the observation layer; and the valuation of external assets is a determination of values
-outside the accounting layer. It issued no new hole. \Cref{ch:nodes} explains the file.
+outside the accounting layer. The retirement issued no new hole. \Cref{ch:nodes} explains the file.
 
 \item[CF-3944] Accounting layer, \texttt{network-10}. ``Because what the constraint reads is not a
 realized loss, the structure has no map by which measured risk sets the liability-side limit.''
@@ -2366,8 +2360,8 @@ theorem in which the aggregate differs between a configuration where the loss of
 zero and one where it is positive. That loss comes from exposure to a counterparty, and exposure is
 a connection, so this theorem and the theorem of amplification without links together state that
 connections affect the scale without being proportional to it. The ledger did not build the opposite
-universal statement, because the author writes only that chains of default are not needed and not
-that connections are irrelevant. The retirement names no replacement.
+universal statement, because \textcite{adrian-shin-2010} write only that chains of default are not
+needed and not that connections are irrelevant. The retirement names no replacement.
 
 \item[CF-4064] Definition layer, \texttt{network-14}. ``The map from the set of claims that move a
 signal to the movement of that signal does not stand.'' CrisisFramework/Definition/SignalOrigin.lean
@@ -2396,8 +2390,8 @@ the judgment to the following arc. CrisisFramework/Definition/SignalOrigin.lean 
 CF-4123. The retirement CF-5283 in \texttt{structure1-7} states that the judgment stands in the
 accounting layer, apart from the definition layer, because a judgment that takes amounts must rest on
 the amounts and the currency guard of the accounting layer, and that the range of specified
-indebtedness and the entities to which the event extends enter as the selecting predicate. It
-examined four remaining places. The verdict \texttt{needsConversion} is not an undefined judgment but
+indebtedness and the entities to which the event extends enter as the selecting predicate. The
+retirement records four remaining places. The verdict \texttt{needsConversion} is not an undefined judgment but
 a defined one that requires a value of conversion that no publication supplies, so it is an absence
 of a source in the observation layer. Whether the 1992 form is judged limb by limb or in aggregate is
 a divergence of readings of that form, and the judgment takes both forms and leaves the choice to the
@@ -2419,5 +2413,3 @@ which asked what aggregation does to the net positions of claims and recorded th
 repayment failure to the constraint inputs of the holders of the claim did not follow from the
 structure; no docstring names those two items and their fields \texttt{related} name no marker of an
 assigned file. \Cref{ch:holes} explains these items.
-
-\fussy

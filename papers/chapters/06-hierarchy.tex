@@ -24,10 +24,6 @@
 
 \chapter{The hierarchy: adjustment at the top and repayment failure at the bottom}
 \label{ch:hierarchy}
-% The full names of Lean declarations are long and do not hyphenate, so the chapter lets TeX
-% stretch interword space more than usual. The command \fussy at the end of the file restores
-% the default for the following chapters.
-\sloppy
 
 % The opening paragraphs state the question of the chapter, the items of CQ-fin that its files
 % define or answer, the terms that the chapter adds and the order of its sections.
@@ -558,9 +554,10 @@ The docstring states, in our translation, that the identity needs no assumption 
 \begin{theorem}[\lean{CrisisFramework.Accounting.liabilityTotalNotBelowOf_lt_of_liabilityTotalOf_add_lt}]
 \label{decl:CrisisFramework.Accounting.liabilityTotalNotBelowOf_lt_of_liabilityTotalOf_add_lt}
 For the types and instances of \cref{decl:CrisisFramework.Accounting.liabilityTotalBelowOf}, a money asset $M$, an evaluation environment $e$, claim sets $S_1$ and $S_2$, a party $p$ and a currency $c$, if
-\[
-\mathtt{liabilityTotalOf}\ e\ S_1\ p\ c + \mathtt{liabilityTotalBelowOf}\ M\ e\ S_2\ p\ c < \mathtt{liabilityTotalOf}\ e\ S_2\ p\ c + \mathtt{liabilityTotalBelowOf}\ M\ e\ S_1\ p\ c,
-\]
+\begin{multline*}
+\mathtt{liabilityTotalOf}\ e\ S_1\ p\ c + \mathtt{liabilityTotalBelowOf}\ M\ e\ S_2\ p\ c\\
+< \mathtt{liabilityTotalOf}\ e\ S_2\ p\ c + \mathtt{liabilityTotalBelowOf}\ M\ e\ S_1\ p\ c,
+\end{multline*}
 then $\mathtt{liabilityTotalNotBelowOf}\ M\ e\ S_1\ p\ c < \mathtt{liabilityTotalNotBelowOf}\ M\ e\ S_2\ p\ c$.
 \end{theorem}
 
@@ -866,5 +863,3 @@ The phase hierarchy-5 issued the holes below. The field \texttt{related} of CF-1
 \item[CF-4898] (\texttt{Definition/AssetReduction.lean}, through CF-2003; issued in phase bypass1-3.) The repayment channel of the observation layer required the split by currency only for solvency, while the judgment of withdrawal coverage of the accounting layer requires that amounts do not cross currencies and the judgment of the cause of asset reduction says nothing about currency, so the fields of the cash-like amount and of the cause of reduction of a channel that gives values converted into a currency of presentation could not be measured again under the present judgments. The retirement CF-4978 of phase bypass2-3 states that the hole asked where the judgments of the observation layer require the split by currency, and that the decision to make all four judgments of the repayment channel require it fixed that place and measured the two fields again in that sense, so no deficiency remains. The field of the cause of reduction became \texttt{true}, and the field of the cash-like amount stays \texttt{false}, because the cash equivalents of financial statements differ from level 1 of high-quality liquid assets. The reopen trigger pointed to the arc bypass2, so the hole could not be carried over, a retirement was the only path, and no new hole was issued. The replacement is CF-4969, which produced \cref{decl:CrisisFramework.Observation.RepaymentChannel.answers_none_of_no_currency_split}.
 \item[CF-5110] (\texttt{Observation/RepaymentChannel.lean}, through CF-1264; issued in phase bypass2-17.) The answer type of the item on the outcome of repayment and its repayment channel answer the solvency condition from the two published totals and so give illiquidity, which diverges from a judgment that separates the two branches of failure by solvency in a world without a run; the phase bypass2-17 issued that divergence as a new hole and assigned it to the last phase of the arc bypass2. The retirement CF-5196 of phase bypass2-22 states that the hole asked for a disposition that matches answering the solvency condition from the published totals with the two branches separated by solvency in a world without a run. A judgment paragraph added to the assembly states that divergence as a judgment and writes the scope of the claim as the intervals in which the two totals do not carry the damage of a run and carry the realized value of the risky assets, so no deficiency remains; the answer of the item does not change, so the question of which changes the fixing of the item allows does not arise. The reopen trigger pointed to the arc bypass2 and could not be changed, so a retirement was the only path. The replacement is CF-5166, the ledger entry of the judgment paragraph of \cref{decl:CrisisFramework.Observation.repaymentAndAdjustmentFrom}.
 \end{description}
-
-\fussy

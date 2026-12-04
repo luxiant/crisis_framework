@@ -41,11 +41,6 @@
 \chapter{Collateral and debt capacity}
 \label{ch:collateral}
 
-% The full names of Lean declarations are long and do not hyphenate, so the chapter lets TeX
-% stretch interword space more than usual. The command \fussy at the end of the file restores
-% the default for the following chapters.
-\sloppy
-
 % The opening paragraphs state the question of the chapter, the items of CQ-fin that its files
 % answer and the order of its sections.
 
@@ -428,7 +423,7 @@ which disclosure supplies the applied rate.
 \begin{definition}[\lean{CrisisFramework.Definition.Ratio}]
 \label{decl:CrisisFramework.Definition.Ratio}
 A ratio over \texttt{Num} and \texttt{Obs} consists of a numerator term \texttt{numer} and a
-denominator term \texttt{denom}, both of type \lean{CrisisFramework.Definition.Term}.
+denominator term \texttt{denom}, both of type \lean{CrisisFramework.Definition.Term} (\cref{decl:CrisisFramework.Definition.Term}).
 \end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Definition.PledgeRates}]
@@ -491,7 +486,7 @@ rise of initial margin and the variation margin in March 2020.
 
 \paragraph{Rejected alternative definitions.}
 The docstrings reject a ratio as one term with a scale kept outside the structure, and a number
-system with division, under which the cross-multiplication rule would rest on care alone. They
+system with division, under which the cross-multiplication rule would rest on care alone. The docstrings
 reject margins and valuation rates as fields of the pledge, which would freeze a rate over the
 life of a pledge and would add a number-system parameter to the pledge, the pledge set and the
 chain predicates, and they reject attaching the valuation rate to the pledgeable item, because the
@@ -966,10 +961,10 @@ Together with \cref{decl:CrisisFramework.Accounting.sourceTotal_le_pledgedTotal}
 orders the source total via delivery, the source total and the pledged total, and its T-3
 classification calls it a contribution. The proof of the theorem uses the auxiliary lemma
 \lean{CrisisFramework.Definition.PledgeSet.isChainHead_of_isChainHeadVia}. The source total via
-delivery excludes the case in which the taker of a delivery is an asset manager: the author measures
-the denominator by the kind of party and counts the pledge that follows as source collateral, while
-this total drops it, so it falls below the measurement there; when the taker is a dealer, the author
-also drops the pledge \parencite{singh-2011}. The docstring rejects re-pointing the source total to
+delivery excludes the case in which the taker of a delivery is an asset manager: \textcite{singh-2011}
+measures the denominator by the kind of party and counts the pledge that follows as source collateral,
+while this total drops it, so it falls below the measurement there; when the taker is a dealer, Singh
+also drops the pledge. The docstring rejects re-pointing the source total to
 the chain head via delivery, which would silently change the object of its docstring and of the two
 theorems on it, and a single denominator that picks one of the two heads, which could not match the
 measurement where the two heads differ. The auxiliary lemmas
@@ -1171,7 +1166,7 @@ kind; every channel fails to report transfers; and outright delivery is observed
 for want of a measurement source.
 \end{theorem}
 
-The T-3 classifications call the four theorems contributions. They state that the delivery that
+The T-3 classifications call the four theorems contributions. The theorems state that the delivery that
 the definition layer added is not answered by disclosure, that both axes of measurement are empty
 rather than one, and that the reason is that both channels report balances of encumbered assets
 and not transfers. The resolution is therefore the procurement of a report of transfers, which no
@@ -2025,8 +2020,7 @@ reading the categories of the template as commodities.
 \textcite{aramonte-schrimpf-shin-2023} bound the debt of each investor by its holdings of the debt
 claims, equity claims and external assets of the others, each multiplied by one minus its margin,
 and collect the debts into a system of inequalities. Their first proposition states that the debt
-capacity of one investor increases in the debt capacity of the others, so leverage begets leverage,
-and their inverse-matrix form rests on the condition that the row sums of the coefficients stay
+capacity of one investor increases in the debt capacity of the others, and their inverse-matrix form rests on the condition that the row sums of the coefficients stay
 below one. The accounting layer states the system on integers, currency by currency, and proves
 comparison theorems without solving it. A second file maps measured risk to a risk budget and to a
 liability-side limit: a margin, a unit value-at-risk \parencite{adrian-shin-2013} or a risk weight
@@ -2318,7 +2312,7 @@ each time index $t$ the reading $R\ t$ of the realized state of $B\ t$.
 
 \begin{definition}[\lean{CrisisFramework.Definition.Claim.promiseIn}]
 \label{decl:CrisisFramework.Definition.Claim.promiseIn}
-For a claim $c$, operations \texttt{ops} (\lean{CrisisFramework.Definition.Ops}), a state reading
+For a claim $c$, operations \texttt{ops} (\lean{CrisisFramework.Definition.Ops}, \cref{decl:CrisisFramework.Definition.Ops}), a state reading
 family $R$, a time index $t$ and a state $s$, the promise of $c$ in $s$ at $t$ is the pair of
 whether the trigger of $c$ at $t$ fires and the evaluated amount of $c$, both computed in the
 evaluation environment that combines \texttt{ops} with the reading $R\ t\ s$.
@@ -2618,7 +2612,7 @@ and the numerator of the collateral velocity count the same objects.'' The file
 CrisisFramework/Definition/Collateral.lean reaches it through CF-740. The retirement CF-821 in
 \texttt{collateral-4} states that the question has its answer, which is that they do not: the
 numerator counts every link of the rehypothecation chain and the denominator counts only the
-zeroth-order term. It splits the problem of delivery by sale into a new hole and formalizes the
+zeroth-order term. The retirement splits the problem of delivery by sale into a new hole and formalizes the
 missing denominator under cycles as an existence statement. The retirement names as replacement the decision CF-802,
 which takes all pledges received with the right of rehypothecation as the numerator and the chain
 heads among them as the denominator.
@@ -2631,7 +2625,8 @@ may be delivered or re-pledged, which corresponds to all pledges received with t
 to those not yet re-pledged. The retirement names as replacement CF-802.
 
 \item[CF-823] Definition layer, \texttt{collateral-4}. ``Reuse is wider than rehypothecation, so the
-chain that the structure derives is shorter than the chain of the author.''
+chain that the structure derives is shorter than [the chain example of
+\textcite{pozsar-singh-2011}].''
 CrisisFramework/Definition/Collateral.lean reaches it through CF-740, and
 CrisisFramework/Accounting/Collateral.lean through CF-802. The retirement CF-856 in
 \texttt{collateral-5} states that the width of reuse comes from delivery by sale, which requires the
@@ -2639,7 +2634,7 @@ structure to accept transfers that are not pledges and lies outside the discrimi
 collateral arc; since the trigger pointed at that arc, the ledger retired the hole and issued the
 replacement CF-835, which states that the structure does not hold delivery by sale. The retirement
 CF-3813 in \texttt{network-7} ended CF-835 without replacement, because the outright delivery of
-\cref{sec:collateral:delivery} makes the chain of the structure as long as the chain of the author.
+\cref{sec:collateral:delivery} makes the chain of the structure as long as the chain example of \textcite{pozsar-singh-2011}.
 
 \item[CF-1005] Definition layer, \texttt{collateral-7}. ``The structure does not hold how much of an
 asset each pledge demands.'' CrisisFramework/Definition/Ownership.lean reaches it through CF-958. The
@@ -2669,8 +2664,8 @@ replacement is the decision CF-2015, which defines the effective funding limit.
 predicates the denominator of the collateral velocity counts.''
 CrisisFramework/Definition/OutrightDelivery.lean reaches it through CF-3802 and CF-3806. The
 retirement CF-4949 in \texttt{bypass1-6} states that the two heads differ exactly at the pledges into
-which a delivery bridges, so the totals stand in order, and that the author measures the denominator
-by the kind of party, so no fixed predicate would match the measurement; no answer of a competency
+which a delivery bridges, so the totals stand in order, and that \textcite{singh-2011} measures the
+denominator by the kind of party, so no fixed predicate would match the measurement; no answer of a competency
 question uses the heads. The retirement names as replacement the decision CF-4942, which adds the equality and the
 implication of \cref{sec:collateral:delivery}.
 
@@ -2767,5 +2762,3 @@ state of \cref{sec:collateral:states} stand; the absence of disclosures of unrea
 missing measurement source in the observation layer, and the probabilities and prices of states
 remain in the dynamics layer. The retirement names as replacement the decision CF-5387, and no new hole was issued.
 \end{description}
-
-\fussy

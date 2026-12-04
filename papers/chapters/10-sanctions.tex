@@ -86,8 +86,8 @@ publication answers, and it holds no value that the publication reports.
 The glossary layer defines designation as the listing of an entity by a sanctioning authority in a part
 of its list, and authority discretion as an act of the authority that overrides the standing that
 statutory criteria give; in our translation of the docstrings of the constructors
-\lean{CrisisFramework.Glossary.Concept.designation} and
-\lean{CrisisFramework.Glossary.Concept.authorityDiscretion}, the structure takes the result of
+\lean{CrisisFramework.Glossary.Concept.designation} (\cref{decl:CrisisFramework.Glossary.Concept}) and
+\lean{CrisisFramework.Glossary.Concept.authorityDiscretion} (\cref{decl:CrisisFramework.Glossary.Concept}), the structure takes the result of
 that act as given, because the reader cannot compute it. The file
 CrisisFramework/Definition/Designation.lean draws this reading from Council Regulation 833/2014
 \parencite{eu-833-2014}. In our translation of extraction record E-68 \S2-3, Article~5aa(1)(a) of
@@ -110,7 +110,7 @@ and other rules pursue, the support of a war of aggression, and the frustration 
 specified articles. The docstring of the type excludes the reading that folds the grounds into one
 and treats designation as a single predicate: the annex divides its parts by headings that separate
 the grounds, so a folded value would lose the ground under which an entity was designated
-(E-68~\S2-6; \cite{eu-833-2014}). The docstring rejects the following alternatives. Registering the grounds
+\parencite[E-68~\S2-6;][]{eu-833-2014}. The docstring rejects the following alternatives. Registering the grounds
 as a partition in the glossary layer is rejected, because the names of the grounds come from the
 part headings of one annex and are read from the same column, so the grounds do not differ in how
 they are measured, and a rule of the formalization forbids partitioning concepts that are measured
@@ -130,10 +130,10 @@ We call an entity \emph{listed} under a designation when \texttt{listedUnder} is
 some ground, and we call it \emph{relieved} when \texttt{relieved} is true for it; the
 individual license that releases the dealings with a listed entity is a \emph{relief}. In our
 translation, the docstring states that both fields are acts of the authority that the structure
-receives without computing them. It excludes the reading that keeps the satisfaction of the
+receives without computing them. The docstring excludes the reading that keeps the satisfaction of the
 criteria as a field and lets the structure compute it, because the article lists the criteria side
 by side and then closes the range of the article with the enumeration of the annex, so a predicate on the criteria
-would diverge from what the authority does (E-68~\S2-3; \cite{eu-833-2014}). It rejects a single
+would diverge from what the authority does \parencite[E-68~\S2-3;][]{eu-833-2014}. The docstring rejects a single
 truth value of membership without grounds, which would lose the parts of the annex and the paths of
 delisting and appeal that differ by ground, and it rejects a separate structure for relief, because
 a relief exists only for a listed entity and a separate structure would need a further place that
@@ -150,7 +150,7 @@ disjunction of \texttt{D.listedUnder e g} over the grounds \texttt{g} equal to
 
 In our translation, the docstring excludes the conjunction of the grounds, because each part of the
 annex lists different entities, an entity rarely stands in all parts, and the conjunction would put
-an entity listed in one part outside the list (E-68~\S2-6; \cite{eu-833-2014}). It rejects a list
+an entity listed in one part outside the list \parencite[E-68~\S2-6;][]{eu-833-2014}. The docstring rejects a list
 of grounds that is tested for non-emptiness, because the decision would then pass through equality
 of lists instead of a computation in \texttt{Bool}.
 
@@ -165,7 +165,7 @@ translation, the docstring states that membership in the list alone does not est
 prohibition, and it excludes the reading that decides the cut by membership alone: the data
 specification of the list of the Office of Foreign Assets Control states that dealings with a listed
 party may be licensed, so a cut by membership alone would mark a licensed entity as cut and diverge
-from the published list (E-69~\S2-6; \cite{ofac-sdn-data-specification}). The docstring rejects a
+from the published list \parencite[E-69~\S2-6;][]{ofac-sdn-data-specification}. The docstring rejects a
 relief by ground, because a license applies to dealings with the entity and not to the part in which
 the entity is listed, and it rejects a relief stored as the negation of the cut, because an entity
 that is not licensed and an entity that is not listed are different, and one field for both would
@@ -193,7 +193,7 @@ hold discretion when they resolve banks and that the fiscal capacity and will of
 decide the actual ranking, and the losses of large uninsured depositors in Cyprus in 2013 are its
 case; with one field, the value would lose whether the statutory or the determined standing was
 used
-(E-68~\S4-2; \cite{eu-833-2014}). The docstring rejects making both fields mandatory, because a
+\parencite[E-68~\S4-2;][]{eu-833-2014}. The docstring rejects making both fields mandatory, because a
 subject on which the authority placed nothing would then carry both a statutory and a determined value, and it rejects a standing
 fixed to truth values, because the standing that this structure was built to carry is the par
 promise strength, which is not a truth value. The family
@@ -209,7 +209,7 @@ statutory standing \texttt{S.statutory s} otherwise.
 
 In our translation, the docstring excludes the reading that always uses the statutory standing,
 because the application of a statutory criterion closes with an enumeration, so the act of the
-authority would never reach the value (E-68~\S4-2; \cite{eu-833-2014}). It rejects returning an
+authority would never reach the value \parencite[E-68~\S4-2;][]{eu-833-2014}. The docstring rejects returning an
 undetermined value when no discretion is placed, because a statutory criterion stands at that
 place, and an undetermined value would read a subject on which the authority has not yet acted as a
 subject without standing.
@@ -221,11 +221,11 @@ exactly when \texttt{S.determined s} is \texttt{some} value.
 \end{definition}
 
 In our translation, the docstring states that the judgment does not ask whether the placed value
-equals the statutory value. It excludes the reading that decides by that difference, because an act
+equals the statutory value. The docstring excludes the reading that decides by that difference, because an act
 that confirms the statutory standing would then count as no act, and the confirmation would vanish
 from the place on which a later delisting rests; the advanced schema of the sanctions list separates
 designation, delisting and amendment as kinds of events within one entry
-(E-69~\S3-1; \cite{ofac-sdn-advanced-xml-schema}). It rejects requiring decidable equality on the
+\parencite[E-69~\S3-1;][]{ofac-sdn-advanced-xml-schema}. The docstring rejects requiring decidable equality on the
 type of standings, which would narrow the form that takes that type as a parameter.
 
 \begin{definition}[\lean{CrisisFramework.Definition.Designation.asStanding}]
@@ -239,10 +239,10 @@ discretionary standing of type \texttt{DiscretionaryStanding Entity Bool} whose 
 
 In our translation, the docstring states that the enumeration of the authority decides for each
 entity whether it is inside or outside the prohibition, so no entity is left untouched by the
-authority, and the map fills the determined field for every entity. It excludes the reading that
+authority, and the map fills the determined field for every entity. The docstring excludes the reading that
 lets the structure compute the criteria and treats the enumeration as their consequence, because an
 entity that meets the criteria and is not listed stands outside the prohibition, and the reading
-would make the prohibition wider than it is (E-68~\S3-1; \cite{eu-833-2014}). It rejects a field of
+would make the prohibition wider than it is \parencite[E-68~\S3-1;][]{eu-833-2014}. The docstring rejects a field of
 statutory criteria in the designation structure, because the reader cannot compute the criteria,
 and it rejects letting the statutory criteria decide the standing of untouched entities, because in
 designation an unlisted entity stands outside the prohibition, and that form would bring it inside.
@@ -251,7 +251,7 @@ The theorems of the file rest on a witness. In our translation, the docstring of
 entities excludes constructors named after real designated entities, because the enumeration
 changes by acts of the authority, so a fixed name would be stale when fixed, and a rule of the
 formalization forbids extracting empirical results into the structure
-(E-68~\S2-3; \cite{eu-833-2014}). The docstring rejects a witness over \texttt{Unit}, which would
+\parencite[E-68~\S2-3;][]{eu-833-2014}. The docstring rejects a witness over \texttt{Unit}, which would
 fold the configurations of the theorems onto one entity.
 
 \begin{definition}[\lean{CrisisFramework.Definition.DesignationWitnessEntity}]
@@ -369,11 +369,11 @@ For a discretionary standing \texttt{S : DiscretionaryStanding Entity (Option Pa
 In our translation, the docstring states that the glossary concept of authority discretion is an act
 of the authority that overrides the standing of the statutory criteria, and that the determination
 of a systemic risk exception overrides the default of the deposit insurance statute, under which
-deposits above the insured amount are not protected. It excludes a holding of one holder in one fund
+deposits above the insured amount are not protected. The docstring excludes a holding of one holder in one fund
 that splits at a reference date: the temporary guarantee of money market funds covered only the
 shares held at the close of business on the reference date, so one holding of one holder split into a
 guaranteed and an unguaranteed part, and the combination gives each holder one strength
-(E-98~\S5-3; \cite{treasury-2008-hp1161, treasury-2008-hp1163}). It rejects replacing the field of
+\parencite[E-98~\S5-3;][]{treasury-2008-hp1161, treasury-2008-hp1163}. The docstring rejects replacing the field of
 the money asset by a discretionary standing, which would change the signature of every declaration
 that takes that field, whereas the combination carries the same content without touching any
 signature; and it rejects adding the issuing institution as an index, which would conflict with the
@@ -382,15 +382,14 @@ further paragraph of the docstring states that the determination applies to enti
 holders: the exception applies to deposits of one institution in receivership and does not cover
 its shares or some of its unsecured debts, so the strength of a holder follows from which kind of
 claim on which institution the holder holds, and a choice among claims on several institutions lies
-outside the combination (E-98~\S5-2; \cite{usc-12-1823, treasury-fed-fdic-2023-joint-statement,
-crs-2023-if12378}).
+outside the combination \parencite[E-98~\S5-2;][]{usc-12-1823, treasury-fed-fdic-2023-joint-statement, crs-2023-if12378}.
 
 \begin{theorem}[\lean{CrisisFramework.Definition.aboveOrEqual_ofStanding_eq_statutory}]
 \label{decl:CrisisFramework.Definition.aboveOrEqual_ofStanding_eq_statutory}
 Let \texttt{S : DiscretionaryStanding Entity (Option ParStrength)} and let \texttt{m} and \texttt{n}
 be entities with \texttt{S.determined m = none} and \texttt{S.determined n = none}. Then
 \texttt{(MoneyAsset.ofStanding S).aboveOrEqual m n} equals the value of
-\lean{CrisisFramework.Definition.MoneyAsset.aboveOrEqual} at \texttt{m} and \texttt{n} for the money
+\lean{CrisisFramework.Definition.MoneyAsset.aboveOrEqual} (\cref{decl:CrisisFramework.Definition.MoneyAsset.aboveOrEqual}) at \texttt{m} and \texttt{n} for the money
 asset whose field \texttt{heldStrength} is \texttt{S.statutory}.
 \end{theorem}
 
@@ -416,7 +415,7 @@ determined standing \texttt{none}.
 In our translation, the docstring of the holder type excludes constructors named after real banks
 and funds, because the systemic risk exception applies to one institution only after it fails and a
 receiver is appointed, so a named witness would become the account of one event
-(E-98~\S2-3; \cite{usc-12-1823}). It rejects reusing the witness entities of designation, whose
+\parencite[E-98~\S2-3;][]{usc-12-1823}. The docstring rejects reusing the witness entities of designation, whose
 configuration of strengths separates entities of equal statutory rank but cannot reverse a strict
 order, and whose names come from grounds of sanctions.
 
@@ -457,7 +456,7 @@ whether the dealings with the entity are relieved.
 In our translation, the docstring excludes one channel per publisher: the data specification of the
 list enumerates the files of one publication in a fixed-width form, a comma-delimited form and markup
 forms, so one map per publisher would lose the divergence between forms
-(E-69~\S2-1; \cite{ofac-sdn-data-specification}). It rejects a channel that holds only a name and not
+\parencite[E-69~\S2-1;][]{ofac-sdn-data-specification}. The docstring rejects a channel that holds only a name and not
 the questions it answers, under which an absence of source would not say what it is an absence of,
 and it rejects a fixed enumeration of fields copied into each channel, because the specification
 states that advance notice of a change of format is not always possible, so fixed fields would become
@@ -486,14 +485,14 @@ For a channel \texttt{C}, \texttt{C.answersRelief} is \texttt{C.showsRelief}.
 In our translation, the docstrings of these judgments exclude, in turn, the following readings. A path
 that finds an entity by name does not give a unique answer, because the table of alternative
 identification attaches other names of several types to one unique identifier
-(E-69~\S2-3; \cite{ofac-sdn-data-specification}). The fixed-width primary table does not give the
+\parencite[E-69~\S2-3;][]{ofac-sdn-data-specification}. The fixed-width primary table does not give the
 time, because none of its fields states from when the designation applies
-(E-69~\S2-2; \cite{ofac-sdn-data-specification}). The name of a sanctions program does not give the
+\parencite[E-69~\S2-2;][]{ofac-sdn-data-specification}. The name of a sanctions program does not give the
 ground, because it names the program under which an entity is designated and not the heading that
-divides the parts within the program (E-68~\S2-6; \cite{eu-833-2014}). Remaining on the list does not
+divides the parts within the program \parencite[E-68~\S2-6;][]{eu-833-2014}. Remaining on the list does not
 mean that no relief exists, because the specification states that dealings with a listed party may
 be licensed and keeps no field for the license in any table
-(E-69~\S2-6; \cite{ofac-sdn-data-specification}). The docstrings reject, in turn, an answer to the
+\parencite[E-69~\S2-6;][]{ofac-sdn-data-specification}. The docstrings reject, in turn, an answer to the
 subject question as the disjunction of all fields, which would count a channel that answers another
 question; one time per publisher, which would fold forms of one publisher that differ; one field for
 ground and time, which would have no value when a channel shows only the ground or only the time;
@@ -531,12 +530,12 @@ comma-delimited and advanced markup forms, and the channel \texttt{consolidatedA
 annex table of the consolidated text of the EU regulation. In our translation, their docstrings exclude the following readings, each
 with its provenance line. The fixed-width table does not show the time, since its fields are
 enumerated and none of them carries it, and the comma-delimited table carries the same fields
-(E-69~\S2-2; \cite{ofac-sdn-data-specification}). The advanced markup form does not show the relief,
+\parencite[E-69~\S2-2;][]{ofac-sdn-data-specification}. The advanced markup form does not show the relief,
 since its schema puts events and measures under each sanctions entry with mandatory dates and periods
-and holds no element for a license (E-69~\S3-2; \cite{ofac-sdn-advanced-xml-schema}). The annex
+and holds no element for a license \parencite[E-69~\S3-2;][]{ofac-sdn-advanced-xml-schema}. The annex
 table of the consolidated text is not the authentic text, since the head of that document calls the
 text a documentation tool without legal effect and places the authentic acts in the Official Journal
-(E-68~\S2-1; \cite{eu-833-2014}). The docstrings reject merging the comma-delimited form into the
+\parencite[E-68~\S2-1;][]{eu-833-2014}. The docstrings reject merging the comma-delimited form into the
 fixed-width form, which would stop counting forms when forms are the axis of the file; dropping the
 comma-delimited form, which would lose the finding that the fixed-width and comma-delimited forms of
 one publisher answer alike while its other forms do not;
@@ -546,7 +545,7 @@ further paragraph of the docstring of \texttt{advancedMarkupForm} states that it
 the sanctions program and the legal basis of the authority, so answering the question of ground means
 that the form shows the basis of the designation, and not that it decides which constructor of
 \lean{CrisisFramework.Definition.DesignationGround} applies
-(E-69~\S3-5; \cite{ofac-sdn-advanced-xml-schema}).
+\parencite[E-69~\S3-5;][]{ofac-sdn-advanced-xml-schema}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.designationChannels}]
 \label{decl:CrisisFramework.Observation.designationChannels}
@@ -557,13 +556,13 @@ consolidatedAnnexTable]}.
 
 In our translation, the docstring excludes adding the messages of the telegraphic standard for
 documentary credits to the list, because such a message carries a currency and an amount and none of
-the questions of designation (E-42~\S2-2; \cite{swift-category7}). It rejects one list per question,
+the questions of designation \parencite[E-42~\S2-2;][]{swift-category7}. The docstring rejects one list per question,
 which would place one channel in several lists and repeat it in the computation. A further paragraph
 states that the list mixes publications of the Office of Foreign Assets Control and of the European
 Union, since the fixed-width, comma-delimited and advanced markup forms read the list of the Office
 and the annex table reads the EU regulation, and that the conclusions of the theorems below hold
 for each authority separately
-(E-69~\S2-1; \cite{ofac-sdn-data-specification}).
+\parencite[E-69~\S2-1;][]{ofac-sdn-data-specification}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.designatedSubjectObserved}]
 \label{decl:CrisisFramework.Observation.designatedSubjectObserved}
@@ -595,13 +594,13 @@ For a list \texttt{chs} of channels, \texttt{designationReliefObserved chs} is
 
 In our translation, the docstrings exclude, in turn, the following readings. That the identification
 of the subject is unique, whereas the tables of alternative names and of addresses attach several
-names and several addresses to one entity (E-69~\S2-4; \cite{ofac-sdn-data-specification}). That the
+names and several addresses to one entity \parencite[E-69~\S2-4;][]{ofac-sdn-data-specification}. That the
 time is found as a fixed date, whereas the period element of the schema records whether the year, the
-month and the day are fixed (E-69~\S3-3; \cite{ofac-sdn-advanced-xml-schema}). That no channel
+month and the day are fixed \parencite[E-69~\S3-3;][]{ofac-sdn-advanced-xml-schema}. That no channel
 finds the ground, whereas the annex divides parts by headings and the schema gives the identifier of
-the legal basis as an attribute of an event (E-69~\S3-5; \cite{ofac-sdn-advanced-xml-schema}). That
+the legal basis as an attribute of an event \parencite[E-69~\S3-5;][]{ofac-sdn-advanced-xml-schema}. That
 one channel decides the relief question, whereas the question concerns the whole list
-(E-69~\S5-2; \cite{ofac-sdn-data-specification}). The docstrings reject truth values in place of the
+\parencite[E-69~\S5-2;][]{ofac-sdn-data-specification}. The docstrings reject truth values in place of the
 answer with an undetermined value, because an absent source and a false proposition differ; a time with no source,
 because the advanced markup form and the annex table do show the time; a count of the channels that show the ground, because the layer
 holds no values; and the reason that the structure lacks the target for the relief question, because
@@ -649,19 +648,19 @@ theorem a contribution.
 A designation names an entity, and a reader who applies a prohibition must find that entity in
 other data. The glossary layer defines alternative identification as the other names and the
 addresses that a published list attaches to the unique identifier of an entity; in our translation
-of the docstring of \lean{CrisisFramework.Glossary.Concept.alternativeIdentification}, both the
+of the docstring of \lean{CrisisFramework.Glossary.Concept.alternativeIdentification} (\cref{decl:CrisisFramework.Glossary.Concept}), both the
 axis of names and the axis of addresses give several values for one entity, so the attribution is
 not unique. The data specification of the list of the Office of Foreign Assets Control keeps a
 table of alternative identities, in which each row gives another name and the type of that name
 for a unique identifier, and a separate table of addresses keyed by the same identifier
-(E-69~\S2-3 and \S2-4; \cite{ofac-sdn-data-specification}).
+\parencite[E-69~\S2-3 and \S2-4;][]{ofac-sdn-data-specification}.
 
 The file CrisisFramework/Definition/AltIdentity.lean keeps the table of names and the table of addresses
 apart. In our
 translation of its head, a structure that folded them would put a row with a name and no address and
 a row with an address and no name into one type, and the value would lose the table from which a
 row came. The file models identification as an indexed set of rows rather than as a function,
-because both tables give several rows for one entity. It takes the type of names as a parameter,
+because both tables give several rows for one entity. The file takes the type of names as a parameter,
 because the extraction record states that the names are divided into types without naming the
 types, so an enumeration would invent its constructors. The file does not hold a map from names to
 identifiers: the judgment of reach in \cref{sec:sanctions:reach} takes unique identifiers and not
@@ -678,8 +677,8 @@ entity, and \texttt{kind : NameKind}, the type of that name.
 
 In our translation, the docstring excludes the reading that keeps the name as a field of the entity,
 because the table gives other names with their types for one unique identifier, and a field of the
-entity would fold several names into one value (E-69~\S2-3; \cite{ofac-sdn-data-specification}).
-It rejects an enumeration of the types, because the extraction record does not name them and a rule
+entity would fold several names into one value \parencite[E-69~\S2-3;][]{ofac-sdn-data-specification}.
+The docstring rejects an enumeration of the types, because the extraction record does not name them and a rule
 of the formalization requires that excluded cases come only from real texts; and it rejects folding
 the name and its type into one field, because the table gives them in separate fields and the type
 decides how a name is treated.
@@ -694,8 +693,8 @@ For types \texttt{NIdx}, \texttt{Entity}, \texttt{NameKind} and \texttt{Name}, a
 In our translation, the docstring states as its excluded case that the index separates rows that
 attach the same name to the same entity under different types, so the structure does not say whether
 such rows merge; the table divides names into types and does not forbid the same name under more than
-one type, so the rule of merging is not carried (E-69~\S2-3; \cite{ofac-sdn-data-specification}).
-It rejects a finite set of rows, because the claim sets, the provision sets and the share sets of
+one type, so the rule of merging is not carried \parencite[E-69~\S2-3;][]{ofac-sdn-data-specification}.
+The docstring rejects a finite set of rows, because the claim sets, the provision sets and the share sets of
 the same directory use an index, and it rejects a function from an entity to a list of names, under
 which non-uniqueness would stand only as the length of a list, a judgment could not ask that two
 indices differ, and an entity without rows would equal an entity with an empty list. The family
@@ -713,7 +712,7 @@ In our translation, the docstring states that a true value is not a misidentific
 configuration in which an abbreviation and a former name are attached to one entity also makes the
 predicate true, so the predicate says only that the path by name is not single. Conversely, a false
 value does not separate an entity with one name from an entity absent from the table
-(E-69~\S2-4; \cite{ofac-sdn-data-specification}). The docstring rejects counting the rows of an
+\parencite[E-69~\S2-4;][]{ofac-sdn-data-specification}. The docstring rejects counting the rows of an
 entity, because the count would be a natural number outside the time index, which this layer does
 not use, and the count belongs to the accounting layer; and it rejects also asking that the types of
 the names differ, because several names of the same type also give several paths.
@@ -733,13 +732,13 @@ For types \texttt{AIdx}, \texttt{Entity} and \texttt{Addr}, a table
 \end{definition}
 
 In our translation, the docstring of the row excludes the address as a field of the entity, because
-one entity may have several addresses (E-69~\S2-4; \cite{ofac-sdn-data-specification}); it rejects
+one entity may have several addresses \parencite[E-69~\S2-4;][]{ofac-sdn-data-specification}; it rejects
 adding the address as a field of the row of alternative identification, because the tables stand
 apart and a row may carry an address without a name, and it rejects splitting the address into
 country, city and street, because the fields differ between forms of publication and this layer does
 not count them. The docstring of the table states that the structure does not say whether rows that
 attach the same address to the same entity merge, since the table does not forbid duplicates
-(E-69~\S2-4; \cite{ofac-sdn-data-specification}); it rejects a finite set of rows, for consistency
+\parencite[E-69~\S2-4;][]{ofac-sdn-data-specification}; it rejects a finite set of rows, for consistency
 with the table of names in the same file, and one index for both tables, because the tables differ in
 their rows and an entity may have only names or only addresses. The family
 \lean{CrisisFramework.Definition.AddressTableFamily} indexes address tables by time, because a
@@ -758,7 +757,7 @@ In our translation, the docstring states that a true value does not mean a diffe
 entity whose head office and branch are both published also makes it true, and that a false value
 does not separate an entity with one address from an entity absent from the table; the provenance
 line states that both axes give several values for one entity, so a declaration that identifies an
-issuer must accept that non-uniqueness (E-69~\S4-4; \cite{ofac-sdn-data-specification}). The
+issuer must accept that non-uniqueness \parencite[E-69~\S4-4;][]{ofac-sdn-data-specification}. The
 docstring rejects counting rows, for the reason given for names, and also asking that the addresses
 differ, because one address entered in more than one row also gives several paths.
 
@@ -766,7 +765,7 @@ The theorems rest on a witness. In our translation, the docstrings of its index 
 constructors named after real entities, which would be stale when fixed and would extract empirical
 results; they exclude indexing rows by the pair of an entity and a name, which could not carry the
 same name under different types; and they exclude attaching real names to the types of names, which the
-extraction record does not give (E-69~\S2-3; \cite{ofac-sdn-data-specification}). They reject a
+extraction record does not give \parencite[E-69~\S2-3;][]{ofac-sdn-data-specification}. The docstrings reject a
 witness over \texttt{Unit}, a witness with fewer rows, and a type of names over \texttt{Unit}; the
 last would remove from the witness the division of names into types, which the docstring calls the
 only numeric value that the extraction record gives.
@@ -851,15 +850,15 @@ as the set of entities that stand inside the prohibition at a time, ownership re
 that scope of an entity in which a listed entity owns, directly or indirectly, a given share, and
 conduct reach as the entry of an entity that acts on behalf of or at the direction of an entity inside the
 prohibition; in our translation of the docstrings of
-\lean{CrisisFramework.Glossary.Concept.ownershipReach} and
-\lean{CrisisFramework.Glossary.Concept.conductReach}, whether the share must exceed a threshold or
+\lean{CrisisFramework.Glossary.Concept.ownershipReach} (\cref{decl:CrisisFramework.Glossary.Concept}) and
+\lean{CrisisFramework.Glossary.Concept.conductReach} (\cref{decl:CrisisFramework.Glossary.Concept}), whether the share must exceed a threshold or
 need only reach it and how the share is counted along a chain differ between regimes, and conduct
 reach is measured by acts and not by stakes. In our translation of extraction record E-68, Article~5h(1) of Council Regulation 833/2014
 prohibits dealings with the listed entities and with entities established in Russia that a listed
 entity owns directly or indirectly above a share, and Article~5aa(1)(b) sets the same condition of
 ownership for entities established outside the Union, so these articles widen opposite domains;
 Article~5aa(1)(c) adds the entities that act on behalf or at the direction of the entities of the
-preceding points (E-68~\S2-4 and \S2-5; \cite{eu-833-2014}).
+preceding points \parencite[E-68~\S2-4 and \S2-5;][]{eu-833-2014}.
 
 The file CrisisFramework/Definition/OwnershipReach.lean builds the reach on a network of stakes. In
 our translation of its head, the file keeps the paths of reach apart and joins them in one disjunction,
@@ -885,7 +884,7 @@ has in the capital of the issuer.
 In our translation, the docstring excludes putting voting rights and a right to participate in profits
 in the same field as the share, because the article lists public control, public ownership above a
 share and a right to participate in profits side by side, so one field would read a profit
-participation without a stake as a stake (E-68~\S2-3; \cite{eu-833-2014}). It rejects reusing the
+participation without a stake as a stake \parencite[E-68~\S2-3;][]{eu-833-2014}. The docstring rejects reusing the
 structure of a share in an external asset, because that structure is measured by collateral
 disclosure and a stake edge by ownership disclosure, and it rejects a function from pairs of entities
 to shares, because a disclosure may record more than one direct stake on the same pair and a zero on an
@@ -901,7 +900,7 @@ For types \texttt{EIdx}, \texttt{Entity} and \texttt{Num}, a stake network
 
 In our translation, the docstring states as its excluded case that the structure does not say whether
 stakes on the same pair add up, because the article names direct and indirect ownership without a
-rule of aggregation (E-68~\S2-4; \cite{eu-833-2014}). It rejects a finite set of edges, for
+rule of aggregation \parencite[E-68~\S2-4;][]{eu-833-2014}. The docstring rejects a finite set of edges, for
 consistency with the indexed sets of the repository, and it rejects carrying an enumeration of edges
 as a field, because an enumeration is one way to read the network and not the network. The family
 \lean{CrisisFramework.Definition.StakeNetFamily} indexes stake networks by time.
@@ -923,7 +922,7 @@ The value of a chain is thus its head holder, its tail issuer and the product of
 In our translation, the docstring excludes giving a value to a sequence that is not a chain, because
 the article speaks of direct or indirect ownership, and indirect ownership means a joining of stakes,
 so a value on a broken sequence would put a share where there is no ownership; a sequence whose index
-is not in the network has no value for the same reason (E-68~\S2-4; \cite{eu-833-2014}). It rejects a
+is not in the network has no value for the same reason \parencite[E-68~\S2-4;][]{eu-833-2014}. The docstring rejects a
 bound on the length of a path, which would be a natural number outside the time index, and a separate
 test of chains with an unconditional product, which would require every user of the value to carry
 the test.
@@ -934,8 +933,7 @@ and the Bureau of Industry and Security count an intermediate entity that blocke
 aggregate, by one half or more as itself blocked, and count its stake in the next link without
 discount; the UK regulations count the stake held by the end of a chain in which each link is a
 majority stake as the indirect holding of the person, without discount
-(E-94~\S5-1; \cite{ofac-2014-50-percent-guidance, ofac-50-percent-faqs,
-bis-commerce-2025-affiliates-rule, uk-si-2019-855}). The product is therefore smaller than the share
+\parencite[E-94~\S5-1;][]{ofac-2014-50-percent-guidance, ofac-50-percent-faqs, bis-commerce-2025-affiliates-rule, uk-si-2019-855}. The product is therefore smaller than the share
 that either regime counts when a chain passes through a link at the threshold, and the regimes count
 zero when a chain passes through a link below it. The docstring states that the theorems that unfold
 this definition remain true of it, and that the counting of the other regimes enters through the
@@ -947,13 +945,10 @@ product of the stakes along the chain. The paragraph grades the method of counti
 the article that spreads from listed entities as unmeasurable, because the legal text is ambiguous
 (\texttt{legalTextAmbiguous}): neither the article, nor the freezing provision on designated entities,
 nor the judgment, nor the opinions of the Commission state the method
-(E-68~\S2-4, E-70~\S4-3, E-85~\S4-1 and E-93~\S3-2; \cite{eu-833-2014, eu-2025-2037,
-cjeu-2026-em-system, ec-2019-opinion-833-article-5, ec-2020-opinion-269-article-2,
-ec-2021-opinion-269-article-2}). It grades the shares of each link and the enumeration of chains as a
+\parencite[E-68~\S2-4, E-70~\S4-3, E-85~\S4-1 and E-93~\S3-2;][]{eu-833-2014, eu-2025-2037, cjeu-2026-em-system, ec-2019-opinion-833-article-5, ec-2020-opinion-269-article-2, ec-2021-opinion-269-article-2}. The paragraph grades the shares of each link and the enumeration of chains as a
 restricted measurement, because only disclosure duties on bidders and financial institutions produce
 them and the US and UK authorities publish no list of the affiliates that they block
-(E-70~\S6-6 and E-94~\S3-4, \S4-5; \cite{ec-2022-consolidated-faqs, tresor-acpr-2026-gel-des-avoirs,
-bis-commerce-2025-affiliates-rule, ofsi-2026-general-guidance}). The combination is unmeasurable; the
+\parencite[E-70~\S6-6 and E-94~\S3-4, \S4-5;][]{ec-2022-consolidated-faqs, tresor-acpr-2026-gel-des-avoirs, bis-commerce-2025-affiliates-rule, ofsi-2026-general-guidance}. The combination is unmeasurable; the
 paragraph bypasses the factor of the counting method by characterization, through the theorems
 \cref{decl:CrisisFramework.Definition.exists_pooledValid_of_chainQualifies,%
 decl:CrisisFramework.Definition.exists_reachedByPerson_of_chainQualifies}, which state that the
@@ -972,7 +967,7 @@ fields \texttt{threshold : Num}, the share that a stake must exceed, and
 In our translation, the docstring excludes fixing the condition of establishment in the structure,
 because one article names entities established in the country and another names entities
 established outside the Union, so a fixed condition could not carry both
-(E-68~\S3-2; \cite{eu-833-2014}). It rejects receiving the place of establishment as an enumeration of
+\parencite[E-68~\S3-2;][]{eu-833-2014}. The docstring rejects receiving the place of establishment as an enumeration of
 countries, which the article does not give, and folding the threshold into a truth value of whether it
 is exceeded, which would move the comparison of shares out of the structure. A further paragraph
 states that a threshold of ``at least'' enters as the value just below that share: the regulation on
@@ -980,10 +975,9 @@ designated entities defines ownership as a holding of a share or more, and the C
 presumes control at a stake of one half, whereas the judgment of a path compares shares with the
 threshold strictly, so such a rule puts the value just below its share into the field; this form
 holds only when shares lie on a discrete grid, which the scaled integers of the accounting layer
-provide (E-70~\S6-2; \cite{eu-council-2024-best-practices, ec-2026-asset-freeze-faq,
-eu-2025-2037}). The family \lean{CrisisFramework.Definition.ReachCriteriaFamily} indexes criteria by
+provide \parencite[E-70~\S6-2;][]{eu-council-2024-best-practices, ec-2026-asset-freeze-faq, eu-2025-2037}. The family \lean{CrisisFramework.Definition.ReachCriteriaFamily} indexes criteria by
 time, because a revision of the guidance changed the threshold from ``more than'' to ``at least''
-(E-70~\S2-2; \cite{eu-council-2022-best-practices, eu-council-2024-best-practices}).
+\parencite[E-70~\S2-2;][]{eu-council-2022-best-practices, eu-council-2024-best-practices}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.StakeNet.chainQualifies}]
 \label{decl:CrisisFramework.Definition.StakeNet.chainQualifies}
@@ -996,7 +990,7 @@ true exactly when \texttt{D.listedAnywhere h} is true, \texttt{i = e}, and
 
 In our translation, the docstring excludes counting a share equal to the threshold as exceeding it,
 because the article names ownership above a share, so the reading would widen the prohibition beyond
-the article (E-68~\S2-3; \cite{eu-833-2014}). It rejects ignoring whether the head of the chain is
+the article \parencite[E-68~\S2-3;][]{eu-833-2014}. The docstring rejects ignoring whether the head of the chain is
 listed, which would let an unlisted owner spread the prohibition, and ignoring whether the tail is the
 entity in question, which would let any chain of the network reach any entity. A further paragraph
 states that the head is tested by listing and not by the cut: the article widens the prohibition to
@@ -1004,8 +998,7 @@ entities owned by listed entities, the rule of the Office names entities owned b
 the UK regulations name entities owned or controlled by designated persons, whereas a relief releases
 dealings without removing the listing; so a chain headed by a relieved listed entity still spreads the
 prohibition, and the cut asks separately whether that entity itself is inside
-(E-68~\S2-4, E-94~\S2-1 and \S4-5, E-69~\S2-6; \cite{eu-833-2014, ofac-2014-50-percent-guidance,
-ofsi-2026-general-guidance, ofac-sdn-data-specification}).
+\parencite[E-68~\S2-4, E-94~\S2-1 and \S4-5, E-69~\S2-6;][]{eu-833-2014, ofac-2014-50-percent-guidance, ofsi-2026-general-guidance, ofac-sdn-data-specification}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.StakeNet.reachedByOwnership}]
 \label{decl:CrisisFramework.Definition.StakeNet.reachedByOwnership}
@@ -1017,7 +1010,7 @@ EIdx)} and an entity \texttt{e}, \texttt{N.reachedByOwnership ops C D chains e} 
 
 In our translation, the docstring excludes ignoring the condition of establishment, because the
 articles use it to widen opposite domains, so an entity that one article leaves outside would come
-inside (E-68~\S2-4; \cite{eu-833-2014}). It rejects letting the structure enumerate the chains, which
+inside \parencite[E-68~\S2-4;][]{eu-833-2014}. The docstring rejects letting the structure enumerate the chains, which
 would scan the whole network and compute values, and which the article does not give the reader; and
 it rejects adding the shares of several paths before comparing them with the threshold, because the
 article gives no rule of aggregation, so an aggregate would put an invented rule into the judgment. A
@@ -1026,8 +1019,7 @@ shares of the paths to an entity and the shares of several blocked persons, and 
 the shares that one person holds by several paths but do not add the shares of different designated
 persons without a joint arrangement; the reason for rejecting aggregation holds for the article on
 which this declaration rests, and the aggregation enters through the counting chosen below
-(E-94~\S5-2; \cite{ofac-50-percent-faqs, bis-commerce-2025-affiliates-rule,
-ofsi-2026-general-guidance}).
+\parencite[E-94~\S5-2;][]{ofac-50-percent-faqs, bis-commerce-2025-affiliates-rule, ofsi-2026-general-guidance}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.reachedByConduct}]
 \label{decl:CrisisFramework.Definition.reachedByConduct}
@@ -1040,10 +1032,10 @@ principals e} is true exactly when some \texttt{f ∈ principals} satisfies
 In our translation, the docstring excludes reading the relation of agency from the stake network,
 because the point of the article measures that relation by acts, and ownership disclosure does not
 give it, so the reading would lose every relation that rests only on acts
-(E-68~\S2-5; \cite{eu-833-2014}). It rejects letting the structure compute the principals from the
+\parencite[E-68~\S2-5;][]{eu-833-2014}. The docstring rejects letting the structure compute the principals from the
 other paths, which would require a list of all entities that no disclosure gives; the structure does
 not force the principals to be the entities of the preceding points, and that depends on how the
-caller fills the set. It rejects a function from an entity to a set of entities, because the article
+caller fills the set. The docstring rejects a function from an entity to a set of entities, because the article
 does not forbid an entity that acts for several principals, and a predicate on pairs carries that
 configuration as it is.
 
@@ -1058,15 +1050,15 @@ e} is the disjunction of \texttt{D.cut e}, \texttt{N.reachedByOwnership ops C D 
 The judgment \lean{CrisisFramework.Definition.StakeNet.reaches} decides whether an entity stands in
 the prohibition scope. In our translation, its docstring excludes the conjunction of the paths,
 because the point of the article names the paths side by side and any one of them establishes the
-prohibition (E-68~\S2-5; \cite{eu-833-2014}). It rejects a list of paths tested for non-emptiness,
+prohibition \parencite[E-68~\S2-5;][]{eu-833-2014}. The docstring rejects a list of paths tested for non-emptiness,
 which would decide through equality of lists, and returning the path by which an entity entered,
 because the paths can overlap and the caller can ask each path separately.
 
 The theorems on reach rest on a witness. In our translation, the docstrings of its index types
-exclude entities named after real entities (E-68~\S2-3; \cite{eu-833-2014}), edges indexed by pairs
-of entities, which could not carry several stakes on one pair (E-68~\S2-4; \cite{eu-833-2014}), and shares
+exclude entities named after real entities \parencite[E-68~\S2-3;][]{eu-833-2014}, edges indexed by pairs
+of entities, which could not carry several stakes on one pair \parencite[E-68~\S2-4;][]{eu-833-2014}, and shares
 in the natural numbers, which this layer does not use outside the time index
-(E-68~\S2-3; \cite{eu-833-2014}). They reject a witness over \texttt{Unit}, a single edge, edges of
+\parencite[E-68~\S2-3;][]{eu-833-2014}. The docstrings reject a witness over \texttt{Unit}, a single edge, edges of
 equal shares, under which the product, the sum, the share of the head and the share of the tail would
 coincide, a type of shares over \texttt{Unit}, on which the operations compare everything as true, and
 a type of shares with fewer constructors, which would not separate a share below, at and above the
@@ -1251,13 +1243,13 @@ ownedBelow} is true and \texttt{reachWitnessPresumption.resolve ownedBelow} is f
 carries the presumption of the Court of Justice. In our translation of extraction record E-85, the
 judgment in \emph{EM System} presumes that funds of a company in which a listed entity holds half of
 the shares are held or controlled by that entity and must be frozen, and the presumption must be
-rebuttable (E-85~\S4-2; \cite{cjeu-2026-em-system}). The theorem states that criteria with the
+rebuttable \parencite[E-85~\S4-2;][]{cjeu-2026-em-system}. The theorem states that criteria with the
 inclusive threshold bring in the entity owned at the threshold, and that a rebuttal placed by the
 authority on that entity overrides its statutory standing, while an entity without rebuttal keeps its
 statutory standing. In our translation, a paragraph of its docstring states that ownership reach stands
 without listing, so the statutory standing decides for entities on which the authority did not act,
 unlike the map from designation, in which the listing fills the determined field everywhere
-(E-85~\S4-2; \cite{cjeu-2026-em-system}).
+\parencite[E-85~\S4-2;][]{cjeu-2026-em-system}.
 
 The phase \texttt{bypass2-18} added to the file a parameter of counting, so that the ownership path
 can follow the US and UK texts. In our translation of the head of the file, the counting of both
@@ -1284,7 +1276,7 @@ folding the countings into one: in the FAQ of the Office, a blocked person owns 
 owns half of another entity, and the FAQ blocks the later entity by counting half, whereas the product
 of the chain gives a quarter; and the UK authority does not add the shares of different designated
 persons without a joint arrangement, whereas the Office adds them
-(E-94~\S2-2; \cite{ofac-50-percent-faqs}). It rejects naming the countings by regime, because several
+\parencite[E-94~\S2-2;][]{ofac-50-percent-faqs}. The docstring rejects naming the countings by regime, because several
 authorities share a counting and the Bureau adopted the rule of the Office with the same threshold and
 aggregation, and it rejects a function on shares in place of the enumeration, because the countings
 differ in the closure that treats a blocked entity as the holder of the next link and in the
@@ -1301,7 +1293,7 @@ For \texttt{ops} and a stake network \texttt{N}, the function
 
 In our translation, the docstring excludes using only the largest share of each holder, because the
 FAQ of the Office blocks an entity of which different blocked persons own a quarter each and adds the
-direct and indirect holdings of a blocked person (E-94~\S2-3; \cite{ofac-50-percent-faqs}). It rejects
+direct and indirect holdings of a blocked person \parencite[E-94~\S2-3;][]{ofac-50-percent-faqs}. The docstring rejects
 giving zero to the empty list, which the operations do not carry and which would equal a recorded
 zero, and adding products along chains instead of shares of edges, because both regimes pass the
 holding of a blocked intermediate whole.
@@ -1317,7 +1309,7 @@ ks} is true exactly when the elements of \texttt{ks} are pairwise distinct; ever
 
 In our translation, the docstring excludes adding the shares of ineligible holders, because the FAQ of
 the Office states that an entity of which a blocked person owns a quarter is not blocked, so its stake
-in a further entity does not count (E-94~\S2-4; \cite{ofac-50-percent-faqs}). It rejects omitting the
+in a further entity does not count \parencite[E-94~\S2-4;][]{ofac-50-percent-faqs}. The docstring rejects omitting the
 distinctness of the edges, under which a repeated edge would add its share several times, and fixing
 eligibility to listing, because aggregation treats entities blocked earlier as holders and the person
 count treats the person, the parties to a joint arrangement and the ends of chains as holders.
@@ -1337,7 +1329,7 @@ when each entity is supported above the threshold by edges whose holders are lis
 in the derivation. In our translation, the docstring excludes discounting the share that a blocked
 intermediate holds by its own share, because the FAQ of the Office states that the intermediate becomes
 a blocked person and its half becomes a holding of a blocked person
-(E-94~\S2-2; \cite{ofac-50-percent-faqs}). It rejects an unordered set of terms, under which
+\parencite[E-94~\S2-2;][]{ofac-50-percent-faqs}. The docstring rejects an unordered set of terms, under which
 entities not yet blocked could support each other, and testing the threshold only on the last term,
 under which earlier entities could count as holders without reaching the threshold.
 
@@ -1352,7 +1344,7 @@ entity of some term of \texttt{d}.
 In our translation, the docstring excludes counting only the direct holdings of listed entities,
 because an example of application in the rule of the Bureau states that an entity blocked by the
 aggregate holdings of listed entities blocks in turn an entity of which it owns half
-(E-94~\S3-1; \cite{bis-commerce-2025-affiliates-rule}). It rejects counting only the last term of a
+\parencite[E-94~\S3-1;][]{bis-commerce-2025-affiliates-rule}. The docstring rejects counting only the last term of a
 derivation, which would require a separate derivation for each entity, and computing the closure of
 blocking, which would scan the network to a fixed point and compute values.
 
@@ -1366,10 +1358,10 @@ qs} are true.
 
 In our translation, the docstring states that a majority stake is measured by a majority of voting
 rights, a right to appoint or remove a majority of the board, sole control of a majority of voting
-rights by agreement, or dominant influence, and not by a share. It excludes measuring the links of the
+rights by agreement, or dominant influence, and not by a share. The docstring excludes measuring the links of the
 chain by shares, because the UK regulations define a majority stake by those rights, so a link with a
 share below one half and a majority of votes would drop from the chain
-(E-94~\S4-2; \cite{uk-si-2019-855}). It rejects deriving the relation from the edges of the stake
+\parencite[E-94~\S4-2;][]{uk-si-2019-855}. The docstring rejects deriving the relation from the edges of the stake
 network, which would lose links that rest on rights other than shares, and receiving a chain as a set,
 which would lose the order in which each link controls the next.
 
@@ -1390,9 +1382,9 @@ We call such a triple a \emph{certificate}. In our translation, the docstring ex
 the shares of different designated persons, because the general guidance of the UK authority adds
 them only with a joint arrangement or when one person controls the rights of the other, so the reading
 would count the shares of persons whose relation is not in evidence as the shares of one person
-(E-94~\S4-3; \cite{ofsi-2026-general-guidance}). It rejects discounting the share held by the end of
+\parencite[E-94~\S4-3;][]{ofsi-2026-general-guidance}. The docstring rejects discounting the share held by the end of
 the chain by the product along the chain, because the UK regulations attribute that holding to the
-person indirectly (E-94~\S4-2; \cite{uk-si-2019-855}), and it rejects receiving the joint arrangement
+person indirectly \parencite[E-94~\S4-2;][]{uk-si-2019-855}, and it rejects receiving the joint arrangement
 per stake or deriving it from the edges, because the relation rests on agreements and control of
 rights and no extraction record gives a value per stake.
 
@@ -1413,7 +1405,7 @@ In our translation, the docstring excludes joining the judgments of the counting
 instead of choosing one, because the United States adds the shares of different blocked persons and the
 United Kingdom adds them only when their relation is in evidence, so a disjunction would bring an
 entity that the UK counting leaves outside into the prohibition scope through the US counting
-(E-94~\S5-2; \cite{ofac-50-percent-faqs, ofsi-2026-general-guidance}). It rejects a field of counting
+\parencite[E-94~\S5-2;][]{ofac-50-percent-faqs, ofsi-2026-general-guidance}. The docstring rejects a field of counting
 in the criteria, because criteria hold the threshold and the establishment that an article attaches
 while a counting is a way to compute shares, and separate judgments per counting without a choice,
 which would split every place that asks the reach. A further paragraph states that the condition of
@@ -1424,11 +1416,11 @@ establishment.
 The witness of countings uses shares on a grid of quarters. In our translation, the docstrings of its
 types exclude shares limited to zero, half and whole, because the FAQ of the Office blocks an entity of
 which different blocked persons own a quarter each and gives a chain of halves whose product is a
-quarter (E-94~\S2-3; \cite{ofac-50-percent-faqs}); they exclude real entities, because the extraction
+quarter \parencite[E-94~\S2-3;][]{ofac-50-percent-faqs}; they exclude real entities, because the extraction
 record takes the ratios of the FAQ as values that give the method and not as stakes of real entities
-(E-94~\S8; \cite{ofac-50-percent-faqs}); and they exclude indexing edges by pairs, because the UK
+\parencite[E-94~\S8;][]{ofac-50-percent-faqs}; and they exclude indexing edges by pairs, because the UK
 regulations attribute stakes of nominees and joint arrangements so that one person may hold a direct
-stake and an attributed stake in the same entity (E-94~\S4-2; \cite{uk-si-2019-855}). They reject
+stake and an attributed stake in the same entity \parencite[E-94~\S4-2;][]{uk-si-2019-855}. The docstrings reject
 reusing the shares of the previous witness, under which a sum above the threshold and a product below
 it could not occur together, reusing its entities, whose names fit the other network, and a witness
 without an edge outside the index, without which the test that an edge lies in the network would not
@@ -1544,8 +1536,7 @@ jointHalves} is true.
 \end{theorem}
 
 In our translation of extraction record E-94, the US rule counts an ownership of one half or more and
-the UK regulations count only more than one half (E-94~\S5-3; \cite{ofac-2014-50-percent-guidance,
-uk-si-2019-855}). The witness thresholds encode these rules on the grid of quarters: the threshold
+the UK regulations count only more than one half \parencite[E-94~\S5-3;][]{ofac-2014-50-percent-guidance, uk-si-2019-855}. The witness thresholds encode these rules on the grid of quarters: the threshold
 \texttt{quarter} with the strict comparison lets \texttt{half} and more count, and the threshold
 \texttt{half} lets only \texttt{threeQuarter} and \texttt{whole} count.
 \Cref{decl:CrisisFramework.Definition.pooled_passes_whole_where_product_and_person_do_not} states
@@ -1642,7 +1633,7 @@ scaled integers multiplied without division by the scale, under which a chain th
 threshold could exceed it; and that the hypothesis of majority stakes excludes holdings of a majority
 of the issued capital without a majority of votes, a right of appointment or dominant influence, such
 as non-voting shares, because the UK regulations measure shares by the nominal value of issued
-capital and majority stakes by those rights (E-94~\S4-1 and \S4-2; \cite{uk-si-2019-855}). These
+capital and majority stakes by those rights \parencite[E-94~\S4-1 and \S4-2;][]{uk-si-2019-855}. These
 theorems carry the characterization of the judgment paragraph of
 \cref{decl:CrisisFramework.Definition.StakeNet.chainValue}.
 
@@ -1668,7 +1659,7 @@ found in published sources; \texttt{none} means that no extraction record asked 
 In our translation, the docstring excludes folding the questions into one, because the article places
 the condition of ownership, the condition of establishment and the relation of conduct in different
 points and ownership disclosure gives only the condition of ownership, so a folded value would lose which question has
-no source (E-68~\S3-3; \cite{eu-833-2014}). It rejects adding a reason ``not asked'' to the reasons of
+no source \parencite[E-68~\S3-3;][]{eu-833-2014}. The docstring rejects adding a reason ``not asked'' to the reasons of
 an undetermined answer, because the reasons are divided by the way they are resolved and none of them
 is resolved by reading another text, and it rejects omitting the questions that were not asked,
 because a rule requires a specification in the observation layer for each object that the phase
@@ -1732,17 +1723,17 @@ glossary layer defines prohibition effective timing as the time from which a mea
 the publications of the sanctioning authority give in some forms and not in others, and contract
 conclusion timing as the axis that separates the grace for contracts already concluded, which no
 channel that publishes sanctions gives; this is our translation of the docstrings of
-\lean{CrisisFramework.Glossary.Concept.prohibitionEffectiveTiming} and
-\lean{CrisisFramework.Glossary.Concept.contractConclusionTiming}. In our translation of extraction
+\lean{CrisisFramework.Glossary.Concept.prohibitionEffectiveTiming} (\cref{decl:CrisisFramework.Glossary.Concept}) and
+\lean{CrisisFramework.Glossary.Concept.contractConclusionTiming} (\cref{decl:CrisisFramework.Glossary.Concept}). In our translation of extraction
 record E-68, Article~5ac(1) of Council Regulation 833/2014 states in separate places the dates from which a
 prohibition applies, so the same wording prohibits different things at different times; the same
 paragraph applies at an earlier date to the financial messaging system of the central bank of Russia
 and at a later date to every system with a messaging function that a legal person of that country
 built, so the targets widen; and Article~5ac(3) exempts until a later date the contracts concluded
-before a cutoff (E-68~\S2-7, \S2-8 and \S2-9; \cite{eu-833-2014}). In our translation of E-69, the
+before a cutoff \parencite[E-68~\S2-7, \S2-8 and \S2-9;][]{eu-833-2014}. In our translation of E-69, the
 period element of the advanced schema of the Office takes the start and the end as optional children
 and records for the year, the month and the day whether each is fixed, so a time is a pair of an
-interval and a definiteness rather than a value (E-69~\S3-3; \cite{ofac-sdn-advanced-xml-schema}).
+interval and a definiteness rather than a value \parencite[E-69~\S3-3;][]{ofac-sdn-advanced-xml-schema}.
 
 The file CrisisFramework/Definition/ProhibitionTiming.lean follows these texts. In our translation of
 its head, the file keeps the time of the prohibition and the time of the contract on separate axes,
@@ -1768,11 +1759,11 @@ For a definiteness \texttt{d}, \texttt{d.allFixed} is the conjunction of \texttt
 
 In our translation, the docstring of the structure excludes folding the grains into one truth
 value, because the schema keeps a mandatory attribute for each, so a time fixed in the year and not in
-the month and the day occurs in it (E-69~\S3-3; \cite{ofac-sdn-advanced-xml-schema}); it rejects an
+the month and the day occurs in it \parencite[E-69~\S3-3;][]{ofac-sdn-advanced-xml-schema}; it rejects an
 enumeration of the smallest fixed grain, which would not carry a day fixed without a year, and keeping
 the definiteness outside the time value, which would lose the time to which it belongs. The docstring
 of \texttt{allFixed} excludes testing only the day, because the schema does not forbid a fixed day
-with an unfixed year (E-69~\S3-3; \cite{ofac-sdn-advanced-xml-schema}), and it rejects counting the
+with an unfixed year \parencite[E-69~\S3-3;][]{ofac-sdn-advanced-xml-schema}, and it rejects counting the
 unfixed grains, which would bring numbers into a judgment of truth values.
 
 \begin{definition}[\lean{CrisisFramework.Definition.SanctionPeriod}]
@@ -1783,10 +1774,10 @@ it ends or \texttt{none} if it is not published, and \texttt{definiteness : Time
 \end{definition}
 
 In our translation, the docstring states that an empty boundary means that the boundary is not
-published, not that the period is absent. It excludes making both boundaries mandatory, because the
+published, not that the period is absent. The docstring excludes making both boundaries mandatory, because the
 schema takes the start and the end of a period as optional children, so the structure would refuse
-entries without a published boundary or invent one (E-69~\S3-3; \cite{ofac-sdn-advanced-xml-schema}).
-It rejects a period with a start only, whose end comes from a delisting event, because the schema also
+entries without a published boundary or invent one \parencite[E-69~\S3-3;][]{ofac-sdn-advanced-xml-schema}.
+The docstring rejects a period with a start only, whose end comes from a delisting event, because the schema also
 takes a minimum and a maximum duration, so an end can be written in advance; and it rejects a
 definiteness for each boundary, because the schema carries one definiteness per period element.
 
@@ -1811,16 +1802,15 @@ The inductive type \lean{CrisisFramework.Definition.PeriodVerdict} has the const
 In our translation, the docstring of \texttt{PeriodUndetermined} separates a boundary that is not
 published from a boundary whose grain is too coarse for the comparison, and excludes folding them,
 because the schema states optional boundaries and the definiteness separately and an entry can lack
-either (E-69~\S3-3; \cite{ofac-sdn-advanced-xml-schema}); it rejects reusing the enumeration of the
+either \parencite[E-69~\S3-3;][]{ofac-sdn-advanced-xml-schema}; it rejects reusing the enumeration of the
 observation layer, which would reverse the direction of imports and ask a different question, and
 adding further reasons, which the extraction records do not support. The docstring of
 \texttt{PeriodVerdict} excludes closing the verdict in truth values, because entries with empty or
 coarse boundaries occur and would fall outside, read as not prohibited
-(E-69~\S3-3; \cite{ofac-sdn-advanced-xml-schema}); it rejects an option without a reason, which would
+\parencite[E-69~\S3-3;][]{ofac-sdn-advanced-xml-schema}; it rejects an option without a reason, which would
 fold the reasons. The docstring of \texttt{isInside} excludes reading ``not outside'' as inside,
 because an entry without a published boundary would then enter the prohibition; the primary table of
-the list has no field that states when a designation applies (E-69~\S2-2;
-\cite{ofac-sdn-data-specification}). It rejects folding undetermined verdicts into inside, which
+the list has no field that states when a designation applies \parencite[E-69~\S2-2;][]{ofac-sdn-data-specification}. The docstring rejects folding undetermined verdicts into inside, which
 looks safe because it widens the prohibition, but which would make a missing source equal to an
 applied prohibition and erase the gap that the formalization exposes.
 
@@ -1846,12 +1836,12 @@ For a period \texttt{P} and a time \texttt{t}, \texttt{P.withinBounds t} is the 
 In our translation, the docstrings of the boundary tests exclude treating an unpublished start or end
 as false: the schema has entries with only an end, which would never lie inside the period, and
 entries without a recorded delisting, so a prohibition in force would never lie inside its period
-(E-69~\S3-3, \cite{ofac-sdn-advanced-xml-schema}; E-69~\S3-1, \cite{ofac-sdn-advanced-xml-schema}).
-They reject returning an undetermined value for an empty boundary, which would give the tests an
+\parencites[E-69~\S3-3,][]{ofac-sdn-advanced-xml-schema}[E-69~\S3-1,][]{ofac-sdn-advanced-xml-schema}.
+The docstrings reject returning an undetermined value for an empty boundary, which would give the tests an
 undetermined value besides true and false and lose the entries with one published boundary. The docstring of
 \texttt{withinBounds} excludes testing one boundary, because an entry can carry both a minimum and a
 maximum duration and a lifted measure would still apply after it was lifted
-(E-69~\S3-3; \cite{ofac-sdn-advanced-xml-schema}); it rejects the disjunction of the tests, under which
+\parencite[E-69~\S3-3;][]{ofac-sdn-advanced-xml-schema}; it rejects the disjunction of the tests, under which
 a deal before the start would enter the prohibition.
 
 \begin{definition}[\lean{CrisisFramework.Definition.SanctionPeriod.contains}]
@@ -1866,7 +1856,7 @@ For a period \texttt{P} and a time \texttt{t}, \texttt{P.contains t} is
 In our translation, the docstring excludes deciding by the boundaries without the definiteness,
 because the schema keeps the fixedness of year, month and day as mandatory attributes and an entry
 fixed only in the year would yield a definite verdict where the comparison is unstable
-(E-69~\S3-3; \cite{ofac-sdn-advanced-xml-schema}). It rejects returning \texttt{outside} when both
+\parencite[E-69~\S3-3;][]{ofac-sdn-advanced-xml-schema}. The docstring rejects returning \texttt{outside} when both
 boundaries are empty, which would equate an unpublished boundary with an absent prohibition, and
 comparing coarse boundaries without reporting the coarseness, which would hide the choice of a day
 within the year.
@@ -1888,12 +1878,12 @@ We call a value of \lean{CrisisFramework.Definition.ProhibitionTiming} a \emph{p
 the reading of a sanction text at one time, which gives for each sanction measure the period in which
 it applies and the set of targets that it cuts. In our translation, the docstring of the target set
 excludes a single target, because the earlier and the later targets of the same paragraph differ and
-the later include the earlier (E-68~\S2-8; \cite{eu-833-2014}); it rejects a list of targets, which
+the later include the earlier \parencite[E-68~\S2-8;][]{eu-833-2014}; it rejects a list of targets, which
 would require decidable equality on targets, and an enumeration of named targets, which is the task of
 the phase \texttt{sanction-5}. The docstring of the reading excludes attaching one period to an
 entity, because the schema puts at least one measure element under each sanctions entry, with a
 mandatory period and an attribute for the kind of measure, so one period would fold different periods
-of different measures (E-69~\S3-2; \cite{ofac-sdn-advanced-xml-schema}). It rejects letting the
+of different measures \parencite[E-69~\S3-2;][]{ofac-sdn-advanced-xml-schema}. The docstring rejects letting the
 structure compute the target set, which would hide that the enumeration is an act of the authority,
 and an enumeration of kinds of measures, whose names the extraction records do not give.
 
@@ -1906,7 +1896,7 @@ Target}.
 
 In our translation, the docstring of the family excludes a reading without time, because an article
 states in separate places the dates from which a prohibition applies, so the same wording prohibits
-different things at different times (E-68~\S2-7; \cite{eu-833-2014}). It rejects a field of time in
+different things at different times \parencite[E-68~\S2-7;][]{eu-833-2014}. The docstring rejects a field of time in
 the reading and the chain of amendments as the index of the family, because the chain is the history
 that decides which version is in force, whereas the question of a cut uses only the reading of that
 version. A further paragraph states that one reading cannot hold a cut that lapses and resumes,
@@ -1914,23 +1904,21 @@ because a reading gives each measure one start and one end, so its cut is convex
 the Bureau on affiliates was suspended after it took effect and the suspension was extended, and the
 family, which takes the version in force at each time, holds that break by taking the suspended
 version as the reading of the times in between
-(E-94~\S5-6; \cite{bis-commerce-2025-affiliates-rule, bis-commerce-2025-affiliates-suspension,
-bis-commerce-2026-affiliates-extension}).
+\parencite[E-94~\S5-6;][]{bis-commerce-2025-affiliates-rule, bis-commerce-2025-affiliates-suspension, bis-commerce-2026-affiliates-extension}.
 
 The docstring of the family carries a judgment paragraph. In our translation, its auxiliary claim is
 that the text of the version in force at each time and the identity of a measure across versions are
 values received from published text. The paragraph grades the text of the version in force as a
 published measurement, because the consolidated text lists the amending acts at its head, marks the
 amendments in the text and places the authentic text in the Official Journal
-(E-68~\S2-1 and \S2-2; \cite{eu-833-2014}); it grades the identity across versions of a measure that
+\parencite[E-68~\S2-1 and \S2-2;][]{eu-833-2014}; it grades the identity across versions of a measure that
 matches one article as a published measurement, because the naming convention attaches to a work a
 permanent identifier that designates one article across versions, and the drafting rules of the Union
 do not renumber after an inserted article and link old and new numbers by a correlation table when a
-codification renumbers (E-87~\S3-2, \S4-1, \S2-2 and \S2-3; \cite{oasis-2019-akn-naming,
-eu-2025-joint-handbook, eu-2015-joint-practical-guide}); and it grades the identity across versions
+codification renumbers \parencite[E-87~\S3-2, \S4-1, \S2-2 and \S2-3;][]{oasis-2019-akn-naming, eu-2025-joint-handbook, eu-2015-joint-practical-guide}; and it grades the identity across versions
 of a measure that is part of a paragraph or spans several articles as a proxy estimate, which the
 supplier of the family makes from the identifiers of articles under the premise that the mapping of
-measures to groups of articles persists across versions (E-87~\S4-1; \cite{oasis-2019-akn-naming}).
+measures to groups of articles persists across versions \parencite[E-87~\S4-1;][]{oasis-2019-akn-naming}.
 The combination is a proxy estimate, and the ledger entry CF-5133 receives the judgment. The claim is
 therefore consistent with published text where a measure matches one article, and rests on an
 estimate elsewhere; \cref{ch:auxiliary} reports how auxiliary claims are measured.
@@ -1944,7 +1932,7 @@ For a reading \texttt{R}, a measure \texttt{m}, a target \texttt{x} and a time \
 
 In our translation, the docstring excludes looking at the period without the target, because the
 targets of the earlier and later dates differ, so a target added later would read as cut from the
-earlier date (E-68~\S3-5; \cite{eu-833-2014}). It rejects returning the verdict of the period and
+earlier date \parencite[E-68~\S3-5;][]{eu-833-2014}. The docstring rejects returning the verdict of the period and
 leaving the target outside, which would answer the question of the cut in separate places, and
 treating an undetermined verdict as a cut.
 
@@ -1966,23 +1954,22 @@ For a grace window \texttt{G} and times \texttt{effective}, \texttt{concluded} a
 In our translation, the docstring of the window excludes a single deadline, because Article~5ac(3)
 exempts contracts concluded before one date until another date and Article~5ac(4) ties the receipt of
 payments due by one date to contracts performed by yet another date, so one deadline would fold the
-deadline of conclusion into that of performance (E-68~\S2-9; \cite{eu-833-2014}); it rejects a grace
+deadline of conclusion into that of performance \parencite[E-68~\S2-9;][]{eu-833-2014}; it rejects a grace
 interval that covers the interval of the prohibition, which would measure conclusion and performance
 on one axis. The docstring of \texttt{exempts} states that a performance before the prohibition takes
 effect has nothing to exempt, and it excludes taking only the times of conclusion and of performance, because the article sets the
 deadlines of conclusion and of performance apart from the time at which the prohibition takes effect
-(E-68~\S3-4; \cite{eu-833-2014}). It rejects replacing the time of conclusion by the time at which the
+\parencite[E-68~\S3-4;][]{eu-833-2014}. The docstring rejects replacing the time of conclusion by the time at which the
 prohibition takes effect, under which deals at the same time would no longer differ by the conclusion
 of their contracts, and folding the times into the inclusion in one interval, which would lose
 the configuration in which conclusion follows performance.
 
 The theorems of the file rest on a witness. In our translation, the docstrings of its index types
 exclude real dates, because the dates of the article change by amendment and the effective-date column
-of the annex mixes notations within one table (E-68~\S2-12; \cite{eu-833-2014}); a single unfixed
-grain, because the schema keeps a mandatory attribute for each grain (E-69~\S3-3;
-\cite{ofac-sdn-advanced-xml-schema}); real names of kinds of measures, which the extraction record does
-not give (E-69~\S3-2; \cite{ofac-sdn-advanced-xml-schema}); and real names of networks, which belong
-to the phase \texttt{sanction-5} (E-68~\S2-8; \cite{eu-833-2014}). They reject fewer instants, fewer
+of the annex mixes notations within one table \parencite[E-68~\S2-12;][]{eu-833-2014}; a single unfixed
+grain, because the schema keeps a mandatory attribute for each grain \parencite[E-69~\S3-3;][]{ofac-sdn-advanced-xml-schema}; real names of kinds of measures, which the extraction record does
+not give \parencite[E-69~\S3-2;][]{ofac-sdn-advanced-xml-schema}; and real names of networks, which belong
+to the phase \texttt{sanction-5} \parencite[E-68~\S2-8;][]{eu-833-2014}. The docstrings reject fewer instants, fewer
 configurations of definiteness, a single measure and fewer targets, under each of which some argument
 of a conjunction could not decide alone, and indices written directly in each witness, which would
 place the same time in several places.
@@ -2172,11 +2159,10 @@ contract on which a deal rests was concluded.
 
 In our translation, the docstring of the forms excludes indexing publications by publisher, because
 the flat primary tables carry no field of time while the advanced schema of the same publisher carries
-a mandatory date for each event (E-69~\S4-1; \cite{ofac-sdn-data-specification,
-ofac-sdn-advanced-xml-schema}); it rejects a free string and a division by file format, because one
+a mandatory date for each event \parencite[E-69~\S4-1;][]{ofac-sdn-data-specification, ofac-sdn-advanced-xml-schema}; it rejects a free string and a division by file format, because one
 format can carry different fields. The docstring of the specification excludes folding the start and
 the end into one question, because the schema gives each measure a mandatory period whose start and
-end are optional (E-69~\S3-2; \cite{ofac-sdn-advanced-xml-schema}); it rejects folding the grain into
+end are optional \parencite[E-69~\S3-2;][]{ofac-sdn-advanced-xml-schema}; it rejects folding the grain into
 the start and omitting the time of conclusion, which a rule requires because the phase
 \texttt{sanction-4} built that object in the definition layer. The value
 \lean{CrisisFramework.Observation.ProhibitionTimingSourceSpec.unasked} leaves every field empty.
@@ -2228,8 +2214,8 @@ A sanction can cut an entity from a financial messaging system. The glossary lay
 messaging system as the infrastructure on which entities exchange instructions and confirmations of
 payment, which the sanction text both names as a target of the prohibition and uses as a criterion of
 designation, and financial messaging access as the participation of an entity in such a system; in our
-translation of the docstrings of \lean{CrisisFramework.Glossary.Concept.financialMessagingSystem} and
-\lean{CrisisFramework.Glossary.Concept.financialMessagingAccess}, a messaging link stands between two
+translation of the docstrings of \lean{CrisisFramework.Glossary.Concept.financialMessagingSystem} (\cref{decl:CrisisFramework.Glossary.Concept}) and
+\lean{CrisisFramework.Glossary.Concept.financialMessagingAccess} (\cref{decl:CrisisFramework.Glossary.Concept}), a messaging link stands between two
 entities only when both access the same system. \Textcite{garratt-koo-wilkens-shin-2024} describe a
 cross-border payment as a chain of bilateral relationships from the sending firm through banks to the
 receiving firm, and they describe a messaging platform as the infrastructure on which that chain runs
@@ -2263,13 +2249,13 @@ In our translation, the docstring excludes treating the system as a link of the 
 lists the places of a payment chain and treats the messaging system as the infrastructure on which its
 edges run, so a system as a node would make the central bank that built it appear both as a node and as a
 system
-(E-71~\S2-5; \cite{garratt-koo-wilkens-shin-2024}). It rejects adding the system as a constructor of
+\parencite[E-71~\S2-5;][]{garratt-koo-wilkens-shin-2024}. The docstring rejects adding the system as a constructor of
 the enumeration of network kinds, because that enumeration indexes graphs on the set of nodes and a
 system is the infrastructure of a graph, and it rejects a field of access on the entity, because an
 entity accesses several systems and a field per system would fix the enumeration of systems in the
 type. The family \lean{CrisisFramework.Definition.MessagingSystemAccessFamily} indexes access by time,
 because the same paragraph of the regulation names different systems at the earlier and the later
-date (E-68~\S2-8; \cite{eu-833-2014}).
+date \parencite[E-68~\S2-8;][]{eu-833-2014}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.MessagingSystemAccess.sharedBy}]
 \label{decl:CrisisFramework.Definition.MessagingSystemAccess.sharedBy}
@@ -2287,12 +2273,12 @@ For an access \texttt{A}, a list \texttt{ss : List System} and entities \texttt{
 In our translation, the docstring of \texttt{sharedBy} excludes deciding by the access of one side,
 because the edges of the network stand between two entities and not between one entity and the whole,
 so a sender with access would form an edge with a receiver that is cut off
-(E-71~\S2-1; \cite{garratt-koo-wilkens-shin-2024}); it rejects the disjunction of the accesses,
+\parencite[E-71~\S2-1;][]{garratt-koo-wilkens-shin-2024}; it rejects the disjunction of the accesses,
 which would link a cut pair, and attaching access to pairs directly, which would lose the system that
 remains when another is cut. The docstring of \texttt{linkedVia} excludes deciding with a single system,
 because the regulation widens its targets from one system to every system of the central bank, so a
 configuration in which another system remains must be expressible
-(E-68~\S2-8; \cite{eu-833-2014}). It rejects an existential statement over the type of systems, which
+\parencite[E-68~\S2-8;][]{eu-833-2014}. The docstring rejects an existential statement over the type of systems, which
 would be a proposition without a decision procedure, and a fold over the list that is true on the empty
 list, which would link every pair when there is no system.
 
@@ -2301,11 +2287,9 @@ claim is that a messaging link stands between two entities when they share a sys
 grades the access of each entity to each system as a restricted measurement, because the state of
 connection appears in the reference data service that the operator recommends to its users and not in
 the public directory of the standard, and the published codes are not all the connected codes
-(E-88~\S2-2, \S3-2, \S5-1 and \S5-3; \cite{swift-2017-bic-policy, swift-2021-bic-registration,
-swift-2014-iso9362-white-paper}). It grades the bilateral relationship between two entities as
+\parencite[E-88~\S2-2, \S3-2, \S5-1 and \S5-3;][]{swift-2017-bic-policy, swift-2021-bic-registration, swift-2014-iso9362-white-paper}. The paragraph grades the bilateral relationship between two entities as
 unmeasurable for lack of a measurement source (\texttt{noMeasurementSource}), because the publications
-of the network are aggregates that do not return pairs (E-71~\S3-2 and \S4-3;
-\cite{garratt-koo-wilkens-shin-2024}). The combination is unmeasurable; the paragraph bypasses the
+of the network are aggregates that do not return pairs \parencite[E-71~\S3-2 and \S4-3;][]{garratt-koo-wilkens-shin-2024}. The combination is unmeasurable; the paragraph bypasses the
 factor of the bilateral relationship by characterization, through
 \cref{decl:CrisisFramework.Definition.linkedVia_of_relationship_link,%
 decl:CrisisFramework.Definition.exists_linkedVia_without_relationship_link}, which state that the
@@ -2363,7 +2347,7 @@ whose relation \texttt{linked k a b} is \texttt{A.linkedVia ss a b} when \texttt
 In our translation, the docstring excludes a link that does not depend on the kind: the paper places
 the bands of screening, messaging and account updating on the same payment chain, so a link without
 kind would fold the bands into one graph and make a cut message equal to a cut account
-(E-71~\S2-2; \cite{garratt-koo-wilkens-shin-2024}). It rejects putting the messaging link also under
+\parencite[E-71~\S2-2;][]{garratt-koo-wilkens-shin-2024}. The docstring rejects putting the messaging link also under
 other kinds, which would make those links false, and a link without kind, which could not fill the
 structure that \cref{ch:nodes} built.
 
@@ -2387,7 +2371,7 @@ No file of this chapter reads messaging access in the observation layer. The cha
 points to the network of financial messages but gives neither which codes are connected nor which
 pairs are linked, because the state of connection is an attribute of the reference data that the
 operator provides by subscription and is absent from the data record of the standard
-(E-88~\S3-2; \cite{swift-2014-iso9362-white-paper}); the theorem
+\parencite[E-88~\S3-2;][]{swift-2014-iso9362-white-paper}; the theorem
 \lean{CrisisFramework.Observation.bicDirectoryPublication_reads_kind_without_pairs}
 (\cref{decl:CrisisFramework.Observation.bicDirectoryPublication_reads_kind_without_pairs}) states this.
 
@@ -2397,8 +2381,8 @@ operator provides by subscription and is absent from the data record of the stan
 The glossary layer defines the prohibited deal kind as the kind of network in which a measure prohibits
 dealings, which the sanction text gives in the body of each article and which no publication gathers by
 article, and the sanctioned cut as the edge of an entity that the law prohibits at a time; in our
-translation of the docstrings of \lean{CrisisFramework.Glossary.Concept.prohibitedDealKind} and
-\lean{CrisisFramework.Glossary.Concept.sanctionedCut}, an edge is cut only when the reach of the
+translation of the docstrings of \lean{CrisisFramework.Glossary.Concept.prohibitedDealKind} (\cref{decl:CrisisFramework.Glossary.Concept}) and
+\lean{CrisisFramework.Glossary.Concept.sanctionedCut} (\cref{decl:CrisisFramework.Glossary.Concept}), an edge is cut only when the reach of the
 entity, the period of the prohibition, the prohibited deal kind and the target of the cut stand
 together. The file CrisisFramework/Definition/SanctionCut.lean joins the preceding sections. In our
 translation of its head, the phase \texttt{sanction-3} built the reach of an entity, the phase
@@ -2422,7 +2406,7 @@ dealings in a kind of network.
 
 In our translation, the docstring excludes carrying the article against circumvention by this map,
 because the extraction record states that the article names no kind of deal and is defined by its
-effect, so it does not depend on the argument of network kinds (E-68~\S2-11; \cite{eu-833-2014}). It
+effect, so it does not depend on the argument of network kinds \parencite[E-68~\S2-11;][]{eu-833-2014}. The docstring
 rejects a new enumeration of deal kinds, whose constructors the articles do not give and which could
 not select one constructor for an article that cuts several kinds, and a field with the list of kinds
 of each article, under which an article that cuts nothing and an article whose list is not yet filled
@@ -2440,7 +2424,7 @@ For a map \texttt{P} and a measure \texttt{m}, \texttt{P.cutsNoKind m} is true e
 In our translation, the docstring excludes dropping the article against circumvention from the map,
 because the article conditions on the awareness of the participant and names no kind of deal, so a
 predicate on entities, times and network kinds cannot carry it, and dropping it would hide that an
-article which cuts no network exists (E-68~\S4-3; \cite{eu-833-2014}). It rejects a test on a list of
+article which cuts no network exists \parencite[E-68~\S4-3;][]{eu-833-2014}. The docstring rejects a test on a list of
 kinds, which the preceding declaration rejected, and a universal statement over the enumeration, which
 would be a proposition whose decision procedure draws on propositional extensionality. The auxiliary
 lemma \lean{CrisisFramework.Definition.cuts_no_kind_pins_each_disjunct} gives, for each kind, a map
@@ -2460,7 +2444,7 @@ principals e}.
 In our translation, the docstring excludes always counting ownership reach by chain-product counting,
 because the FAQ of the Office counts an entity half owned by a blocked person, which owns half of
 another entity, as a blocked person, so the product alone would leave the later entity outside the
-prohibition scope (E-94~\S2-2; \cite{ofac-50-percent-faqs}). It rejects replacing the ownership path
+prohibition scope \parencite[E-94~\S2-2;][]{ofac-50-percent-faqs}. The docstring rejects replacing the ownership path
 of \lean{CrisisFramework.Definition.StakeNet.reaches}, which other declarations use and which agrees
 with this judgment under chain-product counting, and a separate cut for each counting, which would
 repeat the conjunction of measures, periods and kinds for each counting.
@@ -2480,45 +2464,37 @@ In our translation, the docstring excludes looking at the entity without the kin
 regulation prohibits connecting to the messaging system and also lists the entities that use that
 system in an annex, so the system is both a target and a criterion, and a cut without kind would make an article
 that prohibits only the connection equal to an article that prohibits all dealings with the entity
-(E-68~\S2-10; \cite{eu-833-2014}). It rejects returning the conditions separately, which would
+\parencite[E-68~\S2-10;][]{eu-833-2014}. The docstring rejects returning the conditions separately, which would
 answer the question of the cut in separate places, rewriting the conjunction of period and target, which
 another declaration already defines, and taking the existing judgment of ownership by chain product,
 because a network exists in which the countings of the other regimes block an entity that the product
 does not, so the regimes would cut edges that would read as uncut
-(E-94~\S5-1; \cite{ofac-50-percent-faqs, uk-si-2019-855}). A further paragraph states that this
+\parencite[E-94~\S5-1;][]{ofac-50-percent-faqs, uk-si-2019-855}. A further paragraph states that this
 judgment is the statutory reading: a rebuttable presumption stands between meeting the criteria of
 ownership and control and the establishment of a prohibition, so the reach of an entity and the
 establishment of a prohibition cannot be one value; the judgment uses reach as it stands and does not
 pass through the discretionary standing, which carries a rebuttal accepted by the authority
-(E-70~\S6-7; \cite{eu-council-2024-best-practices, ec-2026-asset-freeze-faq,
-bundesbank-2026-finanzsanktionen}).
+\parencite[E-70~\S6-7;][]{eu-council-2024-best-practices, ec-2026-asset-freeze-faq, bundesbank-2026-finanzsanktionen}.
 
 The docstring of \texttt{cutsEdgeAt} carries a judgment paragraph. In our translation, its auxiliary
 claim is that an entity stands in the prohibition scope exactly when it is listed, reached by ownership
 under the chosen counting, or reached by conduct. The paragraph grades the following factors. Membership in the
 list is a published measurement, because designation is membership in an enumeration and the lists of
 the Office and of the United Kingdom publish an entry for each entity
-(E-68~\S3-1, E-69~\S2-2 and E-84~\S2-2; \cite{eu-833-2014, ofac-sdn-data-specification,
-fcdo-ofsi-2025-format-guide}). The shares between US banks and holding companies and the distinction of
+\parencite[E-68~\S3-1, E-69~\S2-2 and E-84~\S2-2;][]{eu-833-2014, ofac-sdn-data-specification, fcdo-ofsi-2025-format-guide}. The shares between US banks and holding companies and the distinction of
 direct and indirect relations are a published measurement, because the relationship table of the
 National Information Center publishes exact percentages for banks and holding companies, the lower end
 of a range for non-bank companies, and a level of relationship that separates direct from indirect
-(E-86~\S3-2 and \S3-3; \cite{nic-2025-bulk-data-dictionary}). The shares of each link and the
-enumeration of chains for other entities are a restricted measurement (E-70~\S6-6, E-94~\S3-4 and
-\S4-5; \cite{ec-2022-consolidated-faqs, tresor-acpr-2026-gel-des-avoirs,
-bis-commerce-2025-affiliates-rule, ofsi-2026-general-guidance}). The method of counting indirect shares
+\parencite[E-86~\S3-2 and \S3-3;][]{nic-2025-bulk-data-dictionary}. The shares of each link and the
+enumeration of chains for other entities are a restricted measurement \parencite[E-70~\S6-6, E-94~\S3-4 and \S4-5;][]{ec-2022-consolidated-faqs, tresor-acpr-2026-gel-des-avoirs, bis-commerce-2025-affiliates-rule, ofsi-2026-general-guidance}. The method of counting indirect shares
 in the EU article is unmeasurable because the legal text is ambiguous (\texttt{legalTextAmbiguous})
-(E-68~\S2-4, E-70~\S4-3, E-85~\S4-1 and E-93~\S3-2; \cite{eu-833-2014, eu-2025-2037,
-cjeu-2026-em-system, ec-2019-opinion-833-article-5}). The relation of agency is unmeasurable for lack
+\parencite[E-68~\S2-4, E-70~\S4-3, E-85~\S4-1 and E-93~\S3-2;][]{eu-833-2014, eu-2025-2037, cjeu-2026-em-system, ec-2019-opinion-833-article-5}. The relation of agency is unmeasurable for lack
 of a measurement source (\texttt{noMeasurementSource}), because it is judged case by case from
-circumstances and ownership disclosure does not give it (E-93~\S2-5 and \S3-3, E-68~\S2-5;
-\cite{ec-2019-opinion-833-article-5, eu-833-2014}). Control parallel to ownership is unmeasurable
+circumstances and ownership disclosure does not give it \parencite[E-93~\S2-5 and \S3-3, E-68~\S2-5;][]{ec-2019-opinion-833-article-5, eu-833-2014}. Control parallel to ownership is unmeasurable
 because the structure lacks the target (\texttt{structureLacksTarget}), because the UK regulations set
 control, which can stand with a minority stake, beside ownership, and the asset freeze extends to
 entities controlled by designated entities and leaves the judgment to the authorities of the member
-states, whereas the judgment of reach has no path for control (E-94~\S4-1 and \S4-4, E-85~\S3-4 and
-E-93~\S2-1; \cite{uk-si-2019-855, ofsi-2026-general-guidance, ec-2023-circumvention-guidance,
-ec-2020-opinion-269-article-2}). The combination is unmeasurable. The paragraph bypasses the
+states, whereas the judgment of reach has no path for control \parencite[E-94~\S4-1 and \S4-4, E-85~\S3-4 and E-93~\S2-1;][]{uk-si-2019-855, ofsi-2026-general-guidance, ec-2023-circumvention-guidance, ec-2020-opinion-269-article-2}. The combination is unmeasurable. The paragraph bypasses the
 factor of the EU counting method by characterization, through
 \cref{decl:CrisisFramework.Definition.exists_cutsEdgeAt_pooledWhole_of_chainProduct,%
 decl:CrisisFramework.Definition.exists_cutsEdgeAt_personMajority_of_chainProduct}; it places the
@@ -2538,10 +2514,10 @@ true exactly when \texttt{cutsEdgeAt} with these inputs is true at some measure 
 \end{definition}
 
 In our translation, the docstring states that the measures in force together, and not one measure,
-decide whether an entity is cut. It excludes a designation as a single predicate, because the annex is
+decide whether an entity is cut. The docstring excludes a designation as a single predicate, because the annex is
 divided into parts with headings that separate the grounds, so designation is a disjunction of
 predicates by ground and a single predicate would fold articles that produced different judgments
-(E-68~\S2-6; \cite{eu-833-2014}). It rejects the conjunction over all measures, under which an entity
+\parencite[E-68~\S2-6;][]{eu-833-2014}. The docstring rejects the conjunction over all measures, under which an entity
 caught by one article only would leave the prohibition, and taking a single measure, which would leave
 the choice of that measure to the caller and outside the structure. The auxiliary lemma
 \lean{CrisisFramework.Definition.cut_by_any_measure_nil_false} states that, on the witnesses of reach
@@ -2561,7 +2537,7 @@ concluded performed}.
 In our translation, the docstring excludes looking only at the time of the deal, because the
 regulation exempts contracts concluded before a date and the contracts needed to perform them until
 another date, so a deal is prohibited depending also on when its contract was concluded
-(E-68~\S2-9; \cite{eu-833-2014}). It rejects leaving the grace to the caller, which would answer the
+\parencite[E-68~\S2-9;][]{eu-833-2014}. The docstring rejects leaving the grace to the caller, which would answer the
 question of the cut in separate places, and folding the grace into an interval, which the declaration
 of the grace window already rejects.
 
@@ -2581,10 +2557,10 @@ bind the pair, a cut end does not sever the edge, and the binding and the cut co
 regime. In our translation of its head, the regulation applies within the territory of the Union, to
 nationals of member states, to legal persons established under the law of a member state, and to
 business done in whole or in part within the Union, so an edge between two entities outside that field
-is not severed by the regulation even when one end is cut (E-68~\S8-1; \cite{eu-833-2014}). The
+is not severed by the regulation even when one end is cut \parencite[E-68~\S8-1;][]{eu-833-2014}. The
 docstring excludes attaching the cut to entities and not to pairs, because the edges of the network
 stand between two entities, so cutting one entity would remove all its edges at once and lose the
-edges that remain with other parties (E-71~\S2-1; \cite{garratt-koo-wilkens-shin-2024}). It rejects
+edges that remain with other parties \parencite[E-71~\S2-1;][]{garratt-koo-wilkens-shin-2024}. The docstring rejects
 overriding the membership by the cut, which would make an edge cut by law equal to an edge that never
 stood; testing the cut at one end, because a prohibition of dealings with a listed entity does not
 separate sender and receiver; and folding the binding into the cut, because the cut attaches to
@@ -2593,7 +2569,7 @@ entities and the binding to pairs.
 The docstring of \texttt{legallyLinked} carries a judgment paragraph. In our translation, its auxiliary
 claim is that a cut end severs an edge in law where the prohibition binds the pair. The paragraph grades
 the field of application of the prohibition as a published measurement, because the regulation states
-it (E-68~\S8-1; \cite{eu-833-2014}), and grades which end of a pair lies in that field as unmeasurable
+it \parencite[E-68~\S8-1;][]{eu-833-2014}, and grades which end of a pair lies in that field as unmeasurable
 for lack of a measurement source (\texttt{noMeasurementSource}), because no extraction record gives
 whether part of a business is done within the Union and the observation layer leaves the place of
 establishment unasked. The combination is unmeasurable; the paragraph bypasses the factor of the field by
@@ -2607,12 +2583,12 @@ the membership, the cut at each end and the binding each decide alone.
 
 The theorems of the file rest on a witness of articles. In our translation, the docstrings exclude
 constructors named by article numbers, because amendments mark each place of the text and different
-paragraphs of one article carry different marks (E-68~\S2-2; \cite{eu-833-2014}), and giving a kind to
-the article against circumvention, which names no kind (E-68~\S2-11; \cite{eu-833-2014}). They reject a
+paragraphs of one article carry different marks \parencite[E-68~\S2-2;][]{eu-833-2014}, and giving a kind to
+the article against circumvention, which names no kind \parencite[E-68~\S2-11;][]{eu-833-2014}. The docstrings reject a
 witness over \texttt{Unit}, stating the number of articles in advance, enumerating all kinds of each
 article, whose list the extraction records do not give, and a wildcard branch, which draws on axioms in
 this layer; and they exclude a reading with empty boundaries, under which the period would contain no
-time and every cut of the witness would be false (E-68~\S2-7; \cite{eu-833-2014}).
+time and every cut of the witness would be false \parencite[E-68~\S2-7;][]{eu-833-2014}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.SanctionClauseWitness}]
 \label{decl:CrisisFramework.Definition.SanctionClauseWitness}
@@ -2757,23 +2733,22 @@ this file ask which entity the text cuts, at which time and in which kind of dea
 of \cref{ch:nodes} ask which pairs are linked. The channels give listed entities; the Office, the
 Bureau and the UK authority do not list entities blocked through ownership and leave the reader to
 compute them from stakes, and relations of agency are judged case by case and not published
-(E-94~\S2-1, \S3-4 and \S4-5, E-93~\S2-5 and \S3-3; \cite{ofac-2014-50-percent-guidance,
-bis-commerce-2025-affiliates-rule, ofsi-2026-general-guidance, ec-2019-opinion-833-article-5}). The
+\parencite[E-94~\S2-1, \S3-4 and \S4-5, E-93~\S2-5 and \S3-3;][]{ofac-2014-50-percent-guidance, bis-commerce-2025-affiliates-rule, ofsi-2026-general-guidance, ec-2019-opinion-833-article-5}. The
 result of the file is that no channel gives the entity, the time and the deal kind in one place: in
 the regulation the list of entities is in the annexes, the times are scattered over several places, and
 the deal kinds are in the bodies of the articles, and the one channel that gives the entity, the time
 and the deal kind describes
 itself as a document edited from the authentic text, so the gap comes from the form of publication and
-not from an absent source (E-68~\S4-1; \cite{eu-833-2014}). The UK sanctions list comes closest, but
+not from an absent source \parencite[E-68~\S4-1;][]{eu-833-2014}. The UK sanctions list comes closest, but
 its field of imposed sanctions names the measure and not what the measure prohibits, which the regulations of the
-regime decide (E-84~\S2-2; \cite{fcdo-ofsi-2025-format-guide}). The scope of this conclusion is the
+regime decide \parencite[E-84~\S2-2;][]{fcdo-ofsi-2025-format-guide}. The scope of this conclusion is the
 consolidated text and annex tables of the regulation, the flat files and advanced schema of the Office,
 the published advanced data of the Office and the UK list; lists of other jurisdictions and the
 regulations of the UK regime lie outside it. Finally, no channel reads what the article against
 circumvention cuts: the Court of Justice reads awareness and intent as cumulative requirements, reads
 the activity in the light of objective circumstances and leaves the facts to the criminal courts of the
 member states, and the warning signs of the guidance on due diligence open a deeper review and do not
-measure that awareness (E-85; \cite{cjeu-2011-afrasiabi, ec-2023-circumvention-guidance}).
+measure that awareness \parencite[E-85;][]{cjeu-2011-afrasiabi, ec-2023-circumvention-guidance}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.SanctionCutChannel}]
 \label{decl:CrisisFramework.Observation.SanctionCutChannel}
@@ -2794,13 +2769,13 @@ disclosure, such as the public reader, and the nature of a value, such as an off
 entity caught by ownership, control or agency without being listed a \emph{propagated entity}. In our
 translation, the docstring excludes taking a channel that gives the entity, the time and the kind as
 giving them in one place, because the extraction record locates the entities in the annexes, the times in scattered places
-and the deal kinds in the bodies of the articles (E-68~\S4-1; \cite{eu-833-2014}). It rejects one
+and the deal kinds in the bodies of the articles \parencite[E-68~\S4-1;][]{eu-833-2014}. The docstring rejects one
 field for all axes, which would give a channel that gives some axes the value of a channel that gives
 none; a field
 stating whether the channel is a copy of the authentic text, which would invent that property for
 channels that do not say so; and one field for listed and propagated entities, under which a channel of
 listed entities would read as giving propagated ones although the authorities do not list them
-(E-94~\S3-4; \cite{bis-commerce-2025-affiliates-rule}). The value
+\parencite[E-94~\S3-4;][]{bis-commerce-2025-affiliates-rule}. The value
 \lean{CrisisFramework.Observation.SanctionCutChannel.trivial} gives nothing.
 
 \begin{definition}[\lean{CrisisFramework.Observation.consolidatedRegulationText}]
@@ -2840,15 +2815,15 @@ authentic text, and has the recipient \texttt{publicReader} and the provenance \
 
 In our translation, the docstrings of the channels exclude the following readings. The consolidated text
 is not the authentic text, since its head calls it a documentation tool without legal effect
-(E-68~\S2-1; \cite{eu-833-2014}). The effective-date column of the annex table is not written in one
-notation (E-68~\S2-12; \cite{eu-833-2014}). The primary table of the flat files does not give the time,
-since none of its enumerated fields carries it (E-69~\S2-2; \cite{ofac-sdn-data-specification}). The
+\parencite[E-68~\S2-1;][]{eu-833-2014}. The effective-date column of the annex table is not written in one
+notation \parencite[E-68~\S2-12;][]{eu-833-2014}. The primary table of the flat files does not give the time,
+since none of its enumerated fields carries it \parencite[E-69~\S2-2;][]{ofac-sdn-data-specification}. The
 kind of measure in the advanced schema is not a deal kind, since the schema gives each measure a period
-and an identifier of its kind and no mapping to networks (E-69~\S3-2; \cite{ofac-sdn-advanced-xml-schema});
+and an identifier of its kind and no mapping to networks \parencite[E-69~\S3-2;][]{ofac-sdn-advanced-xml-schema};
 in the published data, the time appears only as the date of the creation event and the periods of
-measures are empty (E-84; \cite{ofac-2026-sdn-advanced-xml}). The field of imposed sanctions in the UK
+measures are empty \parencite[E-84;][]{ofac-2026-sdn-advanced-xml}. The field of imposed sanctions in the UK
 list is not a deal kind, since it names the measure and not what the measure prohibits
-(E-84~\S2-2; \cite{fcdo-ofsi-2025-format-guide}). The docstrings reject splitting the consolidated text
+\parencite[E-84~\S2-2;][]{fcdo-ofsi-2025-format-guide}. The docstrings reject splitting the consolidated text
 by axis, folding the annex table into the consolidated text, dropping the flat files, taking the kind of
 measure as a deal kind, setting the deal-kind field of the UK list to true because some measures, such as
 correspondent banking and sterling clearing, name a kind of deal while the asset freeze does not, and
@@ -2862,7 +2837,7 @@ sanctionsListFlatFile, sanctionsListAdvancedSchema, ukSanctionsListPublication]}
 
 In our translation, the docstring excludes treating several forms of one publisher as one channel,
 because the data specification enumerates the files of a publication by form
-(E-69~\S2-1; \cite{ofac-sdn-data-specification}), and it rejects grouping the channels by publisher,
+\parencite[E-69~\S2-1;][]{ofac-sdn-data-specification}, and it rejects grouping the channels by publisher,
 which would hide that the gap in the time axis comes from the form and not from the publisher.
 
 \begin{definition}[\lean{CrisisFramework.Observation.readsThreeAxes}]
@@ -2884,11 +2859,11 @@ of \texttt{chs} gives propagated entities, times and deal kinds.
 \end{definition}
 
 In our translation, the docstrings of these judgments exclude, in turn, gathering the axes from
-different channels (E-68~\S4-1; \cite{eu-833-2014}), taking a channel that gives all axes as giving
-them in one place (E-68~\S4-1; \cite{eu-833-2014}), and taking a channel of listed entities as a channel
+different channels \parencite[E-68~\S4-1;][]{eu-833-2014}, taking a channel that gives all axes as giving
+them in one place \parencite[E-68~\S4-1;][]{eu-833-2014}, and taking a channel of listed entities as a channel
 of propagated entities, because the general guidance of the UK states that owned or controlled entities
 may not be named on the list but are subject to the same restrictions
-(E-94~\S4-5; \cite{ofsi-2026-general-guidance}). They reject the product of separate folds over the
+\parencite[E-94~\S4-5;][]{ofsi-2026-general-guidance}. The docstrings reject the product of separate folds over the
 axes, which would let channels that each give some of the axes count together as a channel of all axes;
 defining the place test as the negation of the test of all axes, under which a channel that gives nothing would give
 everything in one place; and asking only for propagated entities without time and kind, which would
@@ -2938,7 +2913,7 @@ if \texttt{kindCut t k} is true and \texttt{fails} if it is false.
 In our translation, the docstring excludes answering that an unlisted entity is not cut, because the
 Court of Justice held in its judgment of March 2026 that the asset freeze extends to indirect holdings
 through a chain of legal persons that need not themselves be listed, so the answer would leave such an
-entity uncut (E-85~\S4-1; \cite{cjeu-2026-em-system}). It rejects always returning no measurement source
+entity uncut \parencite[E-85~\S4-1;][]{cjeu-2026-em-system}. The docstring rejects always returning no measurement source
 for unlisted entities, which would lose the false answer that follows when no measure cuts the kind;
 choosing the reason from the specification of reach, which would need a rule that conflicts with the
 decision not to add an unasked reason; refusing an answer when no channel gives all axes in one
@@ -2955,7 +2930,7 @@ theorem below states that the false answer agrees with the cut under that contra
 In our translation, the docstring excludes a cut that would produce the divergences of the answers,
 because the theorems below show answers that differ with the list of channels, and a constant false cut
 makes clear that the divergence comes from the channels; the enumeration is an act of the authority and
-not a computation of the reader (E-68~\S2-3; \cite{eu-833-2014}). It rejects inserting the cut of the
+not a computation of the reader \parencite[E-68~\S2-3;][]{eu-833-2014}. The docstring rejects inserting the cut of the
 definition layer, whose inputs the observation layer would have to invent.
 
 \begin{theorem}[\lean{CrisisFramework.Observation.sanction_answer_follows_cut_for_listed}]
@@ -3015,13 +2990,12 @@ whether the supports, derivations, certificates and chains that stand in such a 
 the true network. The question requires that the published edges match the true edges one by one, which
 is what the observation layer tests when it asks whether a channel separates direct holdings and whether
 its share is a share of the issued capital. The file takes the laws of the operations as hypotheses of
-each theorem, because the number system is a parameter and \lean{CrisisFramework.Definition.Ops} carries
-no laws. It also builds the certificate of a person who holds through a legal entity from the register
+each theorem, because the number system is a parameter and \lean{CrisisFramework.Definition.Ops} (\cref{decl:CrisisFramework.Definition.Ops}) carries
+no laws. The file also builds the certificate of a person who holds through a legal entity from the register
 of that entity, because the register of people with significant control of Companies House combines
 direct and indirect holdings in one band and does not give shares per edge, and the register of a
 company stops at the nearest registrable relevant legal entity of the chain, above which holders stand in
-the register of that entity (E-131~\S7-3; \cite{companies-house-psc-api,
-companies-house-psc-descriptions}; E-132~\S5-1; \cite{uk-companies-act-2006}).
+the register of that entity \parencites[E-131~\S7-3;][]{companies-house-psc-api, companies-house-psc-descriptions}[E-132~\S5-1;][]{uk-companies-act-2006}.
 
 The hypotheses shared by the theorems below are these. Let \texttt{L} and \texttt{N} be stake networks
 over the same types. The hypothesis \texttt{hidx} states \texttt{L.index = N.index}. The hypothesis
@@ -3066,8 +3040,7 @@ and carry over, and the path of ownership uses, for each counting, the auxiliary
 \lean{CrisisFramework.Definition.StakeNet.supports_of_lowerBound} and
 \lean{CrisisFramework.Definition.majorityChain_mono}. In our translation, the docstrings state that the
 matching of edges excludes a publication that gives a combined direct and indirect holding as one edge,
-such as the register of Companies House (E-131~\S7-3; \cite{companies-house-psc-api,
-companies-house-psc-descriptions}); that the comparison hypothesis excludes operations under which the
+such as the register of Companies House \parencite[E-131~\S7-3;][]{companies-house-psc-api, companies-house-psc-descriptions}; that the comparison hypothesis excludes operations under which the
 strict and the non-strict order are not transitive together; and that the monotonicity of multiplication
 excludes negative shares. In our translation, the docstring of
 \cref{decl:CrisisFramework.Definition.cutByAnyMeasure_of_lowerBound} calls it the only place that
@@ -3095,7 +3068,7 @@ entity records and the holding of that entity that the register of the lower com
 certificate of the person who holds through the entity. In our translation, its docstring states that
 the hypothesis of a majority stake excludes a person who holds the entity with less than a majority,
 whose holding through the entity the UK counting does not attribute to the person at all
-(E-94~\S4-2; \cite{uk-si-2019-855}). Its proof uses the auxiliary lemma
+\parencite[E-94~\S4-2;][]{uk-si-2019-855}. Its proof uses the auxiliary lemma
 \lean{CrisisFramework.Definition.StakeNet.supports_mono_eligible}, which states that a support stands
 under any wider eligibility.
 
@@ -3111,8 +3084,7 @@ stakes, because the person count adds direct and indirect holdings of the person
 at the nearest relevant legal entity. The dates of the relation are needed because the answer is given
 per time: the list resource of Companies House dates an entry from when the registry learned of it, and
 a company notifies the registry within a period after it confirms a change, so a register can change
-later than the holding (E-131~\S7-5; \cite{companies-house-psc-api}; E-132~\S5-3;
-\cite{uk-companies-act-2006}). The result of the file is that no procured channel supports any
+later than the holding \parencites[E-131~\S7-5;][]{companies-house-psc-api}[E-132~\S5-3;][]{uk-companies-act-2006}. The result of the file is that no procured channel supports any
 counting.
 
 \begin{definition}[\lean{CrisisFramework.Observation.OwnershipDataChannel}]
@@ -3130,9 +3102,9 @@ and \texttt{provenance : MeasurementProvenance}.
 In our translation, the docstring excludes reading a published percentage as the lower end of the share
 that a sanctions rule counts: the data dictionary of the National Information Center defines its
 percentage as a share of one class of voting securities, which can exceed the share of the whole issued
-capital (E-86~\S9-1; \cite{nic-2025-bulk-data-dictionary}). It rejects one field for whether a channel
+capital \parencite[E-86~\S9-1;][]{nic-2025-bulk-data-dictionary}. The docstring rejects one field for whether a channel
 bounds the share, which would give the same value to channels that fail for different reasons, and a
-channel per counting, which would repeat the fields of one publication. It states that the channel takes
+channel per counting, which would repeat the fields of one publication. The docstring states that the channel takes
 no prior registration in the glossary layer, because a channel is a vessel of a measurement map, and the
 glossary layer holds the ownership reach that it measures.
 
@@ -3165,25 +3137,22 @@ register of Companies House through the list resource of its public data API, an
 records of the Global Legal Entity Identifier Foundation. In our translation, their docstrings exclude
 the following readings. The equity field of the relationship table for non-bank companies is not the
 lower end of a share in the issued capital, since the dictionary states that it gives the lower value of
-a band of the share of one class of voting securities (E-86~\S9-1; \cite{nic-2025-bulk-data-dictionary}).
+a band of the share of one class of voting securities \parencite[E-86~\S9-1;][]{nic-2025-bulk-data-dictionary}.
 The date fields of the list resource are not the dates of the relation, since the law puts the date on
 which a person became registrable among the registered particulars while the field records when the
-registry learned of it (E-132~\S5-3; \cite{uk-companies-act-2006}). The percentage of the relationship
+registry learned of it \parencite[E-132~\S5-3;][]{uk-companies-act-2006}. The percentage of the relationship
 record is not a share of ownership, since the format enumerates only accounting consolidation as its
-method of measurement (E-86~\S9-4; \cite{gleif-rr-cdf-2-1}). The docstrings reject, for the table of the
+method of measurement \parencite[E-86~\S9-4;][]{gleif-rr-cdf-2-1}. The docstrings reject, for the table of the
 Center, a true bound on the share, because its exact percentages also refer to one class of voting
 shares, and true majority stakes, because its control indicator follows supervisory law and does not
-amount to a majority stake (E-86~\S3-2; \cite{nic-2025-bulk-data-dictionary}); for the register, true
-dates of relations (E-131~\S7-5; \cite{companies-house-psc-api}), a true separation of direct holdings,
-because one band combines direct and indirect holdings (E-131~\S4-5;
-\cite{companies-house-psc-descriptions}), and false majority stakes, because the band of voting rights
+amount to a majority stake \parencite[E-86~\S3-2;][]{nic-2025-bulk-data-dictionary}; for the register, true
+dates of relations \parencite[E-131~\S7-5;][]{companies-house-psc-api}, a true separation of direct holdings,
+because one band combines direct and indirect holdings \parencite[E-131~\S4-5;][]{companies-house-psc-descriptions}, and false majority stakes, because the band of voting rights
 above one half gives a lower bound of a majority of votes, the first case of a majority stake, and the
-registers are joined by such stakes (E-131~\S4-1 and \S2-3; \cite{companies-house-psc-descriptions,
-uk-companies-act-2006}; E-132~\S5-1; \cite{uk-companies-act-2006}); and for the relationship records of the
+registers are joined by such stakes \parencites[E-131~\S4-1 and \S2-3;][]{companies-house-psc-descriptions, uk-companies-act-2006}[E-132~\S5-1;][]{uk-companies-act-2006}; and for the relationship records of the
 Foundation, a true bound on the share, a false separation of direct holdings, because direct and ultimate
 parents are recorded apart, and a provenance other than an official report, because the relationship records
-are reports that the organization issuing the identifiers publishes with a level of validation (E-86~\S2-1 and \S2-4;
-\cite{gleif-rr-cdf-2-1}).
+are reports that the organization issuing the identifiers publishes with a level of validation \parencite[E-86~\S2-1 and \S2-4;][]{gleif-rr-cdf-2-1}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.ownershipDataChannels}]
 \label{decl:CrisisFramework.Observation.ownershipDataChannels}
@@ -3194,7 +3163,7 @@ ukPscRegisterOwnershipChannel, gleifRelationshipOwnershipChannel]}.
 In our translation, the docstring excludes adding the fields of subsidiaries and parents of a sanctions
 list, because in the PDF form of the UK list the field of subsidiaries lists branches together with
 subsidiaries, so it does not give subsidiaries in the sense of company law
-(E-84~\S9-3; \cite{fcdo-2026-uk-sanctions-list}). It rejects one channel per regime, which would hide that
+\parencite[E-84~\S9-3;][]{fcdo-2026-uk-sanctions-list}. The docstring rejects one channel per regime, which would hide that
 the table of the Center and the relationship records of the Foundation fail in the same field under different
 standards.
 
@@ -3217,15 +3186,14 @@ the conjunction of \texttt{c.boundsDatedShare} and \texttt{c.separatesDirectHold
 In our translation, the docstring of \texttt{boundsDatedShare} excludes taking the band of a register at
 one time as a lower bound of the holding at that time, because a register can change later than the
 holding, and without the dates of the relation an ended holding would yield the answer that an entity is
-cut (E-132~\S5-3; \cite{uk-companies-act-2006}). It rejects leaving the soundness in time to the contract
+cut \parencite[E-132~\S5-3;][]{uk-companies-act-2006}. The docstring rejects leaving the soundness in time to the contract
 of the function of lower bounds, which the register alone cannot meet, and ignoring the recipient and the
 provenance, because a report to a supervisor or an estimate of the reader is not a lower bound that a
 general reader can use. The docstring of \texttt{boundsCount} excludes entering a combined band as the
 share of one edge under a counting by edges, because the combined band would add holdings through blocked
-intermediates to the share of the edge (E-131~\S7-3; \cite{companies-house-psc-api,
-companies-house-psc-descriptions}). It rejects the same test for every counting and a person count without
+intermediates to the share of the edge \parencite[E-131~\S7-3;][]{companies-house-psc-api, companies-house-psc-descriptions}. The docstring rejects the same test for every counting and a person count without
 majority stakes, which could not reach a person who holds through a relevant legal entity
-(E-132~\S5-1; \cite{uk-companies-act-2006}). The auxiliary lemmas
+\parencite[E-132~\S5-1;][]{uk-companies-act-2006}. The auxiliary lemmas
 \lean{CrisisFramework.Observation.OwnershipDataChannel.boundsDatedShare_pins_each_conjunct} and
 \lean{CrisisFramework.Observation.OwnershipDataChannel.boundsCount_pins_each_conjunct} give the
 configurations in which each field decides these judgments alone.
@@ -3248,7 +3216,7 @@ and \texttt{kindCut t k} is true, the value is \texttt{holds} if some channel of
 In our translation, the docstring excludes answering that an unlisted entity is not cut because the lower
 bound of published data does not reach the threshold, since the general guidance of the UK states that a
 minority stake may not meet the condition of ownership while control does, so such an answer would leave
-an entity caught by control uncut (E-94~\S4-4; \cite{ofsi-2026-general-guidance}). It rejects changing the
+an entity caught by control uncut \parencite[E-94~\S4-4;][]{ofsi-2026-general-guidance}. The docstring rejects changing the
 existing assembly, which would change the statements of its theorems and remove the comparison of the
 answers with and without ownership data, and deriving the counting from the channels, because the counting
 belongs to the regime that issued the measure. A further paragraph states that the implication from the
@@ -3335,15 +3303,15 @@ of \texttt{cutEdge p (sourceOf a)}.
 In our translation, the docstring states that the narrowing removes from eligibility all collateral that
 comes from a counterparty whose edge with the entity the law cuts, and that the removed amount is an upper
 bound of the collateral that cannot be used, because the text allows part of it to be received and
-enforced; the liability cap stays as it is. It excludes collateral under contracts that a grace covers:
+enforced; the liability cap stays as it is. The docstring excludes collateral under contracts that a grace covers:
 the regulation exempts contracts concluded before a date and the contracts needed to perform them until
 another date, so a deal depends also on when its contract was concluded, and the declaration takes the cut
 as given without carrying the grace, which belongs to whoever supplies the cut
-(E-68~\S2-9; \cite{eu-833-2014}). It rejects checking the cut inside the collateral capacity, which would
+\parencite[E-68~\S2-9;][]{eu-833-2014}. The docstring rejects checking the cut inside the collateral capacity, which would
 require rebuilding the theorem that collateral capacity falls when eligibility narrows, and pressing the
 liability cap as well: an article prohibits new loans to listed entities, so the cut also reaches the
 liability side, but that pressure belongs to the liability cap, and folding the pressures of both sides
-into one argument would hide that the caps come from different sides (E-68~\S8-2; \cite{eu-833-2014}).
+into one argument would hide that the caps come from different sides \parencite[E-68~\S8-2;][]{eu-833-2014}.
 
 The docstring carries a judgment paragraph. In our translation, its auxiliary claim is that, when the law
 cuts the edge with a counterparty, collateral from that counterparty cannot be used for funding. The
@@ -3351,17 +3319,15 @@ paragraph grades how the law treats receiving and enforcing collateral from a cu
 published measurement, because the frequently asked questions of the Commission on asset freezes allow
 receiving such collateral as margin under contracts already concluded and tie enforcement to the
 exceptions to the freeze, and the French guidelines state that institutions take no new collateral from a
-designated person and do not set off without prior authorization (E-70~\S12-1, \S12-2 and \S12-3;
-\cite{ec-2026-asset-freeze-faq, ec-2022-consolidated-faqs, tresor-acpr-2026-gel-des-avoirs}). It grades
+designated person and do not set off without prior authorization \parencite[E-70~\S12-1, \S12-2 and \S12-3;][]{ec-2026-asset-freeze-faq, ec-2022-consolidated-faqs, tresor-acpr-2026-gel-des-avoirs}. The paragraph grades
 whether the recipient may reuse received collateral as unmeasurable because the legal text is ambiguous
-(\texttt{legalTextAmbiguous}), since none of these texts addresses it (E-70~\S12-5;
-\cite{ec-2026-asset-freeze-faq, ec-2022-consolidated-faqs, tresor-acpr-2026-gel-des-avoirs}). It grades the
+(\texttt{legalTextAmbiguous}), since none of these texts addresses it \parencite[E-70~\S12-5;][]{ec-2026-asset-freeze-faq, ec-2022-consolidated-faqs, tresor-acpr-2026-gel-des-avoirs}. The paragraph grades the
 source of the collateral that money market funds receive in repurchase agreements as a published
 measurement, because the monthly report of holdings gives the counterparty and the issuer of the
-collateral for each agreement (E-113~\S3-2, \S3-3 and \S4-1; \cite{sec-form-n-mfp}), and the source of
+collateral for each agreement \parencite[E-113~\S3-2, \S3-3 and \S4-1;][]{sec-form-n-mfp}, and the source of
 collateral that other recipients receive as unmeasurable for lack of a measurement source
 (\texttt{noMeasurementSource}), because the coverage of that report ends with the collateral of funds
-(E-113~\S4-3; \cite{sec-form-n-mfp}). The combination is unmeasurable. The paragraph bypasses the factor of
+\parencite[E-113~\S4-3;][]{sec-form-n-mfp}. The combination is unmeasurable. The paragraph bypasses the factor of
 reuse by characterization, through
 \cref{decl:CrisisFramework.Accounting.effectiveFundingLimit_between_of_eligible_between}, which states that
 the narrowed limit is a lower bound of the actual limit; it bypasses the factor of other recipients by

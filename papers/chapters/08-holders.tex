@@ -25,10 +25,6 @@
 
 \chapter{Holder mandates and capital regulation}
 \label{ch:holders}
-% The names of Lean declarations cannot be hyphenated, so this chapter lets TeX stretch
-% interword spaces instead of letting those names run into the margin. The command \fussy at
-% the end of the file restores the default for the next chapter.
-\sloppy
 
 % Each English rendering of a Korean docstring, module comment, ledger entry or extraction record in
 % this chapter is our translation, as the fourth paragraph of the chapter states. The Lean statements are rendered
@@ -40,7 +36,7 @@ The files of the chapter define what the items CQ-fin-5 and CQ-fin-7 of CQ-fin s
 
 \Cref{sec:holders:mandate} defines the holder mandate and the axes on which a constraint binds, weighs holdings by mandate in the accounting layer, and asks which disclosures give the mandate, the weights and the access of a holder to market funding. \Cref{sec:holders:regulation} defines the types of capital regulation and the leverage limits of funds that apply to the sources of leveraged purchases of bonds, and states the theorems that neither the mandate nor the capital regulation determines the other constraints. \Cref{sec:holders:composition} defines the partition regimes of asset composition and the composition coordinate of an asset, defines amounts by liquidity tier in rational numbers, and records which disclosures give amounts by category. \Cref{sec:holders:adjustment} defines the items, directions and regimes of capital adjustment and the map from one capital to another. \Cref{sec:holders:limits} defines portfolio limits, the schedules of their thresholds, the judgment that all of them are met, and the disclosures that would give their thresholds and whether they bind. \Cref{sec:holders:split} states the answers of CQ-fin-5 and CQ-fin-7 and the relation between them. \Cref{sec:holders:holes} names the definitional holes of the assigned files.
 
-The docstrings and module comments of the Lean files, the entries of the ledger and the extraction records are written in Korean. Each English rendering of them in this chapter, including the excluded cases, the rejected alternative definitions, the auxiliary claims, the statements of holes and the reasons of retirements, is our translation. Inside a statement, we write a declaration of the same file by its short name in typewriter type, and we write \texttt{true} and \texttt{false} for the values of the Lean type \texttt{Bool}. The chapter uses the terms disclosure channel, answer assembly, falsification condition and witness as \cref{ch:framework} defines them. It writes the answer no measurement source, as \cref{ch:nodes} defines that answer, for the reason \lean{CrisisFramework.Observation.UndeterminedReason.noMeasurementSource} of \cref{ch:framework}. \Cref{sec:framework:docstrings} explains the T-3 classification of a theorem as a contribution or as an auxiliary lemma. The chapter states each contribution and names each auxiliary lemma only where the explanation of another declaration needs it.
+The docstrings and module comments of the Lean files, the entries of the ledger and the extraction records are written in Korean. Each English rendering of them in this chapter, including the excluded cases, the rejected alternative definitions, the auxiliary claims, the statements of holes and the reasons of retirements, is our translation. Inside a statement, we write a declaration of the same file by its short name in typewriter type, and we write \texttt{true} and \texttt{false} for the values of the Lean type \texttt{Bool}. The chapter uses the terms disclosure channel, answer assembly, falsification condition and witness as \cref{ch:framework} defines them. The chapter writes the answer no measurement source, as \cref{ch:nodes} defines that answer, for the reason \lean{CrisisFramework.Observation.UndeterminedReason.noMeasurementSource} of \cref{ch:framework}. \Cref{sec:framework:docstrings} explains the T-3 classification of a theorem as a contribution or as an auxiliary lemma. The chapter states each contribution and names each auxiliary lemma only where the explanation of another declaration needs it.
 
 \section{Holder mandates and the axes of constraints}
 \label{sec:holders:mandate}
@@ -145,13 +141,12 @@ The docstring excludes, in our translation, the four constraints of institutiona
 \begin{definition}[\lean{CrisisFramework.Accounting.bindsUnderMandate}]
 \label{decl:CrisisFramework.Accounting.bindsUnderMandate}
 For a mandate $m$, integers \texttt{denominatorCapital}, \texttt{riskWeighted} and \texttt{multiple}, and a Boolean \texttt{allAssetsEligible},
-\[
-\begin{aligned}
-\mathtt{bindsUnderMandate}\ m\ \mathit{denominatorCapital}\ \mathit{riskWeighted}\ \mathit{multiple}\ \mathit{allAssetsEligible} = {}
-& (m.\mathtt{bindsCapitalDenominator} \mathbin{\&\&} \mathrm{decide}(\mathit{denominatorCapital} < \mathit{multiple} \cdot \mathit{riskWeighted}))\\
-& \mathbin{||} (m.\mathtt{bindsAssetEligibility} \mathbin{\&\&} \mathord{!}\,\mathit{allAssetsEligible}).
-\end{aligned}
-\]
+\begin{multline*}
+\mathtt{bindsUnderMandate}\ m\ \mathit{denominatorCapital}\ \mathit{riskWeighted}\ \mathit{multiple}\\
+\mathit{allAssetsEligible} = (m.\mathtt{bindsCapitalDenominator}\\
+{}\mathbin{\&\&} \mathrm{decide}(\mathit{denominatorCapital} < \mathit{multiple} \cdot \mathit{riskWeighted}))\\
+{}\mathbin{||} (m.\mathtt{bindsAssetEligibility} \mathbin{\&\&} \mathord{!}\,\mathit{allAssetsEligible}).
+\end{multline*}
 \end{definition}
 
 The judgment asks whether the balance sheet of a holder is bound by its constraint in the form that its mandate fixes: a mandate that uses capital as a denominator binds when capital falls short of a multiple of the weighted sum, and a mandate bound by asset eligibility binds when the holder holds an ineligible asset. The docstring excludes, in our translation, the matched book intermediation of dealers: \textcite{pozsar-2015} describes dealers as absorbing the imbalances of order flow and holding capital against the resulting inventory, but that inventory is a byproduct of intermediation and its mandate is none of the three, so the judgment does not take it. The docstring rejects one judgment for each mandate, because three judgments would lose the relations among them and could not show in one place that the choice of mandate reverses the judgment; a product of the two forms with four values, because the configuration that uses no capital denominator and no eligibility does not occur and one of the four values would stay empty; and a slack instead of a Boolean, because the units of slack differ between the two forms and eligibility is not measured in amounts. The judgment joins the two forms by a disjunction, because a mandate that receives both forms is bound when either binds. The multiple and the weighted total carry the strength of the capital form, which differs across the regimes of holders: a defined benefit pension fund that receives only a funding objective has the multiple zero and binds only when its capital is negative \parencite{uk-pensions-act-2004-part-3}, and an insurer that combines risk modules nonlinearly takes the combined requirement in the place of the weighted total \parencite{solvency-ii-capital-and-investment}.
@@ -528,9 +523,10 @@ L_{2B} - \tfrac{15}{60} L_1 \le \max\bigl(L_{2A} + L_{2B} - \tfrac{2}{3} L_1,\ L
 \begin{theorem}[\lean{CrisisFramework.Accounting.hqlaStock_eq_alternative_form}]
 \label{decl:CrisisFramework.Accounting.hqlaStock_eq_alternative_form}
 For every $b$ of type \texttt{CompositionBook}, with $L_1$, $L_{2A}$ and $L_{2B}$ as in \cref{decl:CrisisFramework.Accounting.cap15Adjustment},
-\[
-\mathtt{hqlaStock}\ b = b.\mathtt{held}.\mathtt{hqlaSum} - \max\Bigl(\max\bigl(L_{2A} + L_{2B} - \tfrac{2}{3} L_1,\ L_{2B} - \tfrac{15}{85}(L_1 + L_{2A})\bigr),\ 0\Bigr).
-\]
+\begin{multline*}
+\mathtt{hqlaStock}\ b = b.\mathtt{held}.\mathtt{hqlaSum}\\
+- \max\Bigl(\max\bigl(L_{2A} + L_{2B} - \tfrac{2}{3} L_1,\ L_{2B} - \tfrac{15}{85}(L_1 + L_{2A})\bigr),\ 0\Bigr).
+\end{multline*}
 \end{theorem}
 
 The norm writes the stock in two forms in the same paragraph, and the second form does not contain the branch with $15/60$ \parencite{bcbs-2013-lcr}. \Cref{decl:CrisisFramework.Accounting.hqlaStock_eq_alternative_form} states that the two forms give the same stock, and \cref{decl:CrisisFramework.Accounting.quarterBranch_le_max_of_other_branches} gives the reason why dropping that branch loses nothing. The falsification condition of the first theorem states, in our translation, that it would be false if the branch with $15/60$ exceeded both other branches at once; exceeding one of them and exceeding the other amount to two opposite strict inequalities between adjusted first tier assets and adjusted upper second tier assets, so the two cannot hold together. The falsification condition of the second theorem states that it would be false if the two forms of the norm gave different values, which would mean that the two texts of the norm point to different stocks. The docstrings classify both theorems as contributions: the first needs an argument that two rational inequalities negate each other, and the second needs the first; neither follows by unfolding definitions. The docstring of the first adds that it stands apart from the second as the smallest unit that can be assembled (rule T-1).
@@ -1016,5 +1012,3 @@ The docstrings of the assigned files name the retirements of three further defer
 \paragraph{CF-2443.} The deferred item of the accounting layer records that no place gathered which limit applies to which category, so no statement could list all the limits on one entity. Its retirement CF-2611, which the docstrings of \cref{decl:CrisisFramework.Definition.PortfolioLimitBinding} and of \texttt{CrisisFramework/\allowbreak{}Accounting/\allowbreak{}PortfolioLimit.lean} name, records that the phase set up the limit attachment as a pair of direction and target in the definition layer and, in the accounting layer, schedules indexed by jurisdiction that give a threshold for each attachment and a function that judges a list of attachments as a whole, so the material for that statement stands. \texttt{replaced\_by} is empty.
 
 \paragraph{CF-1955.} The deferred item of the definition layer records that there is no means to read from disclosures whether a holder has access to market funding. Its retirement CF-2524, which the docstring of \cref{decl:CrisisFramework.Accounting.satisfiesLiquidityAxis} names, records that the predicate is the reason why the middle value of the assignment of creditor ultimacy stands, that the trigger blocked a statement and pointed to the arc \texttt{holder}, so retirement was the only disposition, and that the phase set up the predicate in the definition layer and registered the channels of the observation layer that read it as missing sources, so the requirement stands. \texttt{replaced\_by} is empty; \cref{sec:holders:mandate} explains the channels.
-
-\fussy

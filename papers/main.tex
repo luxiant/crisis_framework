@@ -32,6 +32,110 @@
 \usepackage[hidelinks,hypertexnames=false]{hyperref}
 \usepackage{cleveref}
 
+% LuaLaTeX breaks a line of text only at a space or at a hyphenation point, and the full name of
+% a Lean declaration or a path in the monospaced font holds neither. TeX also breaks an inline
+% formula only after a relation or a binary operation, and a Lean expression in a formula applies
+% a function by a space. The function below adds break points that the line breaker takes only
+% when a line has no better break: in a monospaced name, also inside an inline formula, after a
+% full stop or a low line and between a lowercase letter or a digit and an uppercase letter; in a
+% path after a slash; and in an inline formula before a space. A line that ends at such a point
+% keeps its spaces and leaves the rest of the line empty. The function adds no character, so the
+% printed names, paths and formulas do not change.
+\directlua{
+  local glyph_id = node.id("glyph")
+  local glue_id = node.id("glue")
+  local kern_id = node.id("kern")
+  local hlist_id = node.id("hlist")
+  local math_id = node.id("math")
+  local penalty_id = node.id("penalty")
+  local mono = {}
+  local function is_mono(fid)
+    local v = mono[fid]
+    if v == nil then
+      local f = font.getfont(fid)
+      v = false
+      if f and f.name and string.find(f.name, "Mono", 1, true) then v = true end
+      if f and f.fullname and string.find(f.fullname, "Mono", 1, true) then v = true end
+      mono[fid] = v
+    end
+    return v
+  end
+  local function letter(c) return (c >= 97 and c <= 122) or (c >= 65 and c <= 90) end
+  local function lower_or_digit(c) return (c >= 97 and c <= 122) or (c >= 48 and c <= 57) end
+  local function upper(c) return c >= 65 and c <= 90 end
+  local function newpenalty(v)
+    local p = node.new(penalty_id)
+    p.penalty = v
+    return p
+  end
+  local function newglue(st)
+    local g = node.new(glue_id)
+    node.setglue(g, 0, st, 0, 0, 0)
+    return g
+  end
+  local function addbreak(head, n, pen, room)
+    local p1 = newpenalty(10000)
+    local g1 = newglue(room)
+    local p2 = newpenalty(pen)
+    local g2 = newglue(-room)
+    head = node.insert_after(head, n, p1)
+    head = node.insert_after(head, p1, g1)
+    head = node.insert_after(head, g1, p2)
+    head = node.insert_after(head, p2, g2)
+    return head
+  end
+  local function flat_mono(b)
+    if not (b.shift == 0) or not (b.glue_set == 0) or b.head == nil then return false end
+    local found = false
+    for m in node.traverse(b.head) do
+      if m.id == glyph_id then
+        if is_mono(m.font) then found = true end
+      elseif not (m.id == kern_id) then
+        return false
+      end
+    end
+    return found
+  end
+  local function leanbreak(head)
+    local room = tex.hsize // 3
+    local inmath = false
+    local n = head
+    while n do
+      local nx = n.next
+      if n.id == math_id then
+        inmath = (n.subtype == 0)
+      elseif inmath and n.id == hlist_id and n.prev and flat_mono(n) then
+        local first = n.head
+        local last = node.tail(first)
+        local p = n.prev
+        n.head = nil
+        p.next = first
+        first.prev = p
+        last.next = nx
+        if nx then nx.prev = last end
+        node.free(n)
+        nx = first
+      elseif n.id == glyph_id and nx and nx.id == glyph_id and (is_mono(n.font) or is_mono(nx.font)) then
+        local pen = nil
+        if n.char == 46 or n.char == 95 then pen = 100
+        elseif n.char == 47 then pen = 50
+        elseif lower_or_digit(n.char) and upper(nx.char) then pen = 300 end
+        if pen then head = addbreak(head, n, pen, room) end
+      elseif n.id == glyph_id and n.char == 47 and nx and nx.id == glyph_id and letter(nx.char) then
+        head = addbreak(head, n, 50, room)
+      elseif inmath and nx and nx.id == glue_id and (nx.subtype == 0 or nx.subtype == 13) and not (n.id == glue_id or n.id == penalty_id) then
+        head = addbreak(head, n, 600, room)
+      end
+      n = nx
+    end
+    return head
+  end
+  luatexbase.add_to_callback("pre_linebreak_filter", leanbreak, "paper.leanbreak")
+}
+% Some paragraphs hold long names and still find no break within the normal tolerance. The line
+% breaker then spreads the remaining space over the line instead of letting it run into the
+% margin.
+\setlength{\emergencystretch}{3em}
 % The command \lean typesets the full name of a Lean declaration.
 \newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
 % The environment leancode typesets Lean source copied from CrisisFramework/.
@@ -47,7 +151,7 @@
 % The command \leancommit prints the commit of this repository at which CI checked every Lean
 % declaration that the paper names. The decision session sets its value again before a
 % release.
-\newcommand{\leancommit}{\texttt{edcf2edf84dd}}
+\newcommand{\leancommit}{\texttt{74e507bfd48a}}
 
 \title{Financial Crisis Mechanisms in Lean 4: Collateral, Debt Capacity, and Definitional Holes}
 \author{luxiant\thanks{AI tools took part in the formalization that this paper reports and in the drafting of
@@ -80,5 +184,7 @@
 \include{chapters/A-ai}
 \include{chapters/B-repro}
 
-\printbibliography
+% The entries of the bibliography hold long titles, series keys and addresses, so the
+% bibliography sets loose lines instead of lines that run into the margin.
+{\sloppy\printbibliography}
 \end{document}
