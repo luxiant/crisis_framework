@@ -17,7 +17,7 @@ The table lists the eleven chapter tasks in the order in which the lead assigns 
 | 5 | t09-chapter-nodes | papers/chapters/03-nodes.tex | merged | 1 | 404d1a006b8a98257c82ade34f7003d1186109f3 |
 | 6 | t10-chapter-claims | papers/chapters/04-claims.tex | merged | 1 | e75c3a3a439fa258730621f6829a1a459df65103 |
 | 7 | t12-chapter-hierarchy | papers/chapters/06-hierarchy.tex | assigned | 0 |  |
-| 8 | t14-chapter-holders | papers/chapters/08-holders.tex | assigned | 0 |  |
+| 8 | t14-chapter-holders | papers/chapters/08-holders.tex | merged | 1 | 5743420b15f074b75569929ba41bc8f94397425e |
 | 9 | t15-chapter-tradefinance | papers/chapters/09-tradefinance.tex | assigned | 0 |  |
 | 10 | t17-chapter-auxiliary | papers/chapters/11-auxiliary.tex | assigned | 0 |  |
 | 11 | t18-chapter-holes | papers/chapters/12-holes.tex | assigned | 0 |  |
@@ -620,4 +620,109 @@ Under your test, no number in the chapter needs a command.
 
 ## 7. Labels of other chapters cited with `\cref`
 `ch:intro`, `ch:framework`, `ch:nodes`, `ch:collateral`, `ch:hierarchy`, `ch:currency`, `ch:holders`, `ch:tradefinance`, `ch:auxiliary`, `ch:holes`. The chapter cites no `decl:` label of another chapter; its one `\cref{decl:…}` points to its own `crossDefaultEvent_of_either_met`.
+````
+
+## Task t14-chapter-holders
+
+The lead merged the branch agent/t14-chapter-holders with the merge commit 5743420b15f074b75569929ba41bc8f94397425e. The chapter passed review 1 of 1. The merged head of the branch agent/t14-chapter-holders is 98f31460b6eee9cd66cac23fc2ae940ce1cedd0c.
+
+### Review of the lead
+
+Review 1 found no failing item. The chapter holds 113 LaTeX environments, 87 of the kind `definition` and 26 of the kind `theorem`, and 113 labels of declarations. All 22 contributions of the assigned files stand in a LaTeX environment `theorem`, and the last section names all 4 holes of the assigned files. The lead compared all 113 English statements with their Lean statements and found no divergence. The build ends with exit status 0, and its log reports no undefined citation, no undefined reference and no label that is defined more than once.
+
+Remarks that are not failing items:
+
+- The teammate reports two divergences in the sources that the chapter does not repair. The provenance line of the excluded case of `CrisisFramework.Accounting.weightedAssetSumOf` points to a passage of the extraction record E-53 on another subject, and the docstring of `CrisisFramework.Observation.holderSplitAnswers_lack_measurement_source` counts five reasons where `CrisisFramework.Observation.UndeterminedReason` has six constructors at commit C.
+- Four theorems without a T-3 paragraph stand in a LaTeX environment `theorem`, and the chapter says that they carry no classification.
+- The chapter states three questions in prose with a question mark: the question of the arc holder, which the chapter gives as our translation, and the questions of CQ-fin-5 and CQ-fin-7. The lead read them as the questions that the formalization asks and not as rhetorical questions.
+- The chapter defines the terms "disclosure channel", "answer assembly", "falsification condition" and "witness", which chapter 2 also defines. The lead keeps one definition in the step "Harmonizing".
+- The build log reports 79 overfull boxes. The chapter sets `\sloppy` after its head and `\fussy` at its end.
+
+### Last report of the teammate
+
+The block below quotes the last report of the teammate in full.
+
+````text
+# Report on task t14-chapter-holders: chapter 8 is written and pushed
+
+Chapter 8 is written on the branch `agent/t14-chapter-holders`, and every check of "Done when" passes. The last commit is `98f3146`, and the branch on the git remote origin points at the same commit. I wrote the chapter in the worktree `/root/workspace/crisis_framework/.worktrees/t14-chapter-holders`, which I created from commit C (`e5e15d95385dd448d27ba044031a7d42f39a4c83`).
+
+The chapter has seven sections:
+- holder mandates and the axes of constraints, with access to market funding;
+- capital regulation and the leverage limits of funds;
+- the partition regimes of asset composition;
+- capital adjustment;
+- portfolio limits;
+- the two splits of holders and the answers of CQ-fin-5 and CQ-fin-7;
+- the definitional holes of the assigned files.
+
+## 1. Files written or changed
+- `/root/workspace/crisis_framework/.worktrees/t14-chapter-holders/papers/chapters/08-holders.tex` is the only path that `git diff --name-only C agent/t14-chapter-holders` prints.
+- The commits are 809bb13, ac811af, 46c9bd7, 8ad9342, ca00478, a9ee99c and 98f3146. I pushed after each section.
+
+## 2. Checks run, with results
+- **`python3 scripts/chapters.py`** at the worktree root exits with 0. It reports 범위 153, 배정 줄 153, 미포착 0, 유령 0, 중복 0 and 어긋난 줄 0.
+- **Build:** I deleted `build/` and ran `latexmk -lualatex -interaction=nonstopmode -outdir=build main.tex` in `papers/`. It exits with 0. The log has no TeX error, no undefined citation, no undefined reference, no label defined twice and no missing character, and `main.blg` has no WARN or ERROR. The tools were Latexmk 4.88, LuaHBTeX 1.17.0 (TeX Live 2023) and biber 2.20.
+- **Skeleton head:** lines 1 to 27 are identical to the skeleton at C.
+- **`\lean` names:** a script read every `.lean` file at C with `git show`, tracked the namespaces and collected the declarations and constructors. All 156 distinct names exist.
+- **Environments:** the chapter has 113 LaTeX environments, 87 `definition` and 26 `theorem`. Each has one `decl:` label that equals its `\lean` name, and no label is defined twice.
+- **Contributions:** applying your T-3 rule to the assigned files gives 22 contributions, and all 22 stand in `theorem` environments. Every declaration of all 15 assigned files is named with `\lean` at least once.
+- **Holes:** I applied the definition of `papers/README.md`, reading docstrings `/-- -/` and `related` against the `-- DD:` markers. The holes are CF-2213, CF-2444, CF-2632 and CF-3727, and the last section names all four with the `reason` and `replaced_by` of their retirements (CF-2448, CF-4937, CF-4172 and CF-4128).
+- **Wording:**
+  - No em dash or en dash appears in prose.
+  - No SPELLING word appears outside an identifier.
+  - I reread every WATCHLIST hit and rewrote "serves as" and "stands as". "Leverage" stays only in its finance sense, and "rich" and "key" stay in literal senses.
+  - "Observation" now appears only in "observation layer" and in identifiers.
+  - The first use of "hole" reads "definitional holes".
+  - The fourth paragraph states that every rendering of docstrings, module comments, ledger entries and extraction records is our translation.
+- **Pronouns:** I replaced the sentences that opened with "It" or "They" without a near referent.
+- **Remote:** `git ls-remote` shows that the branch points at 98f3146. One push failed on the first try with "remote rejected (failed)", and the retry succeeded.
+
+## 3. Not done, with reasons
+- **No lake or lean:** your message forbids them, so I checked names by parsing the files at C.
+- **References to other chapters' declarations:** the chapter names them with `\lean` plus a `\cref{ch:...}` in the same paragraph, and uses no `\cref{decl:...}`. Those labels do not exist at C, and `\cref{decl:...}` would leave undefined references in this build. Chapters 2 and 3 on your branch state several of them: `CQ.ClaimsByHolderConstraintKind`, `CQ.ClaimsByDecisionUnit`, `ObservedTruth`, `UndeterminedReason`, `DecisionUnit`, `DecisionUnitChannel`, `two_mul_aggregationError_eq_pairwise` and `aggregationError_ne_zero_of_pair_differs`. I can convert these after a merge if you want.
+- **Witnesses** are named in prose and not stated in environments.
+- **Overfull boxes:** the log reports 79. The chapter sets `\sloppy` after its label and `\fussy` at its end.
+- **Extra holes in the last section:** a separate subsection also explains CF-2211, CF-2443 and CF-1955. Their retirements (CF-2610, CF-2611 and CF-2524) are named in docstrings, but the items themselves are not, so they are not holes under the README definition, and the chapter says so.
+- **Theorems without a T-3 paragraph:** four theorems have none: `exists_mandate_reverses_constraintBinding`, `exists_solvency_liquidity_axes_independent`, `exists_assetTotal_differs_with_weightedSum_equal` and `holderMandateChannels_resolve_nothing`. I stated them in `theorem` environments, and the chapter says that they carry no T-3 classification.
+- **Two divergences in the sources, reported and not fixed:**
+  - The provenance line of the excluded case of `weightedAssetSumOf` points to E-53 §2-4, the passage on the holder table, while the case itself is about class averages in the disclosure templates. The chapter reports the pointer as it stands.
+  - The docstring of `holderSplitAnswers_lack_measurement_source` counts five reasons, but `UndeterminedReason` has six constructors at C. The chapter writes "includes" and does not repeat the count.
+- **Bank of England attribution:** E-49 §2-13 does not say which of the three Bank of England texts holds the reservation of additional haircuts. I cited `boe-2026-haircuts` for it, `boe-2026-level-b` for the Level B and Level C rule and for "not bound by the published list".
+
+## 4. Terms that the chapter defines because the VOCAB block lacks them
+- **disclosure channel:** a structure of the observation layer whose fields state what one published source gives for a concept, or a value of such a structure (공시 경로).
+- **answer assembly:** a declaration of the observation layer that builds a value of the structure of a CQ-fin item (답 조립).
+- **falsification condition:** the paragraph of a theorem's docstring that states what would make the statement false (T-2).
+- **witness:** a definition that exhibits an element of a structure (A-3).
+- **no measurement source:** the reason `UndeterminedReason.noMeasurementSource`.
+- **leveraged buyer:** a constructor of `LeveragedBuyerParty`, a source of leveraged purchases of bonds.
+- **composition coordinate:** a value of `AssetCompositionCoordinate` (구성 좌표).
+- **limit attachment:** a value of `PortfolioLimitBinding`, the pair of a direction and a target that a limit applies to (걸림). The chapter avoids "binding", because it uses "binds" in its finance sense.
+
+## 5. Works without an entry in `papers/references.bib`
+None. The chapter cites 31 keys, and each one has an entry.
+
+## 6. Numbers and the commands that give them
+I ran each command at the worktree root at C with GNU grep and sed.
+- **30 days** (the grace period after a downgrade, and the window of unwinding): `grep -n '30일' CrisisFramework/Definition/AssetComposition.lean CrisisFramework/Accounting/Rat/AssetComposition.lean`
+- **10 and 30 percent, 7.5 and 15 percent (EU), 25 and 50 percent (US):** `grep -n '10% 와 30%' CrisisFramework/Definition/AssetComposition.lean CrisisFramework/Definition/PortfolioLimit.lean`
+- **2008:** `grep -n '2008년까지' CrisisFramework/Definition/CapitalRegulation.lean`
+- **the 1980s:** `grep -n '1980년대' CrisisFramework/Observation/MarketFundingChannel.lean`
+- **hundreds of billions of pounds:** `grep -n '수천억' CrisisFramework/Accounting/HolderMandate.lean docs/extractions/extraction-05-hahm-shin-shin-2012.md`
+- **five principles** and **every half year:** `grep -n '원칙 다섯' CrisisFramework/Definition/CapitalAdjustment.lean` and `grep -n '반기마다' CrisisFramework/Accounting/CapitalAdjustment.lean`
+- **Literals of proof witnesses** (zero, one, negative equity, the threshold 1/10, total one): `sed -n '242p;273p;301p' CrisisFramework/Accounting/HolderMandate.lean`, `grep -n 'fun _ => 1' CrisisFramework/Accounting/CapitalAdjustment.lean` and `sed -n '189,191p' CrisisFramework/Accounting/PortfolioLimit.lean`
+- **2/3, 15/85, 15/60, 17, 3 and 4:** literals of the Lean statements: `sed -n '221,224p;247,250p;301,303p;328,330p' CrisisFramework/Accounting/Rat/AssetComposition.lean`
+- **seventeen items of adjustment:**
+  - `sed -n '/^inductive CapitalAdjustmentItem/,/deriving/p' CrisisFramework/Definition/CapitalAdjustment.lean | grep -c '^  | '` gives 17.
+  - `sed -n '/^def allAdjustmentItems/,/\]/p' CrisisFramework/Accounting/CapitalAdjustment.lean | grep -o '\.[a-zA-Z]*' | wc -l` gives 17.
+- **seventeen preceding constructors of `InstrumentClass`:** `sed -n '/^inductive InstrumentClass/,/deriving/p' CrisisFramework/Definition/AssetComposition.lean | grep -c '^  | '` gives 18.
+- **six channels:** `sed -n '/^def assetCompositionChannels/,/\]/p' CrisisFramework/Observation/AssetCompositionChannel.lean | grep -c 'Channel$\|Channel \]'` gives 6.
+- **four holes and three further items:** the README definition applied to `docs/decisions/deferred.json` and the `-- DD:` markers of the assigned files gives CF-2213, CF-2444, CF-2632 and CF-3727. The retirements CF-2610, CF-2611 and CF-2524, which the docstrings name, target CF-2211, CF-2443 and CF-1955.
+
+## 7. Labels of other chapters cited with `\cref`
+- The chapter cites `ch:framework`, `ch:nodes`, `ch:hierarchy`, `ch:auxiliary` and `ch:holes`.
+- It cites no `decl:` or `sec:` label of another chapter.
+
+I am waiting for your answer.
 ````
