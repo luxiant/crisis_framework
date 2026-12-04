@@ -2248,6 +2248,169 @@ judgment of the shares rejects being replaced by the judgment of the binding: th
 on this list, but a channel that supplies the binding without the amount could be added later, and
 the gap of the shares would then be absorbed into the gap of the binding.
 
-% The section on definitional holes follows in the next commit.
+\section{Definitional holes of the assigned files}
+\label{sec:claims:holes}
+
+Following papers/README.md, the holes of the assigned files are the deferred items of
+docs/decisions/deferred.json whose layer is not \texttt{meta} and that a docstring of a file names,
+together with the deferred items of the same layers whose field \texttt{related} names a ledger
+entry that a marker \texttt{-- DD:<ID>} of a file names. No docstring of the assigned files names a
+deferred item, so every hole below enters through the field \texttt{related}. The ledger has
+retired every one of them, so none has an open reopen trigger. For each hole the list gives its
+ledger ID, the layer and the phase that issued it, its statement in our translation, the files that
+reach it, and the retirement that ended it with the fields \texttt{reason} and
+\texttt{replaced\_by}, summarized in our translation. Where a retirement issued a new deferred item
+as its replacement, the list follows the replacement to the retirement that ended it.
+\Cref{ch:holes} explains the method of holes and the registers of the ledger.
+
+\begin{description}
+\item[CF-579] Observation layer, \texttt{claim-1}. ``Observability is relative to the observer. The
+verifiable signals of C-10 are relative to the parties to the contract and to the court, while
+observation is relative to an observer who looks from outside, and it is not settled by what the
+evaluation of signals and the observation specification are indexed.''
+CrisisFramework/Definition/Trigger.lean reaches it through CF-42, the decision that holds rule
+C-10. The retirement CF-663 in \texttt{claim-5} states that the observation specification came to
+be indexed by disclosure channels, so the channel became the observer and the block that the
+reopen trigger described has no place to occur; the relativity on the side of signal evaluation concerns
+the parties and the court and is settled separately by the relativity of the standard of judgment.
+The retirement names as replacement the decision CF-662, which indexes observation specifications by
+disclosure channels rather than by observers and takes a channel that reads nothing as the default
+absence of a source.
+
+\item[CF-632] Glossary layer, \texttt{claim-4}. ``The relation between \texttt{Party} and
+\texttt{Node} is not expressed by the four relations of V-2. The correspondence is many-to-many, so
+it is neither a refinement, an exclusion nor a partition, and it is not a measurement
+correspondence.'' CrisisFramework/Definition/Claim.lean reaches it through CF-619, the decision
+behind the claim and its map of parties. The retirement CF-3687 in \texttt{network-2} states that
+the correspondence is none of the four relations and that a relation can be judged only once the
+form of the map stands in the definition layer, so the ledger registered the accounting unit as a
+concept of the glossary layer and did not register its relation to the decision unit. It registered
+the concept because the original work establishes the correspondence between decision units and
+accounting units in its own wording and acknowledges as its own limit that the correspondence is
+undefined. A question about the form of the map was already assigned to a later phase of the
+network arc, so the retirement names no replacement and issued no new hole.
+
+\item[CF-633] Definition layer, \texttt{claim-4}. ``There is no place to express the relation of
+non-conflict between documents. What is compared is wording and not values, and part of the
+standard of judgment lies outside the wording of the contract, in the international standard
+banking practice.'' CrisisFramework/Definition/Trigger.lean reaches it through CF-42. The retirement
+CF-3994 in \texttt{network-12} states that the phase built a structure that holds the presented
+documents as a set of indices and a judgment on pairs of indices, and proved that non-conflict is
+weaker than equality, so the first part stands; the second part remains because the wording of the
+banking practice was not in the bundle, so the resolution is half. Its replacement CF-3992 recorded
+that the wording of the standard was not procured. The retirement CF-4034 in \texttt{network-13}
+ended CF-3992 once the publication entered the bundle and its extraction record stood, which settled
+where the standard separates what a machine can decide from what it cannot; making the structure
+compute the enumerated kinds of difference remained, so the retirement named as replacement CF-4029.
+The retirement CF-4066 in \texttt{network-14} ended CF-4029 without replacement, because the phase
+built the enumeration of differences that are not conflicts, removed those differences from the
+judgment of conflict by computation, and proved that the narrower judgment implies the wider one and
+that a configuration separates them. \Cref{ch:tradefinance} explains these structures.
+
+\item[CF-635] Definition layer, \texttt{claim-4}. ``There is no place to express a family of clauses
+that depends on its own value: the satisfaction of a condition changes the condition itself.''
+CrisisFramework/Definition/Trigger.lean reaches it through CF-618, the decision behind the
+interpretation, the reading and the evaluation environment. The retirement CF-4032 in
+\texttt{network-13} states that the phase separated the wording of an amendment clause from its
+effect and defined the effect, under the guard of the time of issuance, as the disjunction of notice
+and compliance, by recursion over the history; the dependence therefore falls on the history and not
+on the family itself, the clause that an amendment produces is fixed at issuance, and only whether
+it stands moves, so the family is a function. The resolution is full and the retirement names no
+replacement. \Cref{ch:tradefinance} explains the structure of amendments.
+
+\item[CF-3899] Accounting layer, \texttt{network-9}. ``The claim part of the preservation of net
+assets stands, but the part that assets other than claims contribute does not.''
+CrisisFramework/Accounting/NetPosition.lean reaches it through CF-3876, the decision behind the net
+position. The hole replaced CF-636, which the retirement CF-3902 named in the docstrings of the file
+resolved in half. The retirement CF-4178 in \texttt{network-16} states that the place for that part
+is a structure of the accounting layer, while the share of that phase was the observation layer and
+the recipients; the reopen trigger pointed to the network arc and could not be carried over, so the
+ledger retired the hole and issued again as replacement the deferred item CF-4168, whose reopen
+trigger names the file CrisisFramework/Accounting/NetAssetPreservation.lean. The retirement CF-5273 in
+\texttt{structure1-6} ended CF-4168 when that file defined net assets and stated their preservation,
+with the decision CF-5258 as replacement. It recorded three remaining places as outside the premise of
+the statement or outside the accounting layer: loans that the holder and the obligor record at
+different values, intra-group profits that consolidation removes and the costs of a transfer of
+ownership are excluded cases; net assets of nodes that no disclosure supplies are an absence of a
+source in the observation layer; and the valuation of external assets is a determination of values
+outside the accounting layer. It issued no new hole. \Cref{ch:nodes} explains the file.
+
+\item[CF-3944] Accounting layer, \texttt{network-10}. ``Because what the constraint reads is not a
+realized loss, the structure has no map by which measured risk sets the liability-side limit.''
+CrisisFramework/Accounting/LossTransmission.lean reaches it through CF-3932, the decision behind the
+chain from a repayment failure to the headroom. The hole replaced CF-2934, which the retirement
+CF-3947 named in the docstrings of the file resolved in half. The retirement CF-4179 in
+\texttt{network-16} retired the hole for the reason given for CF-3899 and issued as replacement the
+deferred item CF-4169, whose reopen trigger names the file
+CrisisFramework/Accounting/MeasuredRiskLimit.lean.
+The retirement CF-5304 in \texttt{structure1-8} ended CF-4169 when that file built the risk budget
+and the liability-side limit that measured risk sets, with the decision CF-5298 as replacement; it
+recorded that the quantiles and supervisory formulas that set unit risks are determinations of
+values for the dynamics layer and that the absence of disclosed unit risks is an absence of a source
+in the observation layer, and it issued no new hole. \Cref{ch:collateral} explains the file.
+
+\item[CF-3945] Accounting layer, \texttt{network-10}. ``It is not settled whether the structure of
+connections enlarges the scale of propagation. The universal statement of proportionality was
+refuted, and the opposite universal statement, that the two are unrelated, has no support either.''
+CrisisFramework/Accounting/LossTransmission.lean reaches it through CF-3934, the decision behind
+\lean{CrisisFramework.Accounting.exists_headroom_lt_without_link}. The retirement CF-4129 in
+\texttt{network-15} states that the phase built the aggregation of node events and an existence
+theorem in which the aggregate differs between a configuration where the loss of the survivor is
+zero and one where it is positive. That loss comes from exposure to a counterparty, and exposure is
+a connection, so this theorem and the theorem of amplification without links together show that
+connections affect the scale without being proportional to it. The ledger did not build the opposite
+universal statement, because the author writes only that chains of default are not needed and not
+that connections are irrelevant. The retirement names no replacement.
+
+\item[CF-4064] Definition layer, \texttt{network-14}. ``The map from the set of claims that move a
+signal to the movement of that signal does not stand.'' CrisisFramework/Definition/SignalOrigin.lean
+reaches it through CF-4054, the decision behind the signal origin, and the docstring of
+\lean{CrisisFramework.Definition.exists_signalMoves_threshold_splits} names its retirement. The
+retirement CF-4130 in \texttt{network-15} states that the phase wrote the count as one function on a
+type parameter and let the signal origin call it to compare the number of fired claims that move the
+signal with a threshold, so the map stands; the form in which any fired claim suffices and the form in
+which more than one is needed become values of the threshold. The theorem that each argument
+alone decides the judgment and the theorem in which two thresholds split one configuration show that
+the combination is a conjunction and not a disjunction. The retirement names no replacement.
+
+\item[CF-5103] Accounting layer, \texttt{bypass2-16}. ``The event of cross default depends on whether
+the amount of the defaulted specified indebtedness reaches the threshold amount, but the judgment of
+signal movement counts fired claims; a judgment that takes that amount, the threshold amount, the
+credit support provider and the specified entity is issued as a new hole and assigned to the last
+phase across the groups.'' CrisisFramework/Definition/SignalOrigin.lean reaches it through CF-4123,
+the decision behind the judgment of signal movement. The retirement CF-5201 in \texttt{bypass2-22}
+states that the reopen trigger pointed to the arc \texttt{bypass2} and could not be changed, and that
+the judgment needs new structure, the amounts of the accounting layer, the guard of the currency of
+denomination and the range of specified indebtedness, which lies outside the discriminator of that
+arc; it issued the same gap again as CF-5180, pointing to the following arc.
+
+\item[CF-5180] Definition layer, \texttt{bypass2-22}. The statement repeats that of CF-5103 and hands
+the judgment to the following arc. CrisisFramework/Definition/SignalOrigin.lean reaches it through
+CF-4123. The retirement CF-5283 in \texttt{structure1-7} states that the judgment stands in the
+accounting layer, apart from the definition layer, because a judgment that takes amounts must rest on
+the amounts and the currency guard of the accounting layer, and that the range of specified
+indebtedness and the entities to which the event extends enter as the selecting predicate. It
+examined four remaining places. The verdict \texttt{needsConversion} is not an undefined judgment but
+a defined one that requires a value of conversion that no publication supplies, so it is an absence
+of a source in the observation layer. Whether the 1992 form is judged limb by limb or in aggregate is
+a divergence of readings of that form, and the judgment takes both forms and leaves the choice to the
+caller. How an agreement in both limbs counts under the 2002 form is settled neither by the form nor
+by the commentary, and the judgment counts once and records the other reading as a rejected
+alternative. The interplay in which a calculation agent fixes the conversion for its own event does
+not enter the judgment, because the judgment takes no conversion. The retirement names as replacement
+the decision CF-5276 behind \lean{CrisisFramework.Accounting.crossDefaultVerdict} and issued no new
+hole.
+\end{description}
+
+The docstrings of the assigned files also cite retirements of deferred items that papers/README.md
+does not count as holes of these files. The retirements CF-666, CF-3946 and CF-4069 ended the
+deferred items CF-213, CF-166 and CF-169, whose layer is \texttt{meta}: the relativity of
+verifiability to pairs of parties, the clause that the scale of propagation is proportional to the
+structure of connections, and the question whether the two kinds of run are one concept. The
+retirements CF-3902 and CF-3947 ended the deferred items CF-636 and CF-2934 of the accounting layer,
+which asked what aggregation does to the net positions of claims and recorded that the link from a
+repayment failure to the constraint inputs of the holders of the claim did not follow from the
+structure; no docstring names those two items and their fields \texttt{related} name no marker of an
+assigned file. \Cref{ch:holes} explains these items.
 
 \fussy
