@@ -40,3 +40,358 @@
 
 \chapter{Collateral and debt capacity}
 \label{ch:collateral}
+
+% The opening paragraphs state the question of the chapter, the items of CQ-fin that its files
+% answer and the order of its sections.
+
+This chapter asks how the formalization defines the pledge of collateral and the debt capacity
+that depends on it, and what published disclosures can say about either. The foundational thesis
+names the availability of collateral and the debt capacity that depends on it as what propagates
+through the network, so the definitions of this chapter carry the second clause of that thesis.
+\Cref{ch:hierarchy}, \cref{ch:currency} and \cref{ch:sanctions} build on them.
+
+The assigned files of this chapter define or answer three items of CQ-fin. CQ-fin-4 asks whether
+the debt capacity of an entity depends on the collateral value of a commodity, and
+\cref{sec:collateral:capacity} explains the answer that the observation layer assembles for it.
+CQ-fin-10 asks for the claims that a commodity secures and for the value of the commodity itself,
+and CQ-fin-12 asks for the claims that a pledged claim secures and for the amount of that claim;
+\cref{sec:collateral:pledge} explains both answers. The declarations of the three items stand in
+CrisisFramework/Observation/CompetencyQuestion.lean, which \cref{ch:framework} explains.
+
+The Lean docstrings and the ledger in docs/decisions/ are written in Korean. Where this chapter
+reports what a docstring or a ledger entry states, in particular each excluded case, each rejected
+alternative definition, each definitional hole and each retirement, the English text is our
+translation.
+
+The sections proceed from the pledge to the debt capacity that rests on it.
+\Cref{sec:collateral:pledge} defines the pledge, the collateral chain and the collateral book.
+\Cref{sec:collateral:margin} defines margins, valuation rates and the share of collateral that one
+pledge demands. \Cref{sec:collateral:issuer} defines the provider and the issuer of a pledged item
+and the assets that back it. \Cref{sec:collateral:delivery} defines outright delivery, the chains
+that pass through it, the possession of collateral and the defeat of a security interest.
+\Cref{sec:collateral:ownership} defines the ownership of external assets and the collateral
+capacity that it supplies. \Cref{sec:collateral:capacity} defines the dependence of debt capacity
+on collateral and the effective funding limit. \Cref{sec:collateral:system} defines the debt
+capacity of investors that hold claims on each other and the limits that measured risk sets.
+\Cref{sec:collateral:states} defines the branches of the state on a realized path, the slack that
+an entity leaves in each state and the liquidity that carries an entity through a shock. The last
+section, \cref{sec:collateral:holes}, names the definitional holes of the assigned files.
+
+The chapter uses one term that the controlled vocabulary lacks. A \textbf{disclosure channel} is a
+structure of the observation layer that records, field by field, which inputs of a definition a
+given disclosure regime or published report supplies, without holding any value; the Lean
+structures of this kind carry names that end in \texttt{Channel}.
+
+\section{Pledges, collateral chains and the collateral book}
+\label{sec:collateral:pledge}
+
+A pledge is the transfer of an item of collateral that secures a claim, against which the
+receiver owes the return of the same kind of item. When the receiver may pledge the item again,
+the item can travel along a chain. \textcite{singh-2011} measures the velocity of pledged
+collateral as the ratio of the collateral that dealers received with a right to re-pledge it to
+the source collateral that entered the chains from outside, and \textcite{singh-aitken-2010}
+report how rehypothecation in prime brokerage enlarges that ratio. \textcite{pozsar-singh-2011}
+describe one government bond that supports several transactions in turn. The definition layer
+models the pledge, the link between two pledges and the head of a chain; the accounting layer
+keeps the collateral book, which totals the amounts that pledges secure and return; the
+observation layer records which disclosures supply those totals.
+
+\subsection*{Definitions of the pledge and the chain}
+
+\begin{definition}[\lean{CrisisFramework.Definition.Pledgeable}]
+\label{decl:CrisisFramework.Definition.Pledgeable}
+For types \texttt{Idx} and \texttt{Asset}, a pledgeable item consists of an \texttt{asset} of
+type \texttt{Asset} and a field \texttt{asClaim} of type \texttt{Option Idx}, which holds the
+index of the item in a claim set when the item is a claim and \texttt{none} otherwise.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.Pledge}]
+\label{decl:CrisisFramework.Definition.Pledge}
+A pledge over \texttt{Idx} and \texttt{Asset} consists of a pledgeable item \texttt{pledged}, an
+index \texttt{secures} of the claim that the pledge secures, an index \texttt{returns} of the
+return claim, and a Boolean \texttt{rehypothecable} that records whether the receiver may pledge
+the item again in its own name. The obligor of the secured claim is the debtor and its holder is
+the creditor; the obligor of the return claim is the receiver of the collateral and its holder is
+the provider.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.Pledge.carriesRehypothecationRight}]
+\label{decl:CrisisFramework.Definition.Pledge.carriesRehypothecationRight}
+A pledge $p$ carries a right of rehypothecation exactly when its field \texttt{rehypothecable} is
+true.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.Pledge.linksTo}]
+\label{decl:CrisisFramework.Definition.Pledge.linksTo}
+For a claim set $S$ (\lean{CrisisFramework.Definition.ClaimSet}, \cref{ch:claims}) and pledges $p$
+and $q$, the predicate $p.\mathtt{linksTo}\ S\ q$ is true exactly when the obligor of the return
+claim of $p$ equals the holder of the return claim of $q$ and the two return claims have the same
+currency field. For a return claim, the currency field records the kind of the equivalent that is
+to be returned.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.PledgeSet}]
+\label{decl:CrisisFramework.Definition.PledgeSet}
+A pledge set over \texttt{PIdx}, \texttt{Idx} and \texttt{Asset} consists of a finite set
+\texttt{index} of pledge indices and an assignment \texttt{assign} from \texttt{PIdx} to pledges.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.PledgeSet.reachesWithin}]
+\label{decl:CrisisFramework.Definition.PledgeSet.reachesWithin}
+For a claim set $S$, a pledge set $P$, a natural number $n$ and pledge indices $i$ and $j$, the
+predicate $P.\mathtt{reachesWithin}\ S\ n\ i\ j$ is false when $n$ is zero. For $n+1$ it is true
+exactly when the pledge at $i$ links to the pledge at $j$, or some $k$ in the index of $P$
+satisfies that the pledge at $i$ links to the pledge at $k$ and $P.\mathtt{reachesWithin}\ S\ n\
+k\ j$ holds.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.PledgeSet.isRehypothecated}]
+\label{decl:CrisisFramework.Definition.PledgeSet.isRehypothecated}
+The pledge at index $i$ of $P$ is rehypothecated collateral exactly when it carries the right of
+rehypothecation and some $k$ in the index of $P$ satisfies that the pledge at $i$ links to the
+pledge at $k$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.PledgeSet.isRehypothecatable}]
+\label{decl:CrisisFramework.Definition.PledgeSet.isRehypothecatable}
+The pledge at index $i$ of $P$ is rehypothecatable collateral exactly when it carries the right of
+rehypothecation and it is not rehypothecated collateral.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.PledgeSet.isChainHead}]
+\label{decl:CrisisFramework.Definition.PledgeSet.isChainHead}
+The pledge at index $i$ of $P$ is a chain head exactly when no $k$ in the index of $P$ satisfies
+that the pledge at $k$ links to the pledge at $i$.
+\end{definition}
+
+The file names further declarations. The predicate
+\lean{CrisisFramework.Definition.Pledgeable.isClaimBacked} is true when \texttt{asClaim} holds an
+index, \lean{CrisisFramework.Definition.PledgeSet.inCycle} asks whether a pledge reaches itself
+within as many steps as the index has elements, and \lean{CrisisFramework.Definition.PledgeFamily}
+indexes pledge sets by time. The auxiliary lemmas
+\lean{CrisisFramework.Definition.Pledge.linksTo_pins_each_conjunct},
+\lean{CrisisFramework.Definition.PledgeSet.reachesWithin_pins_each_disjunct},
+\lean{CrisisFramework.Definition.PledgeSet.isRehypothecated_pins_each_conjunct} and
+\lean{CrisisFramework.Definition.PledgeSet.isRehypothecatable_pins_each_conjunct} exhibit, on the
+witness claim set \lean{CrisisFramework.Definition.chainWitnessClaims}, a configuration in which
+each conjunct or disjunct of these predicates alone decides the value.
+
+\paragraph{Excluded cases.}
+The pledgeable item excludes the reading under which the metal that banks believed they held as
+collateral and the warehouse receipts that circulated several times are one object: in the metal
+financing at Qingdao port in 2014, the structure gives them different values. The docstring cites
+a press report of June 2014 for that case, which has no entry in the bibliography;
+\textcite{minko-2016} documents the same case. The pledge excludes the margin that an ISDA master
+agreement attaches to the net exposure of all netted transactions, because the structure names
+one secured claim per pledge, and it does not record whether collateral falls into the insolvency
+estate, because a repo that transfers ownership and a pledge that only creates a security interest
+take the same shape; the docstring cites a press report of December 2014 on the commodity repos at
+Qingdao, which has no entry in the bibliography. The right of rehypothecation excludes the limit
+that ties rehypothecation in United States prime brokerage to a multiple of the customer debit
+balance \parencite{singh-aitken-2010}, because the right is a single Boolean. The link excludes
+the delivery in settlement of a trade that the chain example of \textcite{pozsar-singh-2011}
+counts as one of its turns, because that step secures no claim; whether the numerator and the
+denominator of the velocity count the same objects therefore stayed open, and
+\cref{sec:collateral:holes} reports how the ledger closed that question. The pledge set does not
+distinguish a lawful rehypothecation from a broken uniqueness of possession when the same item
+appears in several pledges. The bounded reachability returns false when the caller supplies too
+small a bound. The rehypothecated and the rehypothecatable predicates count single pledges, while
+financial statements disclose amounts, and the disclosed fair value of collateral that may be
+re-pledged corresponds to all pledges that carry the right, not to the rehypothecatable ones. The
+chain head excludes the collateral that a dealer supplies from its own balance sheet while it also
+receives collateral of the same kind; \textcite{singh-2011} treats that collateral as small enough
+to ignore, and the structure has no means to measure its size.
+
+\paragraph{Rejected alternative definitions.}
+The docstrings reject a sum type with one constructor for claims and one for external assets,
+because the partition into claims and the rest would then follow from naming rather than from the
+complement. They reject deriving the return obligation from the secured claim alone, because a
+third party may provide collateral for a debt and multi-stage securitization would be lost; they
+also reject four explicit party fields, a field that points to the previous pledge, a set of
+secured claims, and a field for the possessor. They reject a monetary limit for the right of
+rehypothecation, because the definition layer holds no amounts. They reject measuring the link by
+the identity of the pledged item, because rehypothecation returns an equivalent and not the item
+itself. They reject an unbounded transitive closure for reachability, because a cycle would make a
+naive recursion diverge, and they reject a traversal by \texttt{Finset.toList}, which is
+noncomputable in the pinned Mathlib. They reject a field that records whether a pledge was
+re-pledged, because it could diverge from the derived chain. They reject defining the chain head
+by the kind of party, because the formalization keeps institutional types as an observation
+projection, and they reject defining it by the net outflow of a party, which counts a different
+object.
+
+\subsection*{The collateral book}
+
+The accounting layer instantiates the number system with $\mathbb{Z}$ and evaluates the amount
+terms of claims in an environment \lean{CrisisFramework.Definition.Env} with
+\lean{CrisisFramework.Definition.evalTerm} (\cref{ch:claims}). The coverage total sums over the
+secured claim, which is indexed by its currency, and the pledged and source totals sum over the
+return claim, which is indexed by the kind of collateral; the book keeps the two indices apart and
+does not convert between them.
+
+\begin{definition}[\lean{CrisisFramework.Accounting.coverageTotal}]
+\label{decl:CrisisFramework.Accounting.coverageTotal}
+For an environment $e$, a claim set $S$ over $\mathbb{Z}$, a pledge set $P$, an asset $k$ and a
+currency $c$, the coverage total is the sum over $i$ in the index of $P$ of the evaluated amount
+of the claim that the pledge at $i$ secures, where the term is counted only when the pledged asset
+equals $k$ and the secured claim has currency $c$, and is zero otherwise.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.pledgedTotal}]
+\label{decl:CrisisFramework.Accounting.pledgedTotal}
+For $e$, $S$, $P$ and a currency $g$, the pledged total is the sum over $i$ in the index of $P$ of
+the evaluated amount of the return claim of the pledge at $i$, where the term is counted only when
+the pledge carries the right of rehypothecation and its return claim has currency $g$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.sourceTotal}]
+\label{decl:CrisisFramework.Accounting.sourceTotal}
+The source total is the sum of the same terms as the pledged total, where a term is counted only
+when the pledge carries the right of rehypothecation, is a chain head in $P$ and has a return
+claim of currency $g$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.claimCoverageTotal}]
+\label{decl:CrisisFramework.Accounting.claimCoverageTotal}
+For $e$, $S$, $P$, a claim index $j$ and a currency $c$, the claim coverage total is the sum over
+$i$ in the index of $P$ of the evaluated amount of the claim that the pledge at $i$ secures, where
+the term is counted only when the pledged item is the claim $j$ and the secured claim has currency
+$c$.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.sourceTotal_le_pledgedTotal}]
+\label{decl:CrisisFramework.Accounting.sourceTotal_le_pledgedTotal}
+For every environment $e$, claim set $S$, pledge set $P$ and currency $g$, if the evaluated amount
+of the return claim of every pledge in the index of $P$ is nonnegative, then the source total does
+not exceed the pledged total.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.exists_pledgedTotal_pos_and_sourceTotal_eq_zero}]
+\label{decl:CrisisFramework.Accounting.exists_pledgedTotal_pos_and_sourceTotal_eq_zero}
+There exist an environment, a claim set over \texttt{Bool} parties and a pledge set such that the
+pledged total is positive and the source total is zero.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.exists_claimCoverageTotal_gt_amount}]
+\label{decl:CrisisFramework.Accounting.exists_claimCoverageTotal_gt_amount}
+There exist an environment, a claim set, a pledge set and a claim index $j$ such that the
+evaluated amount of the claim $j$ is less than the claim coverage total of $j$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.pledgedTotal_le_claimSetTotal}]
+\label{decl:CrisisFramework.Accounting.pledgedTotal_le_claimSetTotal}
+For every environment $e$, claim set $S$, pledge set $P$ and currency $g$, assume that two pledges
+in the index of $P$ with the same return claim index are the same pledge, that the return claim
+index of every pledge in the index of $P$ belongs to the index of $S$, and that the evaluated
+amount of every claim in the index of $S$ is nonnegative. Then the pledged total does not exceed
+the sum over $j$ in the index of $S$ of the evaluated amount of the claim $j$, counted only when
+the claim has currency $g$.
+\end{theorem}
+
+The first theorem bounds the velocity, read as the ratio of the pledged total to the source total,
+from below, and the second states that no bound holds from above. Its witness has two parties
+pledge the same kind of collateral to each other, so both are receivers, no pledge is a chain
+head, and the denominator is zero while the numerator is positive; \textcite{singh-2011} calls
+this configuration an infinite turnover. The third theorem states the formal shape of double
+counting of a pledged claim. The fourth theorem, whose T-3 classification calls it a contribution, states
+the design that ties the pledged total to the claim set on one currency index; its injectivity
+assumption excludes the aggregate return amount of the two credit support annexes, which place
+independent amounts, exposure and threshold in one formula and attach the return obligation to a
+pair of parties rather than to each pledge \parencite{isda-1995-csa,isda-1994-csa}. The right-hand
+side is restricted to the currency $g$ because the disclosure standard of the Basel Framework asks
+for available unencumbered collateral currency by currency
+\parencite{bcbs-2026-basel-framework}.
+
+\paragraph{Excluded cases and rejected alternatives of the book.}
+The coverage total excludes the state after the bankruptcy of the European entity of Lehman
+Brothers, in which rehypothecated client assets that had not been segregated left the clients as
+unsecured creditors \parencite{singh-aitken-2010}: the total counts coverage only while the pledge
+stands. The pledged total counts the part of the collateral that exceeds the regulatory limit on
+rehypothecation in the United States \parencite{singh-aitken-2010}, because the structure holds no
+limit. The source total excludes the collateral that a dealer supplies from its own balance sheet
+\parencite{singh-2011}. The claim coverage total cannot single out tri-party repo collateral, which
+the custodian segregates and which cannot be re-pledged \parencite{singh-2011}; there a pledged
+item carries one pledge only. The docstrings reject summing values after the valuation rate is
+applied, because the sum would mix different ratios and require a common denominator; they reject
+a velocity computed as one ratio, which would force $\mathbb{Q}$ and fail when the denominator is
+zero; they reject counting only pledges whose right was used, because the numerator of the
+velocity is the collateral received with the right; and they reject merging the claim coverage
+total into the coverage total with a sum type of index, and counting pledges instead of summing
+amounts.
+
+\subsection*{Disclosure channels of pledges}
+
+\begin{definition}[\lean{CrisisFramework.Observation.PledgeDisclosureGrain}]
+\label{decl:CrisisFramework.Observation.PledgeDisclosureGrain}
+The grain of a disclosure of pledges is either \texttt{aggregateAmount}, under which the
+disclosure reports a total amount only, or \texttt{identifiedAsset}, under which it identifies
+each pledged item.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.PledgeChannel}]
+\label{decl:CrisisFramework.Observation.PledgeChannel}
+A disclosure channel of pledges over \texttt{Asset} and \texttt{Currency} consists of a predicate
+\texttt{coversAsset} on assets, a grain, Booleans \texttt{reportsReceivedValue},
+\texttt{reportsBackedClaims}, \texttt{reportsStock} and \texttt{resolvesAsset}, and a predicate
+\texttt{resolvesCurrency} on currencies.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.PledgeChannel.answersAssetCoverage}]
+\label{decl:CrisisFramework.Observation.PledgeChannel.answersAssetCoverage}
+A channel answers the coverage of asset $k$ in currency $c$ exactly when it covers $k$, reports the
+backed claims, resolves assets and resolves $c$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.PledgeChannel.answersIdentifiedCoverage}]
+\label{decl:CrisisFramework.Observation.PledgeChannel.answersIdentifiedCoverage}
+A channel answers the identified coverage of $k$ in $c$ exactly when it answers the coverage of $k$
+in $c$ and its grain is \texttt{identifiedAsset}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.pledgedClaimsAndStockFrom}]
+\label{decl:CrisisFramework.Observation.pledgedClaimsAndStockFrom}
+For a channel and a map \texttt{backed} from asset, currency and time to an amount, the answer to
+CQ-fin-10 at $k$, $c$ and $t$ is the pair whose first component is the value
+$\mathtt{backed}\ k\ c\ t$ when the channel answers the coverage of $k$ in $c$ and is undetermined
+for want of a measurement source otherwise, and whose second component is undetermined because the
+determination lies outside the scope.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.claimPledgeMultipleFrom}]
+\label{decl:CrisisFramework.Observation.claimPledgeMultipleFrom}
+For a channel, a map \texttt{asAsset} from claims to assets and maps \texttt{backed} and
+\texttt{face} from claim, currency and time to an amount, the answer to CQ-fin-12 at $j$, $c$ and
+$t$ is the pair whose first component is $\mathtt{backed}\ j\ c\ t$ when the channel answers the
+identified coverage of $\mathtt{asAsset}\ j$ in $c$ and is undetermined for want of a measurement
+source otherwise, and whose second component is the value $\mathtt{face}\ j\ c\ t$.
+\end{definition}
+
+The predicate \lean{CrisisFramework.Observation.PledgeChannel.answersStock} asks whether a channel
+reports the value of the pledged stock, and \lean{CrisisFramework.Observation.PledgeChannel.noSource}
+is the channel that sees nothing. The docstring of the channel lists two known channels: the
+collateral note of financial statements, which reports the received value in total and covers
+financial instruments only, and the industry aggregate of primary sources, which aggregates by
+custodian. Neither reports the claims that the collateral backs, so the first component of
+CQ-fin-10 folds to the absence of a measurement source, which a procurement of data could resolve.
+The second component of CQ-fin-10 asks for the value of the commodity stock; the ownership shares
+of \cref{sec:collateral:ownership} supply quantities as shares, but the value requires a price,
+whose determination lies in the dynamics layer, so this component sits at the boundary of the
+scope rather than in the definition gap. CQ-fin-12 stands outside the definition gap: its second
+component is the recorded amount of the pledged claim, and its first component folds only because
+disclosures do not identify individual items.
+
+The grain excludes the tri-party repo collateral that a custodian segregates
+\parencite{singh-2011}, where identification holds but rehypothecation is barred, so the grain
+alone does not decide whether duplication is observable. The channel excludes the primary sources
+of \textcite{singh-2011}, which combine estimates and surveys, because the channel does not record
+whether a value is measured or estimated. The asset coverage excludes the collateral note that
+reports the fair value of received financial instruments without the liabilities they secure, and
+the identified coverage excludes the duplication that \textcite{singh-aitken-2010} observe in
+total, because a total does not tell which item was pledged how often. The answer to CQ-fin-12
+excludes the change in recoverability of client assets at the London entity of Lehman Brothers in
+2008 \parencite{singh-aitken-2010}, because it reports the recorded amount. The docstring of the
+stock judgment cites a press report on the value of the Qingdao metal, which has no entry in the
+bibliography. The docstrings reject indexing a channel by the entity that aggregates, a field for
+the decomposition by jurisdiction, a single field for received value and backed claims, a
+channel indexed by source name only, deriving backed claims from received value, averaging the
+total ratio into individual multiples, and deciding the second component of CQ-fin-10 by the field
+\texttt{reportsStock}.
