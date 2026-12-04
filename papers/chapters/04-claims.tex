@@ -800,6 +800,372 @@ supplies party-level values would vanish. The judgment rejects the reason that t
 the target, because the accounting layer builds the identity, so the target exists, and a gap that
 procurement could close would be recorded as a gap of structure.
 
-% The section on the signal origin follows in the next commit.
+\section{The signal origin of a trigger condition}
+\label{sec:claims:origin}
+
+The grammar of \cref{sec:claims:trigger} cites an exogenous signal only by its index; it does not
+record which claims the signal depends on. The legal mechanism by which the default of one claim
+becomes an event that another claim listens to, and so spreads along the network of contracts,
+therefore stood outside the model. \textcite{flood-goodenough} add an output alphabet to their
+basic automaton, so that a transition emits an event: a contract then produces events as well as
+consuming them, and the output event of one contract becomes the input event of another. Their
+canonical case is the cross-default clause, under which one contract listens for the transition of
+another contract into default and that transition brings acceleration, which they describe as the
+legal mechanism by which default propagates along a network of contracts.
+
+The file CrisisFramework/Definition/SignalOrigin.lean separates two mechanisms by which the firings
+of clauses are correlated. In the first, two clauses read the same signal, and the grammar already
+holds that case, because two trigger conditions can cite the same index. In the second, the firing
+of one clause moves a signal that another clause reads, and the grammar did not hold that case. The
+file does not add a constructor to the grammar that takes the firing of another claim as an atom.
+Such an atom would let the clause of a claim cite its own firing, and the grammar has no place to
+bar that self-reference; the phase \texttt{network-13} resolved that class of self-dependence by
+separating the wording of a clause from its effect, and atoms of the grammar would undo that
+remedy. The file therefore places the origin of signals in a structure outside the grammar and
+leaves the citation of signals unchanged. It also does not compute the value of a signal from
+firings, because that computation needs a continuous state and belongs to the dynamics layer; the
+file holds which claims a signal is tied to and not its value.
+
+\subsection*{Definitions of the signal origin}
+
+\begin{definition}[\lean{CrisisFramework.Definition.ExtCheck.ext}]
+\label{decl:CrisisFramework.Definition.ExtCheck.ext}
+The signal that an exogenous check cites is $x$ for both $\mathtt{atLeast}\ x\ l$ and
+$\mathtt{eq}\ x\ l$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.Trigger.readsExt}]
+\label{decl:CrisisFramework.Definition.Trigger.readsExt}
+For a type \texttt{Ext} with decidable equality, whether a trigger condition reads the exogenous
+signal $e$ is the Boolean defined by recursion on the condition: $\mathtt{le}\ a\ b$ and
+$\mathtt{lt}\ a\ b$ do not read $e$; $\mathtt{check}\ k$ reads $e$ exactly when the signal that $k$
+cites equals $e$; and $\mathtt{and}\ p\ q$ and $\mathtt{or}\ p\ q$ read $e$ exactly when $p$ reads
+$e$ or $q$ reads $e$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.SignalOrigin}]
+\label{decl:CrisisFramework.Definition.SignalOrigin}
+For types \texttt{Num}, \texttt{Obs}, \texttt{Ext}, \texttt{Lvl} and a type \texttt{Cl} of claims,
+a signal origin consists of a list \texttt{claims} of elements of \texttt{Cl}, which are the claims
+that the regime covers; a function \texttt{clause} from \texttt{Cl} to trigger conditions over
+\texttt{Num}, \texttt{Obs}, \texttt{Ext} and \texttt{Lvl}; and a function \texttt{drives} from
+$\mathtt{Cl} \times \mathtt{Ext}$ to \texttt{Bool}, curried in the Lean statement, which records
+whether the firing of a claim moves a signal.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.SignalOrigin.endogenous}]
+\label{decl:CrisisFramework.Definition.SignalOrigin.endogenous}
+For a signal origin $S$ and a signal $e$, the signal $e$ is endogenous in $S$ exactly when some
+element $c$ of the list $S.\mathtt{claims}$ satisfies $S.\mathtt{drives}\ c\ e = \mathtt{true}$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.SignalOrigin.coupled}]
+\label{decl:CrisisFramework.Definition.SignalOrigin.coupled}
+For a type \texttt{Ext} with decidable equality, a signal origin $S$, claims $c$ and $d$ and a
+signal $e$, the claims $c$ and $d$ are coupled through $e$ exactly when
+$S.\mathtt{drives}\ c\ e$ is true and the clause of $d$ reads $e$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.SignalOrigin.selfCoupled}]
+\label{decl:CrisisFramework.Definition.SignalOrigin.selfCoupled}
+A claim $c$ is self-coupled through $e$ in $S$ exactly when $c$ and $c$ are coupled through $e$
+in $S$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.SignalOriginFamily}]
+\label{decl:CrisisFramework.Definition.SignalOriginFamily}
+A family of signal origins over \texttt{Num}, \texttt{Obs}, \texttt{Ext}, \texttt{Lvl} and
+\texttt{Cl} is a function from the natural numbers, read as times, to signal origins over the same
+types.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.SignalOrigin.signalMoves}]
+\label{decl:CrisisFramework.Definition.SignalOrigin.signalMoves}
+For a signal origin $S$, a function \texttt{fired} from \texttt{Cl} to \texttt{Bool}, a signal $e$
+and a natural number \texttt{threshold}, the signal moves exactly when
+$\mathtt{countAtLeast}\ S.\mathtt{claims}\ (\lambda c.\ S.\mathtt{drives}\ c\ e \wedge
+\mathtt{fired}\ c)\ \mathtt{threshold}$ is true, that is, when the number of elements of the list
+$S.\mathtt{claims}$ that move $e$ and have fired, counted with their repetitions in the list, is at
+least \texttt{threshold}.
+\end{definition}
+
+The count \lean{CrisisFramework.Definition.countAtLeast} belongs to the aggregation of node events
+of \cref{ch:nodes}. The judgment of signal movement calls that function instead of counting on its
+own, so the two places cannot count differently. The value
+\lean{CrisisFramework.Definition.SignalOrigin.trivial}, a regime with one claim whose firing moves
+no signal, is the witness of rule A-3, and \lean{CrisisFramework.Definition.SignalOriginFamily.constant}
+places one regime at every time.
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_coupled}]
+\label{decl:CrisisFramework.Definition.exists_coupled}
+There exist a signal origin $S$ over $\mathtt{Num} = \mathtt{Obs} = \mathtt{Ext} = \mathtt{Lvl} =
+\mathtt{Unit}$ and $\mathtt{Cl} = \mathtt{Bool}$ and claims $c$ and $d$ of type \texttt{Bool} such
+that $c \ne d$ and $c$ and $d$ are coupled through the signal $()$ in $S$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_selfCoupled}]
+\label{decl:CrisisFramework.Definition.exists_selfCoupled}
+There exist a signal origin $S$ over $\mathtt{Num} = \mathtt{Obs} = \mathtt{Ext} = \mathtt{Lvl} =
+\mathtt{Cl} = \mathtt{Unit}$ and a claim $c$ such that $c$ is self-coupled through the signal $()$
+in $S$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_not_endogenous}]
+\label{decl:CrisisFramework.Definition.exists_not_endogenous}
+There exists a signal origin $S$ over $\mathtt{Num} = \mathtt{Obs} = \mathtt{Ext} = \mathtt{Lvl} =
+\mathtt{Cl} = \mathtt{Unit}$ in which the signal $()$ is not endogenous.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_coupled_without_shared_read}]
+\label{decl:CrisisFramework.Definition.exists_coupled_without_shared_read}
+There exist a signal origin $S$ over $\mathtt{Num} = \mathtt{Obs} = \mathtt{Ext} = \mathtt{Lvl} =
+\mathtt{Unit}$ and $\mathtt{Cl} = \mathtt{Bool}$ and claims $c$ and $d$ such that $c$ and $d$ are
+coupled through the signal $()$ in $S$ and the clause of $c$ does not read $()$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_signalMoves_threshold_splits}]
+\label{decl:CrisisFramework.Definition.exists_signalMoves_threshold_splits}
+There exist a signal origin $S$ over $\mathtt{Num} = \mathtt{Obs} = \mathtt{Ext} = \mathtt{Lvl} =
+\mathtt{Unit}$ and $\mathtt{Cl} = \mathtt{Bool}$ and a function \texttt{fired} from \texttt{Bool}
+to \texttt{Bool} such that the signal $()$ moves in $S$ under \texttt{fired} with threshold $1$ and
+does not move with threshold $2$.
+\end{theorem}
+
+The T-3 classifications call each of these theorems a contribution. The first is the only place that
+shows that the second mechanism, in which the firing of one claim moves a signal that another
+claim reads, stands in the structure. The second shows that a feedback can close inside one claim,
+and that it does so without self-reference in the grammar, which is the remedy of the file. The
+third, together with the first, shows that the split between endogenous and exogenous signals takes
+both values: a signal is exogenous exactly when no claim of the regime moves it. The fourth shows
+that the second mechanism does not reduce to the first: the claim $c$ moves a signal that $d$
+reads, while $c$ itself does not read it, so the structure does not follow from the wording of
+trigger conditions alone. The fifth shows that the threshold splits the judgment of movement, so
+that taking the threshold as an argument has a use; the definitional hole CF-4064 had asked for the
+map from the claims that move a signal to the movement of the signal, and
+\cref{sec:claims:holes} reports how the ledger closed it.
+
+The auxiliary lemma \lean{CrisisFramework.Definition.endogenous_of_coupled} states that if $c$
+belongs to the list $S.\mathtt{claims}$ and $c$ and $d$ are coupled through $e$ in $S$, then $e$ is
+endogenous in $S$; it follows by unfolding the two judgments. The auxiliary lemmas
+\lean{CrisisFramework.Definition.readsExt_pins_each_disjunct},
+\lean{CrisisFramework.Definition.coupled_pins_each_conjunct} and
+\lean{CrisisFramework.Definition.signalMoves_pins_each_conjunct} exhibit, for the disjunction of
+the judgment of reading, for the conjunction of coupling and for the conjunction of moving and
+firing in the judgment of movement, configurations in which each argument alone decides the value,
+as rule A-8 requires.
+
+\paragraph{Excluded cases.}
+Apart from the threshold of the judgment of movement, which the end of this paragraph treats, the
+excluded cases of this file rest on \textcite{flood-goodenough}, through sections 2-3 and 4-1 of
+the extraction record E-22. The judgment of reading excludes the reading
+that treats an observed signal inside a term of a cross-multiplied inequality as if it were an
+exogenous check: the original work takes the inputs that a contract recognizes as a finite set of
+events and receives them as outputs of other contracts, so a judgment received from outside and a
+term that the model evaluates stand at different places, and counting both would erase the
+difference. The signal origin excludes the reading that every exogenous signal comes from outside
+the model: the original work lets transitions emit events and gives the cross-default clause as
+its canonical case, so signals that come from inside the model exist. The judgment of endogeneity
+excludes the reading that divides signals into endogenous and exogenous ones in advance: since the
+output event of one contract becomes the input event of another, the division depends on what the
+regime covers and not on the signal, and a fixed division would hide that the same signal can be
+endogenous in one regime and exogenous in another. The judgment of coupling excludes the reading
+that two clauses reading the same signal are enough for a correlation of the second kind, because
+the original work treats the output of one contract that becomes the input of another as a mechanism
+of its own. The judgment of self-coupling excludes the reading of a feedback as a self-reference of
+the grammar, because the phase \texttt{network-13} resolved self-dependence by separating wording
+from effect; the feedback here passes through a signal and not through the wording, which is the
+form in which, according to section 4-1 of E-22, a finite-state transducer keeps the correlation
+inside the model. The family excludes an origin without time: contracts generate events through
+their transitions, so the ties depend on the state, and without time the ties before and after a
+crisis would read as the same. The judgment of movement excludes the reading that membership in
+the set of moving claims is enough for a signal to move, because tie and firing are different
+facts and the reading would count claims that have not fired as moving the signal. The threshold of a cross-default
+clause depends on the amount of the defaulted specified indebtedness and not on the number of
+defaulted obligations, and one defaulted obligation can be enough \parencite{clack-mcgonagle-2019}.
+The judgment of movement therefore does not hold that threshold, and the judgment of cross default
+of \cref{sec:claims:crossdefault} compares the amount with the threshold amount.
+
+\paragraph{Rejected alternative definitions.}
+The judgment of reading rejects a function that returns the list of signals read, because the
+repetitions and the order of a list carry no meaning while the type tells them apart. The signal
+origin rejects a finite set of moving claims for each signal, because the type of claims would then
+need decidable equality, which adds axioms to the axiom baseline of the definition layer, and the
+file measures only membership; its docstring adds that the structure does not hold how far a
+signal moves. The judgment of endogeneity rejects a finiteness instance on the type of claims and a
+scan of all its elements, because the instance could add axioms to the axiom baseline, while a list
+of covered claims closes the scan as a search over the list. The judgment of coupling rejects a
+relation between two claims without the index of the signal, because the signal through which the
+firing reaches the other claim is the path of propagation and the observation layer measures that
+index. The judgment of self-coupling rejects a separate field for self-feedback, because the value
+is a special case of coupling and a field could diverge from it. The family rejects handling time
+only in the dynamics layer and fixing one regime in the definition layer, for the reason that the
+trigger family gives. The judgment of movement rejects a threshold field in the signal origin,
+because the structure and its documentation already stood, so every declaration that builds the
+structure would have to fill the field and the decision named by its marker would diverge from the
+wording; and it rejects fixing the threshold to one value, because the judgment calls the count of
+the aggregation of node events, which takes the threshold as an argument (decisions CF-4113 and
+CF-4123), so a fixed value would make the two places count differently.
+
+\subsection*{Disclosure channels of the signal origin and of funding failure}
+
+The file CrisisFramework/Observation/SignalOriginChannel.lean asks three questions of published
+sources: which claim's firing moves which exogenous signal; whether a withdrawal of funding came
+from a failure of coordination among creditors or from the tightening of each creditor's own
+constraint; and whether the withdrawal happened. \textcite{adrian-shin-2010} reinterpret runs as
+the result of creditors that each reduced their exposure rationally under their own constraints,
+and they do not make that reading exclusive of a coordination failure, which they accept as
+aggravating the severity of a run. The file records that the reasons for which the first two
+questions have no answer differ. The signal origin has no published source, so its answer is
+undetermined for lack of a measurement source; the mechanism of funding failure requires the
+value of a world in which the run did not happen, which was not realized, so its answer is
+undetermined because a counterfactual cannot be evaluated. The occurrence of the withdrawal is
+recorded, so the three questions do not yield the same gap, and the file would otherwise repeat
+the absence of a source three times.
+
+\begin{definition}[\lean{CrisisFramework.Observation.SignalOriginChannel}]
+\label{decl:CrisisFramework.Observation.SignalOriginChannel}
+For a type \texttt{Node}, a disclosure channel of the signal origin consists of a
+\texttt{publisher} of type \texttt{Node} and three Booleans \texttt{showsSignalOrigin},
+\texttt{showsFailureMechanism} and \texttt{showsWithdrawalEvent}, which record whether the channel
+supplies which claim's firing moves which signal, from which mechanism a withdrawal of funding
+came, and whether a withdrawal of funding happened.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.SignalOriginChannel.answersSignalOrigin}]
+\label{decl:CrisisFramework.Observation.SignalOriginChannel.answersSignalOrigin}
+A channel answers the signal origin exactly when its field \texttt{showsSignalOrigin} is true.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.SignalOriginChannel.answersFailureMechanism}]
+\label{decl:CrisisFramework.Observation.SignalOriginChannel.answersFailureMechanism}
+A channel answers the mechanism of funding failure exactly when its field
+\texttt{showsFailureMechanism} is true.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.SignalOriginChannel.answersWithdrawalEvent}]
+\label{decl:CrisisFramework.Observation.SignalOriginChannel.answersWithdrawalEvent}
+A channel answers the occurrence of a withdrawal exactly when its field
+\texttt{showsWithdrawalEvent} is true.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.fundingWithdrawalRecord}]
+\label{decl:CrisisFramework.Observation.fundingWithdrawalRecord}
+The channel of the record of funding withdrawals, of type \texttt{SignalOriginChannel Unit}, has
+the publisher $()$, \texttt{showsSignalOrigin} and \texttt{showsFailureMechanism} false, and
+\texttt{showsWithdrawalEvent} true.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.crossDefaultClauseText}]
+\label{decl:CrisisFramework.Observation.crossDefaultClauseText}
+The channel of the wording of a cross-default clause, of type \texttt{SignalOriginChannel Unit},
+has the publisher $()$ and all three Booleans false.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.signalOriginChannels}]
+\label{decl:CrisisFramework.Observation.signalOriginChannels}
+The list of channels that the phase \texttt{network-14} collected is
+$[\mathtt{fundingWithdrawalRecord}, \mathtt{crossDefaultClauseText}]$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.signalOriginObserved}]
+\label{decl:CrisisFramework.Observation.signalOriginObserved}
+For a list of channels, the signal origin is observed as \texttt{holds} when some channel of the
+list answers it, and as \texttt{undetermined noMeasurementSource} otherwise.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.failureMechanismObserved}]
+\label{decl:CrisisFramework.Observation.failureMechanismObserved}
+For a list of channels, the mechanism of funding failure is observed as \texttt{holds} when some
+channel of the list answers it, and as \texttt{undetermined counterfactualUnevaluated} otherwise.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.withdrawalEventObserved}]
+\label{decl:CrisisFramework.Observation.withdrawalEventObserved}
+For a list of channels, the occurrence of a withdrawal is observed as \texttt{holds} when some
+channel of the list answers it, and as \texttt{undetermined noMeasurementSource} otherwise.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.signal_origin_observed_undetermined}]
+\label{decl:CrisisFramework.Observation.signal_origin_observed_undetermined}
+On the list \texttt{signalOriginChannels}, the signal origin is observed as
+\texttt{undetermined noMeasurementSource}.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.failure_mechanism_observed_counterfactual}]
+\label{decl:CrisisFramework.Observation.failure_mechanism_observed_counterfactual}
+On the list \texttt{signalOriginChannels}, the mechanism of funding failure is observed as
+\texttt{undetermined counterfactualUnevaluated}.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.withdrawal_event_observed_determined}]
+\label{decl:CrisisFramework.Observation.withdrawal_event_observed_determined}
+On the list \texttt{signalOriginChannels}, the occurrence of a withdrawal is observed as
+\texttt{holds}.
+\end{theorem}
+
+The T-3 classifications call the three theorems contributions. The first is the only place that
+records that the data cannot decide what the structure of signal origins built in the phase
+\texttt{network-14} decides; it fails if a channel of the list supplies the pairs of a firing claim
+and a moved signal, and the second mechanism of correlation would then be measured from data. The
+second records in the structure that the reason for not splitting the two kinds of run is that the
+object was not realized, not that a measurement is missing; that reason settled the disposition of
+the deferred item CF-169, which asked whether the two kinds of run are the same concept, and its
+retirement CF-4069 records that the phase answered the question by not splitting them. The third
+records that the three questions do not yield the same gap. The value
+\lean{CrisisFramework.Observation.SignalOriginChannel.noSource}, a channel that supplies none of the
+three fields, is the witness of rule A-3, and the auxiliary lemma
+\lean{CrisisFramework.Observation.signal_channel_answers_pin_each_field} exhibits three channels,
+each true in one field only, so that each answer reads its own field.
+
+\paragraph{Excluded cases and rejected alternatives of the channels.}
+The structure of the channel excludes the reading that the wording of a contract is the channel.
+Even when the wording of a cross-default clause fixes the range of indebtedness to which the event
+listens and the threshold amount, telling which agreement's default moves the signal requires all
+the agreements on specified indebtedness that each party has made with third parties and the amount
+of debt under each \parencite{clack-mcgonagle-2019}, and those agreements stand outside the
+wording. The channel of the clause excludes the same reading, adding that the event can reach the
+agreements of credit support providers and specified entities. The answer to the signal origin
+excludes the reading that the announcement of a default supplies the answer, because that a default
+happened and of which contract it becomes the input are different facts \parencite{flood-goodenough}.
+The answer to the mechanism excludes the reading that the size of a withdrawal supplies the answer,
+because \textcite{adrian-shin-2010} do not make the two views exclusive, so a large withdrawal does
+not say which mechanism produced it. The answer to the occurrence and the judgment of occurrence
+exclude the reading that the occurrence is not recorded either: the same authors take the runs on
+the institutions they name as the object of their reinterpretation, so that the withdrawals happened
+is a premise of the reinterpretation and is recorded. The record of funding withdrawals excludes
+the reading that the record supplies the mechanism, because the same reinterpretation does not
+exclude coordination failure and accepts that it aggravates the severity, so one record admits
+both readings. The list excludes the figures of the model of the rollover game: in that model the
+threshold lies off the ledger and illiquidity is defined by a counterfactual, and the extraction
+record E-17 of \textcite{morris-shin-2016} concludes that the counterfactual block is a problem of
+the object and not of the source, so model figures would mix disclosures and model outputs in one
+list. The judgment of the signal origin excludes deciding the question from one channel alone,
+because the question concerns the whole list. The judgment of the mechanism excludes the reading
+that data accumulated after the event would resolve the split, because E-17 cites the passage in
+which \textcite{morris-shin-2016} write that the distinction is hard to draw even after the fact.
+
+The structure rejects channels that carry only a name and not what they answer, because the absence
+of a source would then not say of what. The answer to the signal origin rejects the disjunction of
+the three fields, because a channel that answers another question would count. The answer to the
+mechanism and the answer to the occurrence reject one field for both, because the occurrence is
+published and the mechanism is not, so one field would hide the existing source behind the missing
+one, and the reinterpretation starts from separating the two. The record of funding withdrawals
+rejects a true field for the mechanism, because the record holds the amount and the time of a
+withdrawal and not why the creditors withdrew; it also rejects dropping the record from the list,
+because the three questions would then collapse into one gap. The channel of the clause rejects a
+true field for the origin, because the pairs require reading two contracts together and no
+publication collects them; dropping the channel is also rejected, because a channel with all fields
+false is the only form that records that no place answers the question. The list rejects a list
+for each question, because one channel would stand in several lists and each round that adds a
+channel would have to choose among them. The judgment of the signal origin rejects a Boolean,
+because the absence of a source differs from the falsity of the statement, and it rejects the
+counterfactual reason, because the pairs are facts of the realized world that are not published,
+which is a problem of the source. The judgment of the mechanism rejects the absence of a
+measurement source as its reason, because the measurand is the value of an unrealized world, and
+one reason would fold a block that data can resolve and a block that they cannot into one value.
+The judgment of the occurrence rejects a Boolean, because the three judgments of one file use one
+form, so that their gaps are read by one standard.
+
+% The section on cross default follows in the next commit.
 
 \fussy
