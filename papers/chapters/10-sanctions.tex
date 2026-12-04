@@ -74,7 +74,9 @@ witness. A theorem whose name ends in \texttt{pins\_each\_conjunct}, \texttt{pin
 or a similar phrase gives, for each argument of a conjunction or a disjunction in a definition, a
 configuration in which that argument alone decides the value. In our translation, the docstrings of
 such theorems state that without these configurations a copy of the definition with the connective
-flipped would pass the checks of the repository. The observation layer describes each publication
+flipped would pass the checks of the repository. Each structure of these files also has a value, such as
+\lean{CrisisFramework.Definition.Designation.trivial}, that shows that the structure is not empty under
+the rule A-3; we do not state these values. The observation layer describes each publication
 by a \emph{channel}: a structure whose fields state which questions the publication answers, and
 which holds no value that the publication reports.
 
@@ -91,7 +93,7 @@ CrisisFramework/Definition/Designation.lean draws this reading from Council Regu
 \parencite{eu-833-2014}. In our translation of extraction record E-68 \S2-3, Article~5aa(1)(a) of
 the regulation lists side by side the criteria of public control, public ownership above a share,
 a right of the state to participate in profits, and another substantial economic relationship, and
-then closes the scope with the entities listed in an annex. An entity that meets the criteria and is
+then closes the range of the article with the entities listed in an annex. An entity that meets the criteria and is
 not listed stands outside the prohibition, so the reader measures membership in the list and not
 the criteria. In our translation of E-68 \S2-6, the annex to which Article~5ad refers divides its
 entries into parts and gives each part a heading that names a ground of designation.
@@ -130,7 +132,7 @@ individual license that releases the dealings with a listed entity is a \emph{re
 translation, the docstring states that both fields are acts of the authority that the structure
 receives without computing them. It excludes the reading that keeps the satisfaction of the
 criteria as a field and lets the structure compute it, because the article lists the criteria side
-by side and then closes the scope with the enumeration of the annex, so a predicate on the criteria
+by side and then closes the range of the article with the enumeration of the annex, so a predicate on the criteria
 would diverge from what the authority does (E-68~\S2-3; \cite{eu-833-2014}). It rejects a single
 truth value of membership without grounds, which would lose the parts of the annex and the paths of
 delisting and appeal that differ by ground, and it rejects a separate structure for relief, because
@@ -1335,7 +1337,7 @@ intermediate holds by its own share, because the FAQ of the Office states that t
 a blocked person and its half becomes a holding of a blocked person
 (E-94~\S2-2; \cite{ofac-50-percent-faqs}). It rejects an unordered set of terms, under which
 entities not yet blocked could support each other, and testing the threshold only on the last term,
-under which earlier entities could act as holders without reaching the threshold.
+under which earlier entities could count as holders without reaching the threshold.
 
 \begin{definition}[\lean{CrisisFramework.Definition.StakeNet.reachedByPooled}]
 \label{decl:CrisisFramework.Definition.StakeNet.reachedByPooled}
@@ -3161,10 +3163,10 @@ because one band combines direct and indirect holdings (E-131~\S4-5;
 \cite{companies-house-psc-descriptions}), and false majority stakes, because the band of voting rights
 above one half gives a lower bound of a majority of votes, the first case of a majority stake, and the
 registers are joined by such stakes (E-131~\S4-1 and \S2-3; \cite{companies-house-psc-descriptions,
-uk-companies-act-2006}; E-132~\S5-1; \cite{uk-companies-act-2006}); and for the records of the
+uk-companies-act-2006}; E-132~\S5-1; \cite{uk-companies-act-2006}); and for the relationship records of the
 Foundation, a true bound on the share, a false separation of direct holdings, because direct and ultimate
-parents are recorded apart, and a provenance other than an official report, because the records are
-reports that the organization issuing the identifiers publishes with a level of validation (E-86~\S2-1 and \S2-4;
+parents are recorded apart, and a provenance other than an official report, because the relationship records
+are reports that the organization issuing the identifiers publishes with a level of validation (E-86~\S2-1 and \S2-4;
 \cite{gleif-rr-cdf-2-1}).
 
 \begin{definition}[\lean{CrisisFramework.Observation.ownershipDataChannels}]
@@ -3177,7 +3179,7 @@ In our translation, the docstring excludes adding the fields of subsidiaries and
 list, because in the PDF form of the UK list the field of subsidiaries lists branches together with
 subsidiaries, so it does not give subsidiaries in the sense of company law
 (E-84~\S9-3; \cite{fcdo-2026-uk-sanctions-list}). It rejects one channel per regime, which would hide that
-the table of the Center and the records of the Foundation fail in the same field under different
+the table of the Center and the relationship records of the Foundation fail in the same field under different
 standards.
 
 \begin{definition}[\lean{CrisisFramework.Observation.OwnershipDataChannel.boundsDatedShare}]
@@ -3342,7 +3344,7 @@ source of the collateral that money market funds receive in repurchase agreement
 measurement, because the monthly report of holdings gives the counterparty and the issuer of the
 collateral for each agreement (E-113~\S3-2, \S3-3 and \S4-1; \cite{sec-form-n-mfp}), and the source of
 collateral that other recipients receive as unmeasurable for lack of a measurement source
-(\texttt{noMeasurementSource}), because the scope of that report closes with the collateral of funds
+(\texttt{noMeasurementSource}), because the coverage of that report ends with the collateral of funds
 (E-113~\S4-3; \cite{sec-form-n-mfp}). The combination is unmeasurable. The paragraph bypasses the factor of
 reuse by characterization, through
 \cref{decl:CrisisFramework.Accounting.effectiveFundingLimit_between_of_eligible_between}, which states that
@@ -3534,14 +3536,14 @@ layer records the gap per channel, and the list \texttt{sanctionCutChannels} too
 \paragraph{Circumvention.} CF-4443, of the observation layer, issued in the phase \texttt{sanction-6},
 stated that no channel measures what the article against circumvention cuts. The retirement CF-4784 of the
 phase \texttt{housekeeper1-6} ended it without replacement: extraction record E-85 reports that courts
-decide awareness and intent case by case and that no channel publishes them per entity, so the record of
-an absent source stands, and the definition layer already treats the article as cutting no network.
+decide awareness and intent case by case and that no channel publishes them per entity, so the entry of
+an absent source in the observation layer stands, and the definition layer already treats the article as cutting no network.
 
 \paragraph{Access to messaging systems.} CF-4717, of the observation layer, issued in the phase
 \texttt{housekeeper1-3}, stated that no procured publication lists, entity by entity, the entities that
 access a financial messaging system. The retirement CF-4789 of the phase \texttt{housekeeper1-6} ended it
 without replacement: extraction record E-88 found that access per entity appears only in reference data
-received by subscription and that the public convention was withdrawn, so the record of the gap stands;
+received by subscription and that the public convention was withdrawn, so the entry of the gap in the observation layer stands;
 the assignment of codes to nodes went to a new deferred item.
 
 \paragraph{Propagated entities in the assembly.} CF-4913, of the observation layer, issued in the phase
