@@ -1969,6 +1969,285 @@ procured. The judgment of observation rejects returning false, because the absen
 differs from the falsity of the statement, and it rejects a threshold on the number of answering
 channels, because one answering channel is enough for an attribution.
 
-% The section on basket obligations follows in the next commit.
+\section{Obligations of a claim denominated in a basket}
+\label{sec:claims:basket}
+
+A claim of \cref{sec:claims:claim} has one currency field and cannot be split, so a basket whose
+legs are denominated in different currencies stands as several claims, and the fact that the legs
+form one obligation is a relation among claims and not a field of one claim. The file
+CrisisFramework/Definition/BasketObligation.lean holds that relation. A debt whose amount is fixed
+in a basket unit of account, such as a debt denominated in special drawing rights, does not belong
+to this class: it is denominated in the unit and paid in one currency
+\parencite{world-bank-2016-sdr-bond}, so it is one claim, and the amounts of the currencies in the
+unit are published for each valuation period \parencite{imf-2022-pr-22-281}.
+
+The file holds no amounts. The accounting layer forbids conversion between currencies and keeps its
+identities on a gross basis, so a relation that added the amounts of the legs would convert at that
+place; a map that takes no amounts has no summands and cannot violate that rule. The file does not
+split the amount of an obligation into shares by currency. The observation layer registers that
+split as an absence of a source, because the channels of trade documents that the observation layer
+uses supply the amount of each leg but not the obligation to which the leg belongs
+\parencite{swift-category7}. The relation is a map from legs to identifiers of obligations: legs
+bound to the same obligation have the same image, so the relation is a partition, and the file uses
+no sum over sets of indices. The structure carries no registration in the glossary layer, because
+the test of rule D-7 asks whose concept a structure expresses and registers a concept only when an
+original work or a statute establishes it in its own wording; this structure is a map over concepts
+that the glossary layer already holds, and the phase \texttt{network-5} built the links of networks
+without registration for the same reason.
+
+\subsection*{Definitions of the basket obligation}
+
+\begin{definition}[\lean{CrisisFramework.Definition.BasketObligation}]
+\label{decl:CrisisFramework.Definition.BasketObligation}
+For types \texttt{Leg}, \texttt{Oblig} and \texttt{Currency}, a basket obligation consists of a
+function \texttt{obligationOf} from \texttt{Leg} to \texttt{Oblig}, which gives the obligation to
+which a leg belongs, and a function \texttt{currencyOf} from \texttt{Leg} to \texttt{Currency},
+which gives the currency in which a leg is denominated.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.BasketObligationFamily}]
+\label{decl:CrisisFramework.Definition.BasketObligationFamily}
+A family of basket obligations over \texttt{Leg}, \texttt{Oblig} and \texttt{Currency} is a
+function from the natural numbers, read as times, to basket obligations over the same types.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.BasketObligation.sameObligation}]
+\label{decl:CrisisFramework.Definition.BasketObligation.sameObligation}
+For a type \texttt{Oblig} with decidable equality, a basket obligation $B$ and legs $i$ and $j$,
+the legs belong to the same obligation exactly when
+$B.\mathtt{obligationOf}\ i = B.\mathtt{obligationOf}\ j$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.BasketWitnessLeg}]
+\label{decl:CrisisFramework.Definition.BasketWitnessLeg}
+The type of witness legs has two elements, \texttt{firstCurrencyLeg} and
+\texttt{secondCurrencyLeg}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.BasketWitnessCurrency}]
+\label{decl:CrisisFramework.Definition.BasketWitnessCurrency}
+The type of witness currencies has two elements, \texttt{firstCurrency} and
+\texttt{secondCurrency}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.basketObligationWitness}]
+\label{decl:CrisisFramework.Definition.basketObligationWitness}
+The witness basket obligation over \texttt{BasketWitnessLeg}, \texttt{Unit} and
+\texttt{BasketWitnessCurrency} maps every leg to the obligation $()$, maps
+\texttt{firstCurrencyLeg} to \texttt{firstCurrency}, and maps \texttt{secondCurrencyLeg} to
+\texttt{secondCurrency}.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_same_obligation_across_currencies}]
+\label{decl:CrisisFramework.Definition.exists_same_obligation_across_currencies}
+In \texttt{basketObligationWitness}, the legs \texttt{firstCurrencyLeg} and
+\texttt{secondCurrencyLeg} belong to the same obligation, and the currency of
+\texttt{firstCurrencyLeg} differs from the currency of \texttt{secondCurrencyLeg}.
+\end{theorem}
+
+The T-3 classification calls the theorem a contribution: it shows that the premise that a basket
+does not fit in one claim holds in the structure, and it measures the design under which that
+premise holds without amounts. The theorem takes the existential form of rule T-6 by exhibiting
+its witness, because a basket obligation that gives every leg the same currency exists and the
+universal statement is false. The witness types carry names that come from the currencies of the
+legs and correspond to no informal concept. The value
+\lean{CrisisFramework.Definition.BasketObligation.trivial}, with one leg, one obligation and one
+currency, is the witness of rule A-3, and
+\lean{CrisisFramework.Definition.BasketObligation.constant} lifts a basket obligation that does not
+change with time to a family.
+
+\paragraph{Excluded cases and rejected alternatives.}
+The basket obligation excludes identifying the binding inside one financial message. The extraction
+record of the SWIFT standard states that the amount of a letter of credit does not stand as one
+number, because the currency code, the tolerance and the additional amounts together fix it
+\parencite{swift-category7}; if the amount of an obligation were the sum of its shares, the
+tolerance and the additional amounts would vanish from the sum. The family excludes a composition
+of the obligation that does not depend on time: under UCP 600, when the beneficiary has given no
+notice of acceptance or rejection of an amendment and makes a presentation that complies with the
+credit and with the amendment not yet accepted, the presentation counts as notice of acceptance and
+the credit is amended from that moment \parencite{ucp600}, so a constant binding would lose that
+change. The judgment of the same obligation excludes one leg that belongs to two obligations: under
+UCP 600 the commercial invoice must be issued in the currency of the credit \parencite{ucp600}, so
+a leg of a credit attaches to that credit only.
+
+The basket obligation rejects weights for each leg that would split the amount by currency, because
+a weighted sum meets the ban on conversion in the accounting layer the moment it is used, and the
+channels of trade documents in the observation layer do not supply the weights
+\parencite{swift-category7}. It rejects an equivalence relation on pairs of legs, because the
+transitivity of a relation on pairs needs its own proof, while a map to identifiers inherits it
+from equality in the codomain. The family rejects a field that takes a time inside the structure,
+because every declaration that builds the structure would have to fill the field, including those
+that use no time, while a family keeps the structure as it is and a constant family serves those
+declarations. The judgment of the same obligation rejects asking at the same time whether the
+currencies of the two legs differ, because two legs of the same currency in the same obligation
+would then read as not belonging together, and split shipments produce such legs.
+
+\subsection*{Disclosure channels of the basket}
+
+The file CrisisFramework/Observation/BasketBindingChannel.lean records which axes of a basket a
+disclosure supplies. The financial messaging standard makes the currency field mandatory and closes
+its vocabulary with a list of codes, so a message carries one currency, a basket stands in several
+messages, and no message states which leg is bound to which obligation
+\parencite{swift-category7}. What the specification records is therefore not the value of the
+binding but the absence of a channel that supplies it. The currency and the amount of a leg are both
+read as mandatory fields while the binding is not read, so the gap does not come from the quantity
+of data; it comes from the fact that the unit of the specification is a pair of a source and an
+axis, not a source. The gap of the shares by currency follows from the gap of the binding: a share
+needs the amount of a leg and the obligation to which the leg is bound, the first is a mandatory
+field and the second stands nowhere, so the gap is a gap of data and not a definition gap that the
+formalization resolves. The file writes its scans of the list as folds and its statements as
+equalities of Booleans, which close by computation. Its header records that the phase
+\texttt{bypass2-12} closed a universal statement over membership in the list by a decision
+procedure in a copy outside the build and found that it brought in no axioms, so the avoidance of
+axioms is not the reason for this choice.
+
+\begin{definition}[\lean{CrisisFramework.Observation.BasketBindingChannel}]
+\label{decl:CrisisFramework.Observation.BasketBindingChannel}
+A disclosure channel of a basket consists of three Booleans \texttt{readsLegCurrency},
+\texttt{readsLegAmount} and \texttt{readsObligationIdentity}, which record whether the channel
+supplies the currency of a leg, the amount of a leg and the obligation to which a leg is bound; a
+\texttt{recipient} of type \texttt{DisclosureRecipient}; and a \texttt{provenance} of type
+\texttt{MeasurementProvenance}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.BasketBindingChannel.answersBinding}]
+\label{decl:CrisisFramework.Observation.BasketBindingChannel.answersBinding}
+A channel answers the binding of a basket exactly when both \texttt{readsLegCurrency} and
+\texttt{readsObligationIdentity} are true.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.BasketBindingChannel.answersCurrencyWeight}]
+\label{decl:CrisisFramework.Observation.BasketBindingChannel.answersCurrencyWeight}
+A channel answers the shares of a basket by currency exactly when both \texttt{readsLegAmount} and
+\texttt{readsObligationIdentity} are true.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.documentaryCreditIssue}]
+\label{decl:CrisisFramework.Observation.documentaryCreditIssue}
+The channel of the message that issues a documentary credit has \texttt{readsLegCurrency} and
+\texttt{readsLegAmount} true, \texttt{readsObligationIdentity} false, the recipient
+\texttt{contractParty} and the provenance \texttt{officialReport}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.commercialInvoiceSet}]
+\label{decl:CrisisFramework.Observation.commercialInvoiceSet}
+The channel of the set of commercial invoices has \texttt{readsLegCurrency} and
+\texttt{readsLegAmount} true, \texttt{readsObligationIdentity} false, the recipient
+\texttt{contractParty} and the provenance \texttt{officialReport}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.basketBindingChannels}]
+\label{decl:CrisisFramework.Observation.basketBindingChannels}
+The list of disclosure channels of the basket is
+$[\mathtt{documentaryCreditIssue}, \mathtt{commercialInvoiceSet}]$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.basketBindingObserved}]
+\label{decl:CrisisFramework.Observation.basketBindingObserved}
+For a list of channels, the binding of a basket is observed as \texttt{holds} when some channel of
+the list answers it, and as \texttt{undetermined noMeasurementSource} otherwise.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.basketCurrencyWeightObserved}]
+\label{decl:CrisisFramework.Observation.basketCurrencyWeightObserved}
+For a list of channels, the shares of a basket by currency are observed as \texttt{holds} when some
+channel of the list answers them, and as \texttt{undetermined noMeasurementSource} otherwise.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.no_channel_answers_basket_binding}]
+\label{decl:CrisisFramework.Observation.no_channel_answers_basket_binding}
+No channel of the list \texttt{basketBindingChannels} answers the binding: the fold of the list
+with the test that a channel does not answer the binding returns true.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.basket_binding_axes_split}]
+\label{decl:CrisisFramework.Observation.basket_binding_axes_split}
+Every channel of the list \texttt{basketBindingChannels} reads the currency of a leg, every channel
+of the list reads the amount of a leg, and no channel of the list reads the obligation to which a
+leg is bound; each of the three statements is the fold of the list with the corresponding test
+returning true.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.basket_binding_observed_undetermined}]
+\label{decl:CrisisFramework.Observation.basket_binding_observed_undetermined}
+On the list \texttt{basketBindingChannels}, the binding of a basket is observed as
+\texttt{undetermined noMeasurementSource}.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.basket_currency_weight_undetermined}]
+\label{decl:CrisisFramework.Observation.basket_currency_weight_undetermined}
+Every channel of the list \texttt{basketBindingChannels} reads the amount of a leg, and on that
+list the shares of a basket by currency are observed as \texttt{undetermined noMeasurementSource}.
+\end{theorem}
+
+The T-3 classifications call each of these theorems a contribution. The first records that the
+binding is not answered although the currency is read as a mandatory field, so the registration of
+the absence of a source takes the form of a split between axes. The second shows that a source that
+is absent altogether and a source that is absent on one axis are different facts, which lead to
+different ways of resolving the gap; it fails if no channel reads the currency or the amount, which
+would mean that all three axes are empty, or if a channel reads the obligation, which would mean
+that procurement resolves the gap. The third shows that the registration of the absence of a
+source stands as a value of a type and that it stands on the map that the phase \texttt{network-6}
+built in the definition layer. The fourth shows that the gap of the shares does not come from the
+amount but from the obligation, and that it does not come from an undefined measurand; it records
+the decision that the network arc does not take the shares and that the observation layer
+registers their absence of a source (decision CF-3771). The value
+\lean{CrisisFramework.Observation.BasketBindingChannel.noSource} is the witness of rule A-3, and the
+auxiliary lemmas \lean{CrisisFramework.Observation.basket_binding_answer_pins_each_conjunct} and
+\lean{CrisisFramework.Observation.currency_weight_answer_pins_each_conjunct} change single fields
+of the channel of the issuing message to show that each conjunct of the two answers alone decides
+the value.
+
+\paragraph{Excluded cases and rejected alternatives of the channels.}
+Apart from the case of the commercial invoices, which rests on UCP 600, the excluded cases of the
+channels rest on the extraction record E-42 of the SWIFT standard \parencite{swift-category7}. The
+structure excludes the reading
+that a message that supplies currency and amount also supplies the binding, because the scope of
+the message is to notify the terms of a credit and it does not hold the flows after issuance. The
+two answers exclude the reading that the identification of the obligation, or the mandatory amount,
+is enough, because the observability of the axes differs inside one message and the unit of the
+specification is the pair of a source and an axis. The channel of the issuing message excludes the
+reading that its mandatory field gives the amount of the credit as one number, because the value of
+that field, the tolerance and the additional amounts fix a range together. The channel of the
+commercial invoices excludes the reading that invoices in the currency of the credit are thereby
+bound to one obligation: UCP 600 requires only that the commercial invoice be issued in the currency
+of the credit \parencite{ucp600}, so the reading would count the invoices of another credit in the
+same currency as legs of the same obligation. The list excludes the reading that two channels that
+each supply one axis combine to supply the binding, because indexing the specification by source
+would erase the split between axes. The judgment of the binding excludes the reading that the
+binding is read because the currency is mandatory, because the mandatory field carries the code and
+the amount while no mandatory identifier binds several messages to one obligation. The judgment of
+the shares excludes treating their gap as a definition gap, because the currency and amount fields
+are mandatory and their vocabulary is closed, so what is to be measured is structured in the
+disclosure, and a definition gap would mix a measurand that has no source with a measurand that is
+not defined.
+
+The structure rejects folding currency and amount into one field: the mandatory field holds both,
+but optional fields add a tolerance and additional amounts, so the amount is not one number while
+the currency is not affected, and the two gaps would no longer be told apart. It rejects defining
+the binding as the negation of the currency axis, because a channel that supplies no currency would
+then supply the binding, and a channel that supplies nothing would become a channel that supplies
+the binding. The answer of the binding rejects the conjunction of all three axes, because the amount
+is a different axis from the binding, and the gap of the amount would count as a gap of the binding.
+The answer of the shares rejects adding the currency axis, because that axis already stands in the
+answer of the binding and the two answers differ on the axis of the amount; with a shared field, the
+derivation of the gap of the shares from the gap of the binding would not show. The channel of the
+issuing message rejects letting the message supply the obligation, because the scope of the message
+is the issuance and the format does not make an identifier that binds several messages mandatory, so
+the file would record an axis that the disclosure does not supply. The channel of the commercial
+invoices rejects replacing it by the issuing message alone, because an axis read in one channel and
+an axis read in two channels are different facts, and with one channel the axis would depend on one
+mandatory field of one format. The list rejects keeping only the channels that reach a general
+observer, because both channels go to the parties of the contract, so the list would become empty,
+the fact that the binding is not read even by the parties would vanish, and the gap would read as a
+choice of the publisher. The judgment of the binding rejects the reason that the structure lacks the
+target, because the phase \texttt{network-6} built the binding in the definition layer, and it
+rejects the reason that the attribution is not unique, because that reason applies where data
+exist and do not fix one value, while here the data do not stand in the disclosure at all. The
+judgment of the shares rejects being replaced by the judgment of the binding: the two values agree
+on this list, but a channel that supplies the binding without the amount could be added later, and
+the gap of the shares would then be absorbed into the gap of the binding.
+
+% The section on definitional holes follows in the next commit.
 
 \fussy
