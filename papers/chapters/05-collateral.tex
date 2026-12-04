@@ -395,3 +395,253 @@ the decomposition by jurisdiction, a single field for received value and backed 
 channel indexed by source name only, deriving backed claims from received value, averaging the
 total ratio into individual multiples, and deciding the second component of CQ-fin-10 by the field
 \texttt{reportsStock}.
+
+\section{Margins, valuation rates and the share of one pledge}
+\label{sec:collateral:margin}
+
+A pledge raises two questions of size: how much margin the provider must post against an exposure,
+and at what fraction of its value the receiver credits the collateral. The margin norm of
+\textcite{bcbs-iosco-2020-margin} indexes standard initial margin by the notional of the exposure
+and standard haircuts by the market value of the collateral, so the two percentages attach to
+different objects; the two credit support annexes write the valuation as a percentage that
+multiplies the collateral value \parencite{isda-1995-csa,isda-1994-csa}. The definition layer
+models both rates as ratios of two terms of the trigger grammar (\cref{ch:claims}), which has no
+division, so every ratio constraint is written as a cross-multiplied inequality. The accounting
+layer then asks how much of one pledged claim each pledge demands, and the observation layer asks
+which disclosure supplies the applied rate.
+
+\begin{definition}[\lean{CrisisFramework.Definition.Ratio}]
+\label{decl:CrisisFramework.Definition.Ratio}
+A ratio over \texttt{Num} and \texttt{Obs} consists of a numerator term \texttt{numer} and a
+denominator term \texttt{denom}, both of type \lean{CrisisFramework.Definition.Term}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.PledgeRates}]
+\label{decl:CrisisFramework.Definition.PledgeRates}
+The rates of a pledge consist of a pledge index \texttt{pledge}, a ratio \texttt{exposureMargin}
+that states the margin to post against the exposure, and a ratio \texttt{valuationRate} that
+states the fraction at which the collateral is credited.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.PledgeRates.marginHolds}]
+\label{decl:CrisisFramework.Definition.PledgeRates.marginHolds}
+For rates $r$ and terms \texttt{exposure} and \texttt{posted}, the margin condition is the
+trigger \texttt{Trigger.le} whose left term is the product of the numerator of the exposure margin
+and \texttt{exposure} and whose right term is the product of \texttt{posted} and the denominator of
+the exposure margin.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.PledgeRates.coverageHolds}]
+\label{decl:CrisisFramework.Definition.PledgeRates.coverageHolds}
+For rates $r$ and terms \texttt{collateralValue} and \texttt{required}, the coverage condition is
+the trigger \texttt{Trigger.le} whose left term is the product of \texttt{required} and the
+denominator of the valuation rate and whose right term is the product of the numerator of the
+valuation rate and \texttt{collateralValue}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.RatesSet}]
+\label{decl:CrisisFramework.Definition.RatesSet}
+A rates set consists of a finite set \texttt{index} of rate indices and an assignment
+\texttt{assign} from rate indices to the rates of a pledge.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.RatesSet.hasRates}]
+\label{decl:CrisisFramework.Definition.RatesSet.hasRates}
+A rates set $R$ has rates for the pledge index $i$ exactly when some $k$ in the index of $R$ is
+assigned rates whose field \texttt{pledge} equals $i$.
+\end{definition}
+
+The predicate \lean{CrisisFramework.Definition.RatesSet.isOrphan} is true when the pledge that a
+rate points to is absent from the pledge set, and \lean{CrisisFramework.Definition.RatesFamily}
+indexes rates sets by time.
+
+\paragraph{Excluded cases.}
+The ratio admits several representations of one percentage and does not normalize them, so the
+equality of two ratios, which the two credit support annexes state as one percentage, is not
+decided, and a zero denominator is not barred \parencite{isda-1995-csa,isda-1994-csa}. The rates
+of a pledge exclude the initial margin threshold that the margin norm applies at the level of the
+consolidated group, and the minimum transfer amount \parencite{bcbs-iosco-2020-margin}. The margin
+condition excludes the gross bilateral exchange of initial margin without netting that the same
+norm requires, because the condition concerns one pledge. The coverage condition excludes the
+additional haircut that the standard schedule of the norm applies when the currency of the
+collateral differs from the currency of the obligation, because the structure holds a single
+valuation rate; collateral in a different currency and in the same currency look alike in this
+condition. The rates set does not record whether a rate comes from a model or from the schedule,
+so the consistency that the norm demands across asset classes is excluded. The predicate
+\texttt{hasRates} does not distinguish a missing rate from a pledge outside the norm, which
+excludes repos and securities lending \parencite{bcbs-iosco-2020-margin}. The family of rates
+sets does not separate a change of rate from a change of the secured amount, so it cannot
+represent the contrast that \textcite{aramonte-schrimpf-shin-2023} draw between the persistent
+rise of initial margin and the variation margin in March 2020.
+
+\paragraph{Rejected alternative definitions.}
+The docstrings reject a ratio as one term with a scale kept outside the structure, and a number
+system with division, under which the cross-multiplication rule would rest on care alone. They
+reject margins and valuation rates as fields of the pledge, which would freeze a rate over the
+life of a pledge and would add a number-system parameter to the pledge, the pledge set and the
+chain predicates, and they reject attaching the valuation rate to the pledgeable item, because the
+same item may receive different rates in different pledges. They reject returning the required
+amount as a value, which would need division, and comparing two ratios directly. They reject a
+haircut written as a deduction rate subtracted from one, because the term grammar has no
+subtraction, and they reject holding both a deduction rate and a valuation rate. They reject a
+function from pledge indices to rates, which would force a rate on every pledge, and an optional
+rate field in the pledge set. They reject forbidding pledges without rates, which would make the
+boundary of the norm inexpressible.
+
+\subsection*{The share of collateral that one pledge demands}
+
+The accounting file defines, for a pledge whose item is a claim, whether the amount that the pledge
+secures fits within the value of that claim after the valuation rate, and how much headroom the
+pledged claim has left once all pledges on it are counted. The definitions use the valuation rate
+rather than the haircut, because the haircut document of the Bank of England writes the adjusted
+collateral value as the value times one hundred minus the haircut divided by one hundred
+\parencite{boe-2026-haircuts}.
+
+\begin{definition}[\lean{CrisisFramework.Accounting.CollateralValuationRate}]
+\label{decl:CrisisFramework.Accounting.CollateralValuationRate}
+A collateral valuation rate consists of an integer numerator \texttt{num} and an integer
+denominator \texttt{den}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.pledgeDemandValue}]
+\label{decl:CrisisFramework.Accounting.pledgeDemandValue}
+For an environment $e$, a claim set $S$ over $\mathbb{Z}$ and a pledge $p$, the demand of $p$ is
+the evaluated amount of the claim that $p$ secures.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.pledgeShareCovered}]
+\label{decl:CrisisFramework.Accounting.pledgeShareCovered}
+For $e$, $S$, a pledge $p$ and a valuation rate $r$, the share covered by $p$ is \texttt{none}
+when the pledged item of $p$ is not a claim. When it is the claim $i$, the value is \texttt{none}
+if the currency of $i$ differs from the currency of the secured claim, and otherwise it is
+\texttt{some} of the decision whether $r.\mathtt{den}$ times the demand of $p$ is at most
+$r.\mathtt{num}$ times the evaluated amount of $i$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.collateralDemandTotal}]
+\label{decl:CrisisFramework.Accounting.collateralDemandTotal}
+For $e$, $S$, a pledge set $P$, an asset $k$ and a currency $c$, the collateral demand total is the
+sum over $i$ in the index of $P$ of the demand of the pledge at $i$, counted only when its pledged
+asset equals $k$ and its secured claim has currency $c$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.collateralHeadroom}]
+\label{decl:CrisisFramework.Accounting.collateralHeadroom}
+For $e$, $S$, $P$, a pledge $p$, a valuation rate $r$ and a currency $c$, the collateral headroom
+is \texttt{none} when the pledged item of $p$ is not a claim. When it is the claim $i$, the value
+is \texttt{none} if the currency of $i$ differs from $c$, and otherwise it is \texttt{some} of
+$r.\mathtt{num}$ times the evaluated amount of $i$ minus $r.\mathtt{den}$ times the collateral
+demand total of the pledged asset of $p$ in $c$.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.headroom_nonneg_iff_covered}]
+\label{decl:CrisisFramework.Accounting.headroom_nonneg_iff_covered}
+For every $e$, $S$, $P$, pledge $p$, valuation rate $r$, claim index $i$ and currency $c$, assume
+that the pledged item of $p$ is the claim $i$, that the currency of $i$ is $c$, that the currency
+of the claim that $p$ secures is $c$, and that the collateral demand total of the pledged asset of
+$p$ in $c$ equals the demand of $p$. Then the collateral headroom of $p$ is \texttt{some} of
+$r.\mathtt{num}$ times the evaluated amount of $i$ minus $r.\mathtt{den}$ times the demand of $p$,
+and the share covered by $p$ is \texttt{some} of the decision whether $r.\mathtt{den}$ times the
+demand of $p$ is at most $r.\mathtt{num}$ times the evaluated amount of $i$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.per_pledge_cover_does_not_bound_headroom}]
+\label{decl:CrisisFramework.Accounting.per_pledge_cover_does_not_bound_headroom}
+There exist a valuation rate $r$ and integers $v$ and $d$ such that $r.\mathtt{den} \cdot d \le
+r.\mathtt{num} \cdot v$ and $r.\mathtt{num} \cdot v - r.\mathtt{den} \cdot (d + d) < 0$.
+\end{theorem}
+
+The T-3 classifications of both theorems call them contributions. The first states that the
+derived headroom uses the same inequality as the per-pledge decision when a single pledge rests on
+the pledged claim, so deriving the headroom replaces storing it. The second states that a pledged
+item can cover each of two equal demands separately while its headroom is negative, so neither the
+per-pledge decision nor the headroom replaces the other. The function
+\lean{CrisisFramework.Accounting.pledgedClaimValue} returns the evaluated amount of a pledged claim
+and \texttt{none} for other items, and the auxiliary lemma
+\lean{CrisisFramework.Accounting.pledge_share_undefined_without_claim} states that the share is
+\texttt{none} when the pledged item is not a claim.
+
+\paragraph{Excluded cases and rejected alternatives.}
+The valuation rate excludes the view that category and residual maturity alone set the rate: the
+Bank of England adds a margin when the currency of the collateral differs from that of the loan,
+adds again by currency, and adds when the concentration of a portfolio passes a threshold
+\parencite{boe-2026-haircuts}. The structure holds only the pair and so admits rates that contain
+such additions. The demand excludes reading the required amount from the return claim, because
+the annexes of the margin norm attach to different objects \parencite{bcbs-iosco-2020-margin}. The
+share decision excludes placing two claims of different denominations in one inequality, which
+would need a conversion; the haircut document treats collateral in a foreign currency against
+exposure in domestic currency as a factor of the add-on \parencite{boe-2026-haircuts}, and the
+decision leaves that case without a value. The demand total excludes summing across
+denominations, and the headroom excludes storing a value that the twelve conditions of the margin
+norm on the reuse of initial margin would make depend on each condition
+\parencite{bcbs-iosco-2020-margin}. The docstrings reject a deduction rate with its complement
+computed in each decision, which fixes the denominator at one hundred and truncates by integer
+division; a grid written as constructors; returning zero where a value is absent; taking the
+pledged amount as an argument with no source in the structure; keeping the demand as an
+unevaluated term; returning false or taking the denomination as an argument when denominations
+differ; guarding the total by the kind of collateral only or by the denomination only; a Boolean
+headroom; and a total of collateral values.
+
+\subsection*{Disclosure channels of the share}
+
+\begin{definition}[\lean{CrisisFramework.Observation.CollateralShareChannel}]
+\label{decl:CrisisFramework.Observation.CollateralShareChannel}
+A disclosure channel of the share of one pledge consists of Booleans \texttt{readsAppliedRate},
+\texttt{readsPledgeDemand} and \texttt{statesRateGrid}, a recipient of type
+\lean{CrisisFramework.Observation.DisclosureRecipient} (\cref{ch:holders}) and a provenance of
+type \lean{CrisisFramework.Observation.MeasurementProvenance} (\cref{ch:currency}).
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.CollateralShareChannel.answersCollateralShare}]
+\label{decl:CrisisFramework.Observation.CollateralShareChannel.answersCollateralShare}
+A channel answers the share exactly when it reads the applied rate and reads the pledge demand.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.haircutGridDisclosure}]
+\label{decl:CrisisFramework.Observation.haircutGridDisclosure}
+The channel of the published haircut grid states the rate grid, reads neither the applied rate nor
+the pledge demand, goes to the public reader and has the provenance of an official report.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.discretionaryHaircutReservation}]
+\label{decl:CrisisFramework.Observation.discretionaryHaircutReservation}
+The channel of the reservation of discretionary haircuts reads neither the applied rate nor the
+pledge demand, does not state the rate grid, goes to the public reader and has the provenance of
+an official report.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.collateralShareChannels}]
+\label{decl:CrisisFramework.Observation.collateralShareChannels}
+The list of channels of the share consists of the haircut grid channel and the reservation
+channel.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.collateralShareObserved}]
+\label{decl:CrisisFramework.Observation.collateralShareObserved}
+For a list of channels, the share is observed as \texttt{holds} when some channel of the list
+answers the share, and as undetermined for want of a measurement source otherwise.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.collateral_share_observed_undetermined}]
+\label{decl:CrisisFramework.Observation.collateral_share_observed_undetermined}
+On the list of channels of the share, the share is observed as undetermined for want of a
+measurement source.
+\end{theorem}
+
+The theorem records in a type that the observation layer lists no measurement source for both
+inputs of the accounting decision of the share, and its T-3 classification calls it a
+contribution. The auxiliary lemma
+\lean{CrisisFramework.Observation.collateral_share_answer_pins_each_conjunct} shows on updated
+copies of the grid channel that each input alone decides the answer. The excluded cases all come
+from the haircut document of the Bank of England \parencite{boe-2026-haircuts}. The channel
+excludes the reading that a published grid yields the applied rate, because the bank reserves the
+right to apply an additional haircut to any security at any time, including the collateral of
+trades already delivered. The answer excludes the reading that one input suffices, because the
+same document adds a margin to eligible collateral without an observed market price and states no
+amount of the exposure. The grid channel excludes the reading that a fine grid yields the rate,
+because the add-ons for currency and concentration stand outside the grid. The reservation
+channel excludes reading the reservation as an exception. The list excludes the reading that two
+channels together cover the inputs, and the observed answer excludes the reading that a published
+table counts as a measurement. The docstrings reject dropping the field of the stated grid,
+folding the two inputs into one field, putting the stated grid into the conjunction, merging the
+two channels, an empty list, and answering with a reason of scope or of non-unique attribution.
