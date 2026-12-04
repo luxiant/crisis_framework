@@ -15,12 +15,12 @@ The table lists the eleven chapter tasks in the order in which the lead assigns 
 | 3 | t13-chapter-currency | papers/chapters/07-currency.tex | merged | 1 | 8247b8f433776238ab7c8241401345b17ca0313a |
 | 4 | t16-chapter-sanctions | papers/chapters/10-sanctions.tex | merged | 1 | 51375bc1613ee6790c9aed134793656a6334adca |
 | 5 | t09-chapter-nodes | papers/chapters/03-nodes.tex | merged | 1 | 404d1a006b8a98257c82ade34f7003d1186109f3 |
-| 6 | t10-chapter-claims | papers/chapters/04-claims.tex | assigned | 0 |  |
+| 6 | t10-chapter-claims | papers/chapters/04-claims.tex | merged | 1 | e75c3a3a439fa258730621f6829a1a459df65103 |
 | 7 | t12-chapter-hierarchy | papers/chapters/06-hierarchy.tex | assigned | 0 |  |
 | 8 | t14-chapter-holders | papers/chapters/08-holders.tex | assigned | 0 |  |
 | 9 | t15-chapter-tradefinance | papers/chapters/09-tradefinance.tex | assigned | 0 |  |
 | 10 | t17-chapter-auxiliary | papers/chapters/11-auxiliary.tex | assigned | 0 |  |
-| 11 | t18-chapter-holes | papers/chapters/12-holes.tex | waiting | 0 |  |
+| 11 | t18-chapter-holes | papers/chapters/12-holes.tex | assigned | 0 |  |
 
 ## How the lead reviews a chapter
 
@@ -533,4 +533,91 @@ Each command runs at commit C in the repository root.
 
 ## Labels of other chapters cited with `\cref`
 `ch:framework`, `ch:claims`, `ch:collateral`, `ch:hierarchy`, `ch:currency`, `ch:holders`, `ch:tradefinance`, `ch:sanctions`, `ch:auxiliary`, `ch:holes` and `ch:intro`. The chapter cites no `decl:` label of another chapter.
+````
+
+## Task t10-chapter-claims
+
+The lead merged the branch agent/t10-chapter-claims with the merge commit e75c3a3a439fa258730621f6829a1a459df65103. The chapter passed review 1 of 1. The merged head of the branch agent/t10-chapter-claims is 8fd22f90375b6abe1b39dd26eefe1cfde6e15e41.
+
+### Review of the lead
+
+Review 1 found no failing item. The chapter holds 118 LaTeX environments, 85 of the kind `definition` and 33 of the kind `theorem`, and 118 labels of declarations. All 32 contributions of the assigned files stand in a LaTeX environment `theorem`, and the last section names all 10 holes of the assigned files. The lead compared all 118 English statements with their Lean statements and found no divergence. The build ends with exit status 0, and its log reports no undefined citation, no undefined reference and no label that is defined more than once.
+
+The teammate asked the lead to decide one case. The theorem `CrisisFramework.Definition.exists_equityClaimAmount_differs` has no T-3 paragraph, and the chapter states it in a LaTeX environment `theorem` and says that it carries no classification. The lead accepted it, because the conventions of papers/README.md exclude from a LaTeX environment only the theorems that the T-3 classification calls auxiliary lemmas.
+
+Remarks that are not failing items:
+
+- The chapter defines the term "disclosure channel" with the wording of the chapter of task t11-chapter-collateral. The lead keeps one definition in the step "Harmonizing".
+- The chapter states four excluded cases for which the docstring cites no extraction record, and one case whose work has no entry in papers/references.bib, and it says so in each place.
+- The entry of one hole writes "the author" for the author of a cited work.
+- The build log reports 57 overfull boxes. The chapter sets `\sloppy` after its head and `\fussy` at its end.
+
+### Last report of the teammate
+
+The block below quotes the last report of the teammate in full.
+
+````text
+The chapter is written and pushed: papers/chapters/04-claims.tex on branch `agent/t10-chapter-claims`, head `8fd22f90375b6abe1b39dd26eefe1cfde6e15e41`. Every check in "Done when" passed.
+
+The worktree is /root/workspace/crisis_framework/.worktrees/t10-chapter-claims, created from C = e5e15d95385dd448d27ba044031a7d42f39a4c83. The chapter has 118 LaTeX environments, 33 `theorem` and 85 `definition`, and 8 sections:
+1. Trigger conditions (`sec:claims:trigger`)
+2. Claims, claim sets and the gross total (`sec:claims:claim`)
+3. Net positions (`sec:claims:net`)
+4. Signal origin (`sec:claims:origin`)
+5. Cross default (`sec:claims:crossdefault`)
+6. Loss bearers and the chain of a repayment failure (`sec:claims:loss`)
+7. Basket obligations (`sec:claims:basket`)
+8. Definitional holes (`sec:claims:holes`)
+
+I committed and pushed after each section.
+
+## 1. Files written or changed
+- /root/workspace/crisis_framework/.worktrees/t10-chapter-claims/papers/chapters/04-claims.tex, the only path changed. `git diff --name-only C origin/agent/t10-chapter-claims` prints only this path. The comment lines, assignment lines, `\chapter` title and label at the head are unchanged from the skeleton.
+
+## 2. Checks run, with results
+- `python3 scripts/chapters.py` at the worktree root: exit 0, no miss, ghost, duplicate or malformed line.
+- latexmk is installed. `latexmk -lualatex -outdir=build main.tex` in papers/, after removing build/: exit 0. The log reports no undefined citation, no undefined reference and no label defined twice. It does report 55 overfull boxes inside this chapter, mostly from long `\lean{}` names and inline formulas; the chapter uses `\sloppy` and `\fussy` as chapter 5 does.
+- Names: a script read the namespace and declaration lines of every Lean file at C. All 161 names in `\lean{...}` exist. Each of the 14 assigned files has at least one `\lean`.
+- Labels: all 118 `decl:` labels belong to declarations of assigned files, and none is duplicated.
+- Contributions, using your rule from REPORT.md (the first T-3 sentence contains 기여다, 보조 보정이 아니다, 기여로 센다 or 기여 목록에 든다): every contribution of the assigned files stands in a `theorem` environment. Auxiliary lemmas appear only by name.
+  - Decision for you: `CrisisFramework.Definition.exists_equityClaimAmount_differs` has no T-3 paragraph. I stated it in a `theorem` environment anyway, and the text says it has no classification.
+- Holes: a script computed them from deferred.json at C as papers/README.md defines them. The result is CF-579, CF-632, CF-633, CF-635, CF-3899, CF-3944, CF-3945, CF-4064, CF-5103 and CF-5180. All 10 enter through `related`, and all are named in the last section with their retirements, following each replacement chain to its end.
+  - The last section also mentions, as not counted under the README definition, the items whose retirements the docstrings cite: CF-213, CF-166 and CF-169 (layer `meta`) and CF-636 and CF-2934. It refers to `\cref{ch:holes}` for them.
+- Wording, by script: no em dash (`—` or `---`), no word of the SPELLING block. I reread each WATCHLIST hit and fixed most:
+  - "observation" outside "observation layer" was rephrased.
+  - "environment" is always "evaluation environment".
+  - "origin" is always "signal origin" or "origin of signals".
+  - Bare "record" is always qualified.
+  - "interplay", "lead to", "significant" and "stands as" were removed.
+  - Theorems take "states" or "proves".
+  - Two hits remain: "leverage", in its finance sense, and "acts as one decision unit", in its literal sense.
+- The first use of "hole" reads "definitional hole". One statement at the chapter head covers every English rendering of a docstring or ledger entry as our translation.
+- Every `\lean{}` of a declaration in another chapter has a `\cref{ch:<name>}` in the same paragraph.
+- I compared every LaTeX environment with its Lean statement at C by reading. I did not run Lean, as you instructed.
+
+## 3. Not done, with reason
+- I did not run lake or lean, because your instructions forbid it in a linked worktree. Names were checked from the source text instead.
+- The 55 overfull boxes are not fixed. They come from unbreakable `\texttt{\detokenize{}}` names, and changing `\lean` in main.tex is outside the paths I may change.
+- The non-performance of implicit liquidity puts in 2007–08 (Trigger.lean, after E-06 §10) is stated without a citation, because the work it comes from has no entry in the bibliography. The chapter says so.
+- The docstrings cite no source for the redenominations in Brazil (1986–1994) and Turkey (2005), the BNP Paribas case of August 2007 and the covenant waivers of 2007–08. The chapter states these as the docstring's cases and says no extraction record is cited.
+- External declarations, such as those stated in chapter 5, are referenced with `\lean{}` plus `\cref{ch:}`, not `\cref{decl:}`, because their labels do not exist at C.
+
+## 4. Terms the chapter defines because the VOCAB block lacks them
+- **disclosure channel**: a structure of the observation layer that records, field by field, which inputs of a definition a given disclosure regime or published report supplies, without holding any value. The Lean structures of this kind end in `Channel`. This is the same term and definition as merged chapter 5; chapter 4 comes first in the paper.
+- **evaluation environment**: the structure `CrisisFramework.Definition.Env`, an interpretation of the number system paired with a reading of signals at one time. It is the qualified form of "environment" that the VOCAB table requires, defined in its `definition` environment.
+- Other phrases name Lean declarations and are defined in their environments, if you want rows for them: "exogenous check", "self claim", "gross total", "newly internalized total", "net position", "coupled / self-coupled", "verdict of cross default", "admissible equivalent", and "coverage" (absent / filtered / complete).
+
+## 5. Works the chapter needed that have no entry in papers/references.bib
+- Claessens, Pozsar, Ratnovski and Singh (2012), *Shadow Banking: Economics and Policy*, IMF Staff Discussion Note SDN/12/12. Section 10 of E-06 takes from it that banks did not honor implicit liquidity puts in 2007–08, and the record says the work has no extraction record.
+
+## 6. Numbers in the chapter, with the command for each
+Under your test, no number in the chapter needs a command.
+- Every count names its items one by one in the same passage, for example "three Booleans `readsSurvivorLoss`, …", "four factors", "six coverages: …".
+- The years are years of events or editions that cited works or docstrings give.
+- The only numerals in Lean statements are the thresholds 1 and 2 in `CrisisFramework.Definition.exists_signalMoves_threshold_splits`. Command: `git show e5e15d9:CrisisFramework/Definition/SignalOrigin.lean | grep -n 'signalMoves fired () [12]'`.
+- The zeros in statements ("positive", "is zero") render the literal `0` of the Lean statements.
+- I removed one count that a reader could not check, the number of fields of the evaluation environment before its split.
+
+## 7. Labels of other chapters cited with `\cref`
+`ch:intro`, `ch:framework`, `ch:nodes`, `ch:collateral`, `ch:hierarchy`, `ch:currency`, `ch:holders`, `ch:tradefinance`, `ch:auxiliary`, `ch:holes`. The chapter cites no `decl:` label of another chapter; its one `\cref{decl:…}` points to its own `crossDefaultEvent_of_either_met`.
 ````
