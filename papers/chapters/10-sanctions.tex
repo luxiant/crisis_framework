@@ -83,8 +83,8 @@ which holds no value that the publication reports.
 \section{Designation and authority discretion}
 \label{sec:sanctions:designation}
 
-The glossary layer defines designation as the membership of an entity in the list that an authority
-keeps, and authority discretion as an act of the authority that overrides the standing that
+The glossary layer defines designation as the listing of an entity by a sanctioning authority in a part
+of its list, and authority discretion as an act of the authority that overrides the standing that
 statutory criteria give; in our translation of the docstrings of the constructors
 \lean{CrisisFramework.Glossary.Concept.designation} and
 \lean{CrisisFramework.Glossary.Concept.authorityDiscretion}, the structure takes the result of
@@ -2378,6 +2378,16 @@ network kinds gives values only under the kind of financial messaging. In our tr
 docstring states that the statement has one conjunct for each constructor of the enumeration, so an
 arc that adds a constructor must widen the statement.
 
+No file of this chapter reads messaging access in the observation layer. The channels of
+\cref{ch:nodes} include the public directory of business identifier codes,
+\lean{CrisisFramework.Observation.bicDirectoryPublication}, which, in our translation of its docstring,
+points to the network of financial messages but gives neither which codes are connected nor which
+pairs are linked, because the state of connection is an attribute of the reference data that the
+operator provides by subscription and is absent from the data record of the standard
+(E-88~\S3-2; \cite{swift-2014-iso9362-white-paper}); the theorem
+\lean{CrisisFramework.Observation.bicDirectoryPublication_reads_kind_without_pairs}
+(\cref{decl:CrisisFramework.Observation.bicDirectoryPublication_reads_kind_without_pairs}) states this.
+
 \section{Prohibited deal kinds and the sanctioned cut}
 \label{sec:sanctions:cut}
 
@@ -3426,6 +3436,13 @@ original eligibility, and the actual limit lies between the narrowed and the ori
 limit strictly, so the monotonicity is not an equality in every configuration; in our translation, its
 docstring calls it the only statement that separates this structure from one in which a legal cut changes
 nothing.
+
+The observation layer maps the source of collateral to data in \cref{ch:collateral}: the channels of
+self-collateralization, \lean{CrisisFramework.Observation.SelfCollateralizationChannel}, include the
+monthly holdings report of money market funds, \lean{CrisisFramework.Observation.moneyMarketFundHoldingsReport},
+whose coverage ends with the collateral that funds receive. In our translation of the judgment paragraph
+of \cref{decl:CrisisFramework.Accounting.narrowedByCut}, that channel already records in its field of
+coverage that the source of collateral received by other recipients has no measurement source.
 
 \section{Definitional holes of the sanction files}
 \label{sec:sanctions:holes}
