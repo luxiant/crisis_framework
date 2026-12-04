@@ -35,3 +35,191 @@
 
 \chapter{Currencies and funding}
 \label{ch:currency}
+
+% Each sentence of this chapter that renders a Korean docstring or a Korean ledger entry says
+% that the rendering is our translation. The Lean statements are rendered from the Lean source
+% at the commit that chapter 2 states.
+
+The constraint of a node, which \cref{ch:framework} defines, indexes its constraint liability cap by currency, while its constraint asset eligibility takes no currency. This chapter asks what produces that asymmetry: what gives a currency its standing as a funding currency, how a liability in one currency and an asset in another expose a debtor to repayment failure, which public liquidity puts reach an entity in which currency, and in what forms funding in a currency fails. The files of the chapter answer the question in three layers. The definition layer defines the objects without amounts, the accounting layer states the amounts and the identities that hold among them, and the observation layer records which published sources give each object and which object no source gives.
+
+The files of the chapter define what three items of CQ-fin stand on. CQ-fin-6, stated as \lean{CrisisFramework.Observation.CQ.SwapLineReach}, asks whether an entity lies within the structural reach of a central bank swap line at a date. CQ-fin-11, stated as \lean{CrisisFramework.Observation.CQ.ClaimsOnMismatchedDebtors}, asks for the amount of the claims that a financial entity holds in one currency on nonfinancial debtors that carry a currency mismatch in another currency. CQ-fin-13, stated as \lean{CrisisFramework.Observation.CQ.DebtAssetCurrencyPairing}, asks for the balance of the liabilities of an entity in one currency together with the balance of its assets in another currency. \Cref{ch:framework} states the three questions, and this chapter states the definitions and the answer assemblies that they rest on.
+
+\Cref{sec:currency:standing} defines the standing of a currency by its reach in each international role. \Cref{sec:currency:domestic} defines the predicate that a currency is the domestic currency of a node under a jurisdiction basis. \Cref{sec:currency:mismatch} splits currency mismatch into a position mismatch and a funding link mismatch and states the amounts of claims on mismatched debtors and the size of a funding link mismatch. \Cref{sec:currency:transmission} defines the path along which a currency mismatch raises the possibility of repayment failure of its holder. \Cref{sec:currency:swapline} defines central bank swap lines, their reach and the attribution of their exchange rate risk. \Cref{sec:currency:publicput} defines the access of an entity to public liquidity puts in each currency and the constraint that this access widens. \Cref{sec:currency:failure} defines the forms of funding failure, the timing of the response of a liquidity put and the amounts that a funding failure leaves unfilled. \Cref{sec:currency:limit} states the collateral capacity of a node in each currency and the repayment failure that a currency-blind count of collateral misses. \Cref{sec:currency:holes} names the definitional holes of the assigned files.
+
+\section{The standing of a funding currency}
+\label{sec:currency:standing}
+
+\subsection{The concept and its sources}
+
+\textcite{avdjiev-mccauley-shin-2016} separate the uses of a currency outside the area that issues it into the role of an official reserve currency, the role of a trade invoicing currency and the role of the currency that denominates debt contracts, and they argue that the third role is overlooked. They describe an international currency as one whose use extends to an area broader than its home jurisdiction, and they describe the dollar as pre-eminent in the international banking system. The file \texttt{CrisisFramework/Definition/CurrencyStanding.lean} builds the currency axis of the constraint on these statements. Its module comment states, in our translation, that the design does not claim totality: a pair of currencies of which one leads in one role and trails in another is not comparable, and that incomparability is a property of the partial order that the file defines. We call the assignment of a reach to each currency and each role the \emph{currency standing}, after the file name.
+
+\subsection{Roles, reaches and their order}
+
+\begin{definition}[\lean{CrisisFramework.Definition.CurrencyRole}]
+\label{decl:CrisisFramework.Definition.CurrencyRole}
+The inductive type \texttt{CurrencyRole} has the constructors \texttt{officialReserve}, \texttt{tradeInvoicing} and \texttt{debtDenomination}, which stand for the role of an official reserve currency, the role of a trade invoicing currency and the role of the currency that denominates debt contracts.
+\end{definition}
+
+The docstring excludes, in our translation, a reading that holds without roles a currency that is used widely in one role and not in another. \textcite{avdjiev-mccauley-shin-2016} write that the recognition of the dollar and the euro as global currencies often does not go beyond the official reserve role or the trade invoicing role and that the third role is overlooked, so a structure that folds the roles loses that oversight. The docstring rejects two alternatives. The first folds the roles into one grade of internationality. Disclosures give one aggregate per currency, so the data would be easier to obtain, but the fold erases a currency that leads in one role and not in another, and the source states the dollar's predominance in the funding role without stating the same asymmetry for trade invoicing. The second adds a fourth role for legal tender, which the source does not list.
+
+\begin{definition}[\lean{CrisisFramework.Definition.CurrencyReach}]
+\label{decl:CrisisFramework.Definition.CurrencyReach}
+The inductive type \texttt{CurrencyReach} has the constructors \texttt{confinedToIssueArea}, \texttt{broaderThanHome} and \texttt{preEminent}: in a given role, the use of the currency is confined to its issue area, extends to an area broader than its home jurisdiction, or is pre-eminent.
+\end{definition}
+
+The docstring excludes, in our translation, a scale with only a confined step and a broad step. The second assumption of the triple coincidence in \textcite{avdjiev-mccauley-shin-2016} confines the use of each currency to its area, and the statement that an international currency has a domain broader than its home jurisdiction gives the step beyond it, but these two steps alone do not separate the dollar from the euro in the funding role. The docstring rejects a numbering of the steps by integers, because the definition layer admits numbers only as time indices (rule L-10). It also rejects a reach defined as a finite set of node indices ordered by inclusion, because the definition layer uses finite sets only as indices and has no precedent for comparing the sets themselves. The docstring adds that the decidability instance of inclusion stays within the axiom baseline of the definition layer, so the baseline is not a reason for the rejection; the ledger entry CF-5010 records that command output.
+
+\begin{definition}[\lean{CrisisFramework.Definition.CurrencyReach.atLeastAsWide}]
+\label{decl:CrisisFramework.Definition.CurrencyReach.atLeastAsWide}
+The function \texttt{atLeastAsWide} takes two reaches $a$ and $b$ and returns a Boolean. It returns \texttt{true} when $a$ is \texttt{preEminent}; when $a$ is \texttt{broaderThanHome}, it returns \texttt{false} if $b$ is \texttt{preEminent} and \texttt{true} otherwise; when $a$ is \texttt{confinedToIssueArea}, it returns \texttt{true} if $b$ is \texttt{confinedToIssueArea} and \texttt{false} otherwise.
+\end{definition}
+
+The docstring excludes, in our translation, a pair of reaches that are not comparable, because the source lines up the confined, the broader and the pre-eminent case and describes the dollar as pre-eminent in international banking. It rejects a comparison valued in \texttt{Prop} with a separate decidability instance, because returning a Boolean meets the requirement that a judgment predicate be decidable (rule C-3) by the choice of type.
+
+The auxiliary lemmas \lean{CrisisFramework.Definition.CurrencyReach.atLeastAsWide_refl}, \lean{CrisisFramework.Definition.CurrencyReach.atLeastAsWide_trans} and \lean{CrisisFramework.Definition.CurrencyReach.atLeastAsWide_antisymm} state that the comparison of reaches is reflexive, transitive and antisymmetric.
+
+\begin{theorem}[\lean{CrisisFramework.Definition.CurrencyReach.atLeastAsWide_total}]
+\label{decl:CrisisFramework.Definition.CurrencyReach.atLeastAsWide_total}
+For all reaches $a$ and $b$, $a.\mathtt{atLeastAsWide}\ b = \mathtt{true}$ or $b.\mathtt{atLeastAsWide}\ a = \mathtt{true}$.
+\end{theorem}
+
+The docstring classifies \cref{decl:CrisisFramework.Definition.CurrencyReach.atLeastAsWide_total} as a contribution, in our translation, because it attributes the absence of totality in the comparison of standings to the number of roles and not to the design of the steps: the comparison is total on the steps of one role, so a pair of currencies is incomparable only because the roles differ.
+
+\subsection{The standing of a currency}
+
+\begin{definition}[\lean{CrisisFramework.Definition.CurrencyStanding}]
+\label{decl:CrisisFramework.Definition.CurrencyStanding}
+For a type \texttt{Currency}, a structure \texttt{CurrencyStanding Currency} has one field \texttt{reachOf : Currency → CurrencyRole → CurrencyReach}, the reach of each currency in each role.
+\end{definition}
+
+The docstring excludes, in our translation, two readings. The first holds the status of a currency as one value independent of the role. \textcite{avdjiev-mccauley-shin-2016} write that the third role is overlooked and that the dollar is pre-eminent in it, without stating the same asymmetry for trade invoicing, so a structure that does not take the role as an argument cannot hold that divergence. The second states the domain of a currency as an explicit set of nodes, which no disclosure reads in full. The docstring rejects the set of node indices ordered by inclusion for the reason given above, and it rejects a new type of jurisdictions whose sets would serve as domains, because no such type stands in the formal layers and the canonical values of the arcs did not assign its creation to the phase.
+
+\begin{definition}[\lean{CrisisFramework.Definition.CurrencyStandingFamily}]
+\label{decl:CrisisFramework.Definition.CurrencyStandingFamily}
+For a type \texttt{Currency}, \texttt{CurrencyStandingFamily Currency} abbreviates the function type $\mathbb{N} \to \mathtt{CurrencyStanding\ Currency}$, a standing at each time index.
+\end{definition}
+
+The docstring excludes, in our translation, a standing that is constant in time: the source describes the pre-eminence of the dollar as a property of the international banking system without claiming that it always held, and it writes that the offshore dollar market changed its roles over historical periods. The docstring rejects time indices on the two enumerations with a constant structure, because the requirement of rule L-13 binds the structure and not the predicates on it, and the precedents of par promise strength and the emergency funding tier stand without an index.
+
+\begin{definition}[\lean{CrisisFramework.Definition.CurrencyStanding.atLeastAsHigh}]
+\label{decl:CrisisFramework.Definition.CurrencyStanding.atLeastAsHigh}
+For a standing $S$ and currencies $a$ and $b$, $S.\mathtt{atLeastAsHigh}\ a\ b$ is the Boolean conjunction, over the roles \texttt{officialReserve}, \texttt{tradeInvoicing} and \texttt{debtDenomination} in that order, of $(S.\mathtt{reachOf}\ a\ r).\mathtt{atLeastAsWide}\ (S.\mathtt{reachOf}\ b\ r)$.
+\end{definition}
+
+The docstring excludes, in our translation, a comparison between two currencies of which one leads in one role and trails in another. \textcite{avdjiev-mccauley-shin-2016} group the dollar and the euro as global currencies and state that debt is mostly in dollars, and they give no order among the euro, the pound and the yen, so a comparison of such pairs would invent an order. The docstring rejects two alternatives: folding the reaches of the roles into one value, which needs weights among roles that no text gives and forces each incomparable pair into one direction; and a comparison on the debt denomination role alone, which would remove the reason for listing the roles at all.
+
+The auxiliary lemmas \lean{CrisisFramework.Definition.CurrencyStanding.atLeastAsHigh_refl} and \lean{CrisisFramework.Definition.CurrencyStanding.atLeastAsHigh_trans} state that the comparison of standings is reflexive and transitive.
+
+\begin{theorem}[\lean{CrisisFramework.Definition.CurrencyStanding.atLeastAsHigh_antisymm}]
+\label{decl:CrisisFramework.Definition.CurrencyStanding.atLeastAsHigh_antisymm}
+For a type \texttt{Currency}, a standing $S$ and currencies $a$ and $b$, if $S.\mathtt{atLeastAsHigh}\ a\ b = \mathtt{true}$ and $S.\mathtt{atLeastAsHigh}\ b\ a = \mathtt{true}$, then $S.\mathtt{reachOf}\ a\ r = S.\mathtt{reachOf}\ b\ r$ for every role $r$.
+\end{theorem}
+
+The conclusion of \cref{decl:CrisisFramework.Definition.CurrencyStanding.atLeastAsHigh_antisymm} is the equality of the reaches and not the equality of the currencies. The docstring explains, in our translation, that a conclusion $a = b$ would be false, because two different currencies can each stand at least as high as the other, and that a precedent stated the antisymmetry of an order induced by holdings with the equality of indices and was refuted at that point. A standing maps currencies to reaches, so only the equality of the images follows. The docstring classifies the theorem as a contribution because it shows how the file meets the antisymmetry that a partial order requires.
+
+\subsection{The standing of the dollar and the euro}
+
+\begin{definition}[\lean{CrisisFramework.Definition.GlobalCurrency}]
+\label{decl:CrisisFramework.Definition.GlobalCurrency}
+The inductive type \texttt{GlobalCurrency} has the constructors \texttt{dollar} and \texttt{euro}.
+\end{definition}
+
+The docstring excludes, in our translation, the pound and the yen from this enumeration: \textcite{avdjiev-mccauley-shin-2016} compare those currencies with the dollar only in the currency composition of cross-border banking and state nothing about their reach in the official reserve and trade invoicing roles, so their entries could only be invented. The docstring adds that some emerging market currencies also hold a place in official reserves \parencite{onen-shin-von-peter-2023}, so the enumeration is not the full set of currencies whose reserve role extends beyond their issue area. It rejects a witness on the unit type, which shows that the structure is not empty but cannot show two currencies of different standing, and it rejects currencies given as strings, because rule C-3 binds the domain of the judgment predicate and the full extent of the standing map would not follow from the text.
+
+\begin{definition}[\lean{CrisisFramework.Definition.globalCurrencyStandingFamily}]
+\label{decl:CrisisFramework.Definition.globalCurrencyStandingFamily}
+The family \texttt{globalCurrencyStandingFamily : CurrencyStandingFamily GlobalCurrency} returns, at every time index, the standing whose \texttt{reachOf} maps \texttt{dollar} to \texttt{preEminent} and \texttt{euro} to \texttt{broaderThanHome} in every role.
+\end{definition}
+
+The docstring states, in our translation, that \textcite{avdjiev-mccauley-shin-2016} support the claims that both currencies extend beyond their issue areas in each role and that the dollar is pre-eminent in debt denomination, and that the pre-eminence of the dollar in the official reserve and trade invoicing roles is an input that the source does not give. It excludes a standing that makes the euro pre-eminent in any role, because the source uses the word pre-eminent only for the dollar. It rejects a standing that varies over time, because the source gives no years for the periods of the offshore dollar market and the boundaries would be invented. It also rejects a redefinition of pre-eminence as the largest share in a role, derived from disclosures: the share is one of several candidate criteria, and in trade invoicing the shares of the dollar and the euro are close or far apart depending on whether trade within the euro area is included \parencite{boz-et-al-2025-invoicing-currency}, so the assignment would depend on the choice of measure and on the vintage of the data.
+
+The docstring carries a judgment paragraph. Its auxiliary claim is that this assignment gives the actual reach of the two currencies, with pre-eminence read as the largest share of use in a role after the domestic use inside each issue area is removed. The paragraph grades the factors about the official reserve role as published measurement, the factors about the trade invoicing role as proxy estimate, and the combination as proxy estimate, and the ledger entry CF-5171 receives the judgment. \Cref{ch:auxiliary} reports the measurement.
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_standing_strictly_higher}]
+\label{decl:CrisisFramework.Definition.exists_standing_strictly_higher}
+There exist $a, b$ of type \texttt{GlobalCurrency} and a time index $t$ such that $(\mathtt{globalCurrencyStandingFamily}\ t).\mathtt{atLeastAsHigh}\ a\ b = \mathtt{true}$ and $(\mathtt{globalCurrencyStandingFamily}\ t).\mathtt{atLeastAsHigh}\ b\ a = \mathtt{false}$.
+\end{theorem}
+
+The docstring states, in our translation, the existential form of \cref{decl:CrisisFramework.Definition.exists_standing_strictly_higher} as the form of the claim that the standing is not trivial: a universal claim about which pairs differ would need an order for every pair, including the pound and the yen, and the source gives none. It also states that the two directions rest on different entries: the euro not standing as high as the dollar rests on the debt denomination entry, which the source states, and the dollar standing at least as high as the euro rests on the official reserve and trade invoicing entries, which the judgment paragraph of \cref{decl:CrisisFramework.Definition.globalCurrencyStandingFamily} treats.
+
+\subsection{Cover candidates}
+
+\begin{definition}[\lean{CrisisFramework.Definition.CurrencyStanding.coverCandidate}]
+\label{decl:CrisisFramework.Definition.CurrencyStanding.coverCandidate}
+For a standing $S$ and currencies \texttt{target} and \texttt{cover}, $S.\mathtt{coverCandidate}\ \mathtt{target}\ \mathtt{cover}$ is the Boolean conjunction of $(S.\mathtt{reachOf}\ \mathtt{cover}\ \mathtt{debtDenomination}).\mathtt{atLeastAsWide}\ (S.\mathtt{reachOf}\ \mathtt{target}\ \mathtt{debtDenomination})$ and $(S.\mathtt{reachOf}\ \mathtt{cover}\ \mathtt{officialReserve}).\mathtt{atLeastAsWide}\ (S.\mathtt{reachOf}\ \mathtt{target}\ \mathtt{officialReserve})$.
+\end{definition}
+
+The docstring describes, in our translation, the order in which funding in one currency can cover an obligation in another under stress. In a normal market every pair is a candidate, because a convertible currency can be exchanged, so the order matters where the conversion of funding in a narrow currency into a broad one is blocked. The docstring excludes a measure of cover by comparing sizes: \textcite{avdjiev-mccauley-shin-2016} describe the pre-eminent role of the dollar without a threshold for that comparison, so a measure by size would invent the threshold that folds a degree into a step. It rejects two alternatives. The first compares all roles, as \cref{decl:CrisisFramework.Definition.CurrencyStanding.atLeastAsHigh} does, but the trade invoicing role bears on meeting an obligation with export proceeds and not with funding; when trade is invoiced in dollars, the need for trade finance becomes a need for dollar credit \parencite{bruno-shin-2022-dollar-and-exports}, and \textcite{casas-meleshchuk-timmer-2022} list exporting firms among the firms in which a revaluation does not reduce imports. The second uses the debt denomination role alone, whose comparison is total, so no pair without a cover candidate could exist.
+
+The docstring carries a judgment paragraph. Its auxiliary claim is that, under stress, the currency that covers an obligation must be at least as broad as the obligation's currency on both the funding axis and the reserve axis. The paragraph grades the blocking of conversion under stress as proxy estimate and the separate role of the reserve axis as unmeasurable, so the combination is unmeasurable. It then bypasses the second factor by a characterization: the reserve axis in the conjunction is read as a stipulation fitted to the counterparty structure of public supply, and the paragraph does not claim that this axis separates cover apart from the funding axis. After the bypass, the combination is proxy estimate. The ledger entry CF-5010 receives the judgment, and \cref{ch:auxiliary} reports the measurement.
+
+The auxiliary lemma \lean{CrisisFramework.Definition.CurrencyStanding.coverCandidate_self} states that every currency is a cover candidate for itself.
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_no_cover_either_way}]
+\label{decl:CrisisFramework.Definition.exists_no_cover_either_way}
+There exists a standing $S$ of type \texttt{CurrencyStanding Bool} such that $S.\mathtt{coverCandidate}\ \mathtt{true}\ \mathtt{false} = \mathtt{false}$ and $S.\mathtt{coverCandidate}\ \mathtt{false}\ \mathtt{true} = \mathtt{false}$.
+\end{theorem}
+
+The witness of \cref{decl:CrisisFramework.Definition.exists_no_cover_either_way} gives the currency \texttt{true} the reach \texttt{preEminent} in debt denomination and \texttt{confinedToIssueArea} in the other roles, and the currency \texttt{false} the reach \texttt{preEminent} in the official reserve role and \texttt{confinedToIssueArea} in the other roles. The docstring classifies the theorem as a contribution, in our translation, because it shows that the funding axis and the reserve axis can stand independently in the structure. Whether the reserve axis separates cover from the funding axis in the world is the factor that the judgment paragraph of \cref{decl:CrisisFramework.Definition.CurrencyStanding.coverCandidate} grades as unmeasurable and bypasses by a stipulation.
+
+\subsection{How the observation layer reads the standing}
+
+The file \texttt{CrisisFramework/Observation/CurrencyStandingChannel.lean} asks where an outside observer reads the reach of a currency in each role. Its module comment states, in our translation, that the false entry for pre-eminence is the output of the file: each published statistic gives the reach in one role only, and when the statistics are read together the pre-eminent step remains unread. A channel takes a publication schedule and a date, because the range of currencies that a statistic lists separately changes over time.
+
+\begin{definition}[\lean{CrisisFramework.Observation.CurrencyStandingChannel}]
+\label{decl:CrisisFramework.Observation.CurrencyStandingChannel}
+For a type \texttt{Currency}, a structure \texttt{CurrencyStandingChannel Currency} has the fields \texttt{coversCurrency : Currency → Bool}, whether the channel sees the currency; \texttt{resolvesRoleReach : CurrencyRole → Bool}, whether the channel gives, for the role, whether the currency is used beyond its issue area; and \texttt{resolvesPreEminence : Bool}, whether the channel gives which currency is pre-eminent in a role.
+\end{definition}
+
+The docstring excludes, in our translation, a single disclosure that gives the reach in some roles and not in others, citing \textcite{avdjiev-mccauley-shin-2016} on recognition that often does not go beyond one role; the structure holds that divergence in a field indexed by role, so a source that covers different roles needs separate instances. It rejects a single field that asks whether the channel gives the whole standing, because the place where the reach in a role is read but the pre-eminent step is not would disappear, and it rejects a structure without the pre-eminence field, because the reach of a role rests on use outside the issuing country while pre-eminence rests on a comparison of size.
+
+\begin{definition}[\lean{CrisisFramework.Observation.CurrencyStandingChannel.answersStanding}]
+\label{decl:CrisisFramework.Observation.CurrencyStandingChannel.answersStanding}
+For a channel $C$ and a currency $c$, $C.\mathtt{answersStanding}\ c$ is the Boolean conjunction of $C.\mathtt{coversCurrency}\ c$, of $C.\mathtt{resolvesRoleReach}\ r$ for $r$ equal to \texttt{officialReserve}, \texttt{tradeInvoicing} and \texttt{debtDenomination}, and of $C.\mathtt{resolvesPreEminence}$.
+\end{definition}
+
+The docstring excludes, in our translation, the reading that a standing is read once the reach of two roles is read, citing the description of an international currency in \textcite{avdjiev-mccauley-shin-2016}. It rejects a conjunction without the pre-eminence field, because the codomain of a reach has the pre-eminent step and a channel that cannot separate that step cannot yield the standing; a loose judgment would record the absence of a source as a pass.
+
+\begin{theorem}[\lean{CrisisFramework.Observation.CurrencyStandingChannel.answersStanding_false_of_preEminence_unresolved}]
+\label{decl:CrisisFramework.Observation.CurrencyStandingChannel.answersStanding_false_of_preEminence_unresolved}
+For a type \texttt{Currency}, a channel $C$ with $C.\mathtt{resolvesPreEminence} = \mathtt{false}$, and a currency $c$, $C.\mathtt{answersStanding}\ c = \mathtt{false}$.
+\end{theorem}
+
+The file states three channels. Each takes a type \texttt{Time}, a type \texttt{Currency}, a publication schedule $\mathit{published} : \mathtt{Time} \to \mathtt{Currency} \to \mathtt{Bool}$ and a date $t$, and each returns a channel whose \texttt{coversCurrency} is $\mathit{published}\ t$ and whose \texttt{resolvesPreEminence} is \texttt{false}. A schedule returns true when the statistic lists the currency separately at the date.
+
+\begin{definition}[\lean{CrisisFramework.Observation.bisLocationalStandingChannel}]
+\label{decl:CrisisFramework.Observation.bisLocationalStandingChannel}
+The channel $\mathtt{bisLocationalStandingChannel}\ \mathit{published}\ t$ has \texttt{coversCurrency} equal to $\mathit{published}\ t$, \texttt{resolvesRoleReach} equal to \texttt{true} at \texttt{debtDenomination} and \texttt{false} at \texttt{officialReserve} and \texttt{tradeInvoicing}, and \texttt{resolvesPreEminence} equal to \texttt{false}.
+\end{definition}
+
+The channel reads the locational international banking statistics, which divide the assets and liabilities of reporting banks by currency of denomination and which the Bank for International Settlements collects and publishes \parencite{bis-lbs-2019}. The docstring states, in our translation, that these statistics list central banks only as a subsector of a recommended breakdown and have no breakdown by invoicing, so they read neither the official reserve role nor the trade invoicing role, and that currencies outside the minimum list and the recommended breakdown go into a residual group, where the schedule returns false. Observations of the published data set can carry a confidentiality status \parencite{bis-2026-lbs-overview}. The excluded case is the reading that the statistics give no material for the standing at all: \textcite{avdjiev-mccauley-shin-2016} write that the dollar is pre-eminent in international banking, so the reach in debt denomination is read, and the gap is the absence of a threshold for pre-eminence. The rejected alternative sets the pre-eminence field to true because the statistics give balances by currency; the docstring rejects it because pre-eminence needs a threshold that folds a degree into a step and no disclosure gives it.
+
+\begin{definition}[\lean{CrisisFramework.Observation.imfReserveCompositionStandingChannel}]
+\label{decl:CrisisFramework.Observation.imfReserveCompositionStandingChannel}
+The channel $\mathtt{imfReserveCompositionStandingChannel}\ \mathit{published}\ t$ has \texttt{coversCurrency} equal to $\mathit{published}\ t$, \texttt{resolvesRoleReach} equal to \texttt{true} at \texttt{officialReserve} and \texttt{false} at \texttt{tradeInvoicing} and \texttt{debtDenomination}, and \texttt{resolvesPreEminence} equal to \texttt{false}.
+\end{definition}
+
+The channel reads the currency composition of official foreign exchange reserves that the International Monetary Fund publishes as a world total by currency. Reserves are claims of monetary authorities on nonresidents, so a currency with a share is used by monetary authorities outside its issue area \parencite{imf-cofer-page}. The docstring states, in our translation, that the unrestricted release shows the world total, that the rows for the groups of advanced and emerging economies are open to staff of the Fund only, and that the data by country are confidential. Its excluded case is the reading that the statistic gives the reserve role for each currency even in periods in which it places that currency in the residual group: the release of 30 September 2026 lists the euro separately from 1999, the Australian and Canadian dollars from 2012 and the Chinese renminbi from 2016, and places them in the residual group before \parencite{imf-2026-cofer-data-brief}. The docstring rejects a channel that ignores the date and fixes the covered currencies at those of the last quarter, and it rejects a separate channel for the rows open to staff, because those rows add nothing to the reach and pre-eminence that the fields ask for.
+
+\begin{definition}[\lean{CrisisFramework.Observation.eurostatInvoicingStandingChannel}]
+\label{decl:CrisisFramework.Observation.eurostatInvoicingStandingChannel}
+The channel $\mathtt{eurostatInvoicingStandingChannel}\ \mathit{published}\ t$ has \texttt{coversCurrency} equal to $\mathit{published}\ t$, \texttt{resolvesRoleReach} equal to \texttt{true} at \texttt{tradeInvoicing} and \texttt{false} at \texttt{officialReserve} and \texttt{debtDenomination}, and \texttt{resolvesPreEminence} equal to \texttt{false}.
+\end{definition}
+
+The channel reads the statistic of Eurostat on extra-EU trade by invoicing currency, which gives, for each member state, the share of each currency in trade with partners outside the European Union \parencite{eurostat-2026-extra-eu-invoicing}. The docstring states, in our translation, that the reach in trade invoicing holds in one direction only: trade in which both parties lie outside the Union does not enter the statistic, so a zero share does not show that a currency is confined to its issue area. The excluded case is the reading that the statistic gives the reach of each currency before it was collected separately: the statistic first collected five codes, and it collected the full list of separate currencies, including the renminbi, the yen and the won, from the reference year 2022 \parencite{eurostat-ext-tic-sims-metadata}. The docstring rejects a false role field, because the share of a currency in trade with one party in the Union stands in an official statistic, and it rejects a further field that separates the two directions, because the judgment of the standing would either not read it or read a field whose value does not change the step.
+
+\begin{theorem}[\lean{CrisisFramework.Observation.bisLocationalStandingChannel_preEminence_unresolved}, \lean{CrisisFramework.Observation.imfReserveCompositionStandingChannel_preEminence_unresolved}, \lean{CrisisFramework.Observation.eurostatInvoicingStandingChannel_preEminence_unresolved}]
+\label{decl:CrisisFramework.Observation.bisLocationalStandingChannel_preEminence_unresolved}
+\label{decl:CrisisFramework.Observation.imfReserveCompositionStandingChannel_preEminence_unresolved}
+\label{decl:CrisisFramework.Observation.eurostatInvoicingStandingChannel_preEminence_unresolved}
+For types \texttt{Time} and \texttt{Currency}, every schedule $\mathit{published}$ and every date $t$, let $C$ be any of the channels of \cref{decl:CrisisFramework.Observation.bisLocationalStandingChannel,decl:CrisisFramework.Observation.imfReserveCompositionStandingChannel,decl:CrisisFramework.Observation.eurostatInvoicingStandingChannel} built from $\mathit{published}$ and $t$, and let $r_C$ be its role: \texttt{debtDenomination} for the locational statistics, \texttt{officialReserve} for the reserve composition statistic and \texttt{tradeInvoicing} for the invoicing statistic. Then $C.\mathtt{resolvesRoleReach}\ r_C = \mathtt{true}$, $C.\mathtt{resolvesRoleReach}\ r = \mathtt{false}$ for each other role $r$, $C.\mathtt{resolvesPreEminence} = \mathtt{false}$, and $C.\mathtt{answersStanding}\ c = \mathtt{false}$ for every currency $c$.
+\end{theorem}
+
+The docstring of the theorem on the locational statistics adds, in our translation, that the theorem supports the treatment of the pre-eminent entries of \cref{decl:CrisisFramework.Definition.globalCurrencyStandingFamily} as an input: that treatment follows from the absence of a threshold for pre-eminence in any disclosure.
+
+\begin{theorem}[\lean{CrisisFramework.Observation.standingChannels_roleReach_and_preEminence_unresolved}]
+\label{decl:CrisisFramework.Observation.standingChannels_roleReach_and_preEminence_unresolved}
+For types \texttt{Time} and \texttt{Currency}, schedules $\mathit{reserveSchedule}$, $\mathit{invoicingSchedule}$ and $\mathit{debtSchedule}$, a date $t$ and a currency $c$, if $\mathit{reserveSchedule}\ t\ c = \mathtt{true}$, $\mathit{invoicingSchedule}\ t\ c = \mathtt{true}$ and $\mathit{debtSchedule}\ t\ c = \mathtt{true}$, then for every role $r$ at least one of the channels \texttt{imfReserveCompositionStandingChannel} built from $\mathit{reserveSchedule}$, \texttt{eurostatInvoicingStandingChannel} built from $\mathit{invoicingSchedule}$ and \texttt{bisLocationalStandingChannel} built from $\mathit{debtSchedule}$, each at $t$, has $\mathtt{coversCurrency}\ c = \mathtt{true}$ and $\mathtt{resolvesRoleReach}\ r = \mathtt{true}$; and the field \texttt{resolvesPreEminence} of each of the three channels is \texttt{false}.
+\end{theorem}
+
+The docstring states, in our translation, that a reader of the three channels together obtains the reach in every role and that only the pre-eminent step remains unread. The hypotheses exclude a date at which one statistic places the currency in its residual group, such as a date before the reserve statistic lists the renminbi separately.
