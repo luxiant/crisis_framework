@@ -6,3 +6,229 @@
 
 \chapter{Definitional holes}
 \label{ch:holes}
+
+% Paths and ledger IDs do not hyphenate, so the chapter lets TeX stretch interword space more than
+% usual. The command \fussy at the end of the file restores the default for the following chapters.
+\sloppy
+
+% The opening paragraphs state the question of the chapter, the items of CQ-fin that it reports
+% on and the order of its sections.
+
+The rule P-1 of the project sets the main purpose of the formalization in CrisisFramework/: to
+expose definitional holes. A definitional hole is a point where formalization stops because a
+needed definition does not exist. This chapter answers two questions. The first question asks how
+the ledger in docs/decisions/ records a hole, passes it from one unit of work to the next and
+ends it. The second question asks which holes the formalization exposed, which arcs took them up,
+and how the ledger ended each of them.
+
+No file is assigned to this chapter, so the chapter defines and answers no item of CQ-fin itself.
+It reports instead, for each item of CQ-fin, whether the item has a definition of what it stands on
+or stays in the definition gap. That report decides whether the formalization reached the end
+that the ledger sets for it.
+
+The ledger, docs/arcs.json and docs/decisions/SPEC.md, which defines the schema of the ledger, are
+written in Korean. Where this chapter reports what a ledger entry, a field of docs/arcs.json or a
+passage of docs/decisions/SPEC.md states, the English text is our translation. Each count in this
+chapter is the output of a command run on the repository at the commit e5e15d9, and
+\cref{ch:repro} lists the commands. At that commit the ledger, docs/arcs.json and CrisisFramework/
+are the same as at the commit that \cref{ch:framework} names for the Lean declarations.
+
+\Cref{sec:holes:method} explains the method, the four registers of the ledger, the fields of a
+deferred item and of a retirement, and the field \texttt{holes} through which an arc of
+docs/arcs.json attaches holes. \Cref{sec:holes:counts} counts the deferred items by layer, by
+reopen trigger, by arc and by the way in which their retirements ended them.
+\Cref{sec:holes:reached} gives, for each of chapters 2 to 10, the number of holes that its
+assigned files reach. \Cref{sec:holes:unreached} explains in full each hole that no assigned file
+reaches. \Cref{sec:holes:meta} reports the deferred items of the layer \texttt{meta}, which defer
+work on the rules, the ledger and the verification facility rather than a definition of the
+formal layers. \Cref{sec:holes:cqfin} reports the disposition of each item of CQ-fin.
+
+\section{The method and the ledger}
+\label{sec:holes:method}
+
+\subsection*{Exposing definitional holes}
+
+The ledger entry CF-24 holds the rule P-1, and its statement reads, in our translation, ``The main
+purpose is to expose definitional holes.'' A Lean statement about a crisis needs objects such as a
+claim, a constraint or a holder sector, and each object needs a definition in one of the formal
+layers. When a definition that a statement needs does not exist, the formalization does not
+change the statement until a proof goes through. The decision session records the missing
+definition as a hole in the ledger, and a statement that cannot be proved becomes an output of the
+formalization together with the hole that blocks it.
+
+The ledger entry CF-117 sets the end of the formalization. In our translation it states: ``The end
+condition of the project is that all of CQ-fin leaves the definition gap. An item that remains in
+the definition gap at the end is recorded as a hole, and it too counts as an output.'' The items of
+CQ-fin are the competency questions that CrisisFramework/Observation/CompetencyQuestion.lean states
+as declarations of the observation layer, and \cref{ch:framework} explains them. An item is in the
+definition gap while the quantity or the truth that it asks for has no definition in the formal
+layers. The ledger entry CF-1347 adds that an item whose answer splits by an argument or by a field
+leaves the definition gap only when it leaves the gap for every argument.
+
+\subsection*{The four registers}
+
+The ledger consists of four registers. Each register is a JSON file in docs/decisions/ that holds
+one array of entries, and docs/decisions/SPEC.md defines the fields of each register together with
+the checks of the ledger verifier that read them.
+\begin{description}
+\item[decisions.json] holds the decisions: the clauses of the rules of the project, the settled
+decisions, and the findings of readings. Besides the common fields, a
+decision carries a tier, a layer and the rule IDs that it establishes, and it may carry the field
+\texttt{cq\_disposition}, which records how the entry disposed of an item of CQ-fin.
+\item[deferred.json] holds the definitional holes and the open questions of the research. We call
+an entry of this register a \textbf{deferred item}. Besides the common fields, a deferred item
+carries the fields \texttt{layer} and \texttt{reopen\_when}, which the next subsection explains.
+\item[rejected.json] holds the rejected candidates: definitions that were considered and not
+adopted, each with the wording of the candidate, the reason for rejecting it and the concept that
+it was meant to define. The docstring of a Lean definition states the rejected alternative
+definitions in brief, and the register holds the reasons.
+\item[retirements.json] holds the retirements, which the subsection after next explains.
+\end{description}
+The register decisions.json holds 3745 entries, deferred.json holds 292, rejected.json holds 961
+and retirements.json holds 405.
+
+Every entry carries five common fields. The field \texttt{id} holds an identifier of the form
+CF-$n$, and one sequence of identifiers runs across the four registers, so that the register and
+not the identifier tells the kind of an entry. The field \texttt{origin} of a ledger entry names
+the arc and the phase in which the entry was written, the kind of work that wrote it and the
+date. The field \texttt{statement} states in one sentence what the entry settles, the field
+\texttt{basis} states what produced it, and the field \texttt{related} lists other entries that it
+refers to.
+
+The ledger is append-only. Once an entry is written, no field of it changes. The decision session
+withdraws an entry only by writing a retirement that names the entry, and the withdrawn entry stays
+in its register. We call an entry \textbf{live} when no retirement names it as its target. The
+ledger stores no field that says whether an entry is live, and a reader derives that property
+from the register retirements.json. When a hole is resolved, the decision session therefore writes
+a new decision and a retirement that names the hole; the hole stays in deferred.json, and it moves
+to no other register.
+
+\subsection*{The fields of a deferred item}
+
+The field \texttt{layer} names the layer to which a deferred item belongs. It takes one of six
+values: \texttt{glossary}, \texttt{definition}, \texttt{accounting}, \texttt{dynamics},
+\texttt{observation} and \texttt{meta}. The first five values name formal layers, and the value
+\texttt{meta} marks an item that no layer confines, such as a coverage gap of a check or an open
+question about the rules. Four of the formal layers have directories in CrisisFramework/: the
+glossary layer in Glossary/, the definition layer in Definition/, the accounting layer in
+Accounting/ and the observation layer in Observation/. We use the term \textbf{dynamics layer} for
+the layer that the value \texttt{dynamics} names. That layer would hold the determination of prices
+and other values, and CrisisFramework/ has no directory for it.
+
+The field \texttt{reopen\_when} holds the reopen trigger of a deferred item, which states the
+condition under which the item is taken up again. The trigger is either the value \texttt{null}
+or an object with three fields: \texttt{kind}, \texttt{ref} and \texttt{what}, where \texttt{what}
+describes in prose the place that the condition concerns. We say that a reopen trigger
+\textbf{fires} when its condition holds. The field \texttt{kind} takes one of four values, and each
+value fixes what the field \texttt{ref} holds.
+\begin{description}
+\item[\texttt{artifact}] The field \texttt{ref} holds a path in the repository, and the trigger
+fires when that file exists. The ledger verifier checks only the form of the path. In the
+reasoning of docs/decisions/SPEC.md, a requirement that the file exist would admit only triggers
+whose condition already holds.
+\item[\texttt{extraction}] The field \texttt{ref} holds the number of an extraction record or names
+a work, and the trigger fires when docs/extractions/ holds an extraction record of that work.
+\item[\texttt{arc\_phase}] The field \texttt{ref} holds the name of an arc, and the trigger fires
+when that arc opens. The arc may be reserved in docs/arcs.json before it opens, so that holes
+outside the scope of the current work wait for it and fire together when it opens.
+\item[\texttt{blocking}] The field \texttt{ref} holds the name of the arc that will write the
+statement that needs the definition. In our translation of docs/decisions/SPEC.md, a blocking
+trigger ``sleeps while work proceeds without the definition, and wakes when a statement that
+requires it is actually blocked.'' The signal is a \texttt{sorry} in that place, a failed build or
+a report of the block, and docs/decisions/SPEC.md notes that the formalization and not a person
+decides whether the trigger fires, as under P-1.
+\end{description}
+A deferred item may carry \texttt{null} as its reopen trigger, and the ledger verifier then reports
+the item in a count. docs/decisions/SPEC.md treats the fact that no condition can be written as a
+possible finding of the kind that P-1 seeks.
+
+\subsection*{The fields of a retirement}
+
+A retirement carries the common fields and four fields of its own. The field \texttt{target} names
+the entry that the retirement withdraws. The field \texttt{original} holds the wording of that
+entry. The field \texttt{reason} states, in the words of docs/decisions/SPEC.md, ``what failure the
+entry was set up to catch and why that frame broke''; for a deferred item, the reason states why
+the hole ends. The field \texttt{replaced\_by} names the entry that replaces the target, or it holds
+\texttt{null} when no entry replaces it. A target has at most one retirement. When the reason of a
+retirement turns out to be wrong, the decision session writes a further retirement whose target is
+the wrong retirement, and the original target stays withdrawn.
+
+The field \texttt{replaced\_by} of a retirement whose target is a deferred item names an entry of
+one of three registers, or none. A decision as replacement states the definition or the answer
+that ends the hole. A deferred item as replacement states a hole that remains after the retirement.
+A rejected candidate as replacement records that the definition which the hole asked for was
+considered and rejected. A retirement without replacement ends the hole and states its grounds in
+the field \texttt{reason} alone. We call a sequence of deferred items in which the retirement of
+each item names the next item as its replacement a \textbf{replacement chain}.
+
+\subsection*{Arcs and the field \texttt{holes}}
+
+docs/arcs.json divides the work into arcs and each arc into phases. Each arc carries a
+discriminator, which is the single question that bounds the arc, a list of phases, a status
+(\texttt{open}, \texttt{closed}, \texttt{reserved} or \texttt{out\_of\_scope}), the field
+\texttt{holes} and the field \texttt{cq}. The field \texttt{holes} of an arc lists the deferred
+items that the arc attaches. In the words of docs/decisions/SPEC.md, these are ``not the holes that
+the arc produced but the holes that the arc must resolve.'' While an arc is open, each of its phases
+carries a field \texttt{holes} as well, and the ledger verifier requires that the holes of the
+phases together equal the holes of the arc and that no two phases share a hole. The field
+\texttt{cq} of an arc lists the items of CQ-fin that the arc sets out to answer, and when the arc
+closes, the ledger verifier requires an entry written in that arc with a disposition of each such
+item.
+
+When an arc closes, check 20 of the ledger verifier requires each hole that the arc attaches to be
+retired or to carry over. We say that a hole \textbf{carries over} when its reopen trigger is of
+the kind \texttt{arc\_phase} or \texttt{blocking} and names an arc other than the closing one.
+Check 21 makes the same requirement for each deferred item with a blocking trigger that the arc
+attaches or that names the arc. No entry of the ledger can change, so a hole whose trigger names
+the closing arc, or whose trigger is of the kind \texttt{artifact} or \texttt{extraction} or is
+\texttt{null}, can pass the closure of the arc only through a retirement. When such a hole ends
+while its definition is still missing, the retirement names a new deferred item as its
+replacement, and the reopen trigger of the new item names a later arc. The ledger entry CF-1114
+records this consequence for triggers of the kind \texttt{artifact}. The retirement CF-1602 in the
+phase \texttt{propagation-3} states the ground for a blocking trigger, in our translation: ``The
+deficiency remains, but the trigger points to this arc, so the hole does not carry over, and the
+ledger cannot be modified, so writing a retirement and writing a new hole together is the only
+way.'' The replacement chains of \cref{sec:holes:counts} arise in this way or because a phase
+ended part of a hole and stated the rest as a new hole.
+
+The discriminators of the arcs read as follows in our translation. The arc \texttt{primary} covers
+all work done before the project used arcs, and docs/arcs.json declares it after the fact.
+\begin{description}
+\item[\texttt{charter}] By what rules is this research governed, and in what units does it
+proceed?
+\item[\texttt{claim}] What does a claim demand, from whom and when?
+\item[\texttt{collateral}] What does collateral support, how much, and how many times?
+\item[\texttt{propagation}] Into which coefficient of the balance-sheet constraint does the position
+in the hierarchy enter?
+\item[\texttt{network}] How are graphs over the nodes composed?
+\item[\texttt{currency}] What determines that constraints differ from currency to currency?
+\item[\texttt{hierarchy}] Who stands above whom in the hierarchy, and what does that position
+separate?
+\item[\texttt{holder}] Into what does one split the claims on a country, counted from the side of
+the holders?
+\item[\texttt{sanction}] What do sanctions cut, when, and in which layer?
+\item[\texttt{funding}] How does a currency mismatch arise in funding?
+\item[\texttt{harness}] Where does the boundary of invocation of the verification facility lie?
+\item[\texttt{orchestration}] In what units and in which places does the code of the verification
+facility live?
+\item[\texttt{housekeeper1}, \texttt{housekeeper2}] Which items end through a judgment, a small fix
+or a reading of procured wording, without the design of a new structure?
+\item[\texttt{bypass1}] Which items can be resolved without building the structure that the hole
+requires, either by ending the place that the hole blocked through another argument or by showing
+that the place is not needed?
+\item[\texttt{bypass2}] For each auxiliary claim with which the formal layers connect works, by what
+does one check whether the claim agrees with the world?
+\item[\texttt{structure1}] Among the requirements that the rules and the ledger left, how does one
+build or dispose of the checks and structures that the repository does not yet hold?
+\item[\texttt{grounding1}] Where the formal layers and their grounds do not meet, in the logical
+combinations of the judgment functions and in the extraction records of the bundle, how does one
+cross-check them or dispose of them?
+\item[\texttt{contingency}] By what does one index the promises and the debt capacity that depend on
+states that are not realized?
+\item[\texttt{charter2}] Do the rules documents of the project hold the rules for the work on the
+English paper?
+\item[\texttt{paper}] Does each claim of the paper rest on a Lean declaration at a stated commit,
+on an opened work or on a command output?
+\end{description}
+
+\fussy
