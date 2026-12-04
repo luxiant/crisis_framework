@@ -210,16 +210,16 @@ to ignore, and the structure has no means to measure its size.
 \paragraph{Rejected alternative definitions.}
 The docstrings reject a sum type with one constructor for claims and one for external assets,
 because the partition into claims and the rest would then follow from naming rather than from the
-complement. They reject deriving the return obligation from the secured claim alone, because a
+complement. The docstrings reject deriving the return obligation from the secured claim alone, because a
 third party may provide collateral for a debt and multi-stage securitization would be lost; they
 also reject four explicit party fields, a field that points to the previous pledge, a set of
-secured claims, and a field for the possessor. They reject a monetary limit for the right of
-rehypothecation, because the definition layer holds no amounts. They reject measuring the link by
+secured claims, and a field for the possessor. The docstrings reject a monetary limit for the right of
+rehypothecation, because the definition layer holds no amounts. The docstrings reject measuring the link by
 the identity of the pledged item, because rehypothecation returns an equivalent and not the item
-itself. They reject an unbounded transitive closure for reachability, because a cycle would make a
+itself. The docstrings reject an unbounded transitive closure for reachability, because a cycle would make a
 naive recursion diverge, and they reject a traversal by \texttt{Finset.toList}, which is
-noncomputable in the pinned Mathlib. They reject a field that records whether a pledge was
-re-pledged, because it could diverge from the derived chain. They reject defining the chain head
+noncomputable in the pinned Mathlib. The docstrings reject a field that records whether a pledge was
+re-pledged, because it could diverge from the derived chain. The docstrings reject defining the chain head
 by the kind of party, because the formalization keeps institutional types as an observation
 projection, and they reject defining it by the net outflow of a party, which counts a different
 object.
@@ -295,7 +295,7 @@ the claim has currency $g$.
 \end{theorem}
 
 The first theorem bounds the velocity, read as the ratio of the pledged total to the source total,
-from below, and the second states that no bound holds from above. Its witness has two parties
+from below, and the second states that no bound holds from above. The witness of the second theorem has two parties
 pledge the same kind of collateral to each other, so both are receivers, no pledge is a chain
 head, and the denominator is zero while the numerator is positive; \textcite{singh-2011} calls
 this configuration an infinite turnover. The third theorem states the formal shape of double
@@ -490,12 +490,12 @@ system with division, under which the cross-multiplication rule would rest on ca
 reject margins and valuation rates as fields of the pledge, which would freeze a rate over the
 life of a pledge and would add a number-system parameter to the pledge, the pledge set and the
 chain predicates, and they reject attaching the valuation rate to the pledgeable item, because the
-same item may receive different rates in different pledges. They reject returning the required
-amount as a value, which would need division, and comparing two ratios directly. They reject a
+same item may receive different rates in different pledges. The docstrings reject returning the required
+amount as a value, which would need division, and comparing two ratios directly. The docstrings reject a
 haircut written as a deduction rate subtracted from one, because the term grammar has no
-subtraction, and they reject holding both a deduction rate and a valuation rate. They reject a
+subtraction, and they reject holding both a deduction rate and a valuation rate. The docstrings reject a
 function from pledge indices to rates, which would force a rate on every pledge, and an optional
-rate field in the pledge set. They reject forbidding pledges without rates, which would make the
+rate field in the pledge set. The docstrings reject forbidding pledges without rates, which would make the
 boundary of the norm inexpressible.
 
 \subsection*{The share of collateral that one pledge demands}
@@ -741,12 +741,12 @@ securitizations whose issuer is a special purpose vehicle.
 \paragraph{Rejected alternative definitions.}
 The docstrings reject reading the provider as the obligor of the secured claim, which may be the
 receiver or a third party, and as the obligor of the pledged item, which is the issuer that the
-definition separates from the provider. They reject returning false for items that are not
+definition separates from the provider. The docstrings reject returning false for items that are not
 claims, which would count every external asset as not self-issued, and returning the pair of
-provider and issuer, which is material for a judgment and not a judgment. They reject backing by a
+provider and issuer, which is material for a judgment and not a judgment. The docstrings reject backing by a
 single claim, because the cover pool of a covered bond holds several claims of which only some may
 be originated by the participant, and an originator field in the claim structure, which would add
-the field to every claim. They reject returning false for an empty backing list, which would count
+the field to every claim. The docstrings reject returning false for an empty backing list, which would count
 every security without a disclosed pool as originated by another party, and requiring all backing
 claims to be originated by the provider, because the policy asks whether any is.
 
@@ -959,7 +959,7 @@ total.
 
 Together with \cref{decl:CrisisFramework.Accounting.sourceTotal_le_pledgedTotal}, the theorem
 orders the source total via delivery, the source total and the pledged total, and its T-3
-classification calls it a contribution. Its proof uses the auxiliary lemma
+classification calls it a contribution. The proof of the theorem uses the auxiliary lemma
 \lean{CrisisFramework.Definition.PledgeSet.isChainHead_of_isChainHeadVia}. The source total via
 delivery excludes the case in which the taker of a delivery is an asset manager: the author measures
 the denominator by the kind of party and counts the pledge that follows as source collateral, while
@@ -992,7 +992,7 @@ step, so deliveries do not lengthen the chain \parencite{pozsar-singh-2011}. The
 delivery excludes a pledge that a delivery precedes. The defeat excludes a sale by a warehouse that
 is not in the ordinary course or by a warehouse that does not deal in fungible goods of that kind,
 because the statute requires both \parencite{ali-ulc-ucc}; the predicate receives that legal
-judgment as the exogenous signal. Its scope ends at goods: the provisions on negotiable documents,
+judgment as the exogenous signal. The scope of the predicate ends at goods: the provisions on negotiable documents,
 documents of title and investment securities let a secured party cut prior claims as well, decide
 by control and its timing rather than by possession, and do not trace the same item through
 indirect holding \parencite{dc-code-title-28}, so those transfers lie outside the predicate.
@@ -1001,12 +1001,12 @@ indirect holding \parencite{dc-code-title-28}, so those transfers lie outside th
 The docstrings reject opening the two index fields of the pledge as options, because the glossary
 layer partitions pledges into the security-interest form and the title-transfer form and registers
 the two as exclusive, so a third form would break the partition; they reject a field for the kind
-of the delivered item, which would make the link a conjunction of four conditions. They reject
+of the delivered item, which would make the link a conjunction of four conditions. The docstrings reject
 reading the parties of a delivery from return claims, which a delivery does not have, merging the
-delivery set into the pledge set, and keeping the time as a field of the delivery. They reject
+delivery set into the pledge set, and keeping the time as a field of the delivery. The docstrings reject
 changing the old link to accept deliveries, which would silently change the meaning of every
 predicate built on it and of the excluded cases recorded against it, and they reject a transitive
-closure over several deliveries and counting deliveries in the length of a chain. They reject
+closure over several deliveries and counting deliveries in the length of a chain. The docstrings reject
 re-pointing the old chain head to the new link, because its docstring names it as what the
 denominator of the velocity counts. For the defeat they reject a field of the pledge, a
 constructive check of all requirements, which are legal judgments that a court makes only in a
@@ -1398,13 +1398,13 @@ the predicate true, so a true value is not double counting.
 \paragraph{Rejected alternative definitions.}
 The docstrings reject recording whether a share is pledged as a Boolean, which leaves no place for
 the pledge index, and a third kind for title transfer, which moves the share to another holder.
-They reject quantities, whose units differ by good and which the dimensionless definition layer
+The docstrings reject quantities, whose units differ by good and which the dimensionless definition layer
 cannot hold, market values, whose determination lies in the dynamics layer, and two separate sets
-of held and pledged shares, which would need a correspondence of indices. They keep the sign of a
+of held and pledged shares, which would need a correspondence of indices. The docstrings keep the sign of a
 share, because short positions appear as negative shares \parencite{aramonte-schrimpf-shin-2023}.
-They reject a finite set of shares and a function from pairs of party and asset to a share, under
-which a zero share and an unrecorded share would coincide. They reject requiring a positive share in
-\texttt{hasShareOfKind} and dropping the kind argument. They reject counting pledges in the
+The docstrings reject a finite set of shares and a function from pairs of party and asset to a share, under
+which a zero share and an unrecorded share would coincide. The docstrings reject requiring a positive share in
+\texttt{hasShareOfKind} and dropping the kind argument. The docstrings reject counting pledges in the
 definition layer, which may not use natural numbers outside time indices, and including pledged
 claims, whose index already groups them.
 
@@ -1524,8 +1524,8 @@ A disclosure channel of shares over \texttt{Asset} consists of Booleans \texttt{
 
 \begin{definition}[\lean{CrisisFramework.Observation.ShareChannel.noSource}]
 \label{decl:CrisisFramework.Observation.ShareChannel.noSource}
-The no-source channel of shares sets every Boolean field to false and resolves no asset. It is the
-witness that the structure is inhabited and the default value of a missing source.
+The no-source channel of shares sets every Boolean field to false and resolves no asset. The channel is
+the witness that the structure is inhabited and the default value of a missing source.
 \end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Observation.exchangeWarehouseChannel}]
@@ -1907,8 +1907,8 @@ commodities and a Boolean \texttt{pointInTime}.
 \begin{definition}[\lean{CrisisFramework.Observation.CollateralizedBorrowingChannel.noSource}]
 \label{decl:CrisisFramework.Observation.CollateralizedBorrowingChannel.noSource}
 The no-source channel of collateralized borrowing covers no entity and no legal form, does not
-report the pledged amount, resolves no commodity and does not report point-in-time values. It is the
-witness that the structure is inhabited and the default value of a missing source.
+report the pledged amount, resolves no commodity and does not report point-in-time values. The channel is
+the witness that the structure is inhabited and the default value of a missing source.
 \end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Observation.CollateralizedBorrowingChannel.answersDependence}]
@@ -1976,7 +1976,7 @@ does not ask whether the collateral-side bound actually binds. The theorems
 \lean{CrisisFramework.Observation.supervisoryEncumbranceChannel_answers_when_resolved} state which
 fields each pledge channel lacks: the financial statement channel answers once it resolves
 commodities and covers both forms, and the supervisory channel answers for an institution once it
-resolves commodities and reports point-in-time values. They take the role of a reopen trigger that
+resolves commodities and reports point-in-time values. The two theorems take the role of a reopen trigger that
 cannot be written, because a change of the standards would break them. The auxiliary lemma
 \lean{CrisisFramework.Observation.CollateralizedBorrowingChannel.answersDependence_pins_each_conjunct}
 pins the conjunction of the channel judgment.
@@ -2604,7 +2604,7 @@ CrisisFramework/Definition/Collateral.lean reaches it through CF-740. The retire
 \texttt{collateral-4} states that the question has its answer, which is that they do not: the
 numerator counts every link of the rehypothecation chain and the denominator counts only the
 zeroth-order term. It splits the problem of delivery by sale into a new hole and formalizes the
-missing denominator under cycles as an existence statement. Its replacement is the decision CF-802,
+missing denominator under cycles as an existence statement. The retirement names as replacement the decision CF-802,
 which takes all pledges received with the right of rehypothecation as the numerator and the chain
 heads among them as the denominator.
 
@@ -2613,7 +2613,7 @@ collateral differs from the value derived in the structure.'' CrisisFramework/De
 reaches it through CF-742. The retirement CF-822 in \texttt{collateral-4} states that the divergence
 came from the definition in the structure: the disclosed value is the fair value of instruments that
 may be delivered or re-pledged, which corresponds to all pledges received with the right rather than
-to those not yet re-pledged. Its replacement is CF-802.
+to those not yet re-pledged. The retirement names as replacement CF-802.
 
 \item[CF-823] Definition layer, \texttt{collateral-4}. ``Reuse is wider than rehypothecation, so the
 chain that the structure derives is shorter than the chain of the author.''
@@ -2656,7 +2656,7 @@ CrisisFramework/Definition/OutrightDelivery.lean reaches it through CF-3802 and 
 retirement CF-4949 in \texttt{bypass1-6} states that the two heads differ exactly at the pledges into
 which a delivery bridges, so the totals stand in order, and that the author measures the denominator
 by the kind of party, so no fixed predicate would match the measurement; no answer of a competency
-question uses the heads. Its replacement is the decision CF-4942, which adds the equality and the
+question uses the heads. The retirement names as replacement the decision CF-4942, which adds the equality and the
 implication of \cref{sec:collateral:delivery}.
 
 \item[CF-3812] Definition layer, \texttt{network-7}. ``The bundle does not hold the general rule that
@@ -2664,7 +2664,7 @@ a security interest survives disposition or the exception for buyers in the ordi
 CrisisFramework/Definition/OutrightDelivery.lean reaches it through CF-3805. The retirement CF-3853
 in \texttt{network-8} states that the extraction record of the four provisions fired the trigger and
 that only the official comment on the scope of the provisions remained missing, a gap of procurement
-rather than of definition. Its replacement CF-3849 records that gap; the retirement CF-4760 in
+rather than of definition. The retirement names as replacement CF-3849, which records that gap; the retirement CF-4760 in
 \texttt{housekeeper1-5} ended it once the comments on sections 9-315 and 9-320 were procured and
 issued CF-4750 for the comments on sections 1-201 and 2-403, which the retirement CF-4829 in
 \texttt{housekeeper1-7} ended without replacement.
@@ -2688,7 +2688,7 @@ directions, but the formal layers have no place for possession.''
 CrisisFramework/Observation/PledgeDefeatChannel.lean reaches it through CF-3809. The retirement
 CF-3906 in \texttt{network-9} states that the possession state and the judgments of possession by the
 secured party and by the buyer resolve half of the hole, and that the right of the buyer to recover
-the goods from the seller remains. Its replacement is CF-3901.
+the goods from the seller remains. The retirement names as replacement CF-3901.
 
 \item[CF-3900] Accounting layer, \texttt{network-9}. ``The constraint of the enforcer does not follow
 from its position in the hierarchy, so the part that would amend the branch to accept the enforcer
@@ -2696,8 +2696,8 @@ remains.'' CrisisFramework/Accounting/EnforcerConstraint.lean reaches it through
 retirement CF-4934 in \texttt{bypass1-5} states that no answer of a competency question uses the
 widening or the enforcer judgment, that the universal theorem states that the enforcer always
 receives the base eligibility, and that the existence theorem and the universal theorem record the
-opposite direction of the ruling that treats the central bank as unconstrained. Its replacement is
-the decision CF-4923.
+opposite direction of the ruling that treats the central bank as unconstrained. The retirement names
+as replacement the decision CF-4923.
 
 \item[CF-3901] Definition layer, \texttt{network-9}. ``The status of a buyer is the disjunction of
 obtaining possession and of a right to recover the goods from the seller, but the structure receives
@@ -2711,7 +2711,7 @@ entity, the procured text does not state the criterion for summing the shares of
 CrisisFramework/Definition/Ownership.lean reaches it through CF-973. The retirement CF-4355 in
 \texttt{sanction-4} states that the procured text now holds the criterion for one provision, so the
 statement became false, while it remains open whether the criterion extends to designated persons.
-Its replacement is CF-4351, whose further history \cref{ch:sanctions} reports.
+The retirement names as replacement CF-4351, whose further history \cref{ch:sanctions} reports.
 
 \item[CF-4752] Definition layer, \texttt{housekeeper1-5}. ``The judgment of defeat covers only the
 two statutory paths for buyers of goods, but its asset is not restricted to goods; the gap is issued
@@ -2719,7 +2719,7 @@ as a deferral whose trigger cannot be written.'' CrisisFramework/Definition/Coll
 reaches it through CF-3883. The retirement CF-4950 in \texttt{bypass1-6} states that the transfers of
 negotiable documents, documents of title and investment securities depend on events, control and
 tracing that the exogenous signal cannot absorb, so the scope of the judgments is restricted to
-deliveries of items that are not claims. Its replacement is the decision CF-4943, which writes that
+deliveries of items that are not claims. The retirement names as replacement the decision CF-4943, which writes that
 scope into the docstrings.
 
 \item[CF-4967] Accounting layer, \texttt{bypass2-2}. ``The judgment on the effective funding limit
@@ -2732,7 +2732,7 @@ now stand in extraction records: the discount window data report actual borrowin
 collateral-side limit for one lender \parencite{frb-2026-discount-window-lending}, and
 \textcite{van-bekkum-gabarro-irani-2018} identify the passage of an exogenous change in eligibility
 to loan supply. The factor becomes a restricted measurement, and the remaining limits stay in the
-judgment paragraph. Its replacement is the decision CF-5301.
+judgment paragraph. The retirement names as replacement the decision CF-5301.
 
 \item[CF-4988] Observation layer, \texttt{bypass2-5}. ``The answer assembly of CQ-fin-4 has no place
 for the holding judgment and the channel that sees it, so its false side cannot stand although
@@ -2741,7 +2741,7 @@ CrisisFramework/Accounting/Ownership.lean and CrisisFramework/Observation/Owners
 it through CF-958, CF-973, CF-1878 and CF-977. The retirement CF-5191 in \texttt{bypass2-22} states
 that the decision to count unpledged eligible holdings as dependence and the new assembly of
 \cref{sec:collateral:capacity} settle both parts, and that whether the collateral-side bound binds
-belongs to CF-4967. Its replacement is the decision CF-5163.
+belongs to CF-4967. The retirement names as replacement the decision CF-5163.
 
 \item[CF-5363] Definition layer, \texttt{grounding1-4}. ``The formal layers lack a state-contingent
 index for the debt capacity of unrealized states and for the slack left in them.''
@@ -2750,7 +2750,7 @@ CF-5395 in \texttt{contingency-3} states that the state branch, the state-by-sta
 slack, and the theorem that values on the realized path do not determine the slack in an unrealized
 state of \cref{sec:collateral:states} stand; the absence of disclosures of unrealized values is a
 missing measurement source in the observation layer, and the probabilities and prices of states
-remain in the dynamics layer. Its replacement is the decision CF-5387, and no new hole was issued.
+remain in the dynamics layer. The retirement names as replacement the decision CF-5387, and no new hole was issued.
 \end{description}
 
 \fussy
