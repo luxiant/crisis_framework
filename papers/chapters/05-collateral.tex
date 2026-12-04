@@ -2228,3 +2228,326 @@ excludes reading the type of an asset from an enumeration that the requirement d
 docstrings reject one field for the risk budget, a structure without a currency field, one field
 for holdings and margins, a structure without a recipient field, and the opposite value for each
 field that the channels fix.
+
+\section{States on a realized path, state-contingent capacity and continuation liquidity}
+\label{sec:collateral:states}
+
+\textcite{rampini-viswanathan-2010} impose a collateral constraint in each state of the next date:
+the repayment promised in a state may not exceed the collateralizable fraction of the resale value
+of capital in that state. A firm that promises less than its debt capacity in some state keeps
+financial slack there, and the model reads this as risk management. The reading families and
+trigger families of \cref{ch:claims} take one value per date on one realized path, so the
+definition layer adds the branch of states that could have stood at each date and reads the promise
+of a claim in each state. The accounting layer states the collateral constraint and the slack state
+by state and links the slack to the liquidity that carries an entity through a shock, which
+\textcite{holmstrom-tirole-1998} model as the condition that the pledgeable part and the reserves
+prepared in advance cover the reinvestment need.
+
+\subsection*{The branch of states and the promise in a state}
+
+\begin{definition}[\lean{CrisisFramework.Definition.StateBranch}]
+\label{decl:CrisisFramework.Definition.StateBranch}
+A state branch over a type \texttt{S} consists of the state \texttt{realized} and a finite set
+\texttt{alternatives} of the other states that could have stood.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.StateBranchFamily}]
+\label{decl:CrisisFramework.Definition.StateBranchFamily}
+A state branch family is a map from natural-number time indices to state branches.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.StateReadingFamily}]
+\label{decl:CrisisFramework.Definition.StateReadingFamily}
+A state reading family is a map from a time index and a state to a reading
+(\lean{CrisisFramework.Definition.Reading}, \cref{ch:claims}).
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.StateReadingFamily.realizedOn}]
+\label{decl:CrisisFramework.Definition.StateReadingFamily.realizedOn}
+For a state reading family $R$ and a state branch family $B$, the realized reading family assigns to
+each time index $t$ the reading $R\ t$ of the realized state of $B\ t$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.Claim.promiseIn}]
+\label{decl:CrisisFramework.Definition.Claim.promiseIn}
+For a claim $c$, operations \texttt{ops} (\lean{CrisisFramework.Definition.Ops}), a state reading
+family $R$, a time index $t$ and a state $s$, the promise of $c$ in $s$ at $t$ is the pair of
+whether the trigger of $c$ at $t$ fires and the evaluated amount of $c$, both computed in the
+environment that combines \texttt{ops} with the reading $R\ t\ s$.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.Claim.promiseIn_realized}]
+\label{decl:CrisisFramework.Definition.Claim.promiseIn_realized}
+For every claim $c$, operations \texttt{ops}, state reading family $R$, state branch family $B$ and
+time index $t$, the promise of $c$ in the realized state of $B\ t$ equals the pair of whether the
+trigger of $c$ at $t$ fires and the evaluated amount of $c$, computed in the environment that
+combines \texttt{ops} with the realized reading of $R$ on $B$ at $t$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.Claim.promiseIn_eq_of_reading_eq}]
+\label{decl:CrisisFramework.Definition.Claim.promiseIn_eq_of_reading_eq}
+For every claim $c$, operations \texttt{ops}, state reading family $R$, time index $t$ and states
+$s_1$ and $s_2$, if $R\ t\ s_1 = R\ t\ s_2$, then the promise of $c$ in $s_1$ at $t$ equals the
+promise of $c$ in $s_2$ at $t$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_promiseIn_unrealized_differs}]
+\label{decl:CrisisFramework.Definition.exists_promiseIn_unrealized_differs}
+There exist a claim $c$, operations \texttt{ops}, a state branch family $B$ over \texttt{Bool},
+state reading families $R_1$ and $R_2$, a time index $t$ and a state $s$ such that the realized
+reading families of $R_1$ and $R_2$ on $B$ are equal, $s$ belongs to the alternatives of $B\ t$, $s$
+differs from the realized state of $B\ t$, and the promise of $c$ in $s$ at $t$ under $R_1$ differs
+from that under $R_2$.
+\end{theorem}
+
+The T-3 classifications call the three theorems contributions. The first states that the promise
+read in the realized state meets the judgment on the realized path. The second states that a claim
+separates states only through their readings. The third states that the reading family on the
+realized path does not determine the promise in an unrealized state; the slack left in such a state
+inherits this indeterminacy, and the accounting layer receives it.
+
+The branch excludes branches below unrealized states: the states of
+\textcite{rampini-viswanathan-2010} are histories, so the set of next states differs by history,
+and the structure keeps only the branch of the realized state. The family excludes a state set
+without time, which would merge the first date, whose state set has a single element, with later
+dates. The reading family excludes the use of a state itself as the condition of a contract: the
+model assumes complete markets and does not say how a state is verified, and in the structure two
+states with the same reading cannot be told apart by any claim. The realized reading excludes the
+expectation across states, because the borrowing limit per unit of asset in the model rests on the
+expected resale value of the next date, which is no single reading. The promise excludes reading
+the exercise dates state by state, because the exercise predicate of a claim takes only the time.
+The docstrings reject states as histories with a recursive type, a single set with a membership
+judgment for the realized state, states per node, because the crisis and non-crisis states of
+\textcite{di-iasio-pozsar-2015} are aggregate states of the whole economy, a family whose value at
+$t$ is the branch to $t+1$, the time as a field of the branch, the readings as a field of the branch,
+a separate realized reading family with an equality judgment, which quantifies over all times and is
+not decided by computation, a promise as one amount with zero when the trigger does not fire, and a
+product with the exercise predicate.
+
+\subsection*{The collateral constraint and the slack in each state}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.statePromisedRepayment}]
+\label{decl:CrisisFramework.Accounting.statePromisedRepayment}
+For operations \texttt{ops} over $\mathbb{Z}$, a state reading family $R$, a claim set $C$, a party
+$p$, a currency $c$, a time index $t$ and a state $s$, the promised repayment is the sum over $i$ in
+the index of $C$ of the second component of the promise of the claim $i$ in $s$ at $t$, counted only
+when the obligor of $i$ is $p$, its currency is $c$ and the first component of its promise is true.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.stateCollateralValueIn}]
+\label{decl:CrisisFramework.Accounting.stateCollateralValueIn}
+For a share set $H$ over $\mathbb{Z}$, a constraint $k$, a map \texttt{carryingCurrency} from assets
+to currencies, a carrying value map \texttt{carrying} from states and assets to integers, a party
+$p$, a currency $c$ and a state $s$, the collateral value in $s$ is the sum over $i$ in the index of
+$H$ of the share of $i$ times $\mathtt{carrying}\ s$ of its asset, counted only when the holder is
+$p$, $k$ deems the asset eligible and the carrying currency of the asset is $c$. Held and pledged
+shares both count.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.stateSlack}]
+\label{decl:CrisisFramework.Accounting.stateSlack}
+The slack in state $s$ is the collateral value in $s$ minus the promised repayment in $s$ at $t$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.meetsStateCollateralConstraint}]
+\label{decl:CrisisFramework.Accounting.meetsStateCollateralConstraint}
+The collateral constraint in state $s$ is met exactly when the promised repayment in $s$ at $t$ does
+not exceed the collateral value in $s$.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.meetsStateCollateralConstraint_eq_decide_zero_le_stateSlack}]
+\label{decl:CrisisFramework.Accounting.meetsStateCollateralConstraint_eq_decide_zero_le_stateSlack}
+For all arguments, the collateral constraint in state $s$ is met exactly when the slack in $s$ is
+nonnegative.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.stateSlack_realized_eq_of_realized_eq}]
+\label{decl:CrisisFramework.Accounting.stateSlack_realized_eq_of_realized_eq}
+For a share set $H$, a constraint $k$, a carrying currency map, carrying value maps
+$\mathit{carrying}_1$ and $\mathit{carrying}_2$, operations, state reading families $R_1$ and $R_2$,
+a claim set $C$, a party $p$, a currency $c$, a state branch family $B$ and a time index $t$, if the
+realized reading families of $R_1$ and $R_2$ on $B$ are equal and $\mathit{carrying}_1$ and
+$\mathit{carrying}_2$ agree on the realized state of $B\ t$, then the slack in the realized state of
+$B\ t$ under $\mathit{carrying}_1$ and $R_1$ equals that under $\mathit{carrying}_2$ and $R_2$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.stateSlack_le_of_carrying_le}]
+\label{decl:CrisisFramework.Accounting.stateSlack_le_of_carrying_le}
+For all arguments and states $s_1$ and $s_2$, if every share in the index of $H$ is nonnegative,
+$\mathtt{carrying}\ s_1\ a \le \mathtt{carrying}\ s_2\ a$ for every asset $a$, and the promised
+repayment in $s_2$ does not exceed that in $s_1$, then the slack in $s_1$ does not exceed the slack
+in $s_2$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.exists_unrealized_stateSlack_decides_continuation}]
+\label{decl:CrisisFramework.Accounting.exists_unrealized_stateSlack_decides_continuation}
+There exist a share set $H$, a constraint $k$, carrying value maps $\mathit{carrying}_1$ and
+$\mathit{carrying}_2$ over \texttt{Bool} states, operations, a state reading family $R$, a claim set
+$C$, a state branch family $B$, a time index $t$, a state $s$ and an integer \texttt{need} such that
+$\mathit{carrying}_1$ and $\mathit{carrying}_2$ agree on the realized state of $B\ t$, $s$ belongs to
+the alternatives of $B\ t$ and differs from its realized state, the continuation need is met when
+the slack in $s$ under $\mathit{carrying}_1$ is the shock capacity and the liquid assets and the
+undrawn commitment are zero, and the continuation need is not met when the slack in $s$ under
+$\mathit{carrying}_2$ is the shock capacity and the other two are zero.
+\end{theorem}
+
+The T-3 classifications call the four theorems contributions. The first states that the constraint
+in a state is the nonnegativity of the slack, as \textcite{rampini-viswanathan-2010} write. The
+second states that the slack in the realized state depends only on the realized readings and
+carrying values, so it meets the judgment on the realized path. The third states that the debt
+capacity left in a state depends on the asset price in that state, so the slack shrinks in states
+where prices fall. The fourth links the slack to the shock capacity of the continuation judgment
+below and states that values on the realized path do not determine that input in an unrealized
+state; the model treats unused debt capacity as a third form of reserves.
+
+The promised repayment excludes a loan commitment that the entity received, in which the lender is
+the obligor \parencite{rampini-viswanathan-2010}. The collateral value excludes the collateralizable
+fraction of the model, which multiplies the price and the capital; the model's debt capacity is this
+value times that fraction. The slack excludes the net worth that a loan commitment adds in a state,
+which the model equates with buying a state-contingent security; the continuation judgment receives
+undrawn commitments separately. The constraint does not distinguish a state in which the firm uses
+all its debt capacity from one with slack; the model notes that a firm that exhausts its capacity
+arranges no loan commitment either. The docstrings reject summing all claims of the entity without
+the firing filter, filtering by maturity, re-reading triggers in the accounting layer, counting
+held shares only, which would subtract pledged collateral twice, multiplying by valuation rates,
+carrying values by time and state, truncating the slack at zero, a Boolean slack, storing the slack
+in the branch, one judgment over all states of the branch, a ratio, and a liability-side bound in
+each state, whose equity input the dynamics layer determines.
+
+\subsection*{Continuation liquidity}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.meetsContinuationNeed}]
+\label{decl:CrisisFramework.Accounting.meetsContinuationNeed}
+For integers \texttt{need}, \texttt{shockCapacity}, \texttt{liquidAssets} and
+\texttt{undrawnCommitment}, the continuation need is met exactly when \texttt{need} does not exceed
+$\mathtt{shockCapacity} + \mathtt{liquidAssets} + \mathtt{undrawnCommitment}$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.meetsInitialBudget}]
+\label{decl:CrisisFramework.Accounting.meetsInitialBudget}
+For integers \texttt{investment}, \texttt{liquidAssets}, \texttt{equity} and
+\texttt{externalFunding}, the initial budget is met exactly when $\mathtt{investment} +
+\mathtt{liquidAssets}$ does not exceed $\mathtt{equity} + \mathtt{externalFunding}$.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.investment_add_need_le_of_meetsInitialBudget_of_meetsContinuationNeed}]
+\label{decl:CrisisFramework.Accounting.investment_add_need_le_of_meetsInitialBudget_of_meetsContinuationNeed}
+For all integers \texttt{investment}, \texttt{need}, \texttt{liquidAssets}, \texttt{equity},
+\texttt{externalFunding}, \texttt{shockCapacity} and \texttt{undrawnCommitment}, if the initial
+budget is met with \texttt{liquidAssets} and the continuation need is met with the same
+\texttt{liquidAssets}, then $\mathtt{investment} + \mathtt{need}$ does not exceed
+$\mathtt{equity} + \mathtt{externalFunding} + \mathtt{shockCapacity} + \mathtt{undrawnCommitment}$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.exists_meetsContinuationNeed_restored_by_liquidAssets}]
+\label{decl:CrisisFramework.Accounting.exists_meetsContinuationNeed_restored_by_liquidAssets}
+There exist integers \texttt{headroom}, $\mathit{collateralAmount}_0$, $\mathit{collateralAmount}_1$
+and \texttt{need} such that, writing $L_0$ and $L_1$ for the effective funding limits of
+\texttt{headroom} with $\mathit{collateralAmount}_0$ and with $\mathit{collateralAmount}_1$,
+\texttt{need} does not exceed $L_0$, $L_1$ is less than \texttt{need}, the continuation need is not
+met with shock capacity $L_1$ and no reserves, and it is met with shock capacity $L_1$, liquid assets
+$\mathtt{need} - L_1$ and no undrawn commitment.
+\end{theorem}
+
+The T-3 classifications call both theorems contributions. The first states that leverage and
+insurance share the same resources: with fixed resources, a larger investment leaves less
+reinvestment need covered, the trade-off that \textcite{holmstrom-tirole-1998} derive from the
+break-even constraint of investors. The second states that when the limit at the time of contract
+covers the need and the limit at the time of the shock does not, liquid assets restore continuation,
+which links the two values that one collateral has at two times, as the table of
+\textcite{di-iasio-pozsar-2017} shows. The continuation judgment excludes a liquidity facility
+structured as a repo, under which the entity must deliver high-quality liquid assets to draw;
+counting those assets in the liquid assets or the shock capacity as well would count them twice
+\parencite{bcbs-2026-basel-framework}. The initial budget excludes the cost at the first date of a
+credit line backed by liquid assets, which the budget of \textcite{holmstrom-tirole-2010} covers. The
+docstrings reject one reserve value, because liquid assets earn a premium in general equilibrium and
+a credit line may not be honored; the reinvestment need as a repayment obligation, under which a
+reduction of scale would read as default; computing the shock capacity as the effective funding
+limit, which would drop the issue of new claims; the undrawn commitment as a use of the budget; and
+external funding fixed at the effective funding limit.
+
+\subsection*{Disclosure channels of states and continuation}
+
+\begin{definition}[\lean{CrisisFramework.Observation.StateContingencyChannel}]
+\label{decl:CrisisFramework.Observation.StateContingencyChannel}
+A disclosure channel of state-contingent promises consists of Booleans
+\texttt{resolvesPossibleStates}, \texttt{namesStipulatedStates}, \texttt{resolvesUnrealizedPromises}
+and \texttt{publicRecipient}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.reserveTemplateOptionMemoChannel}]
+\label{decl:CrisisFramework.Observation.reserveTemplateOptionMemoChannel}
+The channel of the memo item on in-the-money options of the reserves template names stipulated
+states, resolves unrealized promises and has a public recipient, and does not resolve the possible
+states.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.reserveTemplateOptionMemo_stipulated_only}]
+\label{decl:CrisisFramework.Observation.reserveTemplateOptionMemo_stipulated_only}
+The memo channel names stipulated states, resolves unrealized promises, has a public recipient and
+does not resolve the possible states.
+\end{theorem}
+
+\begin{definition}[\lean{CrisisFramework.Observation.StateCollateralValueChannel}]
+\label{decl:CrisisFramework.Observation.StateCollateralValueChannel}
+A disclosure channel of the collateral value in a state consists of Booleans
+\texttt{resolvesRealizedCarrying}, \texttt{resolvesUnrealizedCarrying}, \texttt{resolvesEligibility}
+and \texttt{publicRecipient}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.encumbranceCarryingChannel}]
+\label{decl:CrisisFramework.Observation.encumbranceCarryingChannel}
+The channel of the asset encumbrance template resolves realized carrying values and has a public
+recipient, and resolves neither unrealized carrying values nor eligibility.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.encumbranceCarrying_realized_only}]
+\label{decl:CrisisFramework.Observation.encumbranceCarrying_realized_only}
+The encumbrance channel resolves realized carrying values, has a public recipient, and resolves
+neither unrealized carrying values nor eligibility.
+\end{theorem}
+
+\begin{definition}[\lean{CrisisFramework.Observation.ContinuationLiquidityInputChannel}]
+\label{decl:CrisisFramework.Observation.ContinuationLiquidityInputChannel}
+A disclosure channel of the inputs of continuation liquidity consists of Booleans
+\texttt{resolvesReinvestmentNeed}, \texttt{resolvesShockCapacity}, \texttt{resolvesLiquidAssets},
+\texttt{resolvesReceivedCommitment} and \texttt{publicRecipient}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.liquidityCoverageDisclosureChannel}]
+\label{decl:CrisisFramework.Observation.liquidityCoverageDisclosureChannel}
+The channel of the disclosure template of the liquidity coverage ratio resolves liquid assets and
+has a public recipient, and resolves neither the reinvestment need nor the shock capacity nor the
+received commitment.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.continuationLiquidity_inputs_liquidAssets_only}]
+\label{decl:CrisisFramework.Observation.continuationLiquidity_inputs_liquidAssets_only}
+The liquidity coverage channel resolves liquid assets and has a public recipient, and resolves
+neither the received commitment nor the shock capacity nor the reinvestment need.
+\end{theorem}
+
+The T-3 classifications call the three theorems contributions, and each records the absence of a
+measurement source. In the disclosures read, a state-contingent promise appears only in states that
+the disclosure stipulates: the memo item of the reserves template reports the notional value of
+options at stipulated exchange rate movements \parencite{imf-reserves-data-template}, which are not
+the states in which the economy could stand. The collateral value in a state appears only through
+the carrying amounts of the realized state, which the encumbrance template of the Basel Framework
+reports twice a year \parencite{bcbs-2026-basel-framework}; the slack in an unrealized state is
+therefore measured in no disclosure that these files read. Among the inputs of continuation
+liquidity only one form of reserves appears, the total of high-quality liquid assets.
+
+The memo channel excludes reading the stipulated exchange rates as states of the economy
+\parencite{imf-reserves-data-template}. The value channel excludes reading the valuation of a lender
+as a carrying value: the eligibility and the valuation on which the collateral-side bound rests
+appear in supervisory metrics, which report estimated haircuts and liquidation values to the
+supervisor, and not in the disclosure chapter \parencite{bcbs-2026-basel-framework}. The
+encumbrance channel excludes reading unencumbered assets as eligible collateral, because the
+template splits by encumbrance only. The continuation channel excludes reading commitments that a
+bank gave as commitments it received, because the Basel Framework defines credit and liquidity
+facilities as contracts to fund a counterparty in the future, and the coverage template lists them
+among outflows; the coverage channel excludes splitting the liquid assets by level, because the
+template reports their total in one row \parencite{bcbs-2026-basel-framework}. The docstrings reject
+one field for possible and stipulated states, structures without a recipient field, a field for the
+realized state, one field for carrying values, a structure without an eligibility field, one field
+for reserves, and the opposite value for each field that the channels fix.
