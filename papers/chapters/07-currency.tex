@@ -1009,3 +1009,100 @@ $\mathtt{readsAdmission}\ \mathtt{publicChannels}\ () = \mathtt{true}$. Moreover
 \end{theorem}
 
 The docstrings classify both statements as contributions, in our translation: the admission locus has a public source while the recipient side of the exchange rate risk has none, so the gap is not uniform across axes, and the second statement meets rule A-8 for \texttt{readsAdmission}.
+
+\section{Access to public liquidity puts}
+\label{sec:currency:publicput}
+
+\subsection{The concept and its sources}
+
+\textcite{pozsar-2014} assigns liquidity puts by tier of the hierarchy: banks have access to the lender of last resort and therefore rarely sell assets in fire sales, while money funds and dealers reach no public put. \Cref{ch:hierarchy} formalizes the emergency funding tier and its access to puts, which take no currency. The constraint liability cap, however, is indexed by currency, so the file \texttt{CrisisFramework/Definition/PublicPutAccess.lean} attaches public put access to the pair of an entity and a currency. Its module comment states, in our translation, that access in the domestic currency stands directly and access in a foreign currency passes through liquidity lines between central banks, and that the file separates an assembly from the domestic axis alone from an assembly that adds swap lines and proves that the first is contained in the second. \textcite{bahaj-fuchs-reis-2026} describe the network of liquidity lines, which includes repo lines as well as swap lines, and the European Central Bank describes a repo facility for central banks \parencite{ecb-eurep-faq}.
+
+\subsection{Access in each currency}
+
+\begin{definition}[\lean{CrisisFramework.Definition.PublicPutAccess}]
+\label{decl:CrisisFramework.Definition.PublicPutAccess}
+For types \texttt{Entity} and \texttt{Currency}, a structure \texttt{PublicPutAccess Entity Currency} has one field \texttt{reachesIn : Entity → Currency → Bool}, whether the entity reaches a public liquidity put in the currency.
+\end{definition}
+
+The docstring excludes, in our translation, the add-on to the haircut that a central bank applies when the currency of the collateral differs from the currency of the loan, with a separate add-on for each pair of currencies \parencite{boe-2026-haircuts}: that policy treats the mismatch as a matter of the value of eligible collateral and not of eligibility, so the currency axis of this structure is the axis of access and not of value. It rejects access attached to the entity alone, which would lose the currency axis of the liability cap, and access attached to the currency alone, which would lose the difference between entities that comes from the tier assignment.
+
+\begin{definition}[\lean{CrisisFramework.Definition.PublicPutAccess.ofDomestic}]
+\label{decl:CrisisFramework.Definition.PublicPutAccess.ofDomestic}
+For an emergency funding access $A$ of type \lean{CrisisFramework.Definition.EmergencyFundingAccess}\texttt{ Entity} and a domestic currency map $D$, $\mathtt{PublicPutAccess.ofDomestic}\ A\ D$ has $\mathtt{reachesIn}\ n\ c = A.\mathtt{reachesPublicPut}\ n \mathbin{\&\&} D.\mathtt{isDomestic}\ n\ c$.
+\end{definition}
+
+The emergency funding access and its judgment \lean{CrisisFramework.Definition.EmergencyFundingAccess.reachesPublicPut} belong to \cref{ch:hierarchy}. The docstring states, in our translation, that access to the lender of last resort comes from the central bank of the jurisdiction that licensed the entity, and that eligibility for central bank lending attaches to the location of a branch or subsidiary in the jurisdictions that the record examined \parencite{ecb-guideline-2015-510,frb-2026-discount-window-lending,boe-2025-rtgs-access-policy}; the conjunction reads the jurisdiction correctly when the domestic currency map uses the residence basis. The excluded case is the category of domestic currency government bonds of sovereigns with a nonzero risk weight in the eligible assets of \textcite{bcbs-2013-lcr}, where the relation between issuer and currency is a condition of eligibility; this assembly takes the relation from the side of the holder. The docstring rejects an assembly that fixes the jurisdiction basis, which the domestic currency map already carries, and an assembly without tiers, under which money funds and dealers would reach a public put in their domestic currency.
+
+The docstring carries a judgment paragraph. Its auxiliary claim is that an entity whose tier reaches a public put reaches the lending facility of its central bank in its domestic currency. Eligibility serves as the proxy for access, because no disclosure reports access by institution, and eligibility bounds access from above only loosely, since a central bank can waive or change its criteria for an institution \parencite{boe-smf-participation-terms}. The paragraph grades the counterparty eligibility and the actual access as proxy estimate and the facility in the central bank's own currency as published measurement; the combination is proxy estimate, and the ledger entry CF-5018 receives the judgment. \Cref{ch:auxiliary} reports the measurement.
+
+\begin{definition}[\lean{CrisisFramework.Definition.PublicPutAccess.ofDomesticAndSwap}]
+\label{decl:CrisisFramework.Definition.PublicPutAccess.ofDomesticAndSwap}
+For types \texttt{Entity} and \texttt{Currency} with decidable equality, an emergency funding access $A$, a domestic currency map $D$, a list of lines $\mathit{lines}$ and an onlending eligibility $E$, $\mathtt{PublicPutAccess.ofDomesticAndSwap}\ A\ D\ \mathit{lines}\ E$ has $\mathtt{reachesIn}\ n\ c$ equal to $A.\mathtt{reachesPublicPut}\ n \mathbin{\&\&} (D.\mathtt{isDomestic}\ n\ c \mathbin{||} \exists s \in \mathit{lines},\ (s.\mathtt{suppliedCurrency} = c) \mathbin{\&\&} s.\mathtt{reaches}\ E\ n)$, where the existential is the Boolean \texttt{any} over the list.
+\end{definition}
+
+The docstring states, in our translation, that the assembly takes the swap line as the only path in a foreign currency, so access through repo lines and through a recipient central bank that supplies its own foreign currency holdings to domestic institutions does not stand in it \parencite{bahaj-fuchs-reis-2026,ecb-eurep-faq}; the claim of the assembly is narrowed to the domestic and swap line paths, and the ledger entry CF-5168 records why the other paths are not asked for. The recipient central bank itself does not reach the put in this assembly, because the tier assignment leaves the central bank that executes the put without a value. The excluded case is the separation of the supply layer and the onlending layer in the answers of the Federal Reserve \parencite{frb-2020-swap-faq}: the assembly leaves both layers to \cref{decl:CrisisFramework.Definition.CentralBankSwapLine.reaches}. The docstring rejects the lines given as an indexed network, which would need a decidability instance for existence over a finite set, and the use of the reach of a line without comparing its supplied currency with the requested currency, which would let a line in another currency give access.
+
+The docstring carries a judgment paragraph. Its auxiliary claim is that an entity whose tier reaches a public put and that lies within the onlending range of a swap line reaches the public supply of that foreign currency. No central bank discloses the use of foreign currency by institution, so the access stands only as the product of the lines held by central banks and the domestic counterparty eligibility of institutions \parencite{bahaj-fuchs-reis-2026}. The paragraph grades the counterparty eligibility and the actual access to onlending as proxy estimate, and the publication of the lines and of the onlending terms as published measurement; the guidance of the Fund calls the availability of lines under stress highly uncertain \parencite{imf-fx-liquidity-lines}. The combination is proxy estimate, and the ledger entry CF-5018 receives the judgment.
+
+\begin{theorem}[\lean{CrisisFramework.Definition.PublicPutAccess.ofDomestic_reaches_imp}]
+\label{decl:CrisisFramework.Definition.PublicPutAccess.ofDomestic_reaches_imp}
+For types \texttt{Entity} and \texttt{Currency} with decidable equality, an emergency funding access $A$, a domestic currency map $D$, a list of lines $\mathit{lines}$, an onlending eligibility $E$, an entity $n$ and a currency $c$, if $(\mathtt{PublicPutAccess.ofDomestic}\ A\ D).\mathtt{reachesIn}\ n\ c = \mathtt{true}$, then $(\mathtt{PublicPutAccess.ofDomesticAndSwap}\ A\ D\ \mathit{lines}\ E).\mathtt{reachesIn}\ n\ c = \mathtt{true}$.
+\end{theorem}
+
+The docstring classifies \cref{decl:CrisisFramework.Definition.PublicPutAccess.ofDomestic_reaches_imp} as a contribution, in our translation, because it is where the asymmetry of the currency axis stands in the structure: adding the foreign currency axis does not narrow access in the domestic currency.
+
+\subsection{The constraint that public put access widens}
+
+The file \texttt{CrisisFramework/Accounting/PublicPutConstraint.lean} states the link from the position in the hierarchy to the two fields of the constraint of \cref{ch:framework}. Its module comment states, in our translation, that public put access widens the liability cap by a maximum and the asset eligibility by a disjunction, so the base is never larger than the result by the properties of the two operations, and that the entities that are compared share one base constraint, so that the comparison shows the effect of the position in the hierarchy rather than the monotonicity of the base.
+
+\begin{definition}[\lean{CrisisFramework.Accounting.constraintWithPublicPut}]
+\label{decl:CrisisFramework.Accounting.constraintWithPublicPut}
+For an emergency funding access $A$, a public put access $P$, a base constraint $\mathit{base}$ of type \lean{CrisisFramework.Definition.Constraint}\texttt{ ℤ Currency Asset}, a public cap $\mathit{pubCap} : \mathtt{Entity} \to \mathtt{Currency} \to \mathbb{Z}$, a public eligibility $\mathit{pubElig} : \mathtt{Entity} \to \mathtt{Asset} \to \mathtt{Bool}$ and an entity $n$, $\mathtt{constraintWithPublicPut}\ A\ P\ \mathit{base}\ \mathit{pubCap}\ \mathit{pubElig}\ n$ is the constraint whose \texttt{liabilityCap} at $c$ is $\max(\mathit{base}.\mathtt{liabilityCap}\ c, \mathit{pubCap}\ n\ c)$ if $P.\mathtt{reachesIn}\ n\ c$ and $\mathit{base}.\mathtt{liabilityCap}\ c$ otherwise, and whose \texttt{assetEligible} at $a$ is $\mathit{base}.\mathtt{assetEligible}\ a \mathbin{||} \mathit{pubElig}\ n\ a$ if $A.\mathtt{reachesPublicPut}\ n$ and $\mathit{base}.\mathtt{assetEligible}\ a$ otherwise.
+\end{definition}
+
+The docstring excludes, in our translation, the reservation of a central bank's right to apply an additional haircut to any security at any time, including collateral already delivered \parencite{boe-2026-haircuts}: the reservation leaves the amount of the widening open, so the map takes the amount as a parameter and holds only the direction of the widening. It rejects a separate base for each compared entity, and a widening added to the base, which would need the assumption that the added value is nonnegative.
+
+The docstring carries a judgment paragraph. Its auxiliary claim is that the liability cap of an entity that reaches a public put widens by the central bank's lending in that currency and its asset eligibility by the collateral that the central bank accepts. \textcite{pozsar-2014} grants banks access to the lender of last resort and writes that banks rarely sell assets in fire sales, so the claim that the put widens the room for adjustment stands in the source, and the move to the two fields is the link. The paragraph grades each factor, namely counterparty eligibility, actual access, the effect of lending on the cap and the acceptance of published eligible collateral, as proxy estimate, and the combination as proxy estimate. The ledger entry CF-5018 receives the judgment.
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.liabilityCap_le_of_not_reachesIn}]
+\label{decl:CrisisFramework.Accounting.liabilityCap_le_of_not_reachesIn}
+For $A$, $P$, $\mathit{base}$, $\mathit{pubCap}$ and $\mathit{pubElig}$ as above, entities $x$ and $y$ and a currency $c$, if $P.\mathtt{reachesIn}\ y\ c = \mathtt{false}$, then the \texttt{liabilityCap} at $c$ of $\mathtt{constraintWithPublicPut}\ A\ P\ \mathit{base}\ \mathit{pubCap}\ \mathit{pubElig}\ y$ is at most the \texttt{liabilityCap} at $c$ of $\mathtt{constraintWithPublicPut}\ A\ P\ \mathit{base}\ \mathit{pubCap}\ \mathit{pubElig}\ x$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.assetEligible_imp_of_not_reachesPublicPut}]
+\label{decl:CrisisFramework.Accounting.assetEligible_imp_of_not_reachesPublicPut}
+For $A$, $P$, $\mathit{base}$, $\mathit{pubCap}$ and $\mathit{pubElig}$ as above, entities $x$ and $y$ and an asset $a$, if $A.\mathtt{reachesPublicPut}\ y = \mathtt{false}$ and the \texttt{assetEligible} at $a$ of $\mathtt{constraintWithPublicPut}\ A\ P\ \mathit{base}\ \mathit{pubCap}\ \mathit{pubElig}\ y$ is \texttt{true}, then the \texttt{assetEligible} at $a$ of $\mathtt{constraintWithPublicPut}\ A\ P\ \mathit{base}\ \mathit{pubCap}\ \mathit{pubElig}\ x$ is \texttt{true}.
+\end{theorem}
+
+The docstrings classify both theorems as contributions, in our translation. They establish the links by which the position in the hierarchy separates the liability cap and the asset eligibility of the constraint, and they discharge the two hypotheses of a theorem of \cref{ch:hierarchy} that took those links as assumptions. The hypothesis of \cref{decl:CrisisFramework.Accounting.assetEligible_imp_of_not_reachesPublicPut} takes no currency, unlike the hypothesis on the liability side; that asymmetry is the place that the discriminator of the arc \texttt{currency} asked about.
+
+\subsection{How the observation layer reads the widening}
+
+The file \texttt{CrisisFramework/Observation/PublicPutConstraintChannel.lean} asks which disclosure shows the access of an entity to public puts and whether that access widens the fields of the constraint. Its module comment states, in our translation, that the widening on the liability side and on the asset side come from different sources, that access and eligibility enter as different fields because the operational terms of one central bank keep participation and access to facilities confidential \parencite{boe-smf-participation-terms}, and that the file records the absence of a source channel by channel rather than as a universal statement, because no document that the project read gives access by institution and a universal claim would rest on documents not read.
+
+\begin{definition}[\lean{CrisisFramework.Observation.PublicPutConstraintChannel}]
+\label{decl:CrisisFramework.Observation.PublicPutConstraintChannel}
+For a type \texttt{Entity}, a structure \texttt{PublicPutConstraintChannel Entity} has the fields \texttt{coversAccess : Entity → Bool}, \texttt{coversEligibility : Entity → Bool}, \texttt{resolvesCapWidening : Bool} and \texttt{resolvesEligibilityWidening : Bool}.
+\end{definition}
+
+The docstring excludes, in our translation, the statement of a central bank's list of eligible collateral that it keeps eligible collateral under review, reserves the right to reject any security at any time, and is therefore not bound by the published list \parencite{boe-2026-level-b}; that reservation leaves eligibility itself open, so the list does not resolve the widening on the asset side. It rejects the reuse of the emergency funding channel of \cref{ch:hierarchy}, which observes access and not its effect on the constraint, and a single field for both widenings.
+
+\begin{definition}[\lean{CrisisFramework.Observation.eligibleCollateralDisclosurePutChannel}, \lean{CrisisFramework.Observation.counterpartyEligibilityChannel}]
+\label{decl:CrisisFramework.Observation.eligibleCollateralDisclosurePutChannel}
+\label{decl:CrisisFramework.Observation.counterpartyEligibilityChannel}
+For a type \texttt{Entity}, \texttt{eligibleCollateralDisclosurePutChannel} has all four fields false (the coverage fields as the constant function \texttt{false}). For a function $\mathit{listed} : \mathtt{Entity} \to \mathtt{Bool}$, $\mathtt{counterpartyEligibilityChannel}\ \mathit{listed}$ has \texttt{coversAccess} constantly \texttt{false}, \texttt{coversEligibility} equal to $\mathit{listed}$, and both widening fields false.
+\end{definition}
+
+The first channel reads the disclosure of eligible collateral. Its docstring excludes, in our translation, the procedure by which the central bank receives every request for eligibility on a set form and may charge the participant for the due diligence \parencite{boe-2026-level-b}: the observer of eligibility is the participant who made the request, not a reader of the disclosure. It rejects a true widening field on the asset side and the replacement of the channel by the witness that reads nothing. The second channel reads the published rules of counterparty eligibility and the lists of institutions: the euro area publishes a list of institutions with their reserve status, and the United States publishes a database of institutions with access to Federal Reserve services and the list of counterparties of the standing repo facility \parencite{ecb-faq-mfi-lists,frb-2026-master-account-database,nyfed-2025-srf-counterparties}. Its excluded case is a jurisdiction that publishes the requirements for reserve accounts together with the number of participants but not their names \parencite{boe-2023-omo-report}, so the input decides the eligibility field there. The docstring rejects an access field that carries eligibility, because operational readiness and discretion at the time of the transaction stand between eligibility and access.
+
+\begin{theorem}[\lean{CrisisFramework.Observation.eligibleCollateralDisclosurePutChannel_resolves_nothing}]
+\label{decl:CrisisFramework.Observation.eligibleCollateralDisclosurePutChannel_resolves_nothing}
+For a type \texttt{Entity}, $\mathtt{eligibleCollateralDisclosurePutChannel}.\mathtt{coversAccess}\ e = \mathtt{false}$ for every entity $e$, $\mathtt{eligibleCollateralDisclosurePutChannel}.\mathtt{resolvesCapWidening} = \mathtt{false}$ and $\mathtt{eligibleCollateralDisclosurePutChannel}.\mathtt{resolvesEligibilityWidening} = \mathtt{false}$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.counterpartyEligibilityChannel_reads_eligibility_not_access}]
+\label{decl:CrisisFramework.Observation.counterpartyEligibilityChannel_reads_eligibility_not_access}
+For a type \texttt{Entity}, a function $\mathit{listed}$ and an entity $e$, $(\mathtt{counterpartyEligibilityChannel}\ \mathit{listed}).\mathtt{coversAccess}\ e = \mathtt{false}$ and $(\mathtt{counterpartyEligibilityChannel}\ \mathit{listed}).\mathtt{coversEligibility}\ e = \mathit{listed}\ e$.
+\end{theorem}
+
+The docstrings classify both theorems as contributions, in our translation: the absence of a source registered in the observation layer is a main output of the framework, and the theorems record that a real disclosure gives none of the fields of the link, and that the rules of counterparty eligibility give eligibility, the proxy of access, but not access.
