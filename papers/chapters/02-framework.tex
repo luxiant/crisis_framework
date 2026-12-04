@@ -14,3 +14,128 @@
 
 \chapter{The framework and its formalization}
 \label{ch:framework}
+
+This chapter answers two questions. The first question is what the formalization encodes: which concepts the glossary layer registers and how these concepts relate, how the definition layer models the constraint of a node and the state of a node, which competency questions the observation layer fixes as CQ-fin, and whether published texts give the inputs of the constraint liability cap. The second question is how the formalization proceeds. \Cref{sec:framework:method} answers the second question once for the whole paper: it explains the formal layers and what each layer may contain, the headed paragraphs that each docstring carries, the ledger in \texttt{docs/decisions/} and the definitional holes. The later chapters refer to that section and do not repeat its explanations.
+
+The chapter defines every item of CQ-fin, from CQ-fin-1 to CQ-fin-13, because the file \texttt{CrisisFramework/Observation/CompetencyQuestion.lean} states each item as a structure whose only field is the answer function of the item. The chapter answers no item. For each item, \cref{tab:framework:cqfin} names the arcs of \texttt{docs/arcs.json} that took the item up and the chapter that explains the declaration that builds its answer.
+
+\Cref{sec:framework:method} explains the method. \Cref{sec:framework:glossary} explains the glossary layer, which the file \texttt{CrisisFramework/Glossary/Core.lean} holds. \Cref{sec:framework:constraint} explains the constraint and the node state of the definition layer in \texttt{CrisisFramework/Definition/Constraint.lean}, together with the file \texttt{CrisisFramework/Observation/ConstraintInputChannel.lean} of the observation layer, which asks where the inputs of the constraint liability cap are published. \Cref{sec:framework:cqfin} explains the competency questions of CQ-fin and their answer types. \Cref{sec:framework:fileholes} names the definitional holes of the files that this chapter explains.
+
+The docstrings of the Lean files and the entries of the ledger are written in Korean. Each English rendering of such text in this chapter is our translation, and the sentence or the paragraph that gives a rendering says so. The statement of each Definition and each Theorem of this chapter is written from its Lean statement and not from its docstring.
+
+\section{The formal layers, the docstrings and the ledger}
+\label{sec:framework:method}
+
+The formalization is the set of Lean files in the directory \texttt{CrisisFramework/} of the repository, and the directory of a file decides the layer to which the file belongs. This section explains the layers, the docstrings, the ledger and the definitional holes. CI checked every Lean declaration that this paper names at commit \leancommit{} of the repository, and the statement of each declaration in this paper is written from the Lean statement at that commit.
+
+The project governs its own work by rules, and each rule has an ID such as V-2 or T-3. The ledger entry whose field \texttt{names} contains a rule ID is the entry that established the rule. We cite a rule by its ID together with that entry, as in V-2 (CF-77), and we state the content of a rule as the field \texttt{statement} of that entry gives it, in our translation.
+
+\subsection{The layers and what each layer may contain}
+\label{sec:framework:layers}
+
+The formal layers are the definition layer in \texttt{CrisisFramework/Definition/}, the accounting layer in \texttt{CrisisFramework/Accounting/}, the dynamics layer and the observation layer in \texttt{CrisisFramework/Observation/}. We use the term \emph{dynamics layer} for the layer that the value \texttt{dynamics} of the field \texttt{layer} of a ledger entry names, the layer that would hold the determination of prices and of other values. The repository holds no file of the dynamics layer at commit \leancommit. The glossary layer, the Lean files in \texttt{CrisisFramework/Glossary/}, precedes the formal layers and belongs to none of them. In our translation, the header of \texttt{CrisisFramework/Glossary/Core.lean} states that the file is a precondition of all formal layers and is itself no layer, so it uses no numbers and imports no other module of \texttt{CrisisFramework}.
+
+The rule L-9 (CF-46) fixes one direction of dependency: the observation layer depends on the dynamics layer, the dynamics layer on the accounting layer, and the accounting layer on the definition layer, and no dependency runs the other way. A file of any formal layer may import the glossary layer.
+
+The rule L-10 (CF-47) fixes the number system of each layer. The definition layer names no concrete number type, and a structure of the definition layer takes the type of its numbers as a parameter. The rule L-13 (CF-50) requires that each object of the definition layer be a family indexed by time, and it allows the natural numbers $\mathbb{N}$ in the definition layer only as that index. The accounting layer computes with the integers $\mathbb{Z}$, which L-15 (CF-52) makes its default number system: an amount is an integer multiple of the smallest unit of a currency, and a ratio is a scaled integer. The rationals $\mathbb{Q}$ enter a file of the accounting layer only when the docstring of the file states why the file needs them. The rule L-12 (CF-49) forbids conversion between currencies in the accounting layer and keeps the identities of that layer on gross amounts. The observation layer uses no number type and no numeric literal, so a declaration of the observation layer takes the types of amounts and of time as parameters. The glossary layer uses no numbers.
+
+The rules also fix what each layer may contain. The rule V-1 (CF-76) restricts the glossary layer to the existence of concepts and their relations, and D-7 (CF-58) requires that a concept be registered in the glossary layer before a definition that gives the concept properties is written. The definition layer holds those definitions. The accounting layer holds the identities and the theorems that the definitions satisfy over the integers. The rule L-14 (CF-51) states that the observation layer holds no values and holds only the specification of mappings to data. \Cref{tab:framework:layers} gives what the facility of verification bans in each layer and the axiom baseline of each layer.
+
+\begin{table}
+\centering
+\small
+\caption{The glossary layer and the formal layers at commit \leancommit. The column ``Banned'' renders, in our translation, the table of section 10 of \texttt{docs/baseline.md}, which the steps \texttt{step3-forbidden} and \texttt{step8-layertype} of \texttt{scripts/vrun.py} enforce. The column ``Axiom baseline'' gives the block \texttt{BASELINE} of the same file, and an empty list means that the declarations of the layer may depend on no axiom.}
+\label{tab:framework:layers}
+\begin{tabular}{@{}p{0.2\textwidth}p{0.4\textwidth}p{0.32\textwidth}@{}}
+\toprule
+Layer & Banned & Axiom baseline \\
+\midrule
+Glossary layer & definitions with properties; number types & empty list \\
+Definition layer & concrete number types such as $\mathbb{Q}$, $\mathbb{Z}$ and $\mathbb{R}$; $\mathbb{N}$ is allowed as the index of time & \texttt{propext}, \texttt{Quot.sound} \\
+Accounting layer, files over $\mathbb{Z}$ & $\mathbb{R}$; $\mathbb{Q}$ without a reason in the docstring & \texttt{propext}, \texttt{Quot.sound} \\
+Accounting layer, files over $\mathbb{Q}$ in \texttt{Accounting/Rat/} & $\mathbb{R}$ & \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} \\
+Dynamics layer & not listed & not measured \\
+Observation layer & numeric literals; number types & empty list \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The axiom baseline of a layer is the output of the Lean command \texttt{\#print axioms} for a trivial probe definition that uses only the number system of the layer, at the versions of Lean and Mathlib that \texttt{lean-toolchain} and \texttt{lake-manifest.json} pin. The rule A-6 (CF-33) requires that the main theorems of a layer depend on no axiom outside the baseline of the layer, and that the source of each excess be traced and recorded. The step \texttt{step4-baseline} of \texttt{scripts/vrun.py} audits every top-level declaration under \texttt{CrisisFramework} against the baseline of its layer at each run. The axioms in the baselines are propositional extensionality (\texttt{propext}), the soundness of quotient types (\texttt{Quot.sound}) and the axiom of choice (\texttt{Classical.choice}).
+
+Several rules apply to every formal layer. The rule A-3 (CF-31) requires a witness for every structure, and V-6 (CF-80) exempts the concepts of the glossary layer from that rule. We use the term \emph{witness} for a declaration that constructs a value of a structure or of an inductive type and so shows that the type is inhabited. The rule C-1 (CF-35) forbids noncomputable definitions, and C-3 (CF-37) requires a \texttt{Decidable} instance for every decision predicate, so that each judgment of the formalization is computed. The rule C-9 (CF-41) forbids calls of \texttt{simp} without an explicit list of lemmas in the definition, accounting and observation layers, so that a proof names each lemma that it uses. The rule A-8 (CF-34) requires a mutation test of every statement: a copy of the statement whose conclusion is negated must fail to compile, and the step \texttt{step5-mutation} of \texttt{scripts/vrun.py} builds those copies. Section 3 of \texttt{docs/baseline.md} lists stems, such as liquidity, leverage, capital and collateral, each of which has several senses in the works, and it requires under D-5 (CF-57) that a Lean identifier that contains such a stem carry a qualifier.
+
+\subsection{Docstrings and their headed paragraphs}
+\label{sec:framework:docstrings}
+
+The rule D-1 (CF-53) requires a docstring for every definition, and D-2 (CF-54) requires that the docstring of a definition give the corresponding informal concept, an excluded case and a rejected alternative definition. We use the term \emph{corresponding informal concept} for the concept of economics, law or accounting that a declaration models, as its docstring states that concept. An excluded case is a case that the definition excludes, and D-3 (CF-55) requires that it be a real historical case. A rejected alternative definition is a definition that the docstring names as considered and not adopted, and R-8 (CF-69) requires that the register \texttt{rejected} of the ledger hold each rejected candidate with its reason. The rule D-8 (CF-721) exempts a witness from these items, so the docstring of a witness states only what the witness evidences and describes the witness in one line.
+
+A paragraph of a docstring may open with a head, and the block \texttt{HEADING} of \texttt{docs/baseline.md} lists the forms of the heads that the ledger verifier recognizes, with the rule that requires each head. The verifier requires these forms in the docstrings of the declarations whose ledger marker names CF-957 or a later entry, and the earlier docstrings keep the wording that they had (section 7-2 of \texttt{docs/baseline.md}). \Cref{tab:framework:heads} gives the heads in our translation. The Korean forms stand in the block \texttt{HEADING}.
+
+\begin{table}
+\centering
+\small
+\caption{The heads of the paragraphs of a docstring that the block \texttt{HEADING} of \texttt{docs/baseline.md} lists, in our translation, with the rule that requires each head and its ledger entry. A placeholder in angle brackets stands for the words that the head carries in each docstring.}
+\label{tab:framework:heads}
+\begin{tabular}{@{}p{0.58\textwidth}p{0.36\textwidth}@{}}
+\toprule
+Head & Rule \\
+\midrule
+Corresponding informal concept: & D-2 (CF-54) \\
+Cases that this definition excludes: & D-2 (CF-54), D-3 (CF-55) \\
+Rejected alternative definition: & D-2 (CF-54) \\
+What must be observed for this proposition to be false: & T-2 (CF-60) \\
+Assumptions and their excluded cases (T-4, T-5): & T-4 (CF-62), T-5 (CF-63) \\
+There is no assumption. & T-4 (CF-62) \\
+Why the statement takes existential form (T-6): & T-6 (CF-64) \\
+T-3 classification: & T-3 (CF-61) \\
+V-4 case of the \textless whole\textgreater{} partition. & V-4 (CF-78) \\
+The completeness of the partition follows from \textless consequence\textgreater{} (V-7). & V-7 (CF-81) \\
+The completeness of the partition is not claimed (V-7). & V-7 (CF-81) \\
+Every pair of the \textless whole\textgreater{} partition is exclusive. & V-8 (CF-1112) \\
+The \textless whole\textgreater{} partition has a pair that is not exclusive. & V-8 (CF-1112) \\
+The \textless pair\textgreater{} overlaps, and neither contains the other. & V-9 (CF-3690) \\
+What it evidences. & D-8 (CF-721), A-8 (CF-34) \\
+That the index is $\mathbb{N}$ is the explicit exception of L-13. & L-13 (CF-50) \\
+It takes the number system as a parameter. & L-10 (CF-47) \\
+It takes no number system. & L-10 (CF-47) \\
+It holds no value. & L-14 (CF-51) \\
+Judgment of the auxiliary claim: & T-7 (CF-5175) \\
+It receives prior registration in the glossary layer. & D-7 (CF-58) \\
+It does not receive prior registration in the glossary layer. & D-7 (CF-58) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The heads for theorems carry the following rules. The rule T-2 (CF-60) requires that every theorem state what must be observed for the proposition to be false, and we call that paragraph the \emph{falsification condition} of the theorem. The rule T-4 (CF-62) requires that every assumption stand in the statement of the theorem, and T-5 (CF-63) requires that an assumption added to make a proof pass be recorded with its excluded case. The rule T-6 (CF-64) requires the existential form when a constraint at the level of the system does not determine the state of each node. The rule T-3 (CF-61) classifies a proposition that follows by unfolding definitions as an auxiliary lemma and removes it from the list of contributions. A theorem that its T-3 classification keeps on that list is a contribution, and the chapters of this paper state each contribution of their files in a Theorem.
+
+The rule T-7 (CF-5175) requires a judgment paragraph when a declaration of a formal layer or its docstring rests on an auxiliary claim, a claim whose truth depends on the state of the world. The judgment paragraph grades each factor of the claim as a published measurement, a restricted measurement, a proxy estimate or unmeasurable, and it names the ledger entry that receives the judgment. \Cref{ch:auxiliary} reports the notebooks that measure these claims. No docstring of the files of this chapter carries a judgment paragraph.
+
+The heads for partitions carry the rules of the glossary layer. The rule V-4 (CF-78) requires a real historical case for every partition, which we call the \emph{V-4 case} of the partition. The rule V-5 (CF-79) forbids a partition of two concepts whose measurement correspondences do not differ, G-1 (CF-108) treats two quantities measured by different methods as different concepts, and G-2 (CF-109) forbids a partition of what the same data measure. The rule V-7 (CF-81) states that the formal layers do not prove the completeness of a partition, so a docstring either names the consequence from which the completeness follows or states that the completeness is not claimed. The rule V-8 (CF-1112) requires, for each partition that the block \texttt{EXCL} of \texttt{docs/baseline.md} lists, one paragraph that states whether every pair of its parts is exclusive, and the glossary layer then registers an exclusion for each exclusive pair. The rule V-9 (CF-3690) requires one paragraph for each pair of refinements of a concept that overlap while neither contains the other, and that paragraph names an element that lies in both.
+
+A docstring cites a work through the extraction record of the work in \texttt{docs/extractions/}, by the number of the record and a section of it, as in E-121 \S 2-2. The section number belongs to the extraction record and not to the work. For the declarations whose ledger marker names CF-1712 or a later entry, the ledger verifier requires that each paragraph of excluded cases end with provenance lines, and a provenance line names a section of an extraction record and quotes a phrase of that section (block \texttt{SOURCING} of \texttt{docs/baseline.md}). This paper cites each work that a docstring cites through the entry of the work in the bibliography, whose field \texttt{extraction} names the extraction record.
+
+\subsection{The ledger}
+\label{sec:framework:ledger}
+
+The ledger in \texttt{docs/decisions/} records each decision of the project with its reason and its evidence. It consists of the registers \texttt{decisions}, \texttt{deferred}, \texttt{rejected} and \texttt{retirements}, each of which is a JSON file of that directory, and \texttt{docs/decisions/SPEC.md} holds the schema of the registers and the list of the checks of the ledger verifier. In our translation of section 1 of \texttt{SPEC.md}, the register \texttt{decisions} holds the rules, the settled decisions and the findings of reading; the register \texttt{deferred} holds the definitional holes and the open questions of exploration; the register \texttt{rejected} holds the rejected candidate definitions; and the register \texttt{retirements} holds the retirements.
+
+Every entry carries an ID of the form CF-\textless n\textgreater. The IDs form one sequence across the registers, they increase monotonically, and no ID is used twice. Every entry also carries the fields \texttt{origin}, \texttt{statement}, \texttt{basis} and \texttt{related}. The origin field of a ledger entry names the arc and the phase in which the decision session wrote the entry, the kind of session and the date. The field \texttt{statement} states in one sentence what the entry decides, the field \texttt{basis} states what produced the entry and points to the evidence, and the field \texttt{related} lists other entries. An entry of \texttt{decisions} also carries the field \texttt{tier}, whose value is \texttt{invariant}, \texttt{policy} or \texttt{finding} under R-10 (CF-71), the field \texttt{layer}, which names the layer of the decision or the value \texttt{meta} for a decision that no layer bounds, and optionally the field \texttt{names}, which lists the rule IDs that the entry establishes, and the field \texttt{cq\_disposition}, which records how the entry disposes of an item of CQ-fin. An entry of \texttt{deferred} carries the fields \texttt{layer} and \texttt{reopen\_when}. An entry of \texttt{rejected} carries the rejected candidate, the reason and the declaration or concept for which the candidate was an alternative. An entry of \texttt{retirements} carries the field \texttt{target}, which names the entry that the retirement withdraws, the field \texttt{original}, which holds the wording of that entry, the field \texttt{reason}, and the field \texttt{replaced\_by}, which names the entry that replaces the target or is null.
+
+The rule R-9 (CF-70) forbids any change to an entry once the entry is written. A retirement withdraws an entry by adding a new entry to the register \texttt{retirements}, and it leaves the withdrawn entry in place. The ledger stores no status: an entry is live as long as no retirement targets it. The rule R-6 (CF-67) requires that every definition and theorem name a ledger entry by a comment of the form \texttt{-{}- DD:CF-\textless n\textgreater} before the declaration. We call this comment the \emph{ledger marker} of the declaration, and the entry that it names is the entry that produced the declaration.
+
+The work proceeds in arcs, and each arc consists of phases. The file \texttt{docs/arcs.json} holds, for each arc, its discriminator, the single question that bounds the arc, the names of its phases with what each phase builds, its status, the holes that the arc must resolve and, in the field \texttt{cq}, the items of CQ-fin that the arc takes up. The same file holds the patches that change the plan of an arc. A phase is named \textless arc\textgreater-\textless n\textgreater, as in claim-6, and the phase closures in \texttt{docs/phases/} and the historical record \texttt{BUILD\_LOG.md} describe what each phase did. The decision session, the session that decides the rulings and commits to main, writes every entry of the ledger, and \cref{ch:ai} states which parts of the work AI tools carried out.
+
+The ledger verifier \texttt{scripts/check\_wiki.py} runs the checks that section 2 of \texttt{SPEC.md} lists. The step \texttt{step6-ledger} of \texttt{scripts/vrun.py} calls the verifier, and \texttt{scripts/verify.sh}, which CI runs, runs every step of \texttt{scripts/vrun.py}.
+
+\subsection{Definitional holes}
+\label{sec:framework:holes}
+
+A definitional hole is a point where formalization stops because a needed definition does not exist. The rule P-1 (CF-24) makes the exposure of definitional holes the main purpose of the project. A statement that cannot be proved is therefore an output of the formalization and not an error, and this paper reports such a statement together with the hole that blocks it.
+
+The rule R-7 (CF-68) requires that each hole enter the register \texttt{deferred} with a reopen trigger, the condition under which the item is taken up again, and the field \texttt{reopen\_when} holds the trigger. In our translation of section 3.3 of \texttt{SPEC.md}, the kind of a trigger is \texttt{artifact} when the trigger is a path of the repository, \texttt{extraction} when it is the extraction record of a work, \texttt{arc\_phase} when it is an arc, and \texttt{blocking} when it names the arc whose statements will need the missing definition, so that the hole wakes when such a statement is blocked. The field may be null, and check 17 of the ledger verifier reports the count of the items whose trigger is null.
+
+A hole ends through a decision, and we say that the decision resolves the hole. The decision session then writes a retirement whose field \texttt{target} names the hole. The field \texttt{replaced\_by} of the retirement names the decision that resolves the hole, or it is null when the retirement itself records the disposition. The entry of the hole stays in the register \texttt{deferred}.
+
+The definitional holes of a Lean file are the entries of \texttt{deferred} whose field \texttt{layer} is not \texttt{meta} and which a docstring of the file names, together with the entries of \texttt{deferred} of the same layers whose field \texttt{related} names an entry that a ledger marker of the file names. The last section of each chapter that explains Lean files names the holes of those files by their ledger IDs, states which definition is missing, and states how the ledger ended each hole as the fields \texttt{reason} and \texttt{replaced\_by} of its retirement give it, or gives the reopen trigger of a hole that no retirement targets. \Cref{ch:holes} explains the method of holes, the registers and the counts of holes across the arcs of \texttt{docs/arcs.json}, and it explains in full the holes that no file of the other chapters reaches.
+
+The formalization reaches its end when each item of CQ-fin has a definition of what the item stands on. An item whose measurand is not yet defined is in the definition gap, and such an item is itself a hole. When an arc closes, check 29 of the ledger verifier requires, for each item in the field \texttt{cq} of the arc, an entry written in that arc whose field \texttt{cq\_disposition} names the item, and the kind of the disposition records whether the item left the definition gap (\texttt{cleared}) or stays as a hole (\texttt{hole}).
