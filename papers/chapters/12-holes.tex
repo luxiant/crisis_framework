@@ -434,4 +434,55 @@ after the decision session stopped producing annexes. In others, the item duplic
 as in CF-4791.
 \end{description}
 
+\section{Holes that the assigned files reach}
+\label{sec:holes:reached}
+
+papers/README.md defines the holes of an assigned file of chapters 2 to 10. They are the deferred
+items whose layer is not \texttt{meta} and which a docstring of the file names, together with the
+deferred items of the same layers whose field \texttt{related} names a ledger entry that a marker
+\texttt{-- DD:<ID>} of the file names. The last section of each of those chapters names the holes of
+its assigned files, states the missing definition of each and states how the ledger ended it, so
+this chapter does not explain those holes again.
+
+The chapters 2 to 10 name 146 Lean files in their assignment lines. No docstring of these files
+names a deferred item, so every hole that an assigned file reaches does so through the field
+\texttt{related} and a marker. \Cref{tab:holes:reached} gives, for each chapter, the number of holes
+that its assigned files reach. Some holes are reached by the files of more than one chapter, because
+the field \texttt{related} of a hole names decisions that markers in files of several chapters
+name, and 9 holes are reached in this way. The assigned files therefore reach 101 of the 203 holes
+of the formal layers, and the other 102 holes are reached by no assigned file.
+
+\begin{table}[ht]
+\centering
+\caption{Holes of the formal layers that the assigned files of each of chapters 2 to 10 reach, as
+papers/README.md defines them. A hole that files of two chapters reach counts in both rows. Source:
+the assignment lines of papers/chapters/, the Lean files that they name and
+docs/decisions/deferred.json at the commit e5e15d9.}
+\label{tab:holes:reached}
+\begin{tabular}{lr}
+\toprule
+Chapter & Holes reached \\
+\midrule
+\cref{ch:framework} & 5 \\
+\cref{ch:nodes} & 8 \\
+\cref{ch:claims} & 10 \\
+\cref{ch:collateral} & 18 \\
+\cref{ch:hierarchy} & 16 \\
+\cref{ch:currency} & 19 \\
+\cref{ch:holders} & 4 \\
+\cref{ch:tradefinance} & 14 \\
+\cref{ch:sanctions} & 17 \\
+\midrule
+Chapters 2 to 10, each hole counted once & 101 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A hole that no assigned file reaches has a retirement, as every deferred item has. The definition
+of papers/README.md follows the field \texttt{related} of a hole and not the field
+\texttt{replaced\_by} of its retirement, so a hole whose replacement an assigned file reaches is
+itself unreached. For 22 of the 102 holes that no assigned file reaches, the replacement chain that runs from
+the hole leads to a hole that an assigned file reaches, and the chapter of that file explains how
+the chain ended. \Cref{sec:holes:unreached} explains each of the 102 holes.
+
 \fussy
