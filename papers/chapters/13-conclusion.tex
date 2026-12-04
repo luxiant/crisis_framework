@@ -4,3 +4,135 @@
 
 \chapter{Conclusion}
 \label{ch:conclusion}
+
+% The full names of Lean declarations are long and do not hyphenate, so the chapter lets TeX
+% stretch interword space more than usual. The command \fussy at the end of the file restores
+% the default for the appendices.
+\sloppy
+
+% The opening paragraphs state what the chapter reports and the order of its sections. Each
+% statement refers to the chapter that supports it.
+
+This chapter states what the formalization defines and proves, which items of CQ-fin stay in the definition gap, which definitional holes remain and which auxiliary claims no notebook tests.
+No file is assigned to the chapter, so it states no declaration, and each of its statements refers to the chapter that supports it.
+A reference to a Theorem names a Lean theorem that CI checked at the commit that \cref{ch:framework} names.
+Where the chapter reports what a docstring, a ledger entry or a phase closure states, the English text is our translation, as it is in the chapter to which the sentence refers.
+
+\Cref{sec:conclusion:results} states what the formalization defines and proves, in the order of the sentences of the foundational thesis that \cref{ch:intro} states.
+\Cref{sec:conclusion:cqfin} states the disposition of the items of CQ-fin.
+\Cref{sec:conclusion:holes} states which holes remain, and \cref{sec:conclusion:auxiliary} names the auxiliary claims that no notebook tests.
+
+\section{What the formalization defines and proves}
+\label{sec:conclusion:results}
+
+The formalization defines its objects in layers, which \cref{ch:framework} explains.
+The glossary layer registers concepts and the relations among them.
+The definition layer defines the constraint of a node as a constraint liability cap for each currency together with a constraint asset eligibility.
+The observation layer states the 13 items of CQ-fin as structures whose only field is the answer function of the item, and it holds no values.
+\Cref{decl:CrisisFramework.Observation.constraintInputs_split_across_channels} states that the inputs that decide whether the constraint liability cap binds are split across the channel of financial statements and the channel of prudential norms, and that neither channel gives all of them.
+
+\subsection*{Nodes and claims}
+
+\Cref{ch:nodes} defines the decision unit, which is the concept that defines a node, and it keeps the entity that a filing names apart from the node that takes a decision.
+\Cref{decl:CrisisFramework.Accounting.two_mul_aggregationError_eq_pairwise} states that twice the aggregation error of a set of nodes equals the sum, over the pairs of nodes, of the product of the difference of their caps and the difference of their equities.
+The error is zero when all nodes have the same equity (\cref{decl:CrisisFramework.Accounting.aggregationError_eq_zero_of_constant_equity}), and it is not zero for two nodes whose caps differ and whose equities differ (\cref{decl:CrisisFramework.Accounting.aggregationError_ne_zero_of_pair_differs}), so the identity gives the condition under which nodes merge without a change of aggregate credit supply.
+\Cref{decl:CrisisFramework.Accounting.netAssets_mapParty_eq_sum_fiber} states that the net assets of a node after aggregation equal the sum of the net assets of the parties that the aggregation maps to that node.
+
+\Cref{ch:claims} defines the claim, the trigger condition of a contingent claim, the signal origin, the loss bearer and the basket obligation, which are the objects that an assessment of the possibility of repayment failure reads.
+\Cref{decl:CrisisFramework.Accounting.sum_netPosition_eq_zero} states that the net positions of all parties in a currency add up to zero.
+\Cref{decl:CrisisFramework.Accounting.debtCapacityHeadroom_reached_between_of_le_survivorLoss} states how a repayment failure reaches the surviving party: when the cap is positive and a positive part of the loss of the survivor, no greater than that loss, reaches its equity, the headroom of its debt capacity falls strictly, and it falls no further than it would if the whole loss reached equity.
+
+\subsection*{Collateral and debt capacity}
+
+The second sentence of the thesis names the availability of collateral and the debt capacity that depends on it as what propagates.
+\Cref{ch:collateral} defines the pledge, the collateral chain and the collateral book, margins and valuation rates, outright delivery, the ownership of external assets, collateral capacity, and the effective funding limit, which is the smaller of the headroom of debt capacity and the collateral amount.
+\Cref{decl:CrisisFramework.Accounting.collateralCapacityOf_le_of_assetEligible_imp} states that, when every share is nonnegative, a constraint that deems eligible every asset that another constraint deems eligible gives a collateral capacity that is not smaller.
+\Cref{ch:collateral} reports that this theorem is the first place where the propagation of collateral availability stands in the formalization.
+\Cref{ch:sanctions} carries a legal cut into the same quantities: \cref{decl:CrisisFramework.Accounting.effectiveFundingLimit_le_of_cut} states that, when the product of each share and its carrying value is nonnegative, the effective funding limit under the eligibility that a cut narrows does not exceed the limit under the original eligibility, and \cref{decl:CrisisFramework.Accounting.exists_cut_strictly_lowers_limit} states that a configuration exists in which the cut lowers the limit strictly.
+The file of that section states the eligibility and the limit of one entity, and \cref{ch:sanctions} reports that the passing of the change to other entities is not built there.
+
+\subsection*{The hierarchy}
+
+The last sentence of the thesis places repayment failure at the bottom of the hierarchy and adjustment at its top, and \cref{ch:hierarchy} reports three forms of that clause.
+The existential form is a theorem: \cref{decl:CrisisFramework.Accounting.exists_upperAdjustsLowerFails} states that, for two strengths of the par promise of which the first is strictly stronger, a configuration exists in which the upper entity does not fail, reduces its assets and stays solvent, while the lower entity fails to repay.
+The universal form in the words of the clause is false, as the ledger entry CF-1414 records, and no declaration states it.
+A universal form holds with the missing link written as hypotheses: \cref{decl:CrisisFramework.Accounting.effectiveFundingLimit_le_of_hierarchy_above} states that the effective funding limit under the constraint of an entity strictly above another in the hierarchy is not smaller than the limit under the constraint of the lower entity, under sign conditions on equity and on holdings and under two link hypotheses, namely that toward the top of the hierarchy the liability cap does not shrink and the asset eligibility does not narrow.
+The two link hypotheses are auxiliary claims, and the judgment paragraph of the theorem grades both as unmeasurable (\cref{ch:auxiliary}).
+\Cref{decl:CrisisFramework.Accounting.liabilityTotalNotBelowOf_lt_of_liabilityCap_lt} states the link between the position in the hierarchy and the balance sheet on the side of liabilities. The theorem takes two claim sets of one obligor with the same positive equity: if the total of liabilities equals the credit supply at the cap in each claim set, the cap of the second is larger, and the totals of liabilities to holders below the obligor are equal, then the total of liabilities to the other holders is strictly larger in the second.
+
+\subsection*{Currencies, holders, trade finance and sanctions}
+
+\Cref{ch:currency} defines the standing of a funding currency, the domestic currency of a node, the split of currency mismatch into a currency position mismatch and a currency funding link mismatch, central bank swap lines and their reach, the access of an entity to public liquidity puts in each currency, and the forms of funding failure.
+\Cref{decl:CrisisFramework.Accounting.failsRepayment_eq_true_of_carryingCurrency_ne} states that an entity with positive short-term liabilities in a currency fails repayment in that currency when each eligible asset that it holds is carried in another currency, with the short-term total as the amount due and, as the amount paid, the effective funding limit that counts collateral in that currency alone.
+
+\Cref{ch:holders} defines the holder mandate, the types of capital regulation, the partition regimes of asset composition, capital adjustment and portfolio limits.
+\Cref{decl:CrisisFramework.Definition.leveragedBuyer_mandate_does_not_determine_regulation,decl:CrisisFramework.Definition.leveragedBuyer_regulation_does_not_determine_fund_limit} state that parties with the same mandate exist under different capital regulation, and that parties with the same mandate and the same capital regulation exist under different leverage limits of funds.
+
+\Cref{ch:tradefinance} defines the payment methods of trade and their shares, the link between claims and trades, the conditions that an adjudicating body decides outside the text of a contract, the governing layers of a letter of credit, the acceptance of an amendment and the reading of a provision of the credit.
+
+\Cref{ch:sanctions} defines designation, the reach of a designation through ownership and through conduct, the period of a sanction measure, financial messaging access and the sanctioned cut.
+\Cref{decl:CrisisFramework.Definition.StakeNet.reachesByCounting_of_lowerBound,decl:CrisisFramework.Definition.cutByAnyMeasure_of_lowerBound} state that reach and cut counted on a network whose shares are lower bounds of the true shares also hold on the true network, under the laws of the arithmetic operations that the theorems take as hypotheses.
+
+\subsection*{What the observation layer records}
+
+For each object, the observation layer records which published sources give it and which object no source gives, and several answers that it assembles are undetermined for that reason.
+\Cref{decl:CrisisFramework.Observation.flowOfFundsStrengthChannel_order_undetermined} states that the answer to CQ-fin-8 on the flow of funds channel is undetermined with the reason \texttt{noMeasurementSource} for every pair of entities and every time.
+\Cref{decl:CrisisFramework.Observation.financialStatementRepaymentChannel_answers_none} states that, for an entity that publishes financial statements, the channel of those statements answers neither solvency, nor withdrawal coverage, nor the reduction of assets, nor repayment failure.
+
+\section{CQ-fin and the definition gap}
+\label{sec:conclusion:cqfin}
+
+No item of CQ-fin stays in the definition gap at the commit at which \cref{ch:holes} read the ledger.
+\Cref{ch:holes} lists the dispositions of the 13 items in the ledger and reports that the latest live disposition of each item records that the item left the definition gap.
+That chapter concludes from the dispositions that the formalization meets the end condition that the ledger sets for it.
+\Cref{ch:framework} names, for each item, the declaration that builds its answer and the chapter that explains that declaration: \cref{ch:tradefinance} for CQ-fin-1 and CQ-fin-2, \cref{ch:sanctions} and \cref{ch:nodes} for CQ-fin-3, \cref{ch:collateral} for CQ-fin-4, CQ-fin-10 and CQ-fin-12, \cref{ch:holders} for CQ-fin-5 and CQ-fin-7, \cref{ch:currency} for CQ-fin-6, CQ-fin-11 and CQ-fin-13, and \cref{ch:hierarchy} for CQ-fin-8 and CQ-fin-9.
+
+Leaving the definition gap does not mean that data answer an item.
+\Cref{ch:holes} reports what each disposition states about the remainder.
+For CQ-fin-3, CQ-fin-4, CQ-fin-12, the part of CQ-fin-9 on repayment failure and the first value of CQ-fin-10, the dispositions state that the item entered a data gap, in the sense in which \cref{ch:hierarchy} defines that term.
+For CQ-fin-5, CQ-fin-6, CQ-fin-7, CQ-fin-11 and CQ-fin-13, they state that what remains is a lack of measurement sources.
+For the pairs of unequal rank of CQ-fin-8, the disposition states that the remainder is the absence of a source, and for the pairs of equal rank it states that what separates equal ranks is a boundary of the structure and not a hole.
+For the second value of CQ-fin-10, the disposition states that the value of a physical stock needs a price, whose determination lies in the dynamics layer, outside the scope of the project.
+In each case the remainder is a matter of data or of scope and not of definition.
+
+\section{The holes that remain}
+\label{sec:conclusion:holes}
+
+No definitional hole is live at the commit at which \cref{ch:holes} read the ledger: the register of deferred items holds 292 items, and each of them is the target of a retirement.
+Of these items, 203 belong to a layer other than \texttt{meta} and are the holes of the formalization.
+The assigned files of chapters 2 to 10 reach 101 of them, and the last section of each of those chapters names the holes of its files, states the missing definition of each and states how the ledger ended it.
+\Cref{ch:holes} explains in full the other 102.
+
+A retirement does not always build the definition that a hole asked for, and \cref{ch:holes} follows each replacement chain to its end.
+For 140 deferred items the chain ends in a decision, for 1 it ends in a rejected candidate, and for the other 151 it ends in a retirement without replacement.
+The reasons of the retirements without replacement fall into groups that \cref{ch:holes} renders with one example each: a phase built the missing structure, what remained was a data gap, the reading of an extraction record answered the question, the procedure that the item concerned was withdrawn, or the item duplicated another item.
+
+The chapters state three limits of the formalization that are not live holes.
+First, the repository holds no file of the dynamics layer and no deferred item belongs to that layer (\cref{ch:framework,ch:holes}), so the formalization does not determine a price.
+Second, the universal form of the clause on the hierarchy holds only with link hypotheses that are graded as unmeasurable (\cref{ch:hierarchy,ch:auxiliary}).
+Third, the remainders that the dispositions of CQ-fin state are data gaps, which the procurement of data and not a definition would end (\cref{ch:holes}).
+
+\section{The auxiliary claims that no notebook tests}
+\label{sec:conclusion:auxiliary}
+
+The formal layers hold 33 judgment paragraphs, and \cref{ch:auxiliary} lists each of them with the grade of each factor of its auxiliary claim.
+The notebooks test 11 of the paragraphs, in the sense that the first Markdown cell of a notebook names the declaration whose judgment paragraph states the claim.
+\Cref{ch:auxiliary} reports, from the closure document of the phase \texttt{paper-1}, that no notebook output changes the grade of a factor, because no notebook reaches both the quantity and the granularity that a factor asks for.
+The factors that the paragraphs grade as unmeasurable cannot be tested, and the last section of that chapter names each of them.
+
+No notebook tests the auxiliary claims of the other 22 declarations, which \cref{ch:auxiliary} names in its last section.
+The 22 declarations are the following, grouped by the chapter that explains each of them.
+\begin{itemize}
+\item \Cref{ch:nodes}: \lean{CrisisFramework.Definition.DecisionUnit}, \lean{CrisisFramework.Accounting.eventOf} and \lean{CrisisFramework.Accounting.exists_exposureRaisesAggregate}.
+\item \Cref{ch:claims}: \lean{CrisisFramework.Accounting.debtCapacityHeadroom_reached_between_of_le_survivorLoss}.
+\item \Cref{ch:collateral}: \lean{CrisisFramework.Accounting.effectiveFundingLimit_le_of_hierarchy_above}.
+\item \Cref{ch:hierarchy}: \lean{CrisisFramework.Accounting.liabilityTotalNotBelowOf_lt_of_liabilityCap_lt}, \lean{CrisisFramework.Accounting.bookCapitalOf}, \lean{CrisisFramework.Accounting.shortTermLiabilityOf} and \lean{CrisisFramework.Observation.repaymentAndAdjustmentFrom}.
+\item \Cref{ch:currency}: \lean{CrisisFramework.Definition.PublicPutAccess.ofDomestic}, \lean{CrisisFramework.Accounting.failsRepayment_eq_true_of_carryingCurrency_ne} and \lean{CrisisFramework.Observation.debtAssetCurrencyPairingVia}.
+\item \Cref{ch:holders}: \lean{CrisisFramework.Accounting.adjustedCapitalOf}, \lean{CrisisFramework.Definition.HolderMandate.bindsCapitalDenominator} and \lean{CrisisFramework.Definition.HolderMandate.bindsAssetEligibility}.
+\item \Cref{ch:tradefinance}: \lean{CrisisFramework.Definition.lcTradesSharingClaim_sameInvoiceCurrency}.
+\item \Cref{ch:sanctions}: \lean{CrisisFramework.Definition.StakeNet.chainValue}, \lean{CrisisFramework.Definition.ProhibitionTimingFamily}, \lean{CrisisFramework.Definition.MessagingSystemAccess.linkedVia}, \lean{CrisisFramework.Definition.cutsEdgeAt}, \lean{CrisisFramework.Definition.NetworkMembership.legallyLinked} and \lean{CrisisFramework.Accounting.narrowedByCut}.
+\end{itemize}
+The grades of these claims rest on the sources that their judgment paragraphs cite, and \cref{ch:auxiliary} gives the reasons with which the ledger chose the claims that the notebooks test.
+
+% End of the chapter: restore the default line breaking.
+\fussy

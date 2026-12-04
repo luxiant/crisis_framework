@@ -6,3 +6,113 @@
 
 \chapter{Introduction}
 \label{ch:intro}
+
+% The opening paragraphs state what the paper reports and the order of the sections of this
+% chapter. Each statement about the formalization refers to the chapter that supports it.
+
+This paper reports a formalization that starts from a thesis about how a financial crisis occurs and what propagates in it.
+The formalization is the set of Lean files in the directory \texttt{CrisisFramework/} of the repository, and its method is to expose definitional holes.
+A definitional hole is a point where formalization stops because a needed definition does not exist.
+The paper therefore reports two kinds of results together: the definitions and the theorems that the formalization holds, and the points at which the formalization stopped, each with the definition that was missing there.
+A statement that cannot be proved is an output of the formalization and not an error, so the paper reports such a statement together with the hole that blocks it.
+
+No file is assigned to this chapter, so the chapter states no declaration.
+\Cref{sec:intro:thesis} states the foundational thesis and names the chapters that define the objects of each of its sentences.
+\Cref{sec:intro:method} states the method of exposing definitional holes.
+\Cref{sec:intro:end} states the end of the formalization, which the competency questions of CQ-fin define.
+\Cref{sec:intro:plan} gives the plan of the paper.
+
+\section{The foundational thesis}
+\label{sec:intro:thesis}
+
+The formalization starts from a foundational thesis that the project wrote in Korean:
+\begin{quote}
+위기는 상환 실패 가능성에 대한 평가가 바뀌어 제약이 조일 때 발생한다. 네트워크를 타고 전파되는 것은 손실이 아니라 담보 가용성과 그에 따른 부채수용력이다. 실제 상환 실패는 위계 하단에서 일어나며, 상단의 노드는 디폴트하지 않고 조정한다.
+\end{quote}
+In our translation, the thesis reads: ``A crisis occurs when the assessment of the possibility of repayment failure changes and constraints tighten. What propagates through the network is not losses but the availability of collateral and the debt capacity that depends on it. Actual repayment failures occur at the bottom of the hierarchy, and the nodes at the top do not default but adjust.''
+
+The thesis is the wording of the project and not a result of a work that the project read.
+\Cref{ch:framework} reports, in our translation of a docstring of the glossary layer, that the glossary layer for that reason registers no concept of crisis: the works of the bundle establish runs, failures and amplification in their own wording, and they do not establish crisis.
+No declaration of the formalization rests on the thesis as an axiom, because the verification facility audits each declaration against the axiom baseline of its layer, and \cref{ch:framework} gives those baselines.
+The formalization instead asks which definitions each sentence of the thesis needs, and the chapters of this paper follow the objects that the sentences name.
+
+The first sentence names the assessment of the possibility of repayment failure and the constraints that tighten.
+\Cref{ch:claims} defines the objects that such an assessment reads: the claim, the trigger condition of a contingent claim, the signal origin, the loss bearer and the basket obligation.
+\Cref{ch:framework} defines the constraint of a node, which consists of a constraint liability cap for each currency and a constraint asset eligibility.
+The thesis also speaks of nodes and of a network, and \cref{ch:nodes} explains the decision unit, which is the concept that defines a node, together with the kinds of network and the links between nodes.
+
+The second sentence names what propagates, which is the availability of collateral and the debt capacity that depends on it.
+\Cref{ch:collateral} defines the pledge of collateral, the collateral capacity of an entity and the debt capacity that rests on it, and that chapter calls the sentence the second clause of the thesis.
+
+The third sentence places repayment failure at the bottom of a hierarchy and adjustment at its top.
+The ledger calls this sentence the fourth clause of the thesis.
+\Cref{ch:hierarchy} defines the monetary hierarchy, repayment failure and adjustment, and it reports the ledger entries that record how the formalization treats the clause: the existential form of the clause is a theorem, the universal form in the words of the clause is false, and a universal form is a theorem once the missing link is written as hypotheses.
+
+The other topical chapters define the objects on which constraints differ from one entity to another.
+\Cref{ch:currency} defines the standing of a funding currency, currency mismatch and the access of an entity to public liquidity puts in each currency.
+\Cref{ch:holders} splits the holders of claims by the form of the constraints that bind them.
+\Cref{ch:tradefinance} defines the payment methods of trade and the claims that finance trade.
+\Cref{ch:sanctions} defines what a sanction cuts and carries a cut into the funding limit of an entity.
+
+\section{The method of exposing definitional holes}
+\label{sec:intro:method}
+
+A Lean statement about a crisis needs objects such as a claim, a constraint or a hierarchy, and each object needs a definition.
+When a definition that a statement needs does not exist, the formalization does not change the statement until a proof goes through.
+The decision session, which is the session that decides the rulings of the project, records the missing definition in the ledger in \texttt{docs/decisions/}, and the statement that cannot be proved is an output of the formalization together with the hole that blocks it.
+\Cref{ch:framework} explains this method once for the whole paper, and \cref{ch:holes} explains how the ledger records a hole, passes it from one unit of work to the next and ends it.
+
+The ledger consists of registers of decisions, of deferred items, of rejected candidates and of retirements.
+A hole is a deferred item, and it carries a reopen trigger, the condition under which the item is taken up again.
+No entry of the ledger changes after it is written, so a hole ends only through a retirement, which names the hole and the entry that replaces it, if one does.
+The work proceeds in arcs, and each arc is bounded by a single question, its discriminator, and consists of phases.
+
+The formalization is divided into layers, and \cref{ch:framework} explains what each layer may contain.
+The glossary layer registers concepts and their relations.
+The definition layer defines objects without amounts, the accounting layer states amounts and the identities and theorems that hold among them, with the integers as its default number system, and the observation layer holds no values and specifies how each object maps to published data.
+The repository holds no file of the layer that would hold the determination of prices and of other values, so the formalization states what constraints and capacities are and does not determine a price.
+
+The rules of the project require that the docstring of a definition give the concept of economics, law or accounting that the definition models, an excluded case, which is a real historical case that the definition excludes, and a rejected alternative definition.
+The rules require that the docstring of a theorem state what must be observed for the proposition to be false, and the T-3 classification of a docstring either keeps the theorem on the list of contributions or classifies it as an auxiliary lemma, which follows by unfolding definitions.
+Each of chapters 2 to 10 states the contributions of its assigned files and the definitions that they use, and it reports the excluded cases and the rejected alternative definitions of each stated definition.
+
+Some declarations rest on an auxiliary claim, which is a claim whose truth depends on the state of the world.
+The docstring of such a declaration carries a judgment paragraph, which grades each factor of the claim as a published measurement, a restricted measurement, a proxy estimate or unmeasurable.
+The notebooks in \texttt{notebooks/} test some of these claims against published data, and \cref{ch:auxiliary} lists every judgment paragraph and reports what each notebook measured.
+
+\section{The end of the formalization}
+\label{sec:intro:end}
+
+CQ-fin is the set of competency questions that the file \texttt{CrisisFramework/Observation/CompetencyQuestion.lean} states as declarations of the observation layer.
+A competency question is a question about the world whose answer is a value or a truth that data give.
+\Cref{ch:framework} states the 13 items of CQ-fin and names, for each item, the chapter that explains the declaration that builds its answer.
+One item asks, for example, whether the debt capacity of an entity depends on the collateral value of a commodity, and another asks whether one entity stands above another in the monetary hierarchy at a time.
+
+The formalization reaches its end when each item of CQ-fin has a definition of what it stands on.
+An item whose measurand is not yet defined is in the definition gap, and an item that stays in the definition gap is itself a hole.
+The end is therefore a condition on definitions and not on data.
+The answer of an item may be undetermined for a stated reason, such as the absence of a source that gives the quantity, so an item can leave the definition gap while no published source answers it.
+\Cref{ch:holes} reports the disposition of each item in the ledger, and \cref{ch:conclusion} states which items stay in the definition gap.
+
+\section{The plan of the paper}
+\label{sec:intro:plan}
+
+\Cref{ch:framework} explains the formal layers, the docstrings, the ledger and the definitional holes, the glossary layer, the constraint and the state of a node, and the items of CQ-fin.
+\Cref{ch:nodes} explains decision units, the separation of entities from nodes, the aggregation of balance sheets, the kinds of network and the events of nodes.
+\Cref{ch:claims} explains claims, trigger conditions, net positions, cross default and the path by which a repayment failure of an obligor reaches the holder of a claim.
+\Cref{ch:collateral} explains pledges, collateral chains, margins, outright delivery, collateral capacity and the dependence of debt capacity on collateral.
+\Cref{ch:hierarchy} explains the monetary hierarchy, the tiers of access to emergency funding, solvency, repayment failure and adjustment, and the treatment of the fourth clause of the thesis.
+\Cref{ch:currency} explains the standing of currencies, currency mismatch, central bank swap lines, public liquidity puts and the forms of funding failure.
+\Cref{ch:holders} explains holder mandates, capital regulation, the composition of assets and portfolio limits.
+\Cref{ch:tradefinance} explains the payment methods of trade, trade finance and the rules that decide whether a bank must pay under a letter of credit.
+\Cref{ch:sanctions} explains designation, the reach of a sanction through ownership and conduct, the timing of a prohibition and the cut of a network.
+
+\Cref{ch:auxiliary} explains the auxiliary claims, the data manifest and the notebooks that test some of the claims.
+\Cref{ch:holes} explains the method of holes and the registers of the ledger, counts the deferred items, and explains in full each hole that no assigned file of the earlier chapters reaches.
+\Cref{ch:conclusion} states what the formalization defines and proves, which items of CQ-fin stay in the definition gap, which holes remain and which auxiliary claims no notebook tests.
+\Cref{ch:ai} discloses the use of AI tools in this work, and \cref{ch:repro} lists the commands that give the numbers of the paper.
+
+Each of chapters 2 to 12 opens with the question that it answers, the items of CQ-fin that its assigned files define or answer, and the order of its sections.
+A chapter states a Lean declaration in a Definition or a Theorem, and the statement is written from the Lean statement at the commit that \cref{ch:framework} names and not from the docstring.
+The docstrings and the ledger are written in Korean, and each English rendering of them in this paper says that it is our translation.
+The last section of each of chapters 2 to 10 names the definitional holes of the files that the chapter explains and states how the ledger ended each of them.
