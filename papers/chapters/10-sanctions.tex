@@ -108,7 +108,7 @@ and other rules pursue, the support of a war of aggression, and the frustration 
 specified articles. The docstring of the type excludes the reading that folds the grounds into one
 and treats designation as a single predicate: the annex divides its parts by headings that separate
 the grounds, so a folded value would lose the ground under which an entity was designated
-(E-68~\S2-6; \cite{eu-833-2014}). The docstring rejects two alternatives. Registering the grounds
+(E-68~\S2-6; \cite{eu-833-2014}). The docstring rejects the following alternatives. Registering the grounds
 as a partition in the glossary layer is rejected, because the names of the grounds come from the
 part headings of one annex and are read from the same column, so the grounds do not differ in how
 they are measured, and a rule of the formalization forbids partitioning concepts that are measured
@@ -192,7 +192,7 @@ decide the actual ranking, and the losses of large uninsured depositors in Cypru
 case; with one field, the value would lose whether the statutory or the determined standing was
 used
 (E-68~\S4-2; \cite{eu-833-2014}). The docstring rejects making both fields mandatory, because a
-subject on which the authority placed nothing would then carry two values, and it rejects a standing
+subject on which the authority placed nothing would then carry both a statutory and a determined value, and it rejects a standing
 fixed to truth values, because the standing that this structure was built to carry is the par
 promise strength, which is not a truth value. The family
 \lean{CrisisFramework.Definition.DiscretionaryStandingFamily} indexes discretionary standings by
@@ -599,7 +599,7 @@ finds the ground, whereas the annex divides parts by headings and the schema giv
 the legal basis as an attribute of an event (E-69~\S3-5; \cite{ofac-sdn-advanced-xml-schema}). That
 one channel decides the relief question, whereas the question concerns the whole list
 (E-69~\S5-2; \cite{ofac-sdn-data-specification}). The docstrings reject truth values in place of the
-three-valued answer, because an absent source and a false proposition differ; a time with no source,
+answer with an undetermined value, because an absent source and a false proposition differ; a time with no source,
 because the advanced markup form and the annex table do show the time; a count of the channels that show the ground, because the layer
 holds no values; and the reason that the structure lacks the target for the relief question, because
 the definition layer holds the relief as a field and the gap is a gap of source.
@@ -652,7 +652,8 @@ table of alternative identities, in which each row gives another name and the ty
 for a unique identifier, and a separate table of addresses keyed by the same identifier
 (E-69~\S2-3 and \S2-4; \cite{ofac-sdn-data-specification}).
 
-The file CrisisFramework/Definition/AltIdentity.lean keeps the two tables apart. In our
+The file CrisisFramework/Definition/AltIdentity.lean keeps the table of names and the table of addresses
+apart. In our
 translation of its head, a structure that folded them would put a row with a name and no address and
 a row with an address and no name into one type, and the value would lose the table from which a
 row came. The file models identification as an indexed set of rows rather than as a function,
@@ -711,7 +712,7 @@ value does not separate an entity with one name from an entity absent from the t
 (E-69~\S2-4; \cite{ofac-sdn-data-specification}). The docstring rejects counting the rows of an
 entity, because the count would be a natural number outside the time index, which this layer does
 not use, and the count belongs to the accounting layer; and it rejects also asking that the types of
-the names differ, because two names of the same type also give several paths.
+the names differ, because several names of the same type also give several paths.
 
 \begin{definition}[\lean{CrisisFramework.Definition.AddressRow}]
 \label{decl:CrisisFramework.Definition.AddressRow}
@@ -755,12 +756,12 @@ does not separate an entity with one address from an entity absent from the tabl
 line states that both axes give several values for one entity, so a declaration that identifies an
 issuer must accept that non-uniqueness (E-69~\S4-4; \cite{ofac-sdn-data-specification}). The
 docstring rejects counting rows, for the reason given for names, and also asking that the addresses
-differ, because one address entered in two rows also gives several paths.
+differ, because one address entered in more than one row also gives several paths.
 
 The theorems rest on a witness. In our translation, the docstrings of its index types exclude
 constructors named after real entities, which would be stale when fixed and would extract empirical
 results; they exclude indexing rows by the pair of an entity and a name, which could not carry the
-same name under two types; and they exclude attaching real names to the types of names, which the
+same name under different types; and they exclude attaching real names to the types of names, which the
 extraction record does not give (E-69~\S2-3; \cite{ofac-sdn-data-specification}). They reject a
 witness over \texttt{Unit}, a witness with fewer rows, and a type of names over \texttt{Unit}; the
 last would remove from the witness the division of names into types, which the docstring calls the
@@ -824,12 +825,12 @@ subject \texttt{twoRows}.
 \begin{theorem}[\lean{CrisisFramework.Definition.altName_kinds_differ_within_subject}]
 \label{decl:CrisisFramework.Definition.altName_kinds_differ_within_subject}
 In \texttt{altNameWitness}, the row of \texttt{firstOfTwo} has the kind \texttt{firstKind}, the
-row of \texttt{secondOfTwo} has the kind \texttt{secondKind}, and the two rows have the same subject.
+row of \texttt{secondOfTwo} has the kind \texttt{secondKind}, and these rows have the same subject.
 \end{theorem}
 
 \Cref{decl:CrisisFramework.Definition.exists_identity_nonunique_on_both_axes} states that names and
 addresses are both non-unique for one entity, which, in our translation of its docstring, is the
-only place that states the two judgments together for the same entity.
+only place that states both judgments together for the same entity.
 \Cref{decl:CrisisFramework.Definition.hasMultiple_pins_each_conjunct} states that an entity with one
 row is not counted as having several, so the difference of indices and the equality of subjects each
 decide the judgment, and \cref{decl:CrisisFramework.Definition.altName_kinds_differ_within_subject}
@@ -852,14 +853,14 @@ the share along a chain differ between regimes, and conduct reach is measured by
 stakes. In our translation of extraction record E-68, Article~5h(1) of Council Regulation 833/2014
 prohibits dealings with the listed entities and with entities established in Russia that a listed
 entity owns directly or indirectly above a share, and Article~5aa(1)(b) sets the same condition of
-ownership for entities established outside the Union, so the two articles widen opposite domains;
+ownership for entities established outside the Union, so these articles widen opposite domains;
 Article~5aa(1)(c) adds the entities that act on behalf or at the direction of the entities of the
 preceding points (E-68~\S2-4 and \S2-5; \cite{eu-833-2014}).
 
 The file CrisisFramework/Definition/OwnershipReach.lean builds the reach on a network of stakes. In
-our translation of its head, the file keeps three paths of reach and joins them in one disjunction,
+our translation of its head, the file keeps the paths of reach apart and joins them in one disjunction,
 because the article names the listed entity, the entity owned above a share and the entity that acts
-for it as separate points; the first path is the cut of \cref{sec:sanctions:designation}, and the
+for it as separate points; the path of listing is the cut of \cref{sec:sanctions:designation}, and the
 file builds the other paths. The structure receives the place of establishment, the sequences of
 edges and the list of principals without computing them, because a predicate that covers both
 articles must take the place of establishment as an argument, because a structure that computed the
@@ -883,7 +884,7 @@ share and a right to participate in profits side by side, so one field would rea
 participation without a stake as a stake (E-68~\S2-3; \cite{eu-833-2014}). It rejects reusing the
 structure of a share in an external asset, because that structure is measured by collateral
 disclosure and a stake edge by ownership disclosure, and it rejects a function from pairs of entities
-to shares, because a disclosure may record two direct stakes on the same pair and a zero on an
+to shares, because a disclosure may record more than one direct stake on the same pair and a zero on an
 unrecorded pair would equal a recorded zero. The docstring states that the share is a scaled integer
 and that the accounting layer puts \texttt{ℤ} in its place.
 
@@ -895,7 +896,7 @@ For types \texttt{EIdx}, \texttt{Entity} and \texttt{Num}, a stake network
 \end{definition}
 
 In our translation, the docstring states as its excluded case that the structure does not say whether
-two stakes on the same pair add up, because the article names direct and indirect ownership without a
+stakes on the same pair add up, because the article names direct and indirect ownership without a
 rule of aggregation (E-68~\S2-4; \cite{eu-833-2014}). It rejects a finite set of edges, for
 consistency with the indexed sets of the repository, and it rejects carrying an enumeration of edges
 as a field, because an enumeration is one way to read the network and not the network. The family
@@ -949,7 +950,7 @@ restricted measurement, because only disclosure duties on bidders and financial 
 them and the US and UK authorities publish no list of the affiliates that they block
 (E-70~\S6-6 and E-94~\S3-4, \S4-5; \cite{ec-2022-consolidated-faqs, tresor-acpr-2026-gel-des-avoirs,
 bis-commerce-2025-affiliates-rule, ofsi-2026-general-guidance}). The combination is unmeasurable; the
-paragraph bypasses the first factor by characterization, through the theorems
+paragraph bypasses the factor of the counting method by characterization, through the theorems
 \cref{decl:CrisisFramework.Definition.exists_pooledValid_of_chainQualifies,%
 decl:CrisisFramework.Definition.exists_reachedByPerson_of_chainQualifies}, which state that the
 judgment of the product lies below the judgments of the other regimes and so gives a lower bound of
@@ -1010,7 +1011,7 @@ EIdx)} and an entity \texttt{e}, \texttt{N.reachedByOwnership ops C D chains e} 
 \texttt{N.chainQualifies ops C D e p = true}.
 \end{definition}
 
-In our translation, the docstring excludes ignoring the condition of establishment, because the two
+In our translation, the docstring excludes ignoring the condition of establishment, because the
 articles use it to widen opposite domains, so an entity that one article leaves outside would come
 inside (E-68~\S2-4; \cite{eu-833-2014}). It rejects letting the structure enumerate the chains, which
 would scan the whole network and compute values, and which the article does not give the reader; and
@@ -1059,7 +1060,7 @@ because the paths can overlap and the caller can ask each path separately.
 
 The theorems on reach rest on a witness. In our translation, the docstrings of its index types
 exclude entities named after real entities (E-68~\S2-3; \cite{eu-833-2014}), edges indexed by pairs
-of entities, which could not carry two stakes on one pair (E-68~\S2-4; \cite{eu-833-2014}), and shares
+of entities, which could not carry several stakes on one pair (E-68~\S2-4; \cite{eu-833-2014}), and shares
 in the natural numbers, which this layer does not use outside the time index
 (E-68~\S2-3; \cite{eu-833-2014}). They reject a witness over \texttt{Unit}, a single edge, edges of
 equal shares, under which the product, the sum, the share of the head and the share of the tail would
@@ -1312,7 +1313,7 @@ ks} is true exactly when the elements of \texttt{ks} are pairwise distinct; ever
 
 In our translation, the docstring excludes adding the shares of ineligible holders, because the FAQ of
 the Office states that an entity of which a blocked person owns a quarter is not blocked, so its stake
-in a third entity does not count (E-94~\S2-4; \cite{ofac-50-percent-faqs}). It rejects omitting the
+in a further entity does not count (E-94~\S2-4; \cite{ofac-50-percent-faqs}). It rejects omitting the
 distinctness of the edges, under which a repeated edge would add its share several times, and fixing
 eligibility to listing, because aggregation treats entities blocked earlier as holders and the person
 count treats the person, the parties to a joint arrangement and the ends of chains as holders.
@@ -1332,7 +1333,7 @@ when each entity is supported above the threshold by edges whose holders are lis
 in the derivation. In our translation, the docstring excludes discounting the share that a blocked
 intermediate holds by its own share, because the FAQ of the Office states that the intermediate becomes
 a blocked person and its half becomes a holding of a blocked person
-(E-94~\S2-2; \cite{ofac-50-percent-faqs}). It rejects an unordered set of terms, under which two
+(E-94~\S2-2; \cite{ofac-50-percent-faqs}). It rejects an unordered set of terms, under which
 entities not yet blocked could support each other, and testing the threshold only on the last term,
 under which earlier entities could act as holders without reaching the threshold.
 
@@ -1628,8 +1629,8 @@ decl:CrisisFramework.Definition.exists_reachedByPerson_of_chainQualifies} place 
 below the counting of each regime: an entity that a qualifying chain reaches is reached under
 pooled-whole counting and, under the hypothesis on majority stakes, under person-majority counting.
 The proofs proceed by induction on the length of the chain:
-the law on products lifts the share of each link above the threshold, the first theorem turns each
-link into a term of a derivation, and the second turns the head into the person, the intermediate
+the law on products lifts the share of each link above the threshold, the theorem on derivations turns
+each link into a term of a derivation, and the theorem on certificates turns the head into the person, the intermediate
 entities into a chain of majority stakes, and the last link into the supporting edge. In our
 translation, the docstrings state that the law excludes negative shares, shares above the whole, and
 scaled integers multiplied without division by the scale, under which a chain through a link below the
@@ -1661,7 +1662,7 @@ found in published sources; \texttt{none} means that no extraction record asked 
 
 In our translation, the docstring excludes folding the questions into one, because the article places
 the condition of ownership, the condition of establishment and the relation of conduct in different
-points and ownership disclosure gives only the first, so a folded value would lose which question has
+points and ownership disclosure gives only the condition of ownership, so a folded value would lose which question has
 no source (E-68~\S3-3; \cite{eu-833-2014}). It rejects adding a reason ``not asked'' to the reasons of
 an undetermined answer, because the reasons are divided by the way they are resolved and none of them
 is resolved by reading another text, and it rejects omitting the questions that were not asked,
@@ -1728,7 +1729,7 @@ conclusion timing as the axis that separates the grace for contracts already con
 channel that publishes sanctions gives; this is our translation of the docstrings of
 \lean{CrisisFramework.Glossary.Concept.prohibitionEffectiveTiming} and
 \lean{CrisisFramework.Glossary.Concept.contractConclusionTiming}. In our translation of extraction
-record E-68, Article~5ac(1) of Council Regulation 833/2014 states in two places the dates from which a
+record E-68, Article~5ac(1) of Council Regulation 833/2014 states in separate places the dates from which a
 prohibition applies, so the same wording prohibits different things at different times; the same
 paragraph applies at an earlier date to the financial messaging system of the central bank of Russia
 and at a later date to every system with a messaging function that a legal person of that country
@@ -1760,7 +1761,7 @@ For a definiteness \texttt{d}, \texttt{d.allFixed} is the conjunction of \texttt
 \texttt{d.monthFixed} and \texttt{d.dayFixed}.
 \end{definition}
 
-In our translation, the docstring of the structure excludes folding the three grains into one truth
+In our translation, the docstring of the structure excludes folding the grains into one truth
 value, because the schema keeps a mandatory attribute for each, so a time fixed in the year and not in
 the month and the day occurs in it (E-69~\S3-3; \cite{ofac-sdn-advanced-xml-schema}); it rejects an
 enumeration of the smallest fixed grain, which would not carry a day fixed without a year, and keeping
@@ -1803,7 +1804,7 @@ The inductive type \lean{CrisisFramework.Definition.PeriodVerdict} has the const
 \end{definition}
 
 In our translation, the docstring of \texttt{PeriodUndetermined} separates a boundary that is not
-published from a boundary whose grain is too coarse for the comparison, and excludes folding the two,
+published from a boundary whose grain is too coarse for the comparison, and excludes folding them,
 because the schema states optional boundaries and the definiteness separately and an entry can lack
 either (E-69~\S3-3; \cite{ofac-sdn-advanced-xml-schema}); it rejects reusing the enumeration of the
 observation layer, which would reverse the direction of imports and ask a different question, and
@@ -1811,7 +1812,7 @@ adding further reasons, which the extraction records do not support. The docstri
 \texttt{PeriodVerdict} excludes closing the verdict in truth values, because entries with empty or
 coarse boundaries occur and would fall outside, read as not prohibited
 (E-69~\S3-3; \cite{ofac-sdn-advanced-xml-schema}); it rejects an option without a reason, which would
-fold the two reasons. The docstring of \texttt{isInside} excludes reading ``not outside'' as inside,
+fold the reasons. The docstring of \texttt{isInside} excludes reading ``not outside'' as inside,
 because an entry without a published boundary would then enter the prohibition; the primary table of
 the list has no field that states when a designation applies (E-69~\S2-2;
 \cite{ofac-sdn-data-specification}). It rejects folding undetermined verdicts into inside, which
@@ -1841,8 +1842,8 @@ In our translation, the docstrings of the boundary tests exclude treating an unp
 as false: the schema has entries with only an end, which would never lie inside the period, and
 entries without a recorded delisting, so a prohibition in force would never lie inside its period
 (E-69~\S3-3, \cite{ofac-sdn-advanced-xml-schema}; E-69~\S3-1, \cite{ofac-sdn-advanced-xml-schema}).
-They reject returning an undetermined value for an empty boundary, which would make the tests
-three-valued and lose the entries with one published boundary. The docstring of
+They reject returning an undetermined value for an empty boundary, which would give the tests an
+undetermined value besides true and false and lose the entries with one published boundary. The docstring of
 \texttt{withinBounds} excludes testing one boundary, because an entry can carry both a minimum and a
 maximum duration and a lifted measure would still apply after it was lifted
 (E-69~\S3-3; \cite{ofac-sdn-advanced-xml-schema}); it rejects the disjunction of the tests, under which
@@ -1899,7 +1900,7 @@ Target}.
 \end{definition}
 
 In our translation, the docstring of the family excludes a reading without time, because an article
-states in two places the dates from which a prohibition applies, so the same wording prohibits
+states in separate places the dates from which a prohibition applies, so the same wording prohibits
 different things at different times (E-68~\S2-7; \cite{eu-833-2014}). It rejects a field of time in
 the reading and the chain of amendments as the index of the family, because the chain is the history
 that decides which version is in force, whereas the question of a cut uses only the reading of that
@@ -1963,16 +1964,16 @@ payments due by one date to contracts performed by yet another date, so one dead
 deadline of conclusion into that of performance (E-68~\S2-9; \cite{eu-833-2014}); it rejects a grace
 interval that covers the interval of the prohibition, which would measure conclusion and performance
 on one axis. The docstring of \texttt{exempts} states that a performance before the prohibition takes
-effect has nothing to exempt, and it excludes taking only two times, because the article sets the
+effect has nothing to exempt, and it excludes taking only the times of conclusion and of performance, because the article sets the
 deadlines of conclusion and of performance apart from the time at which the prohibition takes effect
 (E-68~\S3-4; \cite{eu-833-2014}). It rejects replacing the time of conclusion by the time at which the
 prohibition takes effect, under which deals at the same time would no longer differ by the conclusion
-of their contracts, and folding the three times into the inclusion in one interval, which would lose
+of their contracts, and folding the times into the inclusion in one interval, which would lose
 the configuration in which conclusion follows performance.
 
 The theorems of the file rest on a witness. In our translation, the docstrings of its index types
 exclude real dates, because the dates of the article change by amendment and the effective-date column
-of the annex mixes two notations within one table (E-68~\S2-12; \cite{eu-833-2014}); a single unfixed
+of the annex mixes notations within one table (E-68~\S2-12; \cite{eu-833-2014}); a single unfixed
 grain, because the schema keeps a mandatory attribute for each grain (E-69~\S3-3;
 \cite{ofac-sdn-advanced-xml-schema}); real names of kinds of measures, which the extraction record does
 not give (E-69~\S3-2; \cite{ofac-sdn-advanced-xml-schema}); and real names of networks, which belong
@@ -2105,9 +2106,9 @@ deadline)} is false.
 
 \Cref{decl:CrisisFramework.Definition.exempts_pins_each_conjunct} states that the time at which the
 prohibition takes effect, the time of conclusion and the time of performance each decide the grace.
-\Cref{decl:CrisisFramework.Definition.conclusion_time_splits_equal_performance} states that two deals
+\Cref{decl:CrisisFramework.Definition.conclusion_time_splits_equal_performance} states that deals
 performed at the same time differ by the time at which their contracts were concluded; in our
-translation, its docstring calls this the reason for keeping the two axes of time apart.
+translation, its docstring calls this the reason for keeping the axes of time apart.
 \Cref{decl:CrisisFramework.Definition.cutAt_pins_each_conjunct} states that the period and the target
 set each decide the cut of a measure.
 
@@ -2255,7 +2256,8 @@ the field \texttt{connected : System → Node → Bool}, which states whether an
 
 In our translation, the docstring excludes treating the system as a link of the chain: the paper
 lists the places of a payment chain and treats the messaging system as the infrastructure on which its
-edges run, so a system as a node would make the central bank that built it appear twice
+edges run, so a system as a node would make the central bank that built it appear both as a node and as a
+system
 (E-71~\S2-5; \cite{garratt-koo-wilkens-shin-2024}). It rejects adding the system as a constructor of
 the enumeration of network kinds, because that enumeration indexes graphs on the set of nodes and a
 system is the infrastructure of a graph, and it rejects a field of access on the entity, because an
@@ -2280,7 +2282,7 @@ For an access \texttt{A}, a list \texttt{ss : List System} and entities \texttt{
 In our translation, the docstring of \texttt{sharedBy} excludes deciding by the access of one side,
 because the edges of the network stand between two entities and not between one entity and the whole,
 so a sender with access would form an edge with a receiver that is cut off
-(E-71~\S2-1; \cite{garratt-koo-wilkens-shin-2024}); it rejects the disjunction of the two accesses,
+(E-71~\S2-1; \cite{garratt-koo-wilkens-shin-2024}); it rejects the disjunction of the accesses,
 which would link a cut pair, and attaching access to pairs directly, which would lose the system that
 remains when another is cut. The docstring of \texttt{linkedVia} excludes deciding with a single system,
 because the regulation widens its targets from one system to every system of the central bank, so a
@@ -2299,7 +2301,7 @@ swift-2014-iso9362-white-paper}). It grades the bilateral relationship between t
 unmeasurable for lack of a measurement source (\texttt{noMeasurementSource}), because the publications
 of the network are aggregates that do not return pairs (E-71~\S3-2 and \S4-3;
 \cite{garratt-koo-wilkens-shin-2024}). The combination is unmeasurable; the paragraph bypasses the
-second factor by characterization, through
+factor of the bilateral relationship by characterization, through
 \cref{decl:CrisisFramework.Definition.linkedVia_of_relationship_link,%
 decl:CrisisFramework.Definition.exists_linkedVia_without_relationship_link}, which state that the
 judgment is an upper bound of the actual link, and it grades the combination after the bypass as a
@@ -2339,9 +2341,10 @@ when one system is removed from the list, so a cut that selects systems differs 
 whole network. \Cref{decl:CrisisFramework.Definition.linkedVia_of_relationship_link} states that a link
 that also requires the bilateral relationship lies below the derived link, and
 \cref{decl:CrisisFramework.Definition.exists_linkedVia_without_relationship_link} states that the
-bound is not reached in some configuration. In our translation, the docstring of the second theorem
-states that its proof closes by unfolding the fold, but that it is a characterization of what the
-derived link separates where the relationship is not found.
+bound is not reached in some configuration. In our translation, the docstring of
+\cref{decl:CrisisFramework.Definition.linkedVia_of_relationship_link} states that its proof closes by
+unfolding the folds, but that it is a characterization of what the derived link separates where the
+relationship is not found.
 
 \begin{definition}[\lean{CrisisFramework.Definition.MessagingSystemAccess.asMembership}]
 \label{decl:CrisisFramework.Definition.MessagingSystemAccess.asMembership}
@@ -2372,3 +2375,611 @@ For an access \texttt{A}, a list \texttt{ss} and entities \texttt{a} and \texttt
 network kinds gives values only under the kind of financial messaging. In our translation, its
 docstring states that the statement has one conjunct for each constructor of the enumeration, so an
 arc that adds a constructor must widen the statement.
+
+\section{Prohibited deal kinds and the sanctioned cut}
+\label{sec:sanctions:cut}
+
+The glossary layer defines the prohibited deal kind as the kind of network in which a measure prohibits
+dealings, which the sanction text gives in the body of each article and which no publication gathers by
+article, and the sanctioned cut as the edge of an entity that the law prohibits at a time; in our
+translation of the docstrings of \lean{CrisisFramework.Glossary.Concept.prohibitedDealKind} and
+\lean{CrisisFramework.Glossary.Concept.sanctionedCut}, an edge is cut only when the reach of the
+entity, the period of the prohibition, the prohibited deal kind and the target of the cut stand
+together. The file CrisisFramework/Definition/SanctionCut.lean joins the preceding sections. In our
+translation of its head, the phase \texttt{sanction-3} built the reach of an entity, the phase
+\texttt{sanction-4} built the period and the targets, and the phase \texttt{network-5} built the
+enumeration of network kinds, but no place stated which measure cuts which kind of network. The file
+models the prohibited deal kind as a predicate on measures instead of a new enumeration, because the
+articles state the kinds in their own bodies and an enumeration would invent its constructors; and it
+does not fill the values of that predicate, because the extraction records give the structure and not
+the list of kinds of each article. The cut is the conjunction of conditions on the entity, the
+period, the kind and the target. The head also states the limits of the file: it does not carry places
+that are severed although the text does not cut them, and it does not carry the blocking of single
+items of property, because the question of CQ-fin-3 is asked per entity and the type of its answer has
+no argument for property.
+
+\begin{definition}[\lean{CrisisFramework.Definition.ProhibitedDealKind}]
+\label{decl:CrisisFramework.Definition.ProhibitedDealKind}
+For a type \texttt{Measure}, a map \texttt{ProhibitedDealKind Measure} has the field
+\texttt{cutsKind : Measure → NetworkKind → Bool}, which states whether a measure prohibits the
+dealings in a kind of network.
+\end{definition}
+
+In our translation, the docstring excludes carrying the article against circumvention by this map,
+because the extraction record states that the article names no kind of deal and is defined by its
+effect, so it does not depend on the argument of network kinds (E-68~\S2-11; \cite{eu-833-2014}). It
+rejects a new enumeration of deal kinds, whose constructors the articles do not give and which could
+not select one constructor for an article that cuts several kinds, and a field with the list of kinds
+of each article, under which an article that cuts nothing and an article whose list is not yet filled
+would have the same value. The family \lean{CrisisFramework.Definition.ProhibitedDealKindFamily}
+indexes the map by time.
+
+\begin{definition}[\lean{CrisisFramework.Definition.ProhibitedDealKind.cutsNoKind}]
+\label{decl:CrisisFramework.Definition.ProhibitedDealKind.cutsNoKind}
+For a map \texttt{P} and a measure \texttt{m}, \texttt{P.cutsNoKind m} is true exactly when
+\texttt{P.cutsKind m k} is false for \texttt{k} equal to \texttt{collateralPledge},
+\texttt{ownershipShare}, \texttt{centralBankSwap}, \texttt{currencyMismatchTransmission},
+\texttt{tradeFinanceLink} and \texttt{financialMessaging}.
+\end{definition}
+
+In our translation, the docstring excludes dropping the article against circumvention from the map,
+because the article conditions on the awareness of the participant and names no kind of deal, so a
+predicate on entities, times and network kinds cannot carry it, and dropping it would hide that an
+article which cuts no network exists (E-68~\S4-3; \cite{eu-833-2014}). It rejects a test on a list of
+kinds, which the preceding declaration rejected, and a universal statement over the enumeration, which
+would be a proposition whose decision procedure draws on propositional extensionality. The auxiliary
+lemma \lean{CrisisFramework.Definition.cuts_no_kind_pins_each_disjunct} gives, for each kind, a map
+that cuts only that kind and for which \texttt{cutsNoKind} is false.
+
+\begin{definition}[\lean{CrisisFramework.Definition.StakeNet.reachesByCounting}]
+\label{decl:CrisisFramework.Definition.StakeNet.reachesByCounting}
+For an ownership counting \texttt{counting}, \texttt{ops}, \texttt{N}, \texttt{C}, \texttt{D},
+\texttt{chains}, \texttt{derivations}, \texttt{majority}, \texttt{jointWith}, \texttt{certificates},
+\texttt{actingFor}, \texttt{principals} and an entity \texttt{e},
+\texttt{N.reachesByCounting counting ops C D chains derivations majority jointWith certificates
+actingFor principals e} is the disjunction of \texttt{D.cut e}, \texttt{N.reachedByCounting counting
+ops C D chains derivations majority jointWith certificates e} and \texttt{reachedByConduct actingFor
+principals e}.
+\end{definition}
+
+In our translation, the docstring excludes always counting ownership reach by chain-product counting,
+because the FAQ of the Office counts an entity half owned by a blocked person, which owns half of
+another entity, as a blocked person, so the product alone would leave the later entity outside the
+prohibition scope (E-94~\S2-2; \cite{ofac-50-percent-faqs}). It rejects replacing the ownership path
+of \lean{CrisisFramework.Definition.StakeNet.reaches}, which other declarations use and which agrees
+with this judgment under chain-product counting, and a separate cut for each counting, which would
+repeat the conjunction of measures, periods and kinds for each counting.
+
+\begin{definition}[\lean{CrisisFramework.Definition.cutsEdgeAt}]
+\label{decl:CrisisFramework.Definition.cutsEdgeAt}
+For an ownership counting, \texttt{ops}, \texttt{N}, \texttt{C}, a designation \texttt{Dg},
+\texttt{chains}, \texttt{derivations}, \texttt{majority}, \texttt{jointWith}, \texttt{certificates},
+\texttt{actingFor}, \texttt{principals}, a reading \texttt{R : ProhibitionTiming Measure Target}, a map
+\texttt{P : ProhibitedDealKind Measure}, a measure \texttt{m}, a target \texttt{x}, a kind \texttt{k},
+an entity \texttt{e} and a time \texttt{t}, \texttt{cutsEdgeAt} with these arguments is the
+conjunction of \texttt{N.reachesByCounting} at \texttt{e} with the same counting and inputs,
+\texttt{P.cutsKind m k} and \texttt{R.cutAt m x t}.
+\end{definition}
+
+In our translation, the docstring excludes looking at the entity without the kind, because the
+regulation prohibits connecting to the messaging system and also lists the entities that use that
+system in an annex, so the system is both a target and a criterion, and a cut without kind would make an article
+that prohibits only the connection equal to an article that prohibits all dealings with the entity
+(E-68~\S2-10; \cite{eu-833-2014}). It rejects returning the conditions separately, which would
+answer the question of the cut in separate places, rewriting the conjunction of period and target, which
+another declaration already defines, and taking the existing judgment of ownership by chain product,
+because a network exists in which the countings of the other regimes block an entity that the product
+does not, so the regimes would cut edges that would read as uncut
+(E-94~\S5-1; \cite{ofac-50-percent-faqs, uk-si-2019-855}). A further paragraph states that this
+judgment is the statutory reading: a rebuttable presumption stands between meeting the criteria of
+ownership and control and the establishment of a prohibition, so the reach of an entity and the
+establishment of a prohibition cannot be one value; the judgment uses reach as it stands and does not
+pass through the discretionary standing, which carries a rebuttal accepted by the authority
+(E-70~\S6-7; \cite{eu-council-2024-best-practices, ec-2026-asset-freeze-faq,
+bundesbank-2026-finanzsanktionen}).
+
+The docstring of \texttt{cutsEdgeAt} carries a judgment paragraph. In our translation, its auxiliary
+claim is that an entity stands in the prohibition scope exactly when it is listed, reached by ownership
+under the chosen counting, or reached by conduct. The paragraph grades the following factors. Membership in the
+list is a published measurement, because designation is membership in an enumeration and the lists of
+the Office and of the United Kingdom publish an entry for each entity
+(E-68~\S3-1, E-69~\S2-2 and E-84~\S2-2; \cite{eu-833-2014, ofac-sdn-data-specification,
+fcdo-ofsi-2025-format-guide}). The shares between US banks and holding companies and the distinction of
+direct and indirect relations are a published measurement, because the relationship table of the
+National Information Center publishes exact percentages for banks and holding companies, the lower end
+of a range for non-bank companies, and a level of relationship that separates direct from indirect
+(E-86~\S3-2 and \S3-3; \cite{nic-2025-bulk-data-dictionary}). The shares of each link and the
+enumeration of chains for other entities are a restricted measurement (E-70~\S6-6, E-94~\S3-4 and
+\S4-5; \cite{ec-2022-consolidated-faqs, tresor-acpr-2026-gel-des-avoirs,
+bis-commerce-2025-affiliates-rule, ofsi-2026-general-guidance}). The method of counting indirect shares
+in the EU article is unmeasurable because the legal text is ambiguous (\texttt{legalTextAmbiguous})
+(E-68~\S2-4, E-70~\S4-3, E-85~\S4-1 and E-93~\S3-2; \cite{eu-833-2014, eu-2025-2037,
+cjeu-2026-em-system, ec-2019-opinion-833-article-5}). The relation of agency is unmeasurable for lack
+of a measurement source (\texttt{noMeasurementSource}), because it is judged case by case from
+circumstances and ownership disclosure does not give it (E-93~\S2-5 and \S3-3, E-68~\S2-5;
+\cite{ec-2019-opinion-833-article-5, eu-833-2014}). Control parallel to ownership is unmeasurable
+because the structure lacks the target (\texttt{structureLacksTarget}), because the UK regulations set
+control, which can stand with a minority stake, beside ownership, and the asset freeze extends to
+entities controlled by designated entities and leaves the judgment to the authorities of the member
+states, whereas the judgment of reach has no path for control (E-94~\S4-1 and \S4-4, E-85~\S3-4 and
+E-93~\S2-1; \cite{uk-si-2019-855, ofsi-2026-general-guidance, ec-2023-circumvention-guidance,
+ec-2020-opinion-269-article-2}). The combination is unmeasurable. The paragraph bypasses the
+factor of the EU counting method by characterization, through
+\cref{decl:CrisisFramework.Definition.exists_cutsEdgeAt_pooledWhole_of_chainProduct,%
+decl:CrisisFramework.Definition.exists_cutsEdgeAt_personMajority_of_chainProduct}; it places the
+factors of agency and of control outside the question, because the assembly of CQ-fin-3 returns no measurement
+source for an unlisted entity whenever a measure cuts the kind, and a cut counted without agency and
+control is a lower bound of the cut counted with them, so neither factor changes an answer; and it
+grades the combination after the bypasses as a restricted measurement. The claim is therefore narrowed,
+in regimes that spread by agency or control, to a lower bound of the actual cut. The ledger entry
+CF-5170 receives the judgment, and \cref{ch:auxiliary} reports how auxiliary claims are measured.
+
+\begin{definition}[\lean{CrisisFramework.Definition.cutByAnyMeasure}]
+\label{decl:CrisisFramework.Definition.cutByAnyMeasure}
+With the inputs of \texttt{cutsEdgeAt} except the measure, a list \texttt{ms : List Measure}, a target
+\texttt{x}, an entity \texttt{e}, a time \texttt{t} and a kind \texttt{k}, \texttt{cutByAnyMeasure} is
+true exactly when \texttt{cutsEdgeAt} with these inputs is true at some measure \texttt{m} in
+\texttt{ms}.
+\end{definition}
+
+In our translation, the docstring states that the measures in force together, and not one measure,
+decide whether an entity is cut. It excludes a designation as a single predicate, because the annex is
+divided into parts with headings that separate the grounds, so designation is a disjunction of
+predicates by ground and a single predicate would fold articles that produced different judgments
+(E-68~\S2-6; \cite{eu-833-2014}). It rejects the conjunction over all measures, under which an entity
+caught by one article only would leave the prohibition, and taking a single measure, which would leave
+the choice of that measure to the caller and outside the structure. The auxiliary lemma
+\lean{CrisisFramework.Definition.cut_by_any_measure_nil_false} states that the empty list of measures
+cuts no edge in the witness.
+
+\begin{definition}[\lean{CrisisFramework.Definition.cutsDealAt}]
+\label{decl:CrisisFramework.Definition.cutsDealAt}
+With the inputs of \texttt{cutsEdgeAt} except the time, a grace window \texttt{G} and times
+\texttt{effective}, \texttt{concluded} and \texttt{performed}, \texttt{cutsDealAt} is the conjunction
+of \texttt{cutsEdgeAt} at the time \texttt{performed} and the negation of \texttt{G.exempts effective
+concluded performed}.
+\end{definition}
+
+In our translation, the docstring excludes looking only at the time of the deal, because the
+regulation exempts contracts concluded before a date and the contracts needed to perform them until
+another date, so a deal is prohibited depending also on when its contract was concluded
+(E-68~\S2-9; \cite{eu-833-2014}). It rejects leaving the grace to the caller, which would answer the
+question of the cut in separate places, and folding the grace into an interval, which the declaration
+of the grace window already rejects.
+
+\begin{definition}[\lean{CrisisFramework.Definition.NetworkMembership.legallyLinked}]
+\label{decl:CrisisFramework.Definition.NetworkMembership.legallyLinked}
+For a network membership \texttt{M : NetworkMembership Node}, a cut \texttt{cut : NetworkKind → Node
+→ Bool}, a binding \texttt{binds : NetworkKind → Node → Node → Bool}, a kind \texttt{k} and nodes
+\texttt{a} and \texttt{b}, \texttt{M.legallyLinked cut binds k a b} is true exactly when
+\texttt{M.linked k a b} is true and it is not the case that \texttt{binds k a b} is true and
+\texttt{cut k a} or \texttt{cut k b} is true.
+\end{definition}
+
+We call \texttt{binds} a \emph{binding}: it states whether the prohibition binds a pair. In our
+translation, the docstring states that an edge remains in law when the pair is linked in that kind and,
+where the prohibition binds the pair, neither end is cut in that kind; where the prohibition does not
+bind the pair, a cut end does not sever the edge, and the binding and the cut come from the same
+regime. In our translation of its head, the regulation applies within the territory of the Union, to
+nationals of member states, to legal persons established under the law of a member state, and to
+business done in whole or in part within the Union, so an edge between two entities outside that field
+is not severed by the regulation even when one end is cut (E-68~\S8-1; \cite{eu-833-2014}). The
+docstring excludes attaching the cut to entities and not to pairs, because the edges of the network
+stand between two entities, so cutting one entity would remove all its edges at once and lose the
+edges that remain with other parties (E-71~\S2-1; \cite{garratt-koo-wilkens-shin-2024}). It rejects
+overriding the membership by the cut, which would make an edge cut by law equal to an edge that never
+stood; testing the cut at one end, because a prohibition of dealings with a listed entity does not
+separate sender and receiver; and folding the binding into the cut, because the cut attaches to
+entities and the binding to pairs.
+
+The docstring of \texttt{legallyLinked} carries a judgment paragraph. In our translation, its auxiliary
+claim is that a cut end severs an edge in law where the prohibition binds the pair. The paragraph grades
+the field of application of the prohibition as a published measurement, because the regulation states
+it (E-68~\S8-1; \cite{eu-833-2014}), and grades which end of a pair lies in that field as unmeasurable
+for lack of a measurement source (\texttt{noMeasurementSource}), because no extraction record gives
+whether part of a business is done within the Union and the observation layer leaves the place of
+establishment unasked. The combination is unmeasurable; the paragraph bypasses the factor of the field by
+characterization, through
+\cref{decl:CrisisFramework.Definition.legallyLinked_of_legallyLinked_allBound}, which states that the
+judgment with every pair bound is a lower bound of the edges that remain in law, and grades the
+combination after the bypass as a published measurement. The ledger entry CF-5133 receives the
+judgment, and \cref{ch:auxiliary} reports how auxiliary claims are measured. The auxiliary lemma
+\lean{CrisisFramework.Definition.legally_linked_pins_each_conjunct} gives the configurations in which
+the membership, the cut at each end and the binding each decide alone.
+
+The theorems of the file rest on a witness of articles. In our translation, the docstrings exclude
+constructors named by article numbers, because amendments mark each place of the text and different
+paragraphs of one article carry different marks (E-68~\S2-2; \cite{eu-833-2014}), and giving a kind to
+the article against circumvention, which names no kind (E-68~\S2-11; \cite{eu-833-2014}). They reject a
+witness over \texttt{Unit}, stating the number of articles in advance, enumerating all kinds of each
+article, whose list the extraction records do not give, and a wildcard branch, which draws on axioms in
+this layer; and they exclude a reading with empty boundaries, under which the period would contain no
+time and every cut of the witness would be false (E-68~\S2-7; \cite{eu-833-2014}).
+
+\begin{definition}[\lean{CrisisFramework.Definition.SanctionClauseWitness}]
+\label{decl:CrisisFramework.Definition.SanctionClauseWitness}
+The inductive type \lean{CrisisFramework.Definition.SanctionClauseWitness} has the constructors
+\texttt{messagingAccess}, \texttt{listedCounterparty}, \texttt{ownershipReach} and \texttt{evasion}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.clauseWitnessDealKind}]
+\label{decl:CrisisFramework.Definition.clauseWitnessDealKind}
+The map \texttt{clauseWitnessDealKind : ProhibitedDealKind SanctionClauseWitness} lets
+\texttt{messagingAccess} cut exactly \texttt{financialMessaging}, \texttt{listedCounterparty} cut
+exactly \texttt{collateralPledge} and \texttt{tradeFinanceLink}, and \texttt{ownershipReach} cut
+exactly \texttt{ownershipShare}; it lets \texttt{evasion} cut no kind.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.clauseWitnessTiming}]
+\label{decl:CrisisFramework.Definition.clauseWitnessTiming}
+The reading \texttt{clauseWitnessTiming : ProhibitionTiming SanctionClauseWitness Bool} gives every
+measure the period with onset \texttt{some 1}, terminus \texttt{some 3} and all grains fixed, and the
+target set that covers a target \texttt{x} exactly when \texttt{x} is true.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.cuts_no_kind_pins_evasion_clause}]
+\label{decl:CrisisFramework.Definition.cuts_no_kind_pins_evasion_clause}
+\texttt{clauseWitnessDealKind.cutsNoKind evasion} is true, and
+\texttt{clauseWitnessDealKind.cutsNoKind} is false at \texttt{messagingAccess}, at
+\texttt{listedCounterparty} and at \texttt{ownershipReach}.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_clause_splitting_kinds}]
+\label{decl:CrisisFramework.Definition.exists_clause_splitting_kinds}
+There exist a map \texttt{P : ProhibitedDealKind SanctionClauseWitness}, a measure \texttt{m} and kinds
+\texttt{k₁} and \texttt{k₂} such that \texttt{P.cutsKind m k₁} is true and \texttt{P.cutsKind m k₂}
+is false.
+\end{theorem}
+
+\Cref{decl:CrisisFramework.Definition.cuts_no_kind_pins_evasion_clause} states that the article defined
+by its effect cuts no network while the other witness articles do; in our translation, its docstring
+calls this a property of the article and not a gap of the structure.
+\Cref{decl:CrisisFramework.Definition.exists_clause_splitting_kinds} states that a measure can cut one
+kind and not another, which is why the enumeration of network kinds bears on this axis. The auxiliary
+lemma \lean{CrisisFramework.Definition.cuts_edge_pins_each_conjunct} gives the configurations in which
+each condition of \texttt{cutsEdgeAt} decides alone.
+
+\begin{theorem}[\lean{CrisisFramework.Definition.reachesByCounting_chainProduct_eq_reaches}]
+\label{decl:CrisisFramework.Definition.reachesByCounting_chainProduct_eq_reaches}
+For all inputs, \texttt{N.reachesByCounting chainProduct ops C D chains derivations majority jointWith
+certificates actingFor principals e} equals \texttt{N.reaches ops C D chains actingFor principals e}.
+\end{theorem}
+
+\Cref{decl:CrisisFramework.Definition.reachesByCounting_chainProduct_eq_reaches} states that the cut
+with a parameter of counting agrees with the earlier cut under chain-product counting; in our
+translation, its docstring states that the proof unfolds the definitions, but that the lower bounds
+below rest on this agreement. The auxiliary lemma
+\lean{CrisisFramework.Definition.reachesByCounting_pins_each_disjunct} gives the configurations in
+which each path decides alone under chain-product counting.
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_cutsEdgeAt_pooledWhole_of_chainProduct}]
+\label{decl:CrisisFramework.Definition.exists_cutsEdgeAt_pooledWhole_of_chainProduct}
+Let \texttt{ops}, \texttt{N}, \texttt{C}, \texttt{Dg}, \texttt{chains}, \texttt{derivations},
+\texttt{majority}, \texttt{jointWith}, \texttt{certificates}, \texttt{actingFor}, \texttt{principals},
+\texttt{R}, \texttt{P}, a measure \texttt{m}, a target \texttt{x}, a kind \texttt{k}, an entity
+\texttt{e} and a time \texttt{t} be given. Assume that for all \texttt{a} and \texttt{b}, if
+\texttt{ops.lt C.threshold (ops.mul a b)} is true then \texttt{ops.lt C.threshold a} and
+\texttt{ops.lt C.threshold b} are true, and that \texttt{cutsEdgeAt chainProduct} with these inputs is
+true. Then there exists a set \texttt{derivations'} such that \texttt{cutsEdgeAt pooledWhole} with
+\texttt{derivations'} in place of \texttt{derivations} and the other inputs unchanged is true.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_cutsEdgeAt_personMajority_of_chainProduct}]
+\label{decl:CrisisFramework.Definition.exists_cutsEdgeAt_personMajority_of_chainProduct}
+Under the inputs and hypotheses of
+\cref{decl:CrisisFramework.Definition.exists_cutsEdgeAt_pooledWhole_of_chainProduct}, and the further
+hypothesis that, for every \texttt{i ∈ N.index} whose share exceeds the threshold under
+\texttt{ops.lt}, \texttt{majority} holds between the holder and the issuer of \texttt{N.assign i},
+there exists a set \texttt{certificates'} such that \texttt{cutsEdgeAt personMajority} with
+\texttt{certificates'} in place of \texttt{certificates} and the other inputs unchanged is true.
+\end{theorem}
+
+\Cref{decl:CrisisFramework.Definition.exists_cutsEdgeAt_pooledWhole_of_chainProduct,%
+decl:CrisisFramework.Definition.exists_cutsEdgeAt_personMajority_of_chainProduct} carry the
+characterization of the judgment paragraph of \texttt{cutsEdgeAt}: an edge that chain-product counting
+cuts is also cut under the counting of the Office and the Bureau and, under the hypothesis on majority
+stakes, under the UK counting. In our translation, their docstrings state that they are existential
+because both countings check the derivations or certificates that the reader supplies, so the
+structure can state only that some derivation or certificate cuts the edge. The proofs split the reach
+into its paths, keep the inputs for the paths of listing and conduct, and take the derivation or
+certificate that \cref{decl:CrisisFramework.Definition.exists_pooledValid_of_chainQualifies} or
+\cref{decl:CrisisFramework.Definition.exists_reachedByPerson_of_chainQualifies} gives for the path of
+ownership.
+
+\begin{theorem}[\lean{CrisisFramework.Definition.cuts_deal_exempted_by_grace}]
+\label{decl:CrisisFramework.Definition.cuts_deal_exempted_by_grace}
+Consider \texttt{cutsDealAt} with chain-product counting on the witness of reach, namely the inputs
+\texttt{reachWitnessOps}, \texttt{reachWitnessNet}, \texttt{reachWitnessCriteria},
+\texttt{reachWitnessDesignation} and \texttt{reachWitnessChains}, the empty set of derivations,
+relations of majority and joint arrangement that are everywhere false, the empty set of certificates,
+\texttt{reachWitnessActingFor} and \texttt{reachWitnessPrincipals}; with the reading
+\texttt{clauseWitnessTiming}, the map \texttt{clauseWitnessDealKind}, the grace window with conclusion
+cutoff 1 and performance deadline 3, the measure \texttt{messagingAccess}, the target \texttt{true},
+the kind \texttt{financialMessaging} and the entity \texttt{listed}. With the effective time 2, the
+conclusion time 1 and the performance time 2, its value is false; with the effective time 2, the
+conclusion time 2 and the performance time 2, its value is true.
+\end{theorem}
+
+\Cref{decl:CrisisFramework.Definition.cuts_deal_exempted_by_grace} states that the same deal, performed
+at the same time, is exempt when its contract was concluded by the cutoff and is cut otherwise.
+
+\begin{theorem}[\lean{CrisisFramework.Definition.legallyLinked_of_not_binds}]
+\label{decl:CrisisFramework.Definition.legallyLinked_of_not_binds}
+For a membership \texttt{M}, a cut, a binding, a kind \texttt{k} and nodes \texttt{a} and \texttt{b},
+if \texttt{M.linked k a b} is true and \texttt{binds k a b} is false, then \texttt{M.legallyLinked cut
+binds k a b} is true.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.legallyLinked_of_legallyLinked_allBound}]
+\label{decl:CrisisFramework.Definition.legallyLinked_of_legallyLinked_allBound}
+For a membership \texttt{M}, a cut, a binding, a kind \texttt{k} and nodes \texttt{a} and \texttt{b},
+if \texttt{M.legallyLinked cut (fun \_ \_ \_ => true) k a b} is true, then \texttt{M.legallyLinked cut
+binds k a b} is true.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_pair_split_by_membership_and_cut}]
+\label{decl:CrisisFramework.Definition.exists_pair_split_by_membership_and_cut}
+There exist a membership \texttt{M : NetworkMembership Bool}, a cut \texttt{cut : NetworkKind → Bool →
+Bool}, a kind \texttt{k} and nodes \texttt{a}, \texttt{b}, \texttt{c} and \texttt{d} such that
+\texttt{M.linked k a b} is true, \texttt{M.legallyLinked cut (fun \_ \_ \_ => true) k a b} is false,
+\texttt{M.linked k c d} is false, and \texttt{cut k c} and \texttt{cut k d} are false.
+\end{theorem}
+
+\Cref{decl:CrisisFramework.Definition.legallyLinked_of_not_binds} states that outside the field of the
+prohibition a cut end does not sever an edge, and
+\cref{decl:CrisisFramework.Definition.legallyLinked_of_legallyLinked_allBound} states that the edges
+that remain when every pair is bound remain under any binding.
+\Cref{decl:CrisisFramework.Definition.exists_pair_split_by_membership_and_cut} states that the
+membership and the cut ask different questions: a linked pair can be cut by law, and a pair whose ends
+are not cut can be unlinked.
+
+The observation layer reads the sanction text in the file
+CrisisFramework/Observation/SanctionCutChannel.lean. In our translation of its head, the channels of
+this file ask which entity the text cuts, at which time and in which kind of deal, whereas the channels
+of \cref{ch:nodes} ask which pairs are linked. The channels give listed entities; the Office, the
+Bureau and the UK authority do not list entities blocked through ownership and leave the reader to
+compute them from stakes, and relations of agency are judged case by case and not published
+(E-94~\S2-1, \S3-4 and \S4-5, E-93~\S2-5 and \S3-3; \cite{ofac-2014-50-percent-guidance,
+bis-commerce-2025-affiliates-rule, ofsi-2026-general-guidance, ec-2019-opinion-833-article-5}). The
+result of the file is that no channel gives the entity, the time and the deal kind in one place: in
+the regulation the list of entities is in the annexes, the times are scattered over several places, and
+the deal kinds are in the bodies of the articles, and the one channel that gives the entity, the time
+and the deal kind describes
+itself as a document edited from the authentic text, so the gap comes from the form of publication and
+not from an absent source (E-68~\S4-1; \cite{eu-833-2014}). The UK sanctions list comes closest, but
+its field of imposed sanctions names the measure and not what the measure prohibits, which the regulations of the
+regime decide (E-84~\S2-2; \cite{fcdo-ofsi-2025-format-guide}). The scope of this conclusion is the
+consolidated text and annex tables of the regulation, the flat files and advanced schema of the Office,
+the published advanced data of the Office and the UK list; lists of other jurisdictions and the
+regulations of the UK regime lie outside it. Finally, no channel reads what the article against
+circumvention cuts: the Court of Justice reads awareness and intent as cumulative requirements, reads
+the activity in the light of objective circumstances and leaves the facts to the criminal courts of the
+member states, and the warning signs of the guidance on due diligence open a deeper review and do not
+measure that awareness (E-85; \cite{cjeu-2011-afrasiabi, ec-2023-circumvention-guidance}).
+
+\begin{definition}[\lean{CrisisFramework.Observation.SanctionCutChannel}]
+\label{decl:CrisisFramework.Observation.SanctionCutChannel}
+A channel \texttt{SanctionCutChannel} has the truth values \texttt{readsEntity},
+\texttt{readsPropagatedEntity}, \texttt{readsTime}, \texttt{readsDealKind},
+\texttt{readsAllInOnePlace} and \texttt{declaresEditedFromAuthentic}, which state whether the channel
+gives listed entities, gives entities caught by ownership, control or agency, gives the time at which the
+prohibition applies, gives the prohibited deal kind, gives the entity, the time and the deal kind in one place, and
+describes its own
+text as edited from the authentic text; and the fields \texttt{recipient : DisclosureRecipient}, the
+party that receives the disclosure, and \texttt{provenance : MeasurementProvenance}, the nature of the
+values that the channel gives.
+\end{definition}
+
+The types \lean{CrisisFramework.Observation.DisclosureRecipient} (\cref{ch:holders}) and
+\lean{CrisisFramework.Observation.MeasurementProvenance} (\cref{ch:currency}) name the recipient of a
+disclosure, such as the public reader, and the nature of a value, such as an official report. We call an
+entity caught by ownership, control or agency without being listed a \emph{propagated entity}. In our
+translation, the docstring excludes taking a channel that gives the entity, the time and the kind as
+giving them in one place, because the extraction record locates the entities in the annexes, the times in scattered places
+and the deal kinds in the bodies of the articles (E-68~\S4-1; \cite{eu-833-2014}). It rejects one
+field for all axes, which would give a channel that gives some axes the value of a channel that gives
+none; a field
+stating whether the channel is a copy of the authentic text, which would invent that property for
+channels that do not say so; and one field for listed and propagated entities, under which a channel of
+listed entities would read as giving propagated ones although the authorities do not list them
+(E-94~\S3-4; \cite{bis-commerce-2025-affiliates-rule}). The value
+\lean{CrisisFramework.Observation.SanctionCutChannel.trivial} gives nothing.
+
+\begin{definition}[\lean{CrisisFramework.Observation.consolidatedRegulationText}]
+\label{decl:CrisisFramework.Observation.consolidatedRegulationText}
+The channel \texttt{consolidatedRegulationText} gives listed entities, times and deal kinds, does not give
+propagated entities, does not give the axes in one place, describes itself as edited from the authentic
+text, and has the recipient \texttt{publicReader} and the provenance \texttt{officialReport}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.designationAnnexTable}]
+\label{decl:CrisisFramework.Observation.designationAnnexTable}
+The channel \texttt{designationAnnexTable} gives listed entities and times, does not give propagated
+entities, deal kinds, or the axes in one place, describes itself as edited from the authentic text, and
+has the recipient \texttt{publicReader} and the provenance \texttt{officialReport}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.sanctionsListFlatFile}]
+\label{decl:CrisisFramework.Observation.sanctionsListFlatFile}
+The channel \texttt{sanctionsListFlatFile} gives listed entities, does not give propagated entities,
+times, deal kinds, or the axes in one place, does not describe itself as edited from the authentic
+text, and has the recipient \texttt{publicReader} and the provenance \texttt{officialReport}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.sanctionsListAdvancedSchema}]
+\label{decl:CrisisFramework.Observation.sanctionsListAdvancedSchema}
+The channel \texttt{sanctionsListAdvancedSchema} gives listed entities and times, does not give
+propagated entities, deal kinds, or the axes in one place, does not describe itself as edited from the
+authentic text, and has the recipient \texttt{publicReader} and the provenance \texttt{officialReport}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.ukSanctionsListPublication}]
+\label{decl:CrisisFramework.Observation.ukSanctionsListPublication}
+The channel \texttt{ukSanctionsListPublication} gives listed entities and times, does not give
+propagated entities, deal kinds, or the axes in one place, does not describe itself as edited from the
+authentic text, and has the recipient \texttt{publicReader} and the provenance \texttt{officialReport}.
+\end{definition}
+
+In our translation, the docstrings of the channels exclude the following readings. The consolidated text
+is not the authentic text, since its head calls it a documentation tool without legal effect
+(E-68~\S2-1; \cite{eu-833-2014}). The effective-date column of the annex table is not written in one
+notation (E-68~\S2-12; \cite{eu-833-2014}). The primary table of the flat files does not give the time,
+since none of its enumerated fields carries it (E-69~\S2-2; \cite{ofac-sdn-data-specification}). The
+kind of measure in the advanced schema is not a deal kind, since the schema gives each measure a period
+and an identifier of its kind and no mapping to networks (E-69~\S3-2; \cite{ofac-sdn-advanced-xml-schema});
+in the published data, the time appears only as the date of the creation event and the periods of
+measures are empty (E-84; \cite{ofac-2026-sdn-advanced-xml}). The field of imposed sanctions in the UK
+list is not a deal kind, since it names the measure and not what the measure prohibits
+(E-84~\S2-2; \cite{fcdo-ofsi-2025-format-guide}). The docstrings reject splitting the consolidated text
+by axis, folding the annex table into the consolidated text, dropping the flat files, taking the kind of
+measure as a deal kind, setting the deal-kind field of the UK list to true because some measures, such as
+correspondent banking and sterling clearing, name a kind of deal while the asset freeze does not, and
+folding the UK list into the advanced schema, from which it differs in publisher and in content.
+
+\begin{definition}[\lean{CrisisFramework.Observation.sanctionCutChannels}]
+\label{decl:CrisisFramework.Observation.sanctionCutChannels}
+The list \texttt{sanctionCutChannels} is \texttt{[consolidatedRegulationText, designationAnnexTable,
+sanctionsListFlatFile, sanctionsListAdvancedSchema, ukSanctionsListPublication]}.
+\end{definition}
+
+In our translation, the docstring excludes treating several forms of one publisher as one channel,
+because the data specification enumerates the files of a publication by form
+(E-69~\S2-1; \cite{ofac-sdn-data-specification}), and it rejects grouping the channels by publisher,
+which would hide that the gap in the time axis comes from the form and not from the publisher.
+
+\begin{definition}[\lean{CrisisFramework.Observation.readsThreeAxes}]
+\label{decl:CrisisFramework.Observation.readsThreeAxes}
+For a list \texttt{chs} of channels, \texttt{readsThreeAxes chs} is true exactly when some channel of
+\texttt{chs} gives listed entities, times and deal kinds.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.readsThreeAxesInOnePlace}]
+\label{decl:CrisisFramework.Observation.readsThreeAxesInOnePlace}
+For a list \texttt{chs} of channels, \texttt{readsThreeAxesInOnePlace chs} is true exactly when some
+channel of \texttt{chs} gives listed entities, times and deal kinds and gives them in one place.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.readsPropagatedAxes}]
+\label{decl:CrisisFramework.Observation.readsPropagatedAxes}
+For a list \texttt{chs} of channels, \texttt{readsPropagatedAxes chs} is true exactly when some channel
+of \texttt{chs} gives propagated entities, times and deal kinds.
+\end{definition}
+
+In our translation, the docstrings of these judgments exclude, in turn, gathering the axes from
+different channels (E-68~\S4-1; \cite{eu-833-2014}), taking a channel that gives all axes as giving
+them in one place (E-68~\S4-1; \cite{eu-833-2014}), and taking a channel of listed entities as a channel
+of propagated entities, because the general guidance of the UK states that owned or controlled entities
+may not be named on the list but are subject to the same restrictions
+(E-94~\S4-5; \cite{ofsi-2026-general-guidance}). They reject the product of separate folds over the
+axes, which would let channels that each give some of the axes count together as a channel of all axes;
+defining the place test as the negation of the test of all axes, under which a channel that gives nothing would give
+everything in one place; and asking only for propagated entities without time and kind, which would
+gather the answer from different channels.
+
+\begin{theorem}[\lean{CrisisFramework.Observation.three_axes_read_but_not_in_one_place}]
+\label{decl:CrisisFramework.Observation.three_axes_read_but_not_in_one_place}
+\texttt{readsThreeAxes sanctionCutChannels} is true and \texttt{readsThreeAxesInOnePlace
+sanctionCutChannels} is false.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.three_axes_only_from_edited_text}]
+\label{decl:CrisisFramework.Observation.three_axes_only_from_edited_text}
+Every channel of \texttt{sanctionCutChannels} that gives listed entities, times and deal kinds describes
+itself as edited from the authentic text; \texttt{consolidatedRegulationText} describes itself so; and
+\texttt{sanctionsListAdvancedSchema} does not.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.propagated_axes_not_read}]
+\label{decl:CrisisFramework.Observation.propagated_axes_not_read}
+\texttt{readsPropagatedAxes sanctionCutChannels} is false.
+\end{theorem}
+
+\Cref{decl:CrisisFramework.Observation.three_axes_read_but_not_in_one_place} states the result of the
+file; in our translation, its docstring calls it the result of the arc \texttt{sanction} and states that
+the gap differs from an absent source. \Cref{decl:CrisisFramework.Observation.three_axes_only_from_edited_text}
+states that the only channel that gives all axes is an edited text, and
+\cref{decl:CrisisFramework.Observation.propagated_axes_not_read} states that no listed channel gives
+propagated entities. The auxiliary lemmas
+\lean{CrisisFramework.Observation.reads_three_axes_pins_each_conjunct} and
+\lean{CrisisFramework.Observation.reads_propagated_axes_pins_each_conjunct} give the configurations in
+which each field decides these judgments alone.
+
+\begin{definition}[\lean{CrisisFramework.Observation.sanctionCutVia}]
+\label{decl:CrisisFramework.Observation.sanctionCutVia}
+For types \texttt{Time} and \texttt{Entity}, a list \texttt{chs} of channels, a predicate
+\texttt{listed : Entity → Time → Bool}, a predicate \texttt{kindCut : Time → NetworkKind → Bool} and a
+cut \texttt{cut : Entity → Time → NetworkKind → Bool}, \texttt{sanctionCutVia chs listed kindCut cut}
+is the answer of type \texttt{CQ.SanctionTextCut Time Entity (fun \_ => NetworkKind)} whose value at
+\texttt{e}, \texttt{t} and \texttt{k} is as follows. If \texttt{readsThreeAxes chs} is false, the value
+is \texttt{undetermined noMeasurementSource}. If it is true and \texttt{listed e t} or
+\texttt{readsPropagatedAxes chs} is true, the value is \texttt{holds} or \texttt{fails} according as
+\texttt{cut e t k} is true or false. Otherwise the value is \texttt{undetermined noMeasurementSource}
+if \texttt{kindCut t k} is true and \texttt{fails} if it is false.
+\end{definition}
+
+In our translation, the docstring excludes answering that an unlisted entity is not cut, because the
+Court of Justice held in its judgment of March 2026 that the asset freeze extends to indirect holdings
+through a chain of legal persons that need not themselves be listed, so the answer would leave such an
+entity uncut (E-85~\S4-1; \cite{cjeu-2026-em-system}). It rejects always returning no measurement source
+for unlisted entities, which would lose the false answer that follows when no measure cuts the kind;
+choosing the reason from the specification of reach, which would need a rule that conflicts with the
+decision not to add an unasked reason; refusing an answer when no channel gives all axes in one
+place, which would turn the cost of matching into an absent answer; and changing the assembly of
+\cref{ch:nodes}, which attaches its undetermined answers to a different gap. A further paragraph states
+that the list of measures in force is a contract on the input: the false branch rests on it, and a
+theorem below states that the false answer agrees with the cut under that contract.
+
+\begin{definition}[\lean{CrisisFramework.Observation.noLegalCut}]
+\label{decl:CrisisFramework.Observation.noLegalCut}
+\texttt{noLegalCut : Entity → Time → NetworkKind → Bool} is false everywhere.
+\end{definition}
+
+In our translation, the docstring excludes a cut that would produce the divergences of the answers,
+because the theorems below show answers that differ with the list of channels, and a constant false cut
+makes clear that the divergence comes from the channels; the enumeration is an act of the authority and
+not a computation of the reader (E-68~\S2-3; \cite{eu-833-2014}). It rejects inserting the cut of the
+definition layer, whose inputs the observation layer would have to invent.
+
+\begin{theorem}[\lean{CrisisFramework.Observation.sanction_answer_follows_cut_for_listed}]
+\label{decl:CrisisFramework.Observation.sanction_answer_follows_cut_for_listed}
+With \texttt{listed} everywhere true and \texttt{kindCut} everywhere true, the answer of
+\texttt{sanctionCutVia sanctionCutChannels} at \texttt{()}, \texttt{()} and
+\texttt{financialMessaging} is \texttt{fails} for the cut \texttt{noLegalCut} and \texttt{holds} for
+the cut that is everywhere true.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.sanction_answer_undetermined_for_unlisted_cut}]
+\label{decl:CrisisFramework.Observation.sanction_answer_undetermined_for_unlisted_cut}
+With \texttt{listed} everywhere false, \texttt{kindCut} everywhere true and the cut everywhere true, the
+answer of \texttt{sanctionCutVia sanctionCutChannels} at \texttt{()}, \texttt{()} and
+\texttt{financialMessaging} is \texttt{undetermined noMeasurementSource}.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.cut_eq_false_of_sanction_answer_fails}]
+\label{decl:CrisisFramework.Observation.cut_eq_false_of_sanction_answer_fails}
+Let \texttt{chs}, \texttt{listed}, \texttt{kindCut}, \texttt{cut}, an entity \texttt{e}, a time
+\texttt{t} and a kind \texttt{k} be given. Assume that for every entity \texttt{f}, if \texttt{cut f t
+k} is true then \texttt{kindCut t k} is true; that \texttt{listed e t} is false; that
+\texttt{readsPropagatedAxes chs} is false; and that the answer of \texttt{sanctionCutVia chs listed
+kindCut cut} at \texttt{e}, \texttt{t} and \texttt{k} is \texttt{fails}. Then \texttt{cut e t k} is
+false.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.sanction_answer_undetermined_without_three_axes}]
+\label{decl:CrisisFramework.Observation.sanction_answer_undetermined_without_three_axes}
+With \texttt{listed} everywhere true and \texttt{kindCut} everywhere true, the answer of
+\texttt{sanctionCutVia [sanctionsListFlatFile]} with the cut \texttt{noLegalCut} at \texttt{()},
+\texttt{()} and \texttt{financialMessaging} is \texttt{undetermined noMeasurementSource}.
+\end{theorem}
+
+\Cref{decl:CrisisFramework.Observation.sanction_answer_follows_cut_for_listed} states that for a listed
+entity the answer follows the cut. \Cref{decl:CrisisFramework.Observation.sanction_answer_undetermined_for_unlisted_cut}
+states that for an unlisted entity the answer stays undetermined even where the entity is cut, because
+no channel gives propagated entities. \Cref{decl:CrisisFramework.Observation.cut_eq_false_of_sanction_answer_fails}
+states that the false answer for an unlisted entity is sound under the contract that every measure in
+force appears in the list; in our translation, its docstring states that the contract excludes a list of
+measures in the definition layer that omits a measure of the regulation.
+\Cref{decl:CrisisFramework.Observation.sanction_answer_undetermined_without_three_axes} states that
+without a channel of all axes the answer is undetermined even for a listed entity. The auxiliary lemma
+\lean{CrisisFramework.Observation.sanction_answer_pins_each_disjunct} gives the configurations in which
+listing and the propagated channel each decide the branch.
