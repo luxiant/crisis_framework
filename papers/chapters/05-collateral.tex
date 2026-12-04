@@ -828,3 +828,485 @@ of the conjunction or out of the structure, dropping the policy channel, reading
 repo collateral from the website schedule, treating the monthly form as covering every receiver or
 as not reading the provider, an empty list, and answering with a missing target or a non-unique
 attribution.
+
+\section{Outright delivery, possession and the defeat of a security interest}
+\label{sec:collateral:delivery}
+
+The chain of \cref{sec:collateral:pledge} reads each link from two return claims, so a step in
+which collateral changes hands without an obligation to return it falls out of the chain. The
+chain example of \textcite{pozsar-singh-2011} counts the delivery of a bond in settlement of a
+trade as one of its turns, and the reuse of collateral that \textcite{singh-2011} measures includes
+sales. The definition layer therefore adds outright delivery as a structure beside the pledge and
+derives a wider link that accepts one delivery between two pledges. A delivery also raises the
+question whether a security interest survives the disposition of the goods; the Uniform Commercial
+Code keeps the interest alive as a rule and lets it be cut only by buyers that meet stated
+requirements \parencite{ali-ulc-ucc}. The definition layer models that cut first through a single
+path and then through the two paths of the statute, together with the possession of the goods at
+two times.
+
+\subsection*{Outright delivery and the chain through it}
+
+\begin{definition}[\lean{CrisisFramework.Definition.OutrightDelivery}]
+\label{decl:CrisisFramework.Definition.OutrightDelivery}
+An outright delivery over \texttt{Idx}, \texttt{Asset} and \texttt{Party} consists of a pledgeable
+item \texttt{conveyed}, a party \texttt{giver}, a party \texttt{taker} and a Boolean
+\texttt{defeatsPriorClaims}, which is an exogenous signal that confirms whether the acquisition
+satisfies the requirements to take free of prior claims.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.OutrightDelivery.bridges}]
+\label{decl:CrisisFramework.Definition.OutrightDelivery.bridges}
+For a claim set $S$, a delivery $d$ and pledges $p$ and $q$, the delivery bridges $p$ to $q$
+exactly when the obligor of the return claim of $p$ equals the giver of $d$, the taker of $d$
+equals the holder of the return claim of $q$, and the return claims of $p$ and $q$ have the same
+currency field.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.DeliverySet}]
+\label{decl:CrisisFramework.Definition.DeliverySet}
+A delivery set consists of a finite set \texttt{index} of delivery indices and an assignment
+\texttt{assign} from delivery indices to outright deliveries.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.Pledge.linksVia}]
+\label{decl:CrisisFramework.Definition.Pledge.linksVia}
+For $S$, a delivery set $D$ and pledges $p$ and $q$, the pledge $p$ links to $q$ via delivery
+exactly when $p$ links to $q$, or some $t$ in the index of $D$ assigns a delivery that bridges $p$
+to $q$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.PledgeSet.reachesWithinVia}]
+\label{decl:CrisisFramework.Definition.PledgeSet.reachesWithinVia}
+For $S$, $D$, a pledge set $P$, a natural number $n$ and pledge indices $i$ and $j$, the predicate
+$P.\mathtt{reachesWithinVia}\ S\ D\ n\ i\ j$ is false when $n$ is zero. For $n+1$ it is true exactly
+when the pledge at $i$ links to the pledge at $j$ via delivery, or some $k$ in the index of $P$
+satisfies that the pledge at $i$ links to the pledge at $k$ via delivery and
+$P.\mathtt{reachesWithinVia}\ S\ D\ n\ k\ j$ holds.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.PledgeSet.isChainHeadVia}]
+\label{decl:CrisisFramework.Definition.PledgeSet.isChainHeadVia}
+The pledge at index $i$ of $P$ is a chain head via delivery exactly when no $k$ in the index of $P$
+satisfies that the pledge at $k$ links to the pledge at $i$ via delivery.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.PledgeSet.rightDefeated}]
+\label{decl:CrisisFramework.Definition.PledgeSet.rightDefeated}
+For $S$, $D$, $P$ and a pledge index $i$, the security interest of the pledge at $i$ is defeated
+exactly when some $t$ in the index of $D$ assigns a delivery whose conveyed asset equals the
+pledged asset of the pledge at $i$, whose giver differs from the holder and from the obligor of the
+return claim of that pledge, and whose signal \texttt{defeatsPriorClaims} is true.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_delivery_step_beyond_pledge_step}]
+\label{decl:CrisisFramework.Definition.exists_delivery_step_beyond_pledge_step}
+There exist a claim set $S$, a delivery set $D$ and pledges $p$ and $q$ such that $p$ does not link
+to $q$ and $p$ links to $q$ via delivery.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_right_defeated_and_still_reaches}]
+\label{decl:CrisisFramework.Definition.exists_right_defeated_and_still_reaches}
+There exist $S$, $D$, a pledge set $P$ and pledge indices $i$ and $j$ such that the security
+interest of the pledge at $i$ is defeated and $P.\mathtt{reachesWithinVia}\ S\ D\ m\ i\ j$ holds,
+where $m$ is the number of elements of the index of $P$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_chain_head_split_by_delivery}]
+\label{decl:CrisisFramework.Definition.exists_chain_head_split_by_delivery}
+There exist $S$, $D$, $P$ and a pledge index $i$ such that the pledge at $i$ is a chain head and is
+not a chain head via delivery.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.PledgeSet.isChainHeadVia_eq_isChainHead_and_not_bridged}]
+\label{decl:CrisisFramework.Definition.PledgeSet.isChainHeadVia_eq_isChainHead_and_not_bridged}
+For every $S$, $D$, $P$ and pledge index $i$, the pledge at $i$ is a chain head via delivery
+exactly when it is a chain head and no $k$ in the index of $P$ and no $t$ in the index of $D$
+satisfy that the delivery at $t$ bridges the pledge at $k$ to the pledge at $i$.
+\end{theorem}
+
+The T-3 classifications call all four theorems contributions. The first states that the
+shortness of the chain, which a definitional hole recorded, is repaired: a delivery links two
+pledges that the old link does not join. The second states that the chain does not look at the
+survival of the security interest, because a pledge whose interest is defeated still reaches
+another pledge. The third and the fourth state that the two chain heads differ and that they
+differ exactly at the pledges into which a delivery bridges. The ledger therefore fixes neither
+head as the denominator of the velocity and orders the two denominators in the accounting layer.
+
+\begin{definition}[\lean{CrisisFramework.Accounting.sourceTotalVia}]
+\label{decl:CrisisFramework.Accounting.sourceTotalVia}
+For an environment $e$, a claim set $S$ over $\mathbb{Z}$, a delivery set $D$, a pledge set $P$ and
+a currency $g$, the source total via delivery is the sum over $i$ in the index of $P$ of the
+evaluated amount of the return claim of the pledge at $i$, counted only when the pledge carries the
+right of rehypothecation, is a chain head via delivery and has a return claim of currency $g$.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.sourceTotalVia_le_sourceTotal}]
+\label{decl:CrisisFramework.Accounting.sourceTotalVia_le_sourceTotal}
+For every $e$, $S$, $D$, $P$ and $g$, if the evaluated amount of the return claim of every pledge in
+the index of $P$ is nonnegative, then the source total via delivery does not exceed the source
+total.
+\end{theorem}
+
+Together with \cref{decl:CrisisFramework.Accounting.sourceTotal_le_pledgedTotal}, the theorem
+orders the source total via delivery, the source total and the pledged total, and its T-3
+classification calls it a contribution. Its proof uses the auxiliary lemma
+\lean{CrisisFramework.Definition.PledgeSet.isChainHead_of_isChainHeadVia}. The auxiliary lemmas
+\lean{CrisisFramework.Definition.delivery_bridge_pins_each_conjunct},
+\lean{CrisisFramework.Definition.exists_reach_via_tail_without_first_step} and
+\lean{CrisisFramework.Definition.right_defeat_pins_each_conjunct} pin the conjunctions of the
+bridge, the recursion and the defeat, and \lean{CrisisFramework.Definition.DeliveryFamily} indexes
+delivery sets by time.
+
+\paragraph{Excluded cases.}
+Outright delivery excludes the pledge that transfers ownership and still creates an obligation to
+return an equivalent: the English-law credit support annex transfers all rights and title, creates
+no security interest and returns equivalent credit support \parencite{isda-1995-csa}, so that
+annex is a pledge with a return claim and not a delivery. The bridge excludes nothing beyond the
+old link, because it compares parties and the kind of return and not the delivered item; a delivery
+of another item between the same parties also bridges, a looseness that the old link already
+accepts for rehypothecation, where an equivalent returns \parencite{pozsar-singh-2011}. The delivery
+set does not distinguish a lawful chain from a double sale of one item; the warehouse receipt rules
+give a duplicate receipt no rights in the goods, except for fungible goods \parencite{ali-ulc-ucc}.
+The time family does not order two deliveries within one time index; the dynamic chain that
+\textcite{pozsar-singh-2011} describe has no stages and may cycle. The link via delivery excludes
+two deliveries in a row between two pledges, a form that the commodity financing of
+\textcite{tang-zhu-2016} makes real. The reachability via delivery counts a delivery step as one
+step, so deliveries do not lengthen the chain \parencite{pozsar-singh-2011}. The chain head via
+delivery excludes a pledge that a delivery precedes. The defeat excludes a sale by a warehouse that
+is not in the ordinary course or by a warehouse that does not deal in fungible goods of that kind,
+because the statute requires both \parencite{ali-ulc-ucc}; the predicate receives that legal
+judgment as the exogenous signal. Its scope ends at goods: the provisions on negotiable documents,
+documents of title and investment securities let a secured party cut prior claims as well, decide
+by control and its timing rather than by possession, and do not trace the same item through
+indirect holding \parencite{dc-code-title-28}, so those transfers lie outside the predicate.
+
+\paragraph{Rejected alternative definitions.}
+The docstrings reject opening the two index fields of the pledge as options, because the glossary
+layer partitions pledges into the security-interest form and the title-transfer form and registers
+the two as exclusive, so a third form would break the partition; they reject a field for the kind
+of the delivered item, which would make the link a conjunction of four conditions. They reject
+reading the parties of a delivery from return claims, which a delivery does not have, merging the
+delivery set into the pledge set, and keeping the time as a field of the delivery. They reject
+changing the old link to accept deliveries, which would silently change the meaning of every
+predicate built on it and of the excluded cases recorded against it, and they reject a transitive
+closure over several deliveries and counting deliveries in the length of a chain. They reject
+re-pointing the old chain head to the new link, because its docstring names it as what the
+denominator of the velocity counts. For the defeat they reject a field of the pledge, a
+constructive check of all requirements, which are legal judgments that a court makes only in a
+dispute, and a scope restricted by whether the pledged item is a claim, which would drop a
+warehouse that sells goods while a receipt was pledged.
+
+\subsection*{Possession and the two paths of defeat}
+
+\begin{definition}[\lean{CrisisFramework.Definition.CollateralPossession}]
+\label{decl:CrisisFramework.Definition.CollateralPossession}
+A possession state over \texttt{Asset} and \texttt{Party} consists of a map \texttt{possessorOf}
+from assets to an optional party, which is \texttt{none} when no possessor stands.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.CollateralPossessionFamily}]
+\label{decl:CrisisFramework.Definition.CollateralPossessionFamily}
+A possession family is a map from natural-number time indices to possession states.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.CollateralPossession.heldBy}]
+\label{decl:CrisisFramework.Definition.CollateralPossession.heldBy}
+In a possession state $G$, the asset $a$ is held by the party $p$ exactly when the possessor of $a$
+is \texttt{some} of $p$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.Pledge.pledgeeHolds}]
+\label{decl:CrisisFramework.Definition.Pledge.pledgeeHolds}
+For a claim set $S$, a possession state $G$ and a pledge $p$, the secured party holds the
+collateral exactly when the pledged asset of $p$ is held by the obligor of the return claim of $p$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.OutrightDelivery.takerHolds}]
+\label{decl:CrisisFramework.Definition.OutrightDelivery.takerHolds}
+For a possession state $G$ and a delivery $d$, the taker holds the goods exactly when the conveyed
+asset of $d$ is held by the taker of $d$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.OutrightDelivery.bySettlorOf}]
+\label{decl:CrisisFramework.Definition.OutrightDelivery.bySettlorOf}
+For $S$, a pledge $p$ and a delivery $d$, the delivery is made by the settlor of $p$ exactly when
+the giver of $d$ equals the provider of $p$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.OutrightDelivery.byEntrusteeOf}]
+\label{decl:CrisisFramework.Definition.OutrightDelivery.byEntrusteeOf}
+For $S$, a pledge $p$ and a delivery $d$, the delivery is made by an entrustee exactly when the
+giver of $d$ differs from the provider of $p$ and from the obligor of the return claim of $p$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.PledgeSet.rightDefeatedByPath}]
+\label{decl:CrisisFramework.Definition.PledgeSet.rightDefeatedByPath}
+For $S$, a delivery set $D$, a possession family $G$, time indices $t_{\mathrm{sale}}$ and
+$t_{\mathrm{after}}$, a pledge set $P$ and a pledge index $i$, the security interest of the pledge
+at $i$ is defeated by a path exactly when some $k$ in the index of $D$ assigns a delivery such that
+its conveyed asset equals the pledged asset of the pledge at $i$, it is made by the settlor or by an
+entrustee of that pledge, its taker holds the goods in $G\ t_{\mathrm{after}}$, the secured party of
+the pledge does not hold the collateral in $G\ t_{\mathrm{sale}}$, and its signal
+\texttt{defeatsPriorClaims} is true.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_settlor_path_beyond_rightDefeated}]
+\label{decl:CrisisFramework.Definition.exists_settlor_path_beyond_rightDefeated}
+There exist a claim set $S$, a delivery set $D$, a possession family $G$, a pledge set $P$ and a
+pledge index $i$ such that the security interest of the pledge at $i$ is defeated by a path with
+$t_{\mathrm{sale}} = 0$ and $t_{\mathrm{after}} = 1$, and it is not defeated in the sense of
+\cref{decl:CrisisFramework.Definition.PledgeSet.rightDefeated}.
+\end{theorem}
+
+The T-3 classification calls the theorem a contribution: the path on which the settlor of the
+interest sells the goods, which the formal layers lacked, now exists, and a configuration in which
+the old predicate is false and the new one is true is real. The auxiliary lemma
+\lean{CrisisFramework.Definition.rightDefeatedByPath_eq_false_of_pledgeeHolds} states that the
+interest is not defeated by a path when the secured party holds the collateral at the time of the
+sale, and \lean{CrisisFramework.Definition.rightDefeatedByPath_pins_each_conjunct} pins each
+conjunct. The predicate reads possession at two times, because a single state with one possessor
+would make the possession of the buyer imply that the secured party does not possess, which would
+collapse the conjunction. The exogenous signal now carries only good faith and the ordinary course
+of business: the possession of the buyer comes from the possession family, the exclusion of buyers
+that take as security for a money debt comes from the exclusivity of pledge and delivery in the
+glossary layer, and the exclusion of bulk transfers falls under the ordinary course.
+
+\paragraph{Excluded cases and rejected alternatives.}
+All excluded cases of this subsection come from the Uniform Commercial Code as the extraction
+record E-66 reads it \parencite{ali-ulc-ucc}, except one. The possession state excludes the reading
+that a buyer in the ordinary course cuts an interest whose secured party possesses the goods,
+because section 9-320(e) protects that interest. The family excludes possession without time,
+because section 1-201(b)(9) ties the status of the buyer to obtaining possession and the protection
+of the interest to the possession of the secured party. The predicate \texttt{heldBy} excludes
+folding a missing possessor into true, which would block every defeat where possession is not
+measured. The predicate \texttt{pledgeeHolds} excludes reading the secured party as the holder of
+the secured claim, which diverges when a third party holds the collateral; for this case the
+docstring names a work that the bibliography does not hold, and its provenance line points to the
+reading of the two annexes of the margin norm \parencite{bcbs-iosco-2020-margin}. The predicate
+\texttt{takerHolds} excludes a buyer that has not received the goods, because section 1-201(b)(9)
+makes possession or a right to recover the goods from the seller one condition of the status. The
+settlor path excludes a sale by someone other than the settlor, because section 9-320(a) cuts only
+interests that the seller created, and the entrustee path excludes merging it with the settlor
+path, because section 2-403(2) sets different requirements. The defeat by a path excludes a defeat
+while the secured party holds the goods. The docstrings reject possession as a field of the
+delivery or of the pledge, a family indexed by asset first, exporting the optional possessor, a new
+field for the secured party, adding the right to recover the goods to \texttt{takerHolds}, which
+\texttt{network-12} placed in a separate predicate, reading the settlor as the obligor of the
+secured claim, folding the two paths into the single condition that the giver is not the secured
+party, changing the old predicate of defeat, and removing the exogenous signal.
+
+\subsection*{Disclosure channels of delivery and defeat}
+
+\begin{definition}[\lean{CrisisFramework.Observation.OutrightDeliveryChannel}]
+\label{decl:CrisisFramework.Observation.OutrightDeliveryChannel}
+A disclosure channel of outright delivery consists of Booleans \texttt{readsConveyingParties},
+\texttt{readsConveyedKind} and \texttt{reportsTransfers}, a recipient and a provenance.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.OutrightDeliveryChannel.answersOutrightDelivery}]
+\label{decl:CrisisFramework.Observation.OutrightDeliveryChannel.answersOutrightDelivery}
+A channel answers outright delivery exactly when it reads the conveying parties and reads the
+conveyed kind.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.conveyanceInventoryNote}]
+\label{decl:CrisisFramework.Observation.conveyanceInventoryNote}
+The channel of the note on pledged inventories reads neither the parties nor the kind and does not
+report transfers; it goes to the public reader and has the provenance of an official report.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.conveyanceEncumbranceReport}]
+\label{decl:CrisisFramework.Observation.conveyanceEncumbranceReport}
+The channel of the public disclosure of asset encumbrance reads neither the parties nor the kind
+and does not report transfers; it goes to the public reader and has the provenance of an official
+report.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.outrightDeliveryChannels}]
+\label{decl:CrisisFramework.Observation.outrightDeliveryChannels}
+The list of channels of outright delivery consists of the inventory note channel and the
+encumbrance report channel.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.outrightDeliveryObserved}]
+\label{decl:CrisisFramework.Observation.outrightDeliveryObserved}
+For a list of channels, outright delivery is observed as \texttt{holds} when some channel of the
+list answers it, and as undetermined for want of a measurement source otherwise.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.no_channel_answers_outright_delivery},
+\lean{CrisisFramework.Observation.outright_delivery_axes_both_absent},
+\lean{CrisisFramework.Observation.outright_delivery_no_channel_reports_transfers},
+\lean{CrisisFramework.Observation.outright_delivery_observed_undetermined}]
+\label{decl:CrisisFramework.Observation.no_channel_answers_outright_delivery}
+\label{decl:CrisisFramework.Observation.outright_delivery_axes_both_absent}
+\label{decl:CrisisFramework.Observation.outright_delivery_no_channel_reports_transfers}
+\label{decl:CrisisFramework.Observation.outright_delivery_observed_undetermined}
+On the list of channels of outright delivery, every channel fails to answer outright delivery;
+every channel fails to read the conveying parties and every channel fails to read the conveyed
+kind; every channel fails to report transfers; and outright delivery is observed as undetermined
+for want of a measurement source.
+\end{theorem}
+
+The T-3 classifications call the four theorems contributions. They state that the delivery that
+the definition layer added is not answered by disclosure, that both axes of measurement are empty
+rather than one, and that the reason is that both channels report balances of encumbered assets
+and not transfers. The resolution is therefore the procurement of a report of transfers, which no
+extraction record has opened, and not the addition of items to the existing disclosures. The
+auxiliary lemma \lean{CrisisFramework.Observation.outright_delivery_answer_pins_each_conjunct}
+pins the conjunction of the answer.
+
+The channel excludes the reading that the note on pledged inventories reports the kind of what was
+delivered, because the inventory standard reports pledged inventories as a single amount and does
+not apply its classification there \parencite{iasb-ias-2}. The answer excludes combining two
+channels that each supply one axis, because the channel that splits by category does not see the
+entities of the question \parencite{iasb-ias-2,eba-2014-encumbrance}. The note channel excludes the
+reading that the note covers inventories financed by a transfer of title: a repo that removes the
+inventory from the balance sheet empties that note \parencite{minko-2016}. The report channel
+excludes trading entities, because the guidelines on encumbrance apply to institutions under the
+capital requirements regulation \parencite{eba-2014-encumbrance}. The list and the observed answer
+exclude the reading that channels that each cover one axis fill the gap, because a commodity repo
+of a trading entity stands in no channel. The docstrings reject a structure with the two axes only,
+fields for scope and for the capture of title transfer, which belongs to the channel of
+\cref{sec:collateral:capacity}, dropping the recipient and the provenance, a disjunction of the
+two axes, the field of transfers inside the conjunction, dropping the note channel, giving the
+report channel an axis or a supervisory recipient, an empty list, and answering with a missing
+target or with false.
+
+\begin{definition}[\lean{CrisisFramework.Observation.PledgeDefeatChannel}]
+\label{decl:CrisisFramework.Observation.PledgeDefeatChannel}
+A disclosure channel of the signal of defeat consists of Booleans \texttt{readsOrdinaryCourse},
+\texttt{readsFungibleDealer} and \texttt{statesQualification}, a recipient and a provenance.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.PledgeDefeatChannel.answersPledgeDefeat}]
+\label{decl:CrisisFramework.Observation.PledgeDefeatChannel.answersPledgeDefeat}
+A channel answers the signal of defeat exactly when it reads whether the disposition was in the
+ordinary course and reads whether the giver deals in fungible goods.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.warehouseDispositionNorm}]
+\label{decl:CrisisFramework.Observation.warehouseDispositionNorm}
+The channel of the rule on dispositions by a warehouse states the qualification and reads neither
+the ordinary course nor the dealer status; it goes to the public reader and has the provenance of
+an official report.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.negotiableDocumentPriorityNorm}]
+\label{decl:CrisisFramework.Observation.negotiableDocumentPriorityNorm}
+The channel of the priority rule for negotiable documents reads neither the ordinary course nor the
+dealer status and does not state the qualification; it goes to the public reader and has the
+provenance of an official report.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.pledgeDefeatChannels}]
+\label{decl:CrisisFramework.Observation.pledgeDefeatChannels}
+The list of channels of defeat consists of the warehouse disposition channel and the negotiable
+document priority channel.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.pledgeDefeatObserved}]
+\label{decl:CrisisFramework.Observation.pledgeDefeatObserved}
+For a list of channels, the signal of defeat is observed as \texttt{holds} when some channel of the
+list answers it, and as undetermined for want of a measurement source otherwise.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.no_channel_answers_pledge_defeat},
+\lean{CrisisFramework.Observation.pledge_defeat_rule_stated_not_reported},
+\lean{CrisisFramework.Observation.pledge_defeat_observed_undetermined}]
+\label{decl:CrisisFramework.Observation.no_channel_answers_pledge_defeat}
+\label{decl:CrisisFramework.Observation.pledge_defeat_rule_stated_not_reported}
+\label{decl:CrisisFramework.Observation.pledge_defeat_observed_undetermined}
+On the list of channels of defeat, every channel fails to answer the signal of defeat; the
+warehouse disposition channel states the qualification, every channel fails to read the ordinary
+course and every channel fails to read the dealer status; and the signal of defeat is observed as
+undetermined for want of a measurement source.
+\end{theorem}
+
+The T-3 classifications call the three theorems contributions. When a definition receives a clause
+that cannot be verified as an exogenous signal, the observation layer must record that the signal
+has no measurement source, and these theorems carry out that record. The second theorem separates
+a gap that arises because the rule is unknown from a gap that arises because no channel reports the
+facts; here the rule stands in the statute and only the facts are missing. The auxiliary lemma
+\lean{CrisisFramework.Observation.pledge_defeat_answer_pins_each_conjunct} pins the conjunction.
+Every excluded case of this file comes from the warehouse receipt rules of the Uniform Commercial
+Code \parencite{ali-ulc-ucc}. Holding a receipt does not secure the goods, because a sale by the
+warehouse cuts the claims under the receipt, so the holding cannot stand in for the signal; the
+statute requires both a dealer in fungible goods and a sale in the ordinary course, so one input
+does not suffice; the rule on dispositions states the requirements but does not report which sale
+met them; the priority rule for negotiable documents does not block the cut, which applies even
+when the receipt was duly negotiated; and the list keeps the priority rule, because the rule on
+dispositions overrides it. The docstrings reject folding the two requirements into one field,
+dropping the field of the stated qualification or putting it into the conjunction, dropping the
+warehouse channel, giving the priority channel the qualification, an empty list, and answering with
+a reason of scope or of ambiguous legal text.
+
+\begin{definition}[\lean{CrisisFramework.Observation.CollateralChainDomainChannel}]
+\label{decl:CrisisFramework.Observation.CollateralChainDomainChannel}
+A disclosure channel of the domain of the collateral chain consists of Booleans
+\texttt{readsPossessor}, \texttt{readsDisposalGiver} and \texttt{readsBackingOriginator}, a
+recipient and a provenance.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.CollateralChainDomainChannel.answersChainDomain}]
+\label{decl:CrisisFramework.Observation.CollateralChainDomainChannel.answersChainDomain}
+A channel answers the chain domain exactly when it reads the possessor, the giver of a disposal and
+the originator of the backing assets.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.encumbranceAmountDisclosure}]
+\label{decl:CrisisFramework.Observation.encumbranceAmountDisclosure}
+The channel of the disclosure of encumbered amounts reads none of the three inputs; it goes to the
+public reader and has the provenance of an official report.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.centralBankCollateralSchedule}]
+\label{decl:CrisisFramework.Observation.centralBankCollateralSchedule}
+The channel of the collateral schedule of a central bank reads none of the three inputs; it goes to
+the public reader and has the provenance of an official report.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.collateralChainDomainChannels}]
+\label{decl:CrisisFramework.Observation.collateralChainDomainChannels}
+The list of channels of the chain domain consists of the encumbered amount channel and the
+collateral schedule channel.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.collateralChainDomainObserved}]
+\label{decl:CrisisFramework.Observation.collateralChainDomainObserved}
+For a list of channels, the chain domain is observed as \texttt{holds} when some channel of the list
+answers it, and as undetermined for want of a measurement source otherwise.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.chain_domain_observed_undetermined}]
+\label{decl:CrisisFramework.Observation.chain_domain_observed_undetermined}
+On the list of channels of the chain domain, the chain domain is observed as undetermined for want
+of a measurement source.
+\end{theorem}
+
+The T-3 classification calls the theorem a contribution: the inputs of the three axes that
+\texttt{network-9} added to the definition layer, namely the possessor, the giver of a disposal and
+the originator, do not appear together in one disclosure. On the originator axis a source with a
+narrowed recipient exists: the delegated regulation on securitization information lists for each
+underlying exposure the name, the legal entity identifier and the country of the originator and
+sends the data to investors, potential investors and supervisors \parencite{eu-2020-1224}. Its
+templates do not report who holds or pledges the security, and the ledger did not take such a
+template into a list of channels, because its recipients are several and the recipient field takes
+one value. The auxiliary lemma
+\lean{CrisisFramework.Observation.chain_domain_answer_pins_each_conjunct} pins the conjunction.
+
+The channel excludes the reading that published encumbered amounts reveal who holds the collateral,
+because the inventory standard reports a single amount \parencite{iasb-ias-2}. The answer excludes
+the reading that a published counterparty of a disposal decides the defeat, because section 9-320(e)
+makes the possession of the secured party block the cut \parencite{ali-ulc-ucc}. The encumbrance
+channel excludes the reading that a finer category reveals the counterparty, because the guidelines
+keep the disclosure aggregated and the templates name no receiving counterparty
+\parencite{eba-2014-encumbrance}. The schedule channel excludes the reading that the originator is
+disclosed because the policy uses it, since the haircut document reserves an additional haircut on
+any security \parencite{boe-2026-haircuts}. The list and the observed answer exclude the readings
+that the union covers the inputs and that a stated requirement yields its value
+\parencite{iasb-ias-2,ali-ulc-ucc}. The docstrings reject folding the three axes into one field,
+splitting possession into a provider field and a secured-party field, answering with two inputs
+and keeping the originator apart, dropping either channel, a supervisory recipient for the
+encumbrance channel, a schedule that reads the originator, an empty list, and a reason of missing
+target.
