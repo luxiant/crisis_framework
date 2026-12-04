@@ -182,14 +182,18 @@ each conjunct or disjunct of these predicates alone decides the value.
 \paragraph{Excluded cases.}
 The pledgeable item excludes the reading under which the metal that banks believed they held as
 collateral and the warehouse receipts that circulated several times are one object: in the metal
-financing at Qingdao port in 2014, the structure gives them different values. The docstring cites
-a press report of June 2014 for that case, which has no entry in the bibliography;
+financing at Qingdao port in 2014, the structure gives them different values. Reuters reported in
+June 2014 that the port investigated whether the same metal had been used several times to obtain
+financing and that different banks and traders held their own documents for the same metal
+\parencite{reuters-2014-china-port-probe,reuters-2014-commodity-finance-worry};
 \textcite{minko-2016} documents the same case. The pledge excludes the margin that an ISDA master
 agreement attaches to the net exposure of all netted transactions, because the structure names
 one secured claim per pledge, and it does not record whether collateral falls into the insolvency
 estate, because a repo that transfers ownership and a pledge that only creates a security interest
-take the same shape; the docstring cites a press report of December 2014 on the commodity repos at
-Qingdao, which has no entry in the bibliography. The right of rehypothecation excludes the limit
+take the same shape. A large part of the financing at Qingdao took the form of commodity repos
+\parencite{minko-2016}, and in the most prominent dispute both parties treated those repos as true
+sales whose intended commercial effect was financing secured on the inventory
+\parencite{ewhc-2015-mercuria-citibank}. The right of rehypothecation excludes the limit
 that ties rehypothecation in United States prime brokerage to a multiple of the customer debit
 balance \parencite{singh-aitken-2010}, because the right is a single Boolean. The link excludes
 the delivery in settlement of a trade that the chain example of \textcite{pozsar-singh-2011}
@@ -396,9 +400,12 @@ observations: where totals cannot be recovered, the shadow price of a constraint
 cross-currency basis, is observed daily, and the assembly does not look for such a proxy, so a proxy
 and a missing source fall into the same value. The answer to CQ-fin-12
 excludes the change in recoverability of client assets at the London entity of Lehman Brothers in
-2008 \parencite{singh-aitken-2010}, because it reports the recorded amount. The docstring of the
-stock judgment cites a press report on the value of the Qingdao metal, which has no entry in the
-bibliography. The docstrings reject indexing a channel by the entity that aggregates, a field for
+2008 \parencite{singh-aitken-2010}, because it reports the recorded amount. The stock
+judgment excludes the counts of the Qingdao metal: after the case came to light, banks, the port
+authority and warehouse operators counted the stocks, and traders estimated the tonnage and value
+involved \parencite{reuters-2014-china-port-probe,ewhc-2015-mercuria-citibank}. Those values came
+after the event and not from a periodic disclosure, so no channel that the judgment examines holds
+them. The docstrings reject indexing a channel by the entity that aggregates, a field for
 the decomposition by jurisdiction, a single field for received value and backed claims, a
 channel indexed by source name only, deriving backed claims from received value, averaging the
 total ratio into individual multiples, and deciding the second component of CQ-fin-10 by the field
@@ -1095,9 +1102,10 @@ because section 1-201(b)(9) ties the status of the buyer to obtaining possession
 of the interest to the possession of the secured party. The predicate \texttt{heldBy} excludes
 folding a missing possessor into true, which would block every defeat where possession is not
 measured. The predicate \texttt{pledgeeHolds} excludes reading the secured party as the holder of
-the secured claim, which diverges when a third party holds the collateral; for this case the
-docstring names a work that the bibliography does not hold, and its provenance line points to the
-reading of the two annexes of the margin norm \parencite{bcbs-iosco-2020-margin}. The predicate
+the secured claim, which diverges when a third party holds the collateral, as when a third party
+receives rehypothecated initial margin and must segregate it as client assets
+\parencite{bcbs-iosco-2020-margin}; the provenance line of the case points to the reading of the two
+annexes of the margin norm. The predicate
 \texttt{takerHolds} excludes a buyer that has not received the goods, because section 1-201(b)(9)
 makes possession or a right to recover the goods from the seller one condition of the status. The
 settlor path excludes a sale by someone other than the settlor, because section 9-320(a) cuts only
@@ -1385,10 +1393,16 @@ because lots of fungible goods may be commingled and then belong to the holders 
 \parencite{ali-ulc-ucc}; a unique possessor would make the several pledges on the same metal at
 Qingdao impossible \parencite{minko-2016}. The share also does not record the warehouse, so a
 warehouse registered with an exchange and a bonded warehouse take the same place. The share set
-excludes the rule by which an exchange aggregates related holdings when it measures concentration,
-and the predicate \texttt{hasShareOfKind} cannot tell a missing share from a holder that the public
-disclosure does not identify; for both cases the docstrings cite a notice of the London Metal
-Exchange that has no entry in the bibliography. The predicate of multiple pledges excludes pledges
+excludes the rule by which an exchange aggregates related holdings when it measures concentration:
+the London Metal Exchange adds a warrant to the other holdings of the party that effectively controls
+whether the warrant comes to the market \parencite{lme-2001-warrant-concentration}. The predicate
+\texttt{hasShareOfKind} cannot tell a missing share from a holder that the public disclosure does
+not identify. The exchange imposes a lending obligation on holdings above set proportions and has
+members report the identities of holders, the links between them and the identity of the party that
+controls a warrant \parencite{lme-2001-warrant-concentration,lme-2011-metal-lending-guidance}, but
+its published report of off-warrant stocks divides them by metal, region and location and has no
+column for the holder \parencite{lme-2026-off-warrant-reporting}. The predicate of multiple pledges
+excludes pledges
 that repeat over time, as when goods in a bonded warehouse are sold back and financed again
 \parencite{tang-zhu-2016}; conversely, a lawful split of one asset among several receivers makes
 the predicate true, so a true value is not double counting.
@@ -1490,9 +1504,10 @@ measurement of this claim.
 
 \paragraph{Excluded cases and rejected alternatives.}
 The held share total mixes shares that a disclosure confirms with shares that it does not, because
-the exchange publishes stocks inside registered warehouses only; the docstring cites a publication
-of the London Metal Exchange that has no entry in the bibliography, and the metal at Qingdao lay in
-bonded warehouses outside that scope \parencite{minko-2016}. The pledged share total excludes
+the exchange publishes stocks inside registered warehouses only
+\parencite{lme-2025-off-warrant-daily,lme-2011-metal-lending-guidance}, and the metal at Qingdao lay
+in bonded warehouses that the exchange had not approved \parencite{ewhc-2015-mercuria-citibank}.
+The pledged share total excludes
 inventory financed by a transfer of title, which leaves the disclosure of pledged inventories
 \parencite{iasb-ias-2,minko-2016}. The held total of a holder excludes a cash pool that one
 treasurer manages across several legal entities, because the holder field takes a legal entity
@@ -1588,9 +1603,12 @@ the exchange channel answers it once holder shares, pledged shares and bonded wa
 and the asset is resolved, which stands in for a reopen trigger that cannot be written.
 
 The channel structure excludes the change of frequency and delay of the publication of
-unregistered stocks over time; the docstring cites a publication of the London Metal Exchange that
-has no entry in the bibliography. The exchange channel excludes stocks outside registered
-warehouses, where the metal of Qingdao lay \parencite{minko-2016}. The financial statement channel
+unregistered stocks over time: the London Metal Exchange first collected off-warrant stocks monthly
+and later published them daily, with a delay before free access
+\parencite{lme-2025-off-warrant-daily,lme-2026-off-warrant-reporting}. The exchange channel excludes
+stocks outside registered warehouses \parencite{lme-2025-off-warrant-daily}; the metal of Qingdao
+lay in bonded warehouses that the exchange had not approved \parencite{ewhc-2015-mercuria-citibank}.
+The financial statement channel
 excludes inventories financed by a transfer of title \parencite{iasb-ias-2,minko-2016}. The list
 channel excludes the security whose eligibility depends on its holder
 \parencite{boe-2026-level-b}. The carrying amount answer excludes eligibility that results from a
@@ -1668,9 +1686,9 @@ consumption, so the predicate is true while the dependence does not pass to trad
 the rehypothecation of initial margin except once under conditions, because the predicate asks
 whether a chain reaches and not how many steps it takes \parencite{bcbs-iosco-2020-margin}. The
 dependence excludes the margin calls on the European gas and power markets in 2022, where cash and
-liquid assets were the collateral and the commodity was the underlying of the position, so the
-predicate, which needs the commodity as the pledged item, misses that path; the docstring cites a
-bulletin of the Bank for International Settlements that has no entry in the bibliography. The
+liquid assets were the collateral and the commodity was the underlying of the position
+\parencite{avalos-huang-tracol-2023}, so the predicate, which needs the commodity as the pledged
+item, misses that path. The
 docstrings reject ignoring the rates set, because the structure can measure a pledge without rates
 as a gap; measuring the pledged item by the kind of the return claim; taking the bound of the chain
 from outside; reading the receiving party as the holder of the return claim, which reverses the

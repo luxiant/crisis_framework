@@ -1293,6 +1293,18 @@ BUNDLEFILE=48 유로시스템 담보 틀의 확대와 완화를 알린 보도자
 BUNDLEFILE=48 유로시스템 담보 틀의 확대와 완화를 알린 보도자료/ECB announces package of temporary collateral easing measures.pdf|7229440|b92f6aeaa6f6|유로시스템 담보 틀의 확대와 완화를 알린 보도자료|ECB announces package of temporary collateral easing measures
 BUNDLEFILE=48 유로시스템 담보 틀의 확대와 완화를 알린 보도자료/ECB takes steps to mitigate impact of possible rating downgrades on collateral availability.pdf|7211116|13c40a2d0cc6|유로시스템 담보 틀의 확대와 완화를 알린 보도자료|ECB takes steps to mitigate impact of possible rating downgrades on collateral availability
 BUNDLEFILE=48 유로시스템 담보 틀의 확대와 완화를 알린 보도자료/Measures to further expand the collateral framework and enhance the provision of liquidity.pdf|7258223|c3ef9ce2b36f|유로시스템 담보 틀의 확대와 완화를 알린 보도자료|Measures to further expand the collateral framework and enhance the provision of liquidity
+BUNDLEFILE=49 논문의 장이 서지 항목 없이 든 문면/01_LME_01-122_A122_Concentration_of_Warrant_Holdings.pdf|33771|ca5680a6cf75|논문의 장이 서지 항목 없이 든 문면|Concentration of Warrant Holdings
+BUNDLEFILE=49 논문의 장이 서지 항목 없이 든 문면/02_LME_11-293_A286_Explanation_of_Metal_Lending_Guidance.pdf|120951|17827afec5b5|논문의 장이 서지 항목 없이 든 문면|Explanation of Metal Lending Guidance
+BUNDLEFILE=49 논문의 장이 서지 항목 없이 든 문면/03_LME_2025-03-17_Daily_Insight_Off_Warrant_Mondovisione.html|22864|6a9ab9a658e9|논문의 장이 서지 항목 없이 든 문면|LME Provides Daily Insight Into Off-Warrant Stocks
+BUNDLEFILE=49 논문의 장이 서지 항목 없이 든 문면/04_LME_Off_Warrant_Stock_Reporting.html|229910|84c470aa0a75|논문의 장이 서지 항목 없이 든 문면|Off-warrant stock reporting
+BUNDLEFILE=49 논문의 장이 서지 항목 없이 든 문면/05_BIS_Bulletin_77_Margins_and_Liquidity_European_Energy_2023.pdf|684477|6cd3b291a673|논문의 장이 서지 항목 없이 든 문면|Margins and liquidity in European energy markets in 2022
+BUNDLEFILE=49 논문의 장이 서지 항목 없이 든 문면/07_McCulley_Pozsar_Helicopter_Money_2013-01-07.pdf|766011|4e88501fbf2d|논문의 장이 서지 항목 없이 든 문면|Helicopter Money: Or How I Stopped Worrying and Love Fiscal-Monetary Cooperation
+BUNDLEFILE=49 논문의 장이 서지 항목 없이 든 문면/09_Russia_Decree_172_2022-03-31_Interfax_Full_Text.html|78642|80fae4651744|논문의 장이 서지 항목 없이 든 문면|러시아 연방 대통령령 제172호
+BUNDLEFILE=49 논문의 장이 서지 항목 없이 든 문면/10_Russia_Decree_172_Legalacts.html|74785|b984b40f77cb|논문의 장이 서지 항목 없이 든 문면|러시아 연방 대통령령 제172호
+BUNDLEFILE=49 논문의 장이 서지 항목 없이 든 문면/11_Reuters_2014-06-05_China_Port_Probe_CNBC.html|779685|60e9ebdae258|논문의 장이 서지 항목 없이 든 문면|China port probe into metal financing rattles banks
+BUNDLEFILE=49 논문의 장이 서지 항목 없이 든 문면/12_Reuters_2014-06-09_Worry_Plagues_Commodity_Finance.html|182146|05183e0aecef|논문의 장이 서지 항목 없이 든 문면|Worry plagues commodity finance trade after Chinese metals probe
+BUNDLEFILE=49 논문의 장이 서지 항목 없이 든 문면/13_Reuters_2014-12-04_Mercuria_Citi_in_Court_LawyerHerald.html|231395|43e4a8d60654|논문의 장이 서지 항목 없이 든 문면|Mercuria, Citi in court over China metals financing deals
+BUNDLEFILE=49 논문의 장이 서지 항목 없이 든 문면/14_Mercuria_v_Citibank_2015_EWHC_1481_Judgment.pdf|734051|3a854e4b473e|논문의 장이 서지 항목 없이 든 문면|Mercuria Energy Trading Pte Ltd and another v Citibank NA and another
 ```
 <!-- BUNDLEFILES:END -->
 
@@ -1727,6 +1739,36 @@ BUNDLEFILE=48 유로시스템 담보 틀의 확대와 완화를 알린 보도자
 | ECB announces measures to support bank lending and money market activity | 유럽중앙은행. 2011년 12월 8일의 보도자료를 웹 면에서 인쇄한 것이다. 4쪽 | E-135 |
 | ECB announces package of temporary collateral easing measures | 유럽중앙은행. 2020년 4월 7일의 보도자료를 웹 면에서 인쇄한 것이다. 3쪽 | E-135 |
 | ECB takes steps to mitigate impact of possible rating downgrades on collateral availability | 유럽중앙은행. 2020년 4월 22일의 보도자료를 웹 면에서 인쇄한 것이다. 3쪽 | E-135 |
+
+**구성원 합계를 드는 절은 이 조작이 고치지 않으며, 그 값이 앞 판의 셈이고 그 셈법의 정본이 검사 61 이다.**
+압축 대조 문단도 고치지 않으며, 이 판의 압축과의 대조는 압축의 파일 목록 절이 든다.
+
+---
+
+## 논문의 장이 서지 항목 없이 든 문면 (11편)
+
+`paper-2` 가 논문의 장이 서지 항목 없이 든 저작을 메우려고 조달을 청한 문면이며, 전량 뭉치 밖에서 들어와 이 목록에
+올랐으므로 구성원이다. 형식층의 문서화 문면이 추출 기록 없이 들었던 거래소의 고시 둘과 거래소의 공표를 알린 보도자료와
+웹 면, 국제결제은행의 짧은 글, 정책 논고 하나, 러시아의 대통령령 하나, 칭다오항 사건을 전한 통신사 보도 셋과 그
+소송의 판결이 그 묶음이다. 사용자가 원문의 파일을 압축 하나로 올렸고, 공식 누리집이 파일을 내주지 않은 편은 다른
+매체가 다시 실은 판이나 공개 사본을 받았다. 그 페이즈가 모든 편을 열어 추출 기록 E-138 부터 E-144 까지를 세웠다.
+대통령령은 통신사가 실은 전문과 법령 사본의 두 파일이 한 편을 이루고, 나머지는 파일 하나가 편 하나다. **같은 압축에
+든 국제결제은행의 소개 웹 면과, 정책 논고를 소개한 행사의 웹 면은 출처로 쓰지 않았으므로 이 목록에 들이지 않았다.**
+**이 파일들은 압축의 파일 목록 블록이 이 무리의 디렉터리로 든다.** 올라온 이름을 그대로 쓴다.
+
+| 편 | 발행 주체와 판 | 기록 |
+|---|---|---|
+| Concentration of Warrant Holdings | 런던금속거래소. 회원 고시 01/122 이며 2001년 3월 23일에 냈다. 4쪽 | E-138 |
+| Explanation of Metal Lending Guidance | 같은 주체. 회원 고시 11/293 이며 2011년 10월 5일에 냈다. 10쪽 | E-138 |
+| LME Provides Daily Insight Into Off-Warrant Stocks | 런던금속거래소. 2025년 3월 17일의 보도자료를 Mondo Visione 가 다시 실은 웹 면이다 | E-139 |
+| Off-warrant stock reporting | 런던금속거래소. 거래소 누리집의 웹 면을 2026년 12월 4일에 저장한 것이다 | E-139 |
+| Margins and liquidity in European energy markets in 2022 | 국제결제은행. *BIS Bulletin* 77호이며 2023년 9월 13일에 냈다. 9쪽 | E-140 |
+| Helicopter Money: Or How I Stopped Worrying and Love Fiscal-Monetary Cooperation | McCulley · Pozsar. Global Interdependence Center 의 Global Society of Fellows 가 2013년 1월 7일에 낸 논고의 공개 사본이다. 38쪽 | E-141 |
+| 러시아 연방 대통령령 제172호 | 2022년 3월 31일에 서명되었다. Interfax 가 그날 실은 전문의 웹 면과 legalacts 의 사본 웹 면이다 | E-142 |
+| China port probe into metal financing rattles banks | Reuters. 2014년 6월 5일의 기사를 CNBC 가 다시 실은 웹 면이다 | E-143 |
+| Worry plagues commodity finance trade after Chinese metals probe | Reuters. 2014년 6월 9일의 기사를 Business Standard 가 다시 실은 웹 면이다 | E-143 |
+| Mercuria, Citi in court over China metals financing deals | Reuters. 2014년 12월 4일의 기사를 Lawyer Herald 가 다시 실은 웹 면이다 | E-144 |
+| Mercuria Energy Trading Pte Ltd and another v Citibank NA and another | 잉글랜드 고등법원 상사법원. [2015] EWHC 1481 (Comm) 이며 2015년 5월 22일에 내렸다. 영국 국립기록원의 PDF 이며 33쪽이다 | E-144 |
 
 **구성원 합계를 드는 절은 이 조작이 고치지 않으며, 그 값이 앞 판의 셈이고 그 셈법의 정본이 검사 61 이다.**
 압축 대조 문단도 고치지 않으며, 이 판의 압축과의 대조는 압축의 파일 목록 절이 든다.

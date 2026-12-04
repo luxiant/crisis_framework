@@ -346,7 +346,7 @@ def EmergencyFundingAccessFamily.constant {Entity : Type} (A : EmergencyFundingA
 
 **이 정의가 배제하는 사례:**
 전시의 통화 백스톱. 원문이 그 선택권을 주권에 주면서 전시에 쓰인다고 적고 그 사례의 출처를 든다
-(McCulley and Pozsar 2012). 전시의 통화 백스톱은 재정 주체가 먼저 결정하고 중앙은행이 그것을 받는데,
+(McCulley · Pozsar 2013 · E-141 §2-2). 전시의 통화 백스톱은 재정 주체가 먼저 결정하고 중앙은행이 그것을 받는데,
 이 배정은 주권을 표의 주체로 담지 않으므로 그 순서를 담지 않는다.
 
 **기각한 대체 정의:**

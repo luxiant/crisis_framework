@@ -311,7 +311,7 @@ ID 다. 면제를 두는 까닭은 원장이 수정 불가여서 이미 실린 �
 <!-- POINTER:BEGIN -->
 POINTER_COMMENT=34
 POINTER_EPHEMERAL=57
-POINTER_SECTION=335
+POINTER_SECTION=331
 <!-- POINTER:END -->
 
 `POINTER` 블록은 리포의 영구 문면이 리포 밖에서만 뜻을 갖는 식별자를 지목하는지 보는 검사가
@@ -802,7 +802,7 @@ ubuntu-26.04 의 20261116.202.1 판이고 전량 재빌드는 38.0초였으며, 
 수를 옮긴다. 처음 값은 이 블록이 설 때 그 설비의 처음 심기 모드가 그때의 네 파일에서 심었다.
 
 <!-- LEDGERFIX:BEGIN -->
-LEDGERFIX=decisions|3746|4437890|76ab96512567
+LEDGERFIX=decisions|3750|4452701|0a4446f0c8bd
 LEDGERFIX=deferred|292|391433|0ef239568e01
 LEDGERFIX=retirements|405|622467|19cfe8561ecc
 LEDGERFIX=rejected|961|1154978|d33aaac6e3e6
