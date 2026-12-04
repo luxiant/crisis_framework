@@ -10,14 +10,14 @@ The table lists the eleven chapter tasks in the order in which the lead assigns 
 
 | Order | Task | Chapter file | State | Reviews | Merge commit |
 |---|---|---|---|---|---|
-| 1 | t08-chapter-framework | papers/chapters/02-framework.tex | assigned | 0 |  |
+| 1 | t08-chapter-framework | papers/chapters/02-framework.tex | merged | 1 | dae84250e9445c071427db8b8d4761970b4e3743 |
 | 2 | t11-chapter-collateral | papers/chapters/05-collateral.tex | merged | 1 | 7230987e39a9b3a60c6549b0459804bc19a1dd45 |
 | 3 | t13-chapter-currency | papers/chapters/07-currency.tex | merged | 1 | 8247b8f433776238ab7c8241401345b17ca0313a |
 | 4 | t16-chapter-sanctions | papers/chapters/10-sanctions.tex | assigned | 0 |  |
 | 5 | t09-chapter-nodes | papers/chapters/03-nodes.tex | assigned | 0 |  |
 | 6 | t10-chapter-claims | papers/chapters/04-claims.tex | assigned | 0 |  |
 | 7 | t12-chapter-hierarchy | papers/chapters/06-hierarchy.tex | assigned | 0 |  |
-| 8 | t14-chapter-holders | papers/chapters/08-holders.tex | waiting | 0 |  |
+| 8 | t14-chapter-holders | papers/chapters/08-holders.tex | assigned | 0 |  |
 | 9 | t15-chapter-tradefinance | papers/chapters/09-tradefinance.tex | waiting | 0 |  |
 | 10 | t17-chapter-auxiliary | papers/chapters/11-auxiliary.tex | waiting | 0 |  |
 | 11 | t18-chapter-holes | papers/chapters/12-holes.tex | waiting | 0 |  |
@@ -37,6 +37,104 @@ The lead checks the conditions of the section "Review" of its instructions with 
 - **Numbers.** Test: a numeral or a number word is a number in the sense of papers/README.md when it gives a count, an amount, a share or another value of the ledger, the formalization or data that a reader cannot verify from the names that the same passage lists. A count of items that the same passage names one by one, a literal inside a Lean statement, the year of an event that a cited work reports and a value that a cited work states are outside this test. Each number inside the test passes when it is a placeholder `[N = ?]` or when the report of the teammate gives the notebook output or the command for it.
 
 Each task section below lists the remarks of the lead that are not failing items. A remark names a divergence from the writing rules or from papers/README.md that no condition of the section "Review" covers, and the lead leaves it for the decision session.
+
+## Task t08-chapter-framework
+
+The lead merged the branch agent/t08-chapter-framework with the merge commit dae84250e9445c071427db8b8d4761970b4e3743. The chapter passed review 1 of 1. The merged head of the branch agent/t08-chapter-framework is 11358a6413a3137fd180b567e244714e6427c0a6.
+
+### Review of the lead
+
+Review 1 found no failing item. The chapter holds 33 LaTeX environments, 32 of the kind `definition` and one of the kind `theorem`, and each item of CQ-fin stands in a LaTeX environment `definition` with the label of its structure. The one contribution of the assigned files stands in a LaTeX environment `theorem`, the last section names all 5 holes of the assigned files, and the chapter uses `\leancommit` once. The lead compared all 33 English statements with their Lean statements. A script confirmed that the list of the 149 constructors of `CrisisFramework.Glossary.Concept` in the chapter equals the list of the Lean file in content and in order, and that the counts of the relations in `CrisisFramework.Glossary.registry` and the parts of its 15 partitions in the table of partitions equal those of the Lean file. The build ends with exit status 0, and its log reports no undefined citation, no undefined reference and no label that is defined more than once.
+
+The lead decided one open case. The LaTeX environment of `CrisisFramework.Glossary.registry` states the type of the list and what the list holds, and it does not list the 140 elements. The lead accepted it, because the Lean statement of this definition is its type, and the chapter gives the composition of the value by counts with their commands and by the table of partitions.
+
+Remarks that are not failing items:
+
+- The names `\lean{CrisisFramework.Accounting.creditSupply}`, `\lean{CrisisFramework.Accounting.meetsLiabilityCapAmount}` and `\lean{CrisisFramework.Accounting.debtCapacityHeadroom}` stand in one place without a `\cref{ch:<name>}` in the same paragraph.
+- The chapter omits the V-4 case of the partition of the pledgeable asset, because its docstring cites a press report that has no entry in papers/references.bib.
+- The chapter states its witnesses in prose with `\lean{...}` and not in LaTeX environments, except `CrisisFramework.Observation.ConstraintInputChannel.noSource`.
+- The build log reports 20 overfull boxes. The chapter sets `\sloppy` after its head and `\fussy` at its end.
+
+### Last report of the teammate
+
+The block below quotes the last report of the teammate in full.
+
+````text
+Chapter 2 is written and pushed on `agent/t08-chapter-framework` at commit 11358a6, and every check of "Done when" passes. I sent this report to the lead with SendMessage and repeat it here in full.
+
+The branch starts from e5e15d95385dd448d27ba044031a7d42f39a4c83 in the worktree `/root/workspace/crisis_framework/.worktrees/t08-chapter-framework`. The chapter has five sections:
+- the method: the layers, the heads of docstring paragraphs, the ledger, the definitional holes, and the one statement of `\leancommit`;
+- the glossary layer;
+- the constraint and the node state, with the disclosure channels for the inputs of the constraint liability cap;
+- CQ-fin, with its answer types and its thirteen items;
+- the holes of the assigned files.
+
+**1. Files written or changed**
+- `/root/workspace/crisis_framework/.worktrees/t08-chapter-framework/papers/chapters/02-framework.tex` is the only path that `git diff --name-only e5e15d9 agent/t08-chapter-framework` prints.
+- The commits are 8b4cbd6, 7bc5e40, 6a83d62, e1eda2f, 660eb2c, f517325 and 11358a6.
+
+**2. Checks run, with results**
+- **`python3 scripts/chapters.py`** at the worktree root exits with 0. It reports 범위 153, 배정 줄 153, 미포착 0, 유령 0, 중복 0 and 어긋난 줄 0.
+- **`latexmk -lualatex -outdir=build main.tex`** in `papers/`, run after `latexmk -C`, exits with 0. The log reports no undefined citation, no undefined reference and no label defined twice, and `main.blg` has no WARN or ERROR. The tools were Latexmk 4.88, LuaHBTeX 1.17.0 from TeX Live 2023 and biber 2.20.
+- **`\lean` names:** a script reads every `.lean` file at e5e15d9 with `git show`, tracks the namespace and end lines, and collects the declaration names. All 46 distinct names in `\lean{...}` exist at that commit.
+- **Labels:** each of the 33 Definition and Theorem environments carries a `decl:` label equal to its `\lean` name. Each CQ-fin item stands in a Definition with the label `decl:CrisisFramework.Observation.CQ.<Name>`.
+- **Contributions:** the files of this chapter hold one theorem, `CrisisFramework.Observation.constraintInputs_split_across_channels`. Its T-3 classification calls it a contribution, and it stands in a Theorem with its label.
+- **`\leancommit`:** the chapter uses the command exactly once.
+- **Holes:** a script applies the definition of `papers/README.md` to `deferred.json` and `retirements.json`.
+  - `Constraint.lean` has CF-5220.
+  - `CompetencyQuestion.lean` has CF-697, CF-698, CF-5110 and CF-5154.
+  - `Core.lean` and `ConstraintInputChannel.lean` have no hole.
+  - K-8 (CF-151) has the layer `meta`, so it is no hole, and the chapter says so.
+- **Style:**
+  - The prose has no em dash and no en dash, and no word of the SPELLING block appears.
+  - I reread each watchlist hit, rewrote "stands as" and "serves as", and replaced "reconciles". "Leverage" remains only in its sense in finance.
+  - The first use of "hole" reads "definitional holes".
+  - Each paragraph that renders a docstring, a ledger entry, `SPEC.md` or the Korean prose of `docs/baseline.md` says that the rendering is our translation.
+- **Remote:** the branch on the git remote origin points at 11358a6, the same commit as the local HEAD.
+
+**3. Not done, with reasons**
+- I did not run lake or lean, because the lead's message forbids it. I checked the declarations by parsing the files at commit C.
+- I could not look at the rendered PDF, because pdftoppm and pdftotext are not installed, so I checked only the log.
+- About 15 overfull boxes remain. They come from long `\lean` names in the heads of the Definitions and the Theorem and from a few table cells. To reduce them, I set `\sloppy` after the chapter label and `\fussy` at the end of the chapter. The lead may move this setting to the preamble or remove it.
+- The Definition of `registry` states its type and the counts of its elements. Table 2.3 lists all 15 partitions with their parts, but the chapter does not list the refinements, exclusions and measurement correspondences one by one. The lead should judge whether this statement meets the review condition on the conclusion of the Lean statement.
+- The chapter names the witnesses with `\lean` in prose and does not state them in Definitions. The exception is `ConstraintInputChannel.noSource`, which the theorem uses.
+- The optional argument of each CQ-fin Definition reads `\lean{...}, CQ-fin-n`.
+- The chapter reports the V-4 cases only for the partitions of the constraint and of the signal.
+- The chapter omits the V-4 case of the pledgeable-asset partition, because the docstring cites a Reuters report of June 2014 for it and that report has no bibliography entry.
+
+**4. Terms that the chapter defines because the VOCAB block lacks them**
+- **dynamics layer:** the layer that the value `dynamics` of the field `layer` names. It would hold the determination of prices and other values, and it has no file at the commit.
+- **witness:** a declaration that constructs a value of a structure or an inductive type and so shows that the type is inhabited (A-3).
+- **corresponding informal concept:** the concept of economics, law or accounting that a declaration models, as its docstring states it (D-2).
+- **falsification condition:** the paragraph of the docstring of a theorem that states what must be observed for the theorem to be false (T-2).
+- **V-4 case:** the real historical case that V-4 requires for each partition of the glossary layer.
+- **ledger marker:** the comment `-- DD:CF-<n>` before a declaration, which names the entry that produced the declaration (R-6).
+- **source tag:** a constructor of `SourceTag`, which names a kind of publication or data from which a concept can be measured.
+- **disclosure channel:** a structure of the observation layer whose Boolean fields record what one disclosure norm or one system of publication gives for a concept, or a value of such a structure (공시 경로).
+- **answer assembly:** a declaration of the observation layer that builds a value of the structure of a CQ-fin item (답 조립).
+- **refinement, exclusion, partition, measurement correspondence:** the relations of V-2 (refines, excludes, partitions, measuredBy).
+- **node state:** the structure `NodeState`; the term comes from its identifier.
+
+**5. Works without an entry in `papers/references.bib`**
+The chapter cites no work that lacks an entry. The chapter left out only the Reuters report of June 2014, as item 3 states. If the lead wants that V-4 case reported, the report needs an extraction record and a bibliography entry first.
+
+**6. Numbers and the commands that give them**
+I ran each command at the root of the worktree at commit e5e15d9, with GNU sed 4.9, GNU grep 3.11 and GNU Awk 5.3.1.
+- **149 constructors of `Concept`:** `sed -n '/^inductive Concept where/,/deriving/p' CrisisFramework/Glossary/Core.lean | grep -cE '^\s*\| '`
+- **13 constructors of `SourceTag`:** `sed -n '/^inductive SourceTag where/,/deriving/p' CrisisFramework/Glossary/Core.lean | grep -cE '^\s*\| '`
+- **140 elements of `registry`:** `sed -n '/^def registry/,/^  \]/p' CrisisFramework/Glossary/Core.lean | grep -cE '^\s*[\[,] \.'`
+- **51 refinements, 40 exclusions, 15 partitions and 34 measurement correspondences:** `sed -n '/^def registry/,/^  \]/p' CrisisFramework/Glossary/Core.lean | grep -oE '^\s*[\[,] \.(refines|excludes|partitions|measuredBy)' | awk '{print $2}' | sort | uniq -c`
+- **13 items in the block CQFIN:** `grep -c '^CQFIN=' docs/baseline.md`
+
+**7. Labels of other chapters that the chapter cites with `\cref`**
+- The chapter cites ch:intro, ch:nodes, ch:claims, ch:collateral, ch:hierarchy, ch:currency, ch:holders, ch:tradefinance, ch:sanctions, ch:auxiliary, ch:holes, ch:conclusion and ch:ai.
+- It cites no `decl:` label of another chapter. It names the declarations of other chapters with `\lean` and refers to their chapters with `\cref{ch:...}`:
+  - the accounting definitions `creditSupply`, `meetsLiabilityCapAmount`, `debtCapacityHeadroom` and `collateralCapacityAmountOf`;
+  - the answer assemblies `repaymentAndAdjustmentFrom` and `debtAssetCurrencyPairingVia`;
+  - the type `MeasurementProvenance`.
+
+I am waiting for the lead's answer.
+````
 
 ## Task t11-chapter-collateral
 
