@@ -618,3 +618,121 @@ The docstrings give the following excluded cases and rejected alternative defini
 \item \texttt{pledgeMembershipReadByIndex}. The value excludes concluding from the fields of this file alone that pairs are unread, because the channels that index networks separate disclosures of own pairs from disclosures of all pairs and list a channel that gives no quantity for trade finance \parencite{cgfs-2014}. The docstring rejects omitting this value, because the same quantity would then come from one list only and could not separate the nature of disclosures from the way the file sets its fields.
 \item \texttt{inducedLinkObserved}. The value excludes answering when one of the quantities is read. The extraction record notes that inventory finance through repurchase agreements on commodities appears in no path for trading firms \parencite{eba-2014-encumbrance,iasb-ias-2}, so channels that each give one quantity do not measure the induction. The docstring rejects the reason that the structure lacks the target, because the definition layer holds the induction and the absence is one of disclosure. It rejects the answer \texttt{fails}, because \texttt{fails} states that a pair is not linked and the absence of a channel states nothing about the pair.
 \end{itemize}
+
+\section{The set of nodes over time}
+\label{sec:nodes:node-set}
+
+This section explains CrisisFramework/Definition/TimeVaryingNodeSet.lean and CrisisFramework/Observation/NodeSetChannel.lean. \textcite{ashcraft-malz-pozsar-2012} report that the Federal Reserve did not take on the put of its asset-backed securities facility directly but set up a separate legal entity whose balance sheet absorbs the losses. The docstring reads this as evidence that the set of nodes is not fixed: a policy authority founds a node and moves the boundary of the network. Before the file, every declaration took nodes as a type parameter that does not depend on time, and no declaration stated which nodes exist at a time or which node takes the place of a node that leaves.
+
+The file keeps the type of nodes independent of time and states, for each time, which nodes are present and which nodes take their places. A type of nodes that depends on time would change the signature of every declaration that takes nodes and the signatures of the fixed competency questions, which change only by new items, new elements of enumerations and finer reasons of undetermined answers. The docstring names the cost of this choice: the type must contain in advance the nodes that will appear, and the signature does not prevent a family indexed by time from treating nodes that are absent at that time. The file states the second cost as a judgment for links. Membership is a function to \texttt{Bool} and not a finite set, for the reason given for \texttt{NetworkMembership} in \cref{sec:nodes:networks}. The vintage of kinds of network and the family of node assignments (\lean{CrisisFramework.Definition.NodeStateAssignmentFamily}, \cref{ch:framework}) follow the same pattern.
+
+\subsection{Presence and succession}
+
+\begin{definition}[\lean{CrisisFramework.Definition.TimeVaryingNodeSet}]
+\label{decl:CrisisFramework.Definition.TimeVaryingNodeSet}
+For a type \texttt{Node}, the structure \texttt{TimeVaryingNodeSet Node} has the fields
+\[ \mathtt{present} : \mathbb{N} \to \mathtt{Node} \to \mathtt{Bool}, \qquad \mathtt{successors} : \mathbb{N} \to \mathtt{Node} \to \mathtt{List}\ \mathtt{Node}. \]
+The field \texttt{present} states whether a node is present as a node at a time. The field \texttt{successors} gives, for a time and a node, the nodes that take the place of the node between that time and the next. If the node is absent at the next time, the empty list is an exit without successor, a list with one node is an absorption and a longer list is a split. If the node is present at the next time, the list gives the nodes that receive the parts split off from it.
+\end{definition}
+
+We call the value of \texttt{present} the \emph{presence} of a node at a time and the value of \texttt{successors} its \emph{successor list}. The witness \lean{CrisisFramework.Definition.TimeVaryingNodeSet.empty} has no present node and no successors.
+
+\begin{definition}[\lean{CrisisFramework.Definition.TimeVaryingNodeSet.entered}, \lean{CrisisFramework.Definition.TimeVaryingNodeSet.exited}, \lean{CrisisFramework.Definition.TimeVaryingNodeSet.exitedWithoutSuccessor}, \lean{CrisisFramework.Definition.TimeVaryingNodeSet.absorbedInto}]
+\label{decl:CrisisFramework.Definition.TimeVaryingNodeSet.entered}
+\label{decl:CrisisFramework.Definition.TimeVaryingNodeSet.exited}
+\label{decl:CrisisFramework.Definition.TimeVaryingNodeSet.exitedWithoutSuccessor}
+\label{decl:CrisisFramework.Definition.TimeVaryingNodeSet.absorbedInto}
+For a type \texttt{Node}, a node set \texttt{S : TimeVaryingNodeSet Node}, a time $t \in \mathbb{N}$ and nodes $x$ and $y$,
+\begin{align*}
+\mathtt{S.entered}\ t\ x &= \lnot\, \mathtt{S.present}\ t\ x \mathbin{\&\&} \mathtt{S.present}\ (t+1)\ x,\\
+\mathtt{S.exited}\ t\ x &= \mathtt{S.present}\ t\ x \mathbin{\&\&} \lnot\, \mathtt{S.present}\ (t+1)\ x,\\
+\mathtt{S.exitedWithoutSuccessor}\ t\ x &= \mathtt{S.exited}\ t\ x \mathbin{\&\&} (\mathtt{S.successors}\ t\ x).\mathtt{isEmpty},
+\end{align*}
+and, when \texttt{Node} carries a Boolean equality \texttt{BEq},
+\[ \mathtt{S.absorbedInto}\ t\ x\ y = \mathtt{S.exited}\ t\ x \mathbin{\&\&} \mathtt{S.present}\ (t+1)\ y \mathbin{\&\&} (\mathtt{S.successors}\ t\ x == [y]). \]
+\end{definition}
+
+A node enters when it is absent at a time and present at the next. A node exits when it is present at a time and absent at the next; mergers, splits and failures all pass through an exit. An exit without successor is the case of a node that is wound up and closed, and an absorption is the case of a node whose whole place passes to one node that is present at the next time, as in a merger.
+
+The definition \lean{CrisisFramework.Definition.TimeVaryingNodeSet.ofAssignment} reads the presence from a family of node assignments: an entity is present at a time when the family gives it a node state at that time, and the caller supplies the successor lists. The docstring argues that the family of node assignments already describes the appearance of an entity as the acquisition of a state by an element that the type contains in advance, so both should give the same presence.
+
+\begin{definition}[\lean{CrisisFramework.Definition.NodeSetWitnessNode}]
+\label{decl:CrisisFramework.Definition.NodeSetWitnessNode}
+The inductive type \texttt{NodeSetWitnessNode} has the constructors \texttt{policyAuthority}, \texttt{facilityVehicle}, \texttt{acquirer}, \texttt{absorbedNode} and \texttt{closedNode}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.nodeSetWitness}]
+\label{decl:CrisisFramework.Definition.nodeSetWitness}
+The node set \texttt{nodeSetWitness : TimeVaryingNodeSet NodeSetWitnessNode} makes \texttt{policyAuthority} and \texttt{acquirer} present at every time, makes \texttt{facilityVehicle} absent at time $0$ and present at every later time, and makes \texttt{absorbedNode} and \texttt{closedNode} present at time $0$ and absent at every later time. Its successor lists are $[\mathtt{facilityVehicle}]$ for \texttt{policyAuthority} at time $0$, $[\mathtt{acquirer}]$ for \texttt{absorbedNode} at time $0$, and the empty list in every other case.
+\end{definition}
+
+The evidence holds, at time $0$, a policy authority that stays present and hands part of its place to a new vehicle, a node absorbed by an acquirer and a node that closes without successor.
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_node_entering_later}]
+\label{decl:CrisisFramework.Definition.exists_node_entering_later}
+There exist $t \in \mathbb{N}$ and $x : \mathtt{NodeSetWitnessNode}$ with $\mathtt{nodeSetWitness.entered}\ t\ x = \mathtt{true}$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_exit_split_by_successor}]
+\label{decl:CrisisFramework.Definition.exists_exit_split_by_successor}
+There exist $t \in \mathbb{N}$ and $x, y, z : \mathtt{NodeSetWitnessNode}$ with
+\[ \mathtt{nodeSetWitness.exitedWithoutSuccessor}\ t\ x = \mathtt{true} \quad\text{and}\quad \mathtt{nodeSetWitness.absorbedInto}\ t\ y\ z = \mathtt{true}. \]
+\end{theorem}
+
+\Cref{decl:CrisisFramework.Definition.exists_node_entering_later} states that a structure that keeps the signature of the type of nodes holds a change of the set of nodes. \Cref{decl:CrisisFramework.Definition.exists_exit_split_by_successor} states that exits divide into exits without successor and absorptions, which a structure with presence alone could not separate. The proofs take the vehicle at time $0$ for the first theorem and the closed node, the absorbed node and the acquirer at time $0$ for the second. The auxiliary lemmas \lean{CrisisFramework.Definition.entered_pins_each_conjunct}, \lean{CrisisFramework.Definition.exited_pins_each_conjunct}, \lean{CrisisFramework.Definition.exitedWithoutSuccessor_pins_each_conjunct} and \lean{CrisisFramework.Definition.absorbedInto_pins_each_conjunct} show, as rule A-8 requires, that each conjunct of these judgments changes their value alone.
+
+\subsection{Links to absent nodes}
+
+Because the type of nodes does not depend on time, the signature of a family of links does not prevent it from linking a node that is absent at that time. The file states this cost as a judgment on links.
+
+\begin{definition}[\lean{CrisisFramework.Definition.TimeVaryingNodeSet.linkRespectsPresence}]
+\label{decl:CrisisFramework.Definition.TimeVaryingNodeSet.linkRespectsPresence}
+For a type \texttt{Node}, a node set \texttt{S : TimeVaryingNodeSet Node}, a family \texttt{F : NetworkMembershipFamily Node}, a time $t \in \mathbb{N}$, a kind $k$ and nodes $a$ and $b$,
+\[ \mathtt{S.linkRespectsPresence}\ F\ t\ k\ a\ b = \lnot\, (F\ t).\mathtt{linked}\ k\ a\ b \mathbin{\|} (\mathtt{S.present}\ t\ a \mathbin{\&\&} \mathtt{S.present}\ t\ b). \]
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_link_to_absent_node}]
+\label{decl:CrisisFramework.Definition.exists_link_to_absent_node}
+There exist a family $F : \mathtt{NetworkMembershipFamily}\ \mathtt{NodeSetWitnessNode}$, a time $t \in \mathbb{N}$, a kind $k : \mathtt{NetworkKind}$ and nodes $a, b : \mathtt{NodeSetWitnessNode}$ with
+\[ (F\ t).\mathtt{linked}\ k\ a\ b = \mathtt{true} \quad\text{and}\quad \mathtt{nodeSetWitness.linkRespectsPresence}\ F\ t\ k\ a\ b = \mathtt{false}. \]
+\end{theorem}
+
+The proof takes the constant family that links every pair in every kind, the time $0$, the kind \texttt{collateralPledge}, the policy authority and the vehicle, which is absent at time $0$. The docstring argues that the theorem is the only statement inside the structure that locates the cost of keeping the signature of the type of nodes, and retirement CF-5257 notes that the other families indexed by time have no such statement yet. The auxiliary lemma \lean{CrisisFramework.Definition.linkRespectsPresence_pins_each_conjunct} separates the conjuncts of the judgment.
+
+\subsection{Disclosure channels for the set of nodes}
+
+The public data that record changes of the set of nodes record transformations of legal entities. The bulk data of the National Information Center separate a table of attributes, a table of relationships and a table of transformations, and the table of transformations gives the predecessor, the successor, the date and the type of each merger, split, sale of assets and failure \parencite{nic-2025-bulk-data-dictionary}. The disclosure channel for the set of nodes therefore keeps the entity level and the node level in separate fields, and it splits the entity level further into succession and founding, because a table whose rows pair a predecessor with a successor has no row for an entity founded without a predecessor.
+
+\begin{definition}[\lean{CrisisFramework.Observation.NodeSetChannel}]
+\label{decl:CrisisFramework.Observation.NodeSetChannel}
+For a type \texttt{Entity}, the structure \texttt{NodeSetChannel Entity} has the fields \texttt{coversEntitySuccession : Entity → Bool}, whether the channel sees, with dates, when the entity exits and which entity takes its place; \texttt{coversEntityFounding : Entity → Bool}, whether the channel sees when the entity first appears without a predecessor; and \texttt{resolvesNodeLevel : Bool}, whether the channel also gives the boundary of decisions that groups entities into nodes, so that it gives presence and succession at the level of nodes.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.transformationTableChannel}]
+\label{decl:CrisisFramework.Observation.transformationTableChannel}
+For every type \texttt{Entity}, the channel \texttt{transformationTableChannel : NodeSetChannel Entity} sets \texttt{coversEntitySuccession} to the constant function \texttt{true}, \texttt{coversEntityFounding} to the constant function \texttt{false} and \texttt{resolvesNodeLevel} to \texttt{false}.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.transformation_table_resolves_entity_succession_only}]
+\label{decl:CrisisFramework.Observation.transformation_table_resolves_entity_succession_only}
+For every type \texttt{Entity} and every $e : \mathtt{Entity}$, the channel $T = \mathtt{transformationTableChannel}$ at the type \texttt{Entity} satisfies $T.\mathtt{coversEntitySuccession}\ e = \mathtt{true}$, $T.\mathtt{coversEntityFounding}\ e = \mathtt{false}$ and $T.\mathtt{resolvesNodeLevel} = \mathtt{false}$.
+\end{theorem}
+
+The docstring states that the theorem records an absence of sources under rule L-14: the definition layer holds the set of nodes and its succession at the level of nodes, and the public data that give its changes stay at the level of legal entities. Its falsification condition argues that the table would need rows for entities founded without a predecessor, or a field that states whether a group of legal entities acts as one decision unit.
+
+\subsection{Excluded cases and rejected alternative definitions}
+
+The docstrings give the following excluded cases and rejected alternative definitions, in our translation.
+
+\begin{itemize}
+\item \texttt{TimeVaryingNodeSet}. The structure excludes the question of which group of legal entities is one node. The relationship records of the Global Legal Entity Identifier Foundation and the bulk data of the National Information Center give consolidation and control with dates, but neither has a field for decision units \parencite{gleif-rr-cdf-2-1,nic-2025-bulk-data-dictionary}. The structure takes the type of nodes as given and states only whether a node is present and who takes its place, so the caller that supplies presence and successors decides how the boundary of a node moves. The docstring rejects a type of nodes that depends on time, because it would change the signatures of every declaration that takes nodes and of the fixed competency questions, and because a merger of two nodes would still need a place for succession. It rejects membership given by a family of finite sets, because that type draws in quotient soundness and propositional extensionality and would exceed the axiom baseline of the observation layer. It rejects a successor given by an optional value, because it cannot hold a split. It rejects succession as a Boolean relation on pairs of nodes, because the judgment that no node succeeds would have to scan the whole type of nodes and would not be computable on an arbitrary type.
+\item \texttt{TimeVaryingNodeSet.entered}. The judgment excludes the question of what the entering node received and from whom. The Federal Reserve set up a separate legal entity instead of taking the put directly \parencite{ashcraft-malz-pozsar-2012}; the judgment records only that the entity is present at the next time and leaves its origin to the successor lists, so a node founded without predecessor and a node created by a split enter alike. The docstring rejects defining entry by presence at the next time alone, because a node already present would count as entering. It rejects defining entry by membership in some successor list, because it would miss nodes founded without predecessor and count a present node that absorbs another as entering.
+\item \texttt{TimeVaryingNodeSet.exited}. The judgment excludes a consolidation that moves the boundary of an accounting unit. A bank bought commercial paper that carried liquidity puts and later consolidated the vehicles that issued it \parencite{citigroup-2008-annual-report}; the judgment reads only presence, so the consolidation does not make the vehicles exit, and whether it moved the boundary of decisions is for the supplier of presence to decide. The docstring rejects defining exit by a nonempty successor list, because a node that hands over part of its place and stays would count as exiting and a node that exits without successor would be missed. It rejects defining exit by absence at the next time alone, because an entity absent at both times would count as exiting.
+\item \texttt{TimeVaryingNodeSet.exitedWithoutSuccessor}. The judgment excludes what happens to the claims that the exiting node issued. On the day on which a state chartering authority closed Signature Bank, the authorities announced that all depositors would be repaid without loss while shareholders and some unsecured creditors would not be protected \parencite{treasury-fed-fdic-2023-joint-statement}, so the claims of one node were treated differently by kind. The judgment records only the exit and whether a successor exists. The docstring rejects leaving the judgment to each caller as the conjunction of exit and an empty successor list, because closure and absorption are different events in the sources and each caller would rebuild their separation. It rejects separating exits by the length of the successor list, because counting the length would bring into the definition layer a number that is not a time index.
+\item \texttt{TimeVaryingNodeSet.absorbedInto}. The judgment excludes the type of the merger. The table of transformations of a supervisor gives, besides the predecessor, the successor and the date, whether the charter of the predecessor disappears or survives \parencite{nic-2025-bulk-data-dictionary}, and the judgment states only who exits and who takes the place. The docstring rejects defining absorption by a successor list that contains the absorbing node, because a split into two nodes would count as an absorption into each. It rejects omitting the presence of the absorbing node at the next time, because a successor list that names an absent node would count that node as receiving the place.
+\item \texttt{NodeSetWitnessNode}. The enumeration excludes a type with one element as the type of the evidence. The source describes a central bank that stays present while a separate legal entity appears \parencite{ashcraft-malz-pozsar-2012}, so the evidence needs a present entity and an absent entity at one time. The docstring rejects natural numbers as the nodes of the evidence, because the definition layer uses natural numbers only as time indices. It rejects reusing \texttt{NetworkWitnessNode}, because its elements cannot separate the judgments of entry and of the kinds of exit.
+\item \texttt{nodeSetWitness}. The evidence excludes reading the set of nodes as the same at every time, because the source describes a policy authority that founds a node and moves the boundary \parencite{ashcraft-malz-pozsar-2012}. The docstring rejects using the witness of non-emptiness as evidence, for the reason given for \texttt{networkMembershipWitness}.
+\item \texttt{TimeVaryingNodeSet.linkRespectsPresence}. The judgment excludes the end of a link while both nodes stay present. The temporary swap lines of an earlier crisis expired after the crisis subsided while both central banks remained \parencite{frb-2020-swap-faq}; the judgment stays \texttt{true} in that case, and the family of links over time holds the end of a link. The docstring rejects a judgment that quantifies over all pairs at a time and a kind, because it would scan the whole type of nodes and would not be computable on an arbitrary type. It rejects a field for presence inside the structure of links, because changing that declaration would move its witness and its ledger markers and every declaration that uses links would have to fill the field.
+\item \texttt{NodeSetChannel}. The structure excludes the periods of the relationships between legal entities. The relationship record of the Global Legal Entity Identifier Foundation separates the period of validity of a relationship, the accounting period that its validation document covers and the period in which that document is filed \parencite{gleif-rr-cdf-2-1}; the fields of the structure look at whether an entity is present and who takes its place, so the period of a consolidation does not fill them. The docstring rejects a structure with one field for the change of the set of nodes, because a source exists at the entity level and none at the node level and one field would let the former cover the latter. It rejects fields that copy presence and succession without separating the entity level from the node level, because succession of legal entities would then read as succession of nodes.
+\item \texttt{transformationTableChannel}. The channel excludes the question of which group of legal entities is one node \parencite{gleif-rr-cdf-2-1,nic-2025-bulk-data-dictionary}, so the succession that it gives is a succession of legal entities and not of nodes. The docstring rejects a channel that sees founding, because the types of transformation are mergers that end a charter, splits, sales of assets, mergers that keep a charter and failures with government assistance, and every row names a predecessor; the extraction record does not state whether the table of attributes of the same data gives the date of founding, so the channel does not include it. It rejects a channel at the level of nodes, because \cref{decl:CrisisFramework.Observation.no_channel_resolves_decision_boundary} already records that no channel gives the boundary of decisions and the table has no field for it.
+\end{itemize}
