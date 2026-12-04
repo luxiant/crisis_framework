@@ -393,7 +393,10 @@ of \textcite{singh-2011}, which combine estimates and surveys, because the chann
 whether a value is measured or estimated. The asset coverage excludes the collateral note that
 reports the fair value of received financial instruments without the liabilities they secure, and
 the identified coverage excludes the duplication that \textcite{singh-aitken-2010} observe in
-total, because a total does not tell which item was pledged how often. The answer to CQ-fin-12
+total, because a total does not tell which item was pledged how often. The answer to CQ-fin-10 excludes proxy
+observations: where totals cannot be recovered, the shadow price of a constraint, such as the
+cross-currency basis, is observed daily, and the assembly does not look for such a proxy, so a proxy
+and a missing source fall into the same value. The answer to CQ-fin-12
 excludes the change in recoverability of client assets at the London entity of Lehman Brothers in
 2008 \parencite{singh-aitken-2010}, because it reports the recorded amount. The docstring of the
 stock judgment cites a press report on the value of the Qingdao metal, which has no entry in the
@@ -957,7 +960,14 @@ total.
 Together with \cref{decl:CrisisFramework.Accounting.sourceTotal_le_pledgedTotal}, the theorem
 orders the source total via delivery, the source total and the pledged total, and its T-3
 classification calls it a contribution. Its proof uses the auxiliary lemma
-\lean{CrisisFramework.Definition.PledgeSet.isChainHead_of_isChainHeadVia}. The auxiliary lemmas
+\lean{CrisisFramework.Definition.PledgeSet.isChainHead_of_isChainHeadVia}. The source total via
+delivery excludes the case in which the taker of a delivery is an asset manager: the author measures
+the denominator by the kind of party and counts the pledge that follows as source collateral, while
+this total drops it, so it falls below the measurement there; when the taker is a dealer, the author
+also drops the pledge \parencite{singh-2011}. The docstring rejects re-pointing the source total to
+the chain head via delivery, which would silently change the object of its docstring and of the two
+theorems on it, and a single denominator that picks one of the two heads, which could not match the
+measurement where the two heads differ. The auxiliary lemmas
 \lean{CrisisFramework.Definition.delivery_bridge_pins_each_conjunct},
 \lean{CrisisFramework.Definition.exists_reach_via_tail_without_first_step} and
 \lean{CrisisFramework.Definition.right_defeat_pins_each_conjunct} pin the conjunctions of the
@@ -968,10 +978,10 @@ delivery sets by time.
 Outright delivery excludes the pledge that transfers ownership and still creates an obligation to
 return an equivalent: the English-law credit support annex transfers all rights and title, creates
 no security interest and returns equivalent credit support \parencite{isda-1995-csa}, so that
-annex is a pledge with a return claim and not a delivery. The bridge excludes nothing beyond the
-old link, because it compares parties and the kind of return and not the delivered item; a delivery
-of another item between the same parties also bridges, a looseness that the old link already
-accepts for rehypothecation, where an equivalent returns \parencite{pozsar-singh-2011}. The delivery
+annex is a pledge with a return claim and not a delivery. The bridge does not separate a delivery
+of another item between the same two parties, because it compares parties and the kind of return
+and not the delivered item; the old link already accepts that looseness, because rehypothecation
+returns an equivalent \parencite{pozsar-singh-2011}. The delivery
 set does not distinguish a lawful chain from a double sale of one item; the warehouse receipt rules
 give a duplicate receipt no rights in the goods, except for fungible goods \parencite{ali-ulc-ucc}.
 The time family does not order two deliveries within one time index; the dynamic chain that
