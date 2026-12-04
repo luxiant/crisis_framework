@@ -1,0 +1,5 @@
+# The paper includes each chapter with \include, so LuaLaTeX writes an auxiliary file for each
+# chapter into a subdirectory of the build directory. A build that starts from an empty build
+# directory spends one pass before latexmk creates that subdirectory, and the cross-references and
+# the bibliography then need more passes than the default limit of five allows.
+$max_repeat = 10;

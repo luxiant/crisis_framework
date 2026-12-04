@@ -1096,7 +1096,47 @@ WRITINGHASH_SHA256=61c4eb70b49e387d2890d278b835fb23b9c41ea10dc652dbe3a5474b0fd67
 | 공유 작업 목록 | shared task list | n. | the list of the tasks of an agent team, which the lead and the teammates read and update | | the term of Claude Code |
 | 에이전트 정의 | agent definition | n. | a file in .claude/agents/ whose head names the model, the effort level and the tools of an agent and whose body holds its standing instructions | | new; the files of .claude/agents/ |
 | 실행 줄 | launch line | n. | the sentence that the user types into a new Claude Code session to start a task, naming its instructions and the commit at which they stand | | new |
+| 이연 항목 | deferred item | n. | an entry of the register deferred of the ledger |  | the register deferred of docs/decisions/ |
+| 살아 있는 (원장 항목) | live | adj. | describes a ledger entry that no retirement names as its target | active, open | new; docs/decisions/SPEC.md calls such an entry 살아 있는 항목 |
+| 이월 / 이관 | carry over | v. | said of a hole whose reopen trigger is of the kind arc_phase or blocking and names an arc other than the one that is closing |  | new |
+| 대체의 사슬 | replacement chain | n. | a sequence of deferred items in which the retirement of each item names the next item in its field replaced_by |  | new; the field replaced_by of a retirement |
+| 원장 표지 | ledger marker | n. | the comment `-- DD:CF-<n>` before a declaration, which names the ledger entry that produced the declaration (R-6) |  | new |
+| 동학층 | dynamics layer | n. | the layer that the value dynamics of the field layer of a ledger entry names, which would hold the determination of prices and of other values; the repository holds no file of it |  | the value dynamics of the field layer of a ledger entry |
+| 증거 인스턴스 | witness | n. | a declaration that constructs a value of a structure or of an inductive type and so shows that the type is inhabited (A-3, D-8) | example | the docstrings of witness instances, which open with witness (A-3); "example" is a keyword of Lean |
+| 대응 비형식 개념 | corresponding informal concept | n. | the concept of economics, law or accounting that a declaration models, as the paragraph of its docstring under that heading states it (D-2) |  | the HEADING block |
+| 반증 조건 | falsification condition | n. | the paragraph of the docstring of a theorem that states what must be observed for the proposition to be false (T-2) |  | new; the HEADING block gives the heading of that paragraph |
+| V-4 사례 | V-4 case | n. | the real historical case that V-4 requires for each partition of the glossary layer |  | the HEADING block |
+| 공시 경로 | disclosure channel; channel | n. | a structure of the observation layer whose Boolean fields record what one disclosure norm or one system of publication gives for a concept, or a value of such a structure | route, path | the structures of the observation layer whose names end in Channel |
+| 답 조립 | answer assembly | n. | a declaration of the observation layer that builds a value of the structure of an item of CQ-fin |  | new; the docstrings call it 답 조립 |
+| 데이터 공백 | data gap | n. | the state in which what must be measured is defined and no disclosure gives it | hole | new; the docstrings call it 데이터 공백 |
+| 평가 환경 | evaluation environment | n. | the structure Env of the definition layer, which pairs an interpretation of the number system with a reading of signals at one time | environment (alone) | new; the docstring of Env calls it 조항을 평가하는 환경 |
+| 기여 (순포지션) / 센 기여 | net-position term / counted net-position term | n. | the amount that one claim adds to the net position of a party in a currency (claimContribution) / that amount counted only when a judgment is true (dueContribution) | contribution | new; "contribution" names the class of T-3 |
+| 보유 유도 순서 | holding order | n. | the order of entities that MoneyAsset.aboveOrEqual defines |  | new; the docstrings call it 보유 유도 순서 |
+| 조달을 구한 노드 / 약정한 노드 / 채워지지 않은 몫 | seeker / bearer / unfilled amount | n. | the node that sought the funding / the node that committed to take on the shortfall / the claims of the planned set that a funding failure leaves unfilled |  | new |
+| 걸림 | limit attachment | n. | a value of PortfolioLimitBinding, the pair of a direction and a target that a limit applies to | binding | new; "binds" keeps its sense in finance |
+| 판정 기관 | adjudicating body | n. | the party that gives an adjudicated condition, such as the examining bank or a court |  | new; the docstrings call it 판정 기관 |
+| 판정자 | examining bank | n. | the bank that examines a presentation under a letter of credit and decides whether to refuse it (ExaminerConduct) | examiner | new |
+| 실권 | preclusion | n. | the state in which the examining bank can no longer claim that a presentation does not comply, because it missed the deadline for notice or did not state all the defects (ExaminerConduct.precluded) |  | the field precluded; 1.10 (2) (f) fixes the Korean term |
+| 준거 층 | governing layer | n. | one of the three sources on which the examination of documents under a credit rests, which are the credit terms, the incorporated rules and international standard banking practice (CreditAuthority) | layer (alone) | new; "layer" alone names a formal layer |
+| 분쟁의 판정 기록 | dispute judgment record | n. | the written form of the judgments that a court or an arbitral tribunal gives when a dispute arises (arbitralAwardRecord) | dispute ruling record | new; "ruling" names a ruling of the minutes |
+| 허가 | relief | n. | the individual license that releases dealings with a listed entity |  | new |
+| 도출 / 증서 | derivation / certificate | n. | a list of pairs of an entity and a list of edges, valid when each entity is supported above the threshold by edges whose holders are listed or appear earlier in the list / a triple of a listed person, chains of majority stakes and supporting edges | proof | new |
+| 금지 읽기 | prohibition reading | n. | a value of ProhibitionTiming, the reading of a sanction text at one time that gives each sanction measure its period and its target set |  | new |
+| 대상 집합 | target set | n. | a value of CutScope | scope | new; "scope" names the range of a count or a check |
+| 아래 경계의 망 | lower-bound network | n. | a stake network with the same index, holders and issuers as the true network and with shares that are smaller or equal |  | new |
+| 제재 조치 | sanction measure | n. | the parameter Measure of the files on sanctions, one measure of a sanction text | measure (alone), measurement | new; "measurement" names the grades of T-7 |
+| 자리 (보조 논증) | site | n. | the place where an auxiliary claim stands, which is a junction, an extension, a justification or a behavioral premise |  | new; the judgment paragraphs call it 자리 |
+| 이음 | junction | n. | a site that joins the structures of different works into one chain | link | new; "link" keeps its ordinary sense, as for the value of NetworkMembership.linked |
+| 넓힘 | extension | n. | a site that carries the structure of one work to entities, markets or periods that the work does not treat |  | new |
+| 정당화 | justification | n. | a site that supports the form of a definition by an actual practice |  | new |
+| 행태 전제 | behavioral premise | n. | an assumption of a theorem, or a propositional field of a structure, that presupposes actual behavior or market outcomes |  | new; scripts/aux_candidates.py calls it 행태 전제 |
+| 인자 / 결합 | factor / combination | n. | one of the parts on which the truth of an auxiliary claim rests / the lowest grade among the factors |  | new; a judgment paragraph grades each factor under T-7 |
+| 우회 | bypass | n. | an argument, in one of the six forms of the ledger entry CF-4873, that removes an unmeasurable factor; the combination after the bypass is the lowest grade among the remaining factors |  | the arc bypass2 |
+| 특징짓기 / 물음 밖 / 외생 입력 / 기존 규율의 흡수 / 범위 밖 / 쓰는 자리의 단언 | characterization / outside the question / exogenous input / absorption by an existing rule / out of scope / assertion at the place of use | n. | the six forms of a bypass, each as CF-4873 defines it |  | new |
+| (노트북이 보조 논증을) 검정하다 | test (an auxiliary claim) | v. | said of a notebook whose first Markdown cell names the declaration whose judgment paragraph states the claim |  | new |
+| 미국 밖 은행의 달러 부채 / 유로 지역 은행의 유로 부채 | dollar liabilities of banks outside the United States / euro liabilities of banks in the euro area | n. | the two amounts of the BIS statistics that the notebook of t03 defines |  | new; the notebook of t03 defines them |
 | (domain concepts) | the words of each constructor, such as decision unit, liquidity put, par promise strength, rehypothecation and moneyness | n. | the concept as the glossary layer defines it | | Concept in CrisisFramework/Glossary/Core.lean |
+| (declarations) | the words of the identifier of a Lean declaration, such as jurisdiction basis for JurisdictionBasis and cover candidate for CurrencyStanding.coverCandidate | n. | the declaration as its Lean statement defines it |  | the identifier of the declaration |
 
 | Word | Reserved for | Written otherwise as |
 |---|---|---|
@@ -1108,9 +1148,10 @@ WRITINGHASH_SHA256=61c4eb70b49e387d2890d278b835fb23b9c41ea10dc652dbe3a5474b0fd67
 | universe | Lean universes | scope |
 | home | its senses in finance, such as home country and home currency | locus |
 | kernel | always qualified | the Lean kernel; the Jupyter kernel |
-| environment | always qualified | the computing environment; a LaTeX environment |
+| environment | always qualified | the computing environment; a LaTeX environment; the evaluation environment of the definition layer |
 | origin | always qualified | the git remote origin; the origin field of a ledger entry |
 | record | always qualified | historical record; extraction record; Zenodo record |
+| channel | the disclosure channel of the observation layer | transmission mechanism, for its sense in finance |
 <!-- VOCAB:END -->
 
 <!-- WATCHLIST:BEGIN -->

@@ -40,3 +40,2713 @@
 
 \chapter{Collateral and debt capacity}
 \label{ch:collateral}
+
+% The full names of Lean declarations are long and do not hyphenate, so the chapter lets TeX
+% stretch interword space more than usual. The command \fussy at the end of the file restores
+% the default for the following chapters.
+\sloppy
+
+% The opening paragraphs state the question of the chapter, the items of CQ-fin that its files
+% answer and the order of its sections.
+
+This chapter asks how the formalization defines the pledge of collateral and the debt capacity
+that depends on it, and what published disclosures can say about either. The foundational thesis
+names the availability of collateral and the debt capacity that depends on it as what propagates
+through the network, so the definitions of this chapter carry the second clause of that thesis.
+\Cref{ch:hierarchy}, \cref{ch:currency} and \cref{ch:sanctions} build on them.
+
+The assigned files of this chapter define or answer three items of CQ-fin. CQ-fin-4 asks whether
+the debt capacity of an entity depends on the collateral value of a commodity, and
+\cref{sec:collateral:capacity} explains the answer that the observation layer assembles for it.
+CQ-fin-10 asks for the claims that a commodity secures and for the value of the commodity itself,
+and CQ-fin-12 asks for the claims that a pledged claim secures and for the amount of that claim;
+\cref{sec:collateral:pledge} explains both answers. The declarations of the three items stand in
+CrisisFramework/Observation/CompetencyQuestion.lean, which \cref{ch:framework} explains.
+
+The Lean docstrings and the ledger in docs/decisions/ are written in Korean. Where this chapter
+reports what a docstring or a ledger entry states, in particular each excluded case, each rejected
+alternative definition, each definitional hole and each retirement, the English text is our
+translation.
+
+The sections proceed from the pledge to the debt capacity that rests on it.
+\Cref{sec:collateral:pledge} defines the pledge, the collateral chain and the collateral book.
+\Cref{sec:collateral:margin} defines margins, valuation rates and the share of collateral that one
+pledge demands. \Cref{sec:collateral:issuer} defines the provider and the issuer of a pledged item
+and the assets that back it. \Cref{sec:collateral:delivery} defines outright delivery, the chains
+that pass through it, the possession of collateral and the defeat of a security interest.
+\Cref{sec:collateral:ownership} defines the ownership of external assets and the collateral
+capacity that it supplies. \Cref{sec:collateral:capacity} defines the dependence of debt capacity
+on collateral and the effective funding limit. \Cref{sec:collateral:system} defines the debt
+capacity of investors that hold claims on each other and the limits that measured risk sets.
+\Cref{sec:collateral:states} defines the branches of the state on a realized path, the slack that
+an entity leaves in each state and the liquidity that carries an entity through a shock. The last
+section, \cref{sec:collateral:holes}, names the definitional holes of the assigned files.
+
+The chapter uses the term disclosure channel as \cref{ch:framework} defines it. A disclosure channel holds no value, and the Lean
+structures of this kind carry names that end in \texttt{Channel}.
+
+\section{Pledges, collateral chains and the collateral book}
+\label{sec:collateral:pledge}
+
+A pledge is the transfer of an item of collateral that secures a claim, against which the
+receiver owes the return of the same kind of item. When the receiver may pledge the item again,
+the item can travel along a chain. \textcite{singh-2011} measures the velocity of pledged
+collateral as the ratio of the collateral that dealers received with a right to re-pledge it to
+the source collateral that entered the chains from outside, and \textcite{singh-aitken-2010}
+report how rehypothecation in prime brokerage enlarges that ratio. \textcite{pozsar-singh-2011}
+describe one government bond that supports several transactions in turn. The definition layer
+models the pledge, the link between two pledges and the head of a chain; the accounting layer
+keeps the collateral book, which totals the amounts that pledges secure and return; the
+observation layer records which disclosures supply those totals.
+
+\subsection*{Definitions of the pledge and the chain}
+
+\begin{definition}[\lean{CrisisFramework.Definition.Pledgeable}]
+\label{decl:CrisisFramework.Definition.Pledgeable}
+For types \texttt{Idx} and \texttt{Asset}, a pledgeable item consists of an \texttt{asset} of
+type \texttt{Asset} and a field \texttt{asClaim} of type \texttt{Option Idx}, which holds the
+index of the item in a claim set when the item is a claim and \texttt{none} otherwise.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.Pledge}]
+\label{decl:CrisisFramework.Definition.Pledge}
+A pledge over \texttt{Idx} and \texttt{Asset} consists of a pledgeable item \texttt{pledged}, an
+index \texttt{secures} of the claim that the pledge secures, an index \texttt{returns} of the
+return claim, and a Boolean \texttt{rehypothecable} that records whether the receiver may pledge
+the item again in its own name. The obligor of the secured claim is the debtor and its holder is
+the creditor; the obligor of the return claim is the receiver of the collateral and its holder is
+the provider.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.Pledge.carriesRehypothecationRight}]
+\label{decl:CrisisFramework.Definition.Pledge.carriesRehypothecationRight}
+A pledge $p$ carries a right of rehypothecation exactly when its field \texttt{rehypothecable} is
+true.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.Pledge.linksTo}]
+\label{decl:CrisisFramework.Definition.Pledge.linksTo}
+For a claim set $S$ (\lean{CrisisFramework.Definition.ClaimSet}, \cref{ch:claims}) and pledges $p$
+and $q$, the predicate $p.\mathtt{linksTo}\ S\ q$ is true exactly when the obligor of the return
+claim of $p$ equals the holder of the return claim of $q$ and the two return claims have the same
+currency field. For a return claim, the currency field records the kind of the equivalent that is
+to be returned.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.PledgeSet}]
+\label{decl:CrisisFramework.Definition.PledgeSet}
+A pledge set over \texttt{PIdx}, \texttt{Idx} and \texttt{Asset} consists of a finite set
+\texttt{index} of pledge indices and an assignment \texttt{assign} from \texttt{PIdx} to pledges.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.PledgeSet.reachesWithin}]
+\label{decl:CrisisFramework.Definition.PledgeSet.reachesWithin}
+For a claim set $S$, a pledge set $P$, a natural number $n$ and pledge indices $i$ and $j$, the
+predicate $P.\mathtt{reachesWithin}\ S\ n\ i\ j$ is false when $n$ is zero. For $n+1$ it is true
+exactly when the pledge at $i$ links to the pledge at $j$, or some $k$ in the index of $P$
+satisfies that the pledge at $i$ links to the pledge at $k$ and $P.\mathtt{reachesWithin}\ S\ n\
+k\ j$ holds.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.PledgeSet.isRehypothecated}]
+\label{decl:CrisisFramework.Definition.PledgeSet.isRehypothecated}
+The pledge at index $i$ of $P$ is rehypothecated collateral exactly when it carries the right of
+rehypothecation and some $k$ in the index of $P$ satisfies that the pledge at $i$ links to the
+pledge at $k$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.PledgeSet.isRehypothecatable}]
+\label{decl:CrisisFramework.Definition.PledgeSet.isRehypothecatable}
+The pledge at index $i$ of $P$ is rehypothecatable collateral exactly when it carries the right of
+rehypothecation and it is not rehypothecated collateral.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.PledgeSet.isChainHead}]
+\label{decl:CrisisFramework.Definition.PledgeSet.isChainHead}
+The pledge at index $i$ of $P$ is a chain head exactly when no $k$ in the index of $P$ satisfies
+that the pledge at $k$ links to the pledge at $i$.
+\end{definition}
+
+The file names further declarations. The predicate
+\lean{CrisisFramework.Definition.Pledgeable.isClaimBacked} is true when \texttt{asClaim} holds an
+index, \lean{CrisisFramework.Definition.PledgeSet.inCycle} asks whether a pledge reaches itself
+within as many steps as the index has elements, and \lean{CrisisFramework.Definition.PledgeFamily}
+indexes pledge sets by time. The auxiliary lemmas
+\lean{CrisisFramework.Definition.Pledge.linksTo_pins_each_conjunct},
+\lean{CrisisFramework.Definition.PledgeSet.reachesWithin_pins_each_disjunct},
+\lean{CrisisFramework.Definition.PledgeSet.isRehypothecated_pins_each_conjunct} and
+\lean{CrisisFramework.Definition.PledgeSet.isRehypothecatable_pins_each_conjunct} exhibit, on the
+witness claim set \lean{CrisisFramework.Definition.chainWitnessClaims}, a configuration in which
+each conjunct or disjunct of these predicates alone decides the value.
+
+\paragraph{Excluded cases.}
+The pledgeable item excludes the reading under which the metal that banks believed they held as
+collateral and the warehouse receipts that circulated several times are one object: in the metal
+financing at Qingdao port in 2014, the structure gives them different values. The docstring cites
+a press report of June 2014 for that case, which has no entry in the bibliography;
+\textcite{minko-2016} documents the same case. The pledge excludes the margin that an ISDA master
+agreement attaches to the net exposure of all netted transactions, because the structure names
+one secured claim per pledge, and it does not record whether collateral falls into the insolvency
+estate, because a repo that transfers ownership and a pledge that only creates a security interest
+take the same shape; the docstring cites a press report of December 2014 on the commodity repos at
+Qingdao, which has no entry in the bibliography. The right of rehypothecation excludes the limit
+that ties rehypothecation in United States prime brokerage to a multiple of the customer debit
+balance \parencite{singh-aitken-2010}, because the right is a single Boolean. The link excludes
+the delivery in settlement of a trade that the chain example of \textcite{pozsar-singh-2011}
+counts as one of its turns, because that step secures no claim; whether the numerator and the
+denominator of the velocity count the same objects therefore stayed open, and
+\cref{sec:collateral:holes} reports how the ledger closed that question. The pledge set does not
+distinguish a lawful rehypothecation from a broken uniqueness of possession when the same item
+appears in several pledges. The bounded reachability returns false when the caller supplies too
+small a bound. The rehypothecated and the rehypothecatable predicates count single pledges, while
+financial statements disclose amounts, and the disclosed fair value of collateral that may be
+re-pledged corresponds to all pledges that carry the right, not to the rehypothecatable ones. The
+chain head excludes the collateral that a dealer supplies from its own balance sheet while it also
+receives collateral of the same kind; \textcite{singh-2011} treats that collateral as small enough
+to ignore, and the structure has no means to measure its size.
+
+\paragraph{Rejected alternative definitions.}
+The docstrings reject a sum type with one constructor for claims and one for external assets,
+because the partition into claims and the rest would then follow from naming rather than from the
+complement. The docstrings reject deriving the return obligation from the secured claim alone, because a
+third party may provide collateral for a debt and multi-stage securitization would be lost; they
+also reject four explicit party fields, a field that points to the previous pledge, a set of
+secured claims, and a field for the possessor. The docstrings reject a monetary limit for the right of
+rehypothecation, because the definition layer holds no amounts. The docstrings reject measuring the link by
+the identity of the pledged item, because rehypothecation returns an equivalent and not the item
+itself. The docstrings reject an unbounded transitive closure for reachability, because a cycle would make a
+naive recursion diverge, and they reject a traversal by \texttt{Finset.toList}, which is
+noncomputable in the pinned Mathlib. The docstrings reject a field that records whether a pledge was
+re-pledged, because it could diverge from the derived chain. The docstrings reject defining the chain head
+by the kind of party, because the formalization keeps institutional types as an observation
+projection, and they reject defining it by the net outflow of a party, which counts a different
+object.
+
+\subsection*{The collateral book}
+
+The accounting layer instantiates the number system with $\mathbb{Z}$ and evaluates the amount
+terms of claims in an evaluation environment \lean{CrisisFramework.Definition.Env} with
+\lean{CrisisFramework.Definition.evalTerm} (\cref{ch:claims}). The coverage total sums over the
+secured claim, which is indexed by its currency, and the pledged and source totals sum over the
+return claim, which is indexed by the kind of collateral; the book keeps the two indices apart and
+does not convert between them.
+
+\begin{definition}[\lean{CrisisFramework.Accounting.coverageTotal}]
+\label{decl:CrisisFramework.Accounting.coverageTotal}
+For an evaluation environment $e$, a claim set $S$ over $\mathbb{Z}$, a pledge set $P$, an asset $k$ and a
+currency $c$, the coverage total is the sum over $i$ in the index of $P$ of the evaluated amount
+of the claim that the pledge at $i$ secures, where the term is counted only when the pledged asset
+equals $k$ and the secured claim has currency $c$, and is zero otherwise.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.pledgedTotal}]
+\label{decl:CrisisFramework.Accounting.pledgedTotal}
+For $e$, $S$, $P$ and a currency $g$, the pledged total is the sum over $i$ in the index of $P$ of
+the evaluated amount of the return claim of the pledge at $i$, where the term is counted only when
+the pledge carries the right of rehypothecation and its return claim has currency $g$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.sourceTotal}]
+\label{decl:CrisisFramework.Accounting.sourceTotal}
+The source total is the sum of the same terms as the pledged total, where a term is counted only
+when the pledge carries the right of rehypothecation, is a chain head in $P$ and has a return
+claim of currency $g$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.claimCoverageTotal}]
+\label{decl:CrisisFramework.Accounting.claimCoverageTotal}
+For $e$, $S$, $P$, a claim index $j$ and a currency $c$, the claim coverage total is the sum over
+$i$ in the index of $P$ of the evaluated amount of the claim that the pledge at $i$ secures, where
+the term is counted only when the pledged item is the claim $j$ and the secured claim has currency
+$c$.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.sourceTotal_le_pledgedTotal}]
+\label{decl:CrisisFramework.Accounting.sourceTotal_le_pledgedTotal}
+For every evaluation environment $e$, claim set $S$, pledge set $P$ and currency $g$, if the evaluated amount
+of the return claim of every pledge in the index of $P$ is nonnegative, then the source total does
+not exceed the pledged total.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.exists_pledgedTotal_pos_and_sourceTotal_eq_zero}]
+\label{decl:CrisisFramework.Accounting.exists_pledgedTotal_pos_and_sourceTotal_eq_zero}
+There exist an evaluation environment, a claim set over \texttt{Bool} parties with currencies of type
+\texttt{Unit} and a pledge set such that, in the single currency, the pledged total is positive and
+the source total is zero.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.exists_claimCoverageTotal_gt_amount}]
+\label{decl:CrisisFramework.Accounting.exists_claimCoverageTotal_gt_amount}
+There exist an evaluation environment, a claim set with currencies of type \texttt{Unit}, a pledge set and a
+claim index $j$ such that the evaluated amount of the claim $j$ is less than the claim coverage
+total of $j$ in the single currency.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.pledgedTotal_le_claimSetTotal}]
+\label{decl:CrisisFramework.Accounting.pledgedTotal_le_claimSetTotal}
+For every evaluation environment $e$, claim set $S$, pledge set $P$ and currency $g$, assume that two pledges
+in the index of $P$ with the same return claim index are the same pledge, that the return claim
+index of every pledge in the index of $P$ belongs to the index of $S$, and that the evaluated
+amount of every claim in the index of $S$ is nonnegative. Then the pledged total does not exceed
+the sum over $j$ in the index of $S$ of the evaluated amount of the claim $j$, counted only when
+the claim has currency $g$.
+\end{theorem}
+
+The first theorem bounds the velocity, read as the ratio of the pledged total to the source total,
+from below, and the second states that no bound holds from above. The witness of the second theorem has two parties
+pledge the same kind of collateral to each other, so both are receivers, no pledge is a chain
+head, and the denominator is zero while the numerator is positive; \textcite{singh-2011} calls
+this configuration an infinite turnover. The third theorem states the formal shape of double
+counting of a pledged claim. The fourth theorem, whose T-3 classification calls it a contribution, states
+the design that ties the pledged total to the claim set on one currency index; its injectivity
+assumption excludes the aggregate return amount of the two credit support annexes, which place
+independent amounts, exposure and threshold in one formula and attach the return obligation to a
+pair of parties rather than to each pledge \parencite{isda-1995-csa,isda-1994-csa}. The right-hand
+side is restricted to the currency $g$ because the disclosure standard of the Basel Framework asks
+for available unencumbered collateral currency by currency
+\parencite{bcbs-2026-basel-framework}.
+
+\paragraph{Excluded cases and rejected alternatives of the book.}
+The coverage total excludes the state after the bankruptcy of the European entity of Lehman
+Brothers, in which rehypothecated client assets that had not been segregated left the clients as
+unsecured creditors \parencite{singh-aitken-2010}: the total counts coverage only while the pledge
+stands. The pledged total counts the part of the collateral that exceeds the regulatory limit on
+rehypothecation in the United States \parencite{singh-aitken-2010}, because the structure holds no
+limit. The source total excludes the collateral that a dealer supplies from its own balance sheet
+\parencite{singh-2011}. The claim coverage total cannot single out tri-party repo collateral, which
+the custodian segregates and which cannot be re-pledged \parencite{singh-2011}; there a pledged
+item carries one pledge only. The docstrings reject summing values after the valuation rate is
+applied, because the sum would mix different ratios and require a common denominator; they reject
+a velocity computed as one ratio, which would force $\mathbb{Q}$ and fail when the denominator is
+zero; they reject counting only pledges whose right was used, because the numerator of the
+velocity is the collateral received with the right; and they reject merging the claim coverage
+total into the coverage total with a sum type of index, and counting pledges instead of summing
+amounts.
+
+\subsection*{Disclosure channels of pledges}
+
+\begin{definition}[\lean{CrisisFramework.Observation.PledgeDisclosureGrain}]
+\label{decl:CrisisFramework.Observation.PledgeDisclosureGrain}
+The grain of a disclosure of pledges is either \texttt{aggregateAmount}, under which the
+disclosure reports a total amount only, or \texttt{identifiedAsset}, under which it identifies
+each pledged item.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.PledgeChannel}]
+\label{decl:CrisisFramework.Observation.PledgeChannel}
+A disclosure channel of pledges over \texttt{Asset} and \texttt{Currency} consists of a predicate
+\texttt{coversAsset} on assets, a grain, Booleans \texttt{reportsReceivedValue},
+\texttt{reportsBackedClaims}, \texttt{reportsStock} and \texttt{resolvesAsset}, and a predicate
+\texttt{resolvesCurrency} on currencies.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.PledgeChannel.answersAssetCoverage}]
+\label{decl:CrisisFramework.Observation.PledgeChannel.answersAssetCoverage}
+A channel answers the coverage of asset $k$ in currency $c$ exactly when it covers $k$, reports the
+backed claims, resolves assets and resolves $c$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.PledgeChannel.answersIdentifiedCoverage}]
+\label{decl:CrisisFramework.Observation.PledgeChannel.answersIdentifiedCoverage}
+A channel answers the identified coverage of $k$ in $c$ exactly when it answers the coverage of $k$
+in $c$ and its grain is \texttt{identifiedAsset}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.pledgedClaimsAndStockFrom}]
+\label{decl:CrisisFramework.Observation.pledgedClaimsAndStockFrom}
+For a channel and a map \texttt{backed} from asset, currency and time to an amount, the answer to
+CQ-fin-10 at $k$, $c$ and $t$ is the pair whose first component is the value
+$\mathtt{backed}\ k\ c\ t$ when the channel answers the coverage of $k$ in $c$ and is undetermined
+for want of a measurement source otherwise, and whose second component is undetermined because the
+determination lies outside the scope.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.claimPledgeMultipleFrom}]
+\label{decl:CrisisFramework.Observation.claimPledgeMultipleFrom}
+For a channel, a map \texttt{asAsset} from claims to assets and maps \texttt{backed} and
+\texttt{face} from claim, currency and time to an amount, the answer to CQ-fin-12 at $j$, $c$ and
+$t$ is the pair whose first component is $\mathtt{backed}\ j\ c\ t$ when the channel answers the
+identified coverage of $\mathtt{asAsset}\ j$ in $c$ and is undetermined for want of a measurement
+source otherwise, and whose second component is the value $\mathtt{face}\ j\ c\ t$.
+\end{definition}
+
+The predicate \lean{CrisisFramework.Observation.PledgeChannel.answersStock} asks whether a channel
+reports the value of the pledged stock, and \lean{CrisisFramework.Observation.PledgeChannel.noSource}
+is the channel that sees nothing. The docstring of the channel lists two known channels: the
+collateral note of financial statements, which reports the received value in total and covers
+financial instruments only, and the industry aggregate of primary sources, which aggregates by
+custodian. Neither reports the claims that the collateral backs, so the first component of
+CQ-fin-10 folds to the absence of a measurement source, which a procurement of data could resolve.
+The second component of CQ-fin-10 asks for the value of the commodity stock; the ownership shares
+of \cref{sec:collateral:ownership} supply quantities as shares, but the value requires a price,
+whose determination lies in the dynamics layer, so this component sits at the boundary of the
+scope rather than in the definition gap. CQ-fin-12 stands outside the definition gap: its second
+component is the recorded amount of the pledged claim, and its first component folds only because
+disclosures do not identify individual items.
+
+The grain excludes the tri-party repo collateral that a custodian segregates
+\parencite{singh-2011}, where identification holds but rehypothecation is barred, so the grain
+alone does not decide whether duplication is observable. The channel excludes the primary sources
+of \textcite{singh-2011}, which combine estimates and surveys, because the channel does not record
+whether a value is measured or estimated. The asset coverage excludes the collateral note that
+reports the fair value of received financial instruments without the liabilities they secure, and
+the identified coverage excludes the duplication that \textcite{singh-aitken-2010} observe in
+total, because a total does not tell which item was pledged how often. The answer to CQ-fin-10 excludes proxy
+observations: where totals cannot be recovered, the shadow price of a constraint, such as the
+cross-currency basis, is observed daily, and the assembly does not look for such a proxy, so a proxy
+and a missing source fall into the same value. The answer to CQ-fin-12
+excludes the change in recoverability of client assets at the London entity of Lehman Brothers in
+2008 \parencite{singh-aitken-2010}, because it reports the recorded amount. The docstring of the
+stock judgment cites a press report on the value of the Qingdao metal, which has no entry in the
+bibliography. The docstrings reject indexing a channel by the entity that aggregates, a field for
+the decomposition by jurisdiction, a single field for received value and backed claims, a
+channel indexed by source name only, deriving backed claims from received value, averaging the
+total ratio into individual multiples, and deciding the second component of CQ-fin-10 by the field
+\texttt{reportsStock}.
+
+\section{Margins, valuation rates and the share of one pledge}
+\label{sec:collateral:margin}
+
+A pledge raises two questions of size: how much margin the provider must post against an exposure,
+and at what fraction of its value the receiver credits the collateral. The margin norm of
+\textcite{bcbs-iosco-2020-margin} indexes standard initial margin by the notional of the exposure
+and standard haircuts by the market value of the collateral, so the two percentages attach to
+different objects; the two credit support annexes write the valuation as a percentage that
+multiplies the collateral value \parencite{isda-1995-csa,isda-1994-csa}. The definition layer
+models both rates as ratios of two terms of the trigger grammar (\cref{ch:claims}), which has no
+division, so every ratio constraint is written as a cross-multiplied inequality. The accounting
+layer then asks how much of one pledged claim each pledge demands, and the observation layer asks
+which disclosure supplies the applied rate.
+
+\begin{definition}[\lean{CrisisFramework.Definition.Ratio}]
+\label{decl:CrisisFramework.Definition.Ratio}
+A ratio over \texttt{Num} and \texttt{Obs} consists of a numerator term \texttt{numer} and a
+denominator term \texttt{denom}, both of type \lean{CrisisFramework.Definition.Term}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.PledgeRates}]
+\label{decl:CrisisFramework.Definition.PledgeRates}
+The rates of a pledge consist of a pledge index \texttt{pledge}, a ratio \texttt{exposureMargin}
+that states the margin to post against the exposure, and a ratio \texttt{valuationRate} that
+states the fraction at which the collateral is credited.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.PledgeRates.marginHolds}]
+\label{decl:CrisisFramework.Definition.PledgeRates.marginHolds}
+For rates $r$ and terms \texttt{exposure} and \texttt{posted}, the margin condition is the
+trigger \texttt{Trigger.le} whose left term is the product of the numerator of the exposure margin
+and \texttt{exposure} and whose right term is the product of \texttt{posted} and the denominator of
+the exposure margin.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.PledgeRates.coverageHolds}]
+\label{decl:CrisisFramework.Definition.PledgeRates.coverageHolds}
+For rates $r$ and terms \texttt{collateralValue} and \texttt{required}, the coverage condition is
+the trigger \texttt{Trigger.le} whose left term is the product of \texttt{required} and the
+denominator of the valuation rate and whose right term is the product of the numerator of the
+valuation rate and \texttt{collateralValue}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.RatesSet}]
+\label{decl:CrisisFramework.Definition.RatesSet}
+A rates set consists of a finite set \texttt{index} of rate indices and an assignment
+\texttt{assign} from rate indices to the rates of a pledge.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.RatesSet.hasRates}]
+\label{decl:CrisisFramework.Definition.RatesSet.hasRates}
+A rates set $R$ has rates for the pledge index $i$ exactly when some $k$ in the index of $R$ is
+assigned rates whose field \texttt{pledge} equals $i$.
+\end{definition}
+
+The predicate \lean{CrisisFramework.Definition.RatesSet.isOrphan} is true when the pledge that a
+rate points to is absent from the pledge set, and \lean{CrisisFramework.Definition.RatesFamily}
+indexes rates sets by time.
+
+\paragraph{Excluded cases.}
+The ratio admits several representations of one percentage and does not normalize them, so the
+equality of two ratios, which the two credit support annexes state as one percentage, is not
+decided, and a zero denominator is not barred \parencite{isda-1995-csa,isda-1994-csa}. The rates
+of a pledge exclude the initial margin threshold that the margin norm applies at the level of the
+consolidated group, and the minimum transfer amount \parencite{bcbs-iosco-2020-margin}. The margin
+condition excludes the gross bilateral exchange of initial margin without netting that the same
+norm requires, because the condition concerns one pledge. The coverage condition excludes the
+additional haircut that the standard schedule of the norm applies when the currency of the
+collateral differs from the currency of the obligation, because the structure holds a single
+valuation rate; collateral in a different currency and in the same currency look alike in this
+condition. The rates set does not record whether a rate comes from a model or from the schedule,
+so the consistency that the norm demands across asset classes is excluded. The predicate
+\texttt{hasRates} does not distinguish a missing rate from a pledge outside the norm, which
+excludes repos and securities lending \parencite{bcbs-iosco-2020-margin}. The family of rates
+sets does not separate a change of rate from a change of the secured amount, so it cannot
+represent the contrast that \textcite{aramonte-schrimpf-shin-2023} draw between the persistent
+rise of initial margin and the variation margin in March 2020.
+
+\paragraph{Rejected alternative definitions.}
+The docstrings reject a ratio as one term with a scale kept outside the structure, and a number
+system with division, under which the cross-multiplication rule would rest on care alone. They
+reject margins and valuation rates as fields of the pledge, which would freeze a rate over the
+life of a pledge and would add a number-system parameter to the pledge, the pledge set and the
+chain predicates, and they reject attaching the valuation rate to the pledgeable item, because the
+same item may receive different rates in different pledges. The docstrings reject returning the required
+amount as a value, which would need division, and comparing two ratios directly. The docstrings reject a
+haircut written as a deduction rate subtracted from one, because the term grammar has no
+subtraction, and they reject holding both a deduction rate and a valuation rate. The docstrings reject a
+function from pledge indices to rates, which would force a rate on every pledge, and an optional
+rate field in the pledge set. The docstrings reject forbidding pledges without rates, which would make the
+boundary of the norm inexpressible.
+
+\subsection*{The share of collateral that one pledge demands}
+
+The accounting file defines, for a pledge whose item is a claim, whether the amount that the pledge
+secures fits within the value of that claim after the valuation rate, and how much headroom the
+pledged claim has left once all pledges on it are counted. The definitions use the valuation rate
+rather than the haircut, because the haircut document of the Bank of England writes the adjusted
+collateral value as the value times one hundred minus the haircut divided by one hundred
+\parencite{boe-2026-haircuts}.
+
+\begin{definition}[\lean{CrisisFramework.Accounting.CollateralValuationRate}]
+\label{decl:CrisisFramework.Accounting.CollateralValuationRate}
+A collateral valuation rate consists of an integer numerator \texttt{num} and an integer
+denominator \texttt{den}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.pledgeDemandValue}]
+\label{decl:CrisisFramework.Accounting.pledgeDemandValue}
+For an evaluation environment $e$, a claim set $S$ over $\mathbb{Z}$ and a pledge $p$, the demand of $p$ is
+the evaluated amount of the claim that $p$ secures.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.pledgeShareCovered}]
+\label{decl:CrisisFramework.Accounting.pledgeShareCovered}
+For $e$, $S$, a pledge $p$ and a valuation rate $r$, the share covered by $p$ is \texttt{none}
+when the pledged item of $p$ is not a claim. When it is the claim $i$, the value is \texttt{none}
+if the currency of $i$ differs from the currency of the secured claim, and otherwise it is
+\texttt{some} of the decision whether $r.\mathtt{den}$ times the demand of $p$ is at most
+$r.\mathtt{num}$ times the evaluated amount of $i$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.collateralDemandTotal}]
+\label{decl:CrisisFramework.Accounting.collateralDemandTotal}
+For $e$, $S$, a pledge set $P$, an asset $k$ and a currency $c$, the collateral demand total is the
+sum over $i$ in the index of $P$ of the demand of the pledge at $i$, counted only when its pledged
+asset equals $k$ and its secured claim has currency $c$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.collateralHeadroom}]
+\label{decl:CrisisFramework.Accounting.collateralHeadroom}
+For $e$, $S$, $P$, a pledge $p$, a valuation rate $r$ and a currency $c$, the collateral headroom
+is \texttt{none} when the pledged item of $p$ is not a claim. When it is the claim $i$, the value
+is \texttt{none} if the currency of $i$ differs from $c$, and otherwise it is \texttt{some} of
+$r.\mathtt{num}$ times the evaluated amount of $i$ minus $r.\mathtt{den}$ times the collateral
+demand total of the pledged asset of $p$ in $c$.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.headroom_nonneg_iff_covered}]
+\label{decl:CrisisFramework.Accounting.headroom_nonneg_iff_covered}
+For every $e$, $S$, $P$, pledge $p$, valuation rate $r$, claim index $i$ and currency $c$, assume
+that the pledged item of $p$ is the claim $i$, that the currency of $i$ is $c$, that the currency
+of the claim that $p$ secures is $c$, and that the collateral demand total of the pledged asset of
+$p$ in $c$ equals the demand of $p$. Then the collateral headroom of $p$ is \texttt{some} of
+$r.\mathtt{num}$ times the evaluated amount of $i$ minus $r.\mathtt{den}$ times the demand of $p$,
+and the share covered by $p$ is \texttt{some} of the decision whether $r.\mathtt{den}$ times the
+demand of $p$ is at most $r.\mathtt{num}$ times the evaluated amount of $i$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.per_pledge_cover_does_not_bound_headroom}]
+\label{decl:CrisisFramework.Accounting.per_pledge_cover_does_not_bound_headroom}
+There exist a valuation rate $r$ and integers $v$ and $d$ such that $r.\mathtt{den} \cdot d \le
+r.\mathtt{num} \cdot v$ and $r.\mathtt{num} \cdot v - r.\mathtt{den} \cdot (d + d) < 0$.
+\end{theorem}
+
+The T-3 classifications of both theorems call them contributions. The first states that the
+derived headroom uses the same inequality as the per-pledge decision when a single pledge rests on
+the pledged claim, so deriving the headroom replaces storing it. The second states that a pledged
+item can cover each of two equal demands separately while its headroom is negative, so neither the
+per-pledge decision nor the headroom replaces the other. The function
+\lean{CrisisFramework.Accounting.pledgedClaimValue} returns the evaluated amount of a pledged claim
+and \texttt{none} for other items, and the auxiliary lemma
+\lean{CrisisFramework.Accounting.pledge_share_undefined_without_claim} states that the share is
+\texttt{none} when the pledged item is not a claim.
+
+\paragraph{Excluded cases and rejected alternatives.}
+The valuation rate excludes the view that category and residual maturity alone set the rate: the
+Bank of England adds a margin when the currency of the collateral differs from that of the loan,
+adds again by currency, and adds when the concentration of a portfolio passes a threshold
+\parencite{boe-2026-haircuts}. The structure holds only the pair and so admits rates that contain
+such additions. The demand excludes reading the required amount from the return claim, because
+the annexes of the margin norm attach to different objects \parencite{bcbs-iosco-2020-margin}. The
+share decision excludes placing two claims of different denominations in one inequality, which
+would need a conversion; the haircut document treats collateral in a foreign currency against
+exposure in domestic currency as a factor of the add-on \parencite{boe-2026-haircuts}, and the
+decision leaves that case without a value. The demand total excludes summing across
+denominations, and the headroom excludes storing a value that the twelve conditions of the margin
+norm on the reuse of initial margin would make depend on each condition
+\parencite{bcbs-iosco-2020-margin}. The docstrings reject a deduction rate with its complement
+computed in each decision, which fixes the denominator at one hundred and truncates by integer
+division; a grid written as constructors; returning zero where a value is absent; taking the
+pledged amount as an argument with no source in the structure; keeping the demand as an
+unevaluated term; returning false or taking the denomination as an argument when denominations
+differ; guarding the total by the kind of collateral only or by the denomination only; a Boolean
+headroom; and a total of collateral values.
+
+\subsection*{Disclosure channels of the share}
+
+\begin{definition}[\lean{CrisisFramework.Observation.CollateralShareChannel}]
+\label{decl:CrisisFramework.Observation.CollateralShareChannel}
+A disclosure channel of the share of one pledge consists of Booleans \texttt{readsAppliedRate},
+\texttt{readsPledgeDemand} and \texttt{statesRateGrid}, a recipient of type
+\lean{CrisisFramework.Observation.DisclosureRecipient} (\cref{ch:holders}) and a provenance of
+type \lean{CrisisFramework.Observation.MeasurementProvenance} (\cref{ch:currency}).
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.CollateralShareChannel.answersCollateralShare}]
+\label{decl:CrisisFramework.Observation.CollateralShareChannel.answersCollateralShare}
+A channel answers the share exactly when it reads the applied rate and reads the pledge demand.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.haircutGridDisclosure}]
+\label{decl:CrisisFramework.Observation.haircutGridDisclosure}
+The channel of the published haircut grid states the rate grid, reads neither the applied rate nor
+the pledge demand, goes to the public reader and has the provenance of an official report.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.discretionaryHaircutReservation}]
+\label{decl:CrisisFramework.Observation.discretionaryHaircutReservation}
+The channel of the reservation of discretionary haircuts reads neither the applied rate nor the
+pledge demand, does not state the rate grid, goes to the public reader and has the provenance of
+an official report.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.collateralShareChannels}]
+\label{decl:CrisisFramework.Observation.collateralShareChannels}
+The list of channels of the share consists of the haircut grid channel and the reservation
+channel.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.collateralShareObserved}]
+\label{decl:CrisisFramework.Observation.collateralShareObserved}
+For a list of channels, the share is observed as \texttt{holds} when some channel of the list
+answers the share, and as undetermined for want of a measurement source otherwise.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.collateral_share_observed_undetermined}]
+\label{decl:CrisisFramework.Observation.collateral_share_observed_undetermined}
+On the list of channels of the share, the share is observed as undetermined for want of a
+measurement source.
+\end{theorem}
+
+The theorem records in a type that the observation layer lists no measurement source for both
+inputs of the accounting decision of the share, and its T-3 classification calls it a
+contribution. The auxiliary lemma
+\lean{CrisisFramework.Observation.collateral_share_answer_pins_each_conjunct} states, on updated
+copies of the grid channel, that each input alone decides the answer. The excluded cases all come
+from the haircut document of the Bank of England \parencite{boe-2026-haircuts}. The channel
+excludes the reading that a published grid yields the applied rate, because the bank reserves the
+right to apply an additional haircut to any security at any time, including the collateral of
+trades already delivered. The answer excludes the reading that one input suffices, because the
+same document adds a margin to eligible collateral without an observed market price and states no
+amount of the exposure. The grid channel excludes the reading that a fine grid yields the rate,
+because the add-ons for currency and concentration stand outside the grid. The reservation
+channel excludes reading the reservation as an exception. The list excludes the reading that two
+channels together cover the inputs, and the observed answer excludes the reading that a published
+table counts as a measurement. The docstrings reject dropping the field of the stated grid,
+folding the two inputs into one field, putting the stated grid into the conjunction, merging the
+two channels, an empty list, and answering with a reason of scope or of non-unique attribution.
+
+\section{Providers, issuers and the assets that back collateral}
+\label{sec:collateral:issuer}
+
+A central bank may treat collateral differently when the entity that pledges it also stands behind
+it. The Bank of England does not accept in its Level B set covered bonds and securitizations that
+contain assets originated by the participant, and considers them one level lower
+\parencite{boe-2026-level-b}; the same security therefore receives a different grade depending on
+who holds it. The formalization answers this policy in two steps. The first step compares the
+provider of a pledge with the issuer of the pledged claim. The second step adds a relation of one
+step from a claim to the claims that back it, together with their originators, because the policy
+looks at the originator of the backing assets and not at the issuer of the security.
+
+\begin{definition}[\lean{CrisisFramework.Definition.Pledge.provider}]
+\label{decl:CrisisFramework.Definition.Pledge.provider}
+For a claim set $S$ and a pledge $p$, the provider of $p$ is the holder of the return claim of $p$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.Pledge.isSelfIssued}]
+\label{decl:CrisisFramework.Definition.Pledge.isSelfIssued}
+For $S$ and $p$, self-issuance is \texttt{none} when the pledged item of $p$ is not a claim. When
+the pledged item is the claim $i$, it is \texttt{some} of the decision whether the obligor of $i$
+equals the provider of $p$.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.self_issue_varies_with_provider}]
+\label{decl:CrisisFramework.Definition.self_issue_varies_with_provider}
+For every claim set $S$, pledges $p$ and $q$ and claim index $i$, assume that the pledged item of
+$p$ is the claim $i$, that $q$ and $p$ have the same pledged item, that the provider of $q$
+differs from the provider of $p$, and that the obligor of $i$ equals the provider of $p$. Then
+self-issuance of $p$ is \texttt{some true} and self-issuance of $q$ is \texttt{some false}.
+\end{theorem}
+
+The T-3 classification of the theorem calls it a contribution: it states the effect of attaching
+self-issuance to the pledge rather than to the security, which is the requirement of that design.
+The function \lean{CrisisFramework.Definition.Pledge.pledgedIssuer} returns the obligor of the
+pledged claim and \texttt{none} for other items, and the auxiliary lemma
+\lean{CrisisFramework.Definition.self_issue_undefined_without_claim} states that self-issuance is
+\texttt{none} when the pledged item is not a claim.
+
+\begin{definition}[\lean{CrisisFramework.Definition.AssetBacking}]
+\label{decl:CrisisFramework.Definition.AssetBacking}
+An asset backing over \texttt{Idx} and \texttt{Party} consists of a map \texttt{backedBy} from a
+claim index to the list of indices of the claims that back it, which is empty when nothing backs
+it, and a map \texttt{originatorOf} from a claim index to an optional originating party.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.Pledge.backingOriginatedByProvider}]
+\label{decl:CrisisFramework.Definition.Pledge.backingOriginatedByProvider}
+For a claim set $S$, an asset backing $B$ and a pledge $p$, the value is \texttt{none} when the
+pledged item of $p$ is not a claim, and \texttt{none} when it is the claim $i$ and the list
+$B.\mathtt{backedBy}\ i$ is empty. Otherwise it is \texttt{some} of the decision whether some claim
+$j$ of that list has the originator \texttt{some} of the provider of $p$.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_backing_originator_differs_from_issuer}]
+\label{decl:CrisisFramework.Definition.exists_backing_originator_differs_from_issuer}
+There exist a claim set $S$, an asset backing $B$ and a pledge $p$ such that self-issuance of $p$
+is \texttt{some false} and the backing of $p$ originated by its provider is \texttt{some true}.
+\end{theorem}
+
+The T-3 classification calls the theorem a contribution: the issuer judgment of the first step
+receives only half of the question about the originator of the backing assets, and the relation of
+the second step supplies the other half. The time family
+\lean{CrisisFramework.Definition.AssetBackingFamily} indexes asset backings by time, and the
+auxiliary lemma \lean{CrisisFramework.Definition.backing_undefined_without_claim} states that the
+judgment is \texttt{none} when the pledged item is not a claim. The relation covers one step only:
+what the backing claims in turn contain is not defined, and the Bank of England accepts no
+securitization that contains a securitization \parencite{boe-2026-level-b}.
+
+\paragraph{Excluded cases.}
+The provider excludes reading the provider per transaction: the margin norm makes both parties
+post initial margin and bars netting what each receives, so one transaction has two providers,
+which two pledges represent \parencite{bcbs-iosco-2020-margin}. Self-issuance excludes reading
+the judgment as a property of the security, because the same security receives different grades
+by holder \parencite{boe-2026-level-b}; read per security, the downgrade would extend to pledges
+by other parties. The asset backing excludes identifying the issuer of the pledged item with the
+originator of its backing assets: the Bank of England attaches the judgment to the backing, so
+collapsing the two parties would drop securitizations with a third-party issuer from the policy
+\parencite{boe-2026-level-b}. The originator judgment excludes the reading that the policy does
+not apply when the issuer is not the provider, because the policy reaches covered bonds and
+securitizations whose issuer is a special purpose vehicle.
+
+\paragraph{Rejected alternative definitions.}
+The docstrings reject reading the provider as the obligor of the secured claim, which may be the
+receiver or a third party, and as the obligor of the pledged item, which is the issuer that the
+definition separates from the provider. The docstrings reject returning false for items that are not
+claims, which would count every external asset as not self-issued, and returning the pair of
+provider and issuer, which is material for a judgment and not a judgment. The docstrings reject backing by a
+single claim, because the cover pool of a covered bond holds several claims of which only some may
+be originated by the participant, and an originator field in the claim structure, which would add
+the field to every claim. The docstrings reject returning false for an empty backing list, which would count
+every security without a disclosed pool as originated by another party, and requiring all backing
+claims to be originated by the provider, because the policy asks whether any is.
+
+\subsection*{Disclosure channels of self-collateralization}
+
+\begin{definition}[\lean{CrisisFramework.Observation.SelfCollateralizationChannel}]
+\label{decl:CrisisFramework.Observation.SelfCollateralizationChannel}
+A disclosure channel of self-collateralization consists of Booleans
+\texttt{readsPledgeProvider}, \texttt{readsSecurityIssuer}, \texttt{coversEveryReceiver} and
+\texttt{statesGradeStep}, a recipient and a provenance.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.SelfCollateralizationChannel.answersSelfCollateralization}]
+\label{decl:CrisisFramework.Observation.SelfCollateralizationChannel.answersSelfCollateralization}
+A channel answers self-collateralization exactly when it reads the pledge provider, reads the
+security issuer and covers every receiver.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.collateralEligibilityPolicy}]
+\label{decl:CrisisFramework.Observation.collateralEligibilityPolicy}
+The channel of the published collateral eligibility policy states the grade step, reads neither
+the provider nor the issuer, and does not cover every receiver; it goes to the public reader and has the
+provenance of an official report.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.securityLevelHoldingDisclosure}]
+\label{decl:CrisisFramework.Observation.securityLevelHoldingDisclosure}
+The channel of the security-level holdings disclosure reads neither the provider nor the issuer,
+does not cover every receiver and does not state the grade step; it goes to the public reader and
+has the provenance of an official report.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.moneyMarketFundHoldingsReport}]
+\label{decl:CrisisFramework.Observation.moneyMarketFundHoldingsReport}
+The channel of the monthly holdings report of money market funds reads the pledge provider and the
+security issuer, does not cover every receiver and does not state the grade step; it goes to the
+public reader and has the provenance of an official report.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.selfCollateralizationChannels}]
+\label{decl:CrisisFramework.Observation.selfCollateralizationChannels}
+The list of channels of self-collateralization consists of the eligibility policy channel, the
+security-level holdings channel and the monthly holdings report channel.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.selfCollateralizationObserved}]
+\label{decl:CrisisFramework.Observation.selfCollateralizationObserved}
+For a list of channels, self-collateralization is observed as \texttt{holds} when some channel of
+the list answers it, and as undetermined for want of a measurement source otherwise.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.holdings_report_reads_both_materials_within_scope}]
+\label{decl:CrisisFramework.Observation.holdings_report_reads_both_materials_within_scope}
+The monthly holdings report channel reads the pledge provider, reads the security issuer and does
+not cover every receiver.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.self_collateralization_observed_undetermined}]
+\label{decl:CrisisFramework.Observation.self_collateralization_observed_undetermined}
+On the list of channels of self-collateralization, self-collateralization is observed as
+undetermined for want of a measurement source.
+\end{theorem}
+
+The T-3 classifications call both theorems contributions. The first states that the two inputs
+of the judgment appear together in one public form, Form N-MFP, which lists for each repo the
+counterparty and the issuer of each collateral security \parencite{sec-form-n-mfp}, while the scope
+of that form closes at the collateral that the fund received. The gap therefore lies in the scope
+and not in the inputs, which separates its resolution from a procurement of new items. The second
+states that the observation layer records the absence of a measurement source even after a
+channel that supplies both inputs exists. The auxiliary lemma
+\lean{CrisisFramework.Observation.self_collateralization_answer_pins_each_conjunct} pins each
+conjunct of the answer.
+
+The channel excludes the reading that a published issuer decides the judgment, because the same
+security receives different grades by holder \parencite{boe-2026-level-b}. The answer excludes the
+reading that two inputs matched in one form decide every pledge, because the form closes at the
+collateral that the fund received \parencite{sec-form-n-mfp}. The policy channel excludes the
+reading that the policy discloses the configurations it describes, because it names neither the
+participant nor the security \parencite{boe-2026-level-b}. The security-level channel excludes
+reading the name field of the website schedule of Rule 2a-7 as the issuer of repo collateral,
+because the rule classifies repo collateral by category only \parencite{sec-rule-2a-7}. The report
+channel excludes the reading that the form covers every receiver
+\parencite{sec-form-n-mfp,sec-rule-2a-7}. The list excludes the reading that the union of channels
+covers every pledge, because the policy concerns the collateral that the Bank of England receives
+and the form concerns the collateral that funds receive \parencite{boe-2026-level-b}. The observed
+answer excludes the reading that a published issuer measures the judgment. The docstrings reject
+dropping the field of the grade step, folding the two inputs into one field, leaving the scope out
+of the conjunction or out of the structure, dropping the policy channel, reading the issuer of
+repo collateral from the website schedule, treating the monthly form as covering every receiver or
+as not reading the provider, an empty list, and answering with a missing target or a non-unique
+attribution.
+
+\section{Outright delivery, possession and the defeat of a security interest}
+\label{sec:collateral:delivery}
+
+The chain of \cref{sec:collateral:pledge} reads each link from two return claims, so a step in
+which collateral changes hands without an obligation to return it falls out of the chain. The
+chain example of \textcite{pozsar-singh-2011} counts the delivery of a bond in settlement of a
+trade as one of its turns, and the reuse of collateral that \textcite{singh-2011} measures includes
+sales. The definition layer therefore adds outright delivery as a structure beside the pledge and
+derives a wider link that accepts one delivery between two pledges. A delivery also raises the
+question whether a security interest survives the disposition of the goods; the Uniform Commercial
+Code keeps the interest alive as a rule and lets it be cut only by buyers that meet stated
+requirements \parencite{ali-ulc-ucc}. The definition layer models that cut first through a single
+path and then through the two paths of the statute, together with the possession of the goods at
+two times.
+
+\subsection*{Outright delivery and the chain through it}
+
+\begin{definition}[\lean{CrisisFramework.Definition.OutrightDelivery}]
+\label{decl:CrisisFramework.Definition.OutrightDelivery}
+An outright delivery over \texttt{Idx}, \texttt{Asset} and \texttt{Party} consists of a pledgeable
+item \texttt{conveyed}, a party \texttt{giver}, a party \texttt{taker} and a Boolean
+\texttt{defeatsPriorClaims}, which is an exogenous signal that confirms whether the acquisition
+satisfies the requirements to take free of prior claims.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.OutrightDelivery.bridges}]
+\label{decl:CrisisFramework.Definition.OutrightDelivery.bridges}
+For a claim set $S$, a delivery $d$ and pledges $p$ and $q$, the delivery bridges $p$ to $q$
+exactly when the obligor of the return claim of $p$ equals the giver of $d$, the taker of $d$
+equals the holder of the return claim of $q$, and the return claims of $p$ and $q$ have the same
+currency field.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.DeliverySet}]
+\label{decl:CrisisFramework.Definition.DeliverySet}
+A delivery set consists of a finite set \texttt{index} of delivery indices and an assignment
+\texttt{assign} from delivery indices to outright deliveries.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.Pledge.linksVia}]
+\label{decl:CrisisFramework.Definition.Pledge.linksVia}
+For $S$, a delivery set $D$ and pledges $p$ and $q$, the pledge $p$ links to $q$ via delivery
+exactly when $p$ links to $q$, or some $t$ in the index of $D$ assigns a delivery that bridges $p$
+to $q$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.PledgeSet.reachesWithinVia}]
+\label{decl:CrisisFramework.Definition.PledgeSet.reachesWithinVia}
+For $S$, $D$, a pledge set $P$, a natural number $n$ and pledge indices $i$ and $j$, the predicate
+$P.\mathtt{reachesWithinVia}\ S\ D\ n\ i\ j$ is false when $n$ is zero. For $n+1$ it is true exactly
+when the pledge at $i$ links to the pledge at $j$ via delivery, or some $k$ in the index of $P$
+satisfies that the pledge at $i$ links to the pledge at $k$ via delivery and
+$P.\mathtt{reachesWithinVia}\ S\ D\ n\ k\ j$ holds.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.PledgeSet.isChainHeadVia}]
+\label{decl:CrisisFramework.Definition.PledgeSet.isChainHeadVia}
+The pledge at index $i$ of $P$ is a chain head via delivery exactly when no $k$ in the index of $P$
+satisfies that the pledge at $k$ links to the pledge at $i$ via delivery.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.PledgeSet.rightDefeated}]
+\label{decl:CrisisFramework.Definition.PledgeSet.rightDefeated}
+For $S$, $D$, $P$ and a pledge index $i$, the security interest of the pledge at $i$ is defeated
+exactly when some $t$ in the index of $D$ assigns a delivery whose conveyed asset equals the
+pledged asset of the pledge at $i$, whose giver differs from the holder and from the obligor of the
+return claim of that pledge, and whose signal \texttt{defeatsPriorClaims} is true.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_delivery_step_beyond_pledge_step}]
+\label{decl:CrisisFramework.Definition.exists_delivery_step_beyond_pledge_step}
+There exist a claim set $S$, a delivery set $D$ and pledges $p$ and $q$ such that $p$ does not link
+to $q$ and $p$ links to $q$ via delivery.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_right_defeated_and_still_reaches}]
+\label{decl:CrisisFramework.Definition.exists_right_defeated_and_still_reaches}
+There exist $S$, $D$, a pledge set $P$ and pledge indices $i$ and $j$ such that the security
+interest of the pledge at $i$ is defeated and $P.\mathtt{reachesWithinVia}\ S\ D\ m\ i\ j$ holds,
+where $m$ is the number of elements of the index of $P$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_chain_head_split_by_delivery}]
+\label{decl:CrisisFramework.Definition.exists_chain_head_split_by_delivery}
+There exist $S$, $D$, $P$ and a pledge index $i$ such that the pledge at $i$ is a chain head and is
+not a chain head via delivery.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.PledgeSet.isChainHeadVia_eq_isChainHead_and_not_bridged}]
+\label{decl:CrisisFramework.Definition.PledgeSet.isChainHeadVia_eq_isChainHead_and_not_bridged}
+For every $S$, $D$, $P$ and pledge index $i$, the pledge at $i$ is a chain head via delivery
+exactly when it is a chain head and no $k$ in the index of $P$ and no $t$ in the index of $D$
+satisfy that the delivery at $t$ bridges the pledge at $k$ to the pledge at $i$.
+\end{theorem}
+
+The T-3 classifications call all four theorems contributions. The first states that the
+shortness of the chain, which a definitional hole recorded, is repaired: a delivery links two
+pledges that the old link does not join. The second states that the chain does not look at the
+survival of the security interest, because a pledge whose interest is defeated still reaches
+another pledge. The third and the fourth state that the two chain heads differ and that they
+differ exactly at the pledges into which a delivery bridges. The ledger therefore fixes neither
+head as the denominator of the velocity and orders the two denominators in the accounting layer.
+
+\begin{definition}[\lean{CrisisFramework.Accounting.sourceTotalVia}]
+\label{decl:CrisisFramework.Accounting.sourceTotalVia}
+For an evaluation environment $e$, a claim set $S$ over $\mathbb{Z}$, a delivery set $D$, a pledge set $P$ and
+a currency $g$, the source total via delivery is the sum over $i$ in the index of $P$ of the
+evaluated amount of the return claim of the pledge at $i$, counted only when the pledge carries the
+right of rehypothecation, is a chain head via delivery and has a return claim of currency $g$.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.sourceTotalVia_le_sourceTotal}]
+\label{decl:CrisisFramework.Accounting.sourceTotalVia_le_sourceTotal}
+For every $e$, $S$, $D$, $P$ and $g$, if the evaluated amount of the return claim of every pledge in
+the index of $P$ is nonnegative, then the source total via delivery does not exceed the source
+total.
+\end{theorem}
+
+Together with \cref{decl:CrisisFramework.Accounting.sourceTotal_le_pledgedTotal}, the theorem
+orders the source total via delivery, the source total and the pledged total, and its T-3
+classification calls it a contribution. The proof of the theorem uses the auxiliary lemma
+\lean{CrisisFramework.Definition.PledgeSet.isChainHead_of_isChainHeadVia}. The source total via
+delivery excludes the case in which the taker of a delivery is an asset manager: the author measures
+the denominator by the kind of party and counts the pledge that follows as source collateral, while
+this total drops it, so it falls below the measurement there; when the taker is a dealer, the author
+also drops the pledge \parencite{singh-2011}. The docstring rejects re-pointing the source total to
+the chain head via delivery, which would silently change the object of its docstring and of the two
+theorems on it, and a single denominator that picks one of the two heads, which could not match the
+measurement where the two heads differ. The auxiliary lemmas
+\lean{CrisisFramework.Definition.delivery_bridge_pins_each_conjunct},
+\lean{CrisisFramework.Definition.exists_reach_via_tail_without_first_step} and
+\lean{CrisisFramework.Definition.right_defeat_pins_each_conjunct} pin the conjunctions of the
+bridge, the recursion and the defeat, and \lean{CrisisFramework.Definition.DeliveryFamily} indexes
+delivery sets by time.
+
+\paragraph{Excluded cases.}
+Outright delivery excludes the pledge that transfers ownership and still creates an obligation to
+return an equivalent: the English-law credit support annex transfers all rights and title, creates
+no security interest and returns equivalent credit support \parencite{isda-1995-csa}, so that
+annex is a pledge with a return claim and not a delivery. The bridge does not separate a delivery
+of another item between the same two parties, because it compares parties and the kind of return
+and not the delivered item; the old link already accepts that looseness, because rehypothecation
+returns an equivalent \parencite{pozsar-singh-2011}. The delivery
+set does not distinguish a lawful chain from a double sale of one item; the warehouse receipt rules
+give a duplicate receipt no rights in the goods, except for fungible goods \parencite{ali-ulc-ucc}.
+The time family does not order two deliveries within one time index; the dynamic chain that
+\textcite{pozsar-singh-2011} describe has no stages and may cycle. The link via delivery excludes
+two deliveries in a row between two pledges, a form that the commodity financing of
+\textcite{tang-zhu-2016} makes real. The reachability via delivery counts a delivery step as one
+step, so deliveries do not lengthen the chain \parencite{pozsar-singh-2011}. The chain head via
+delivery excludes a pledge that a delivery precedes. The defeat excludes a sale by a warehouse that
+is not in the ordinary course or by a warehouse that does not deal in fungible goods of that kind,
+because the statute requires both \parencite{ali-ulc-ucc}; the predicate receives that legal
+judgment as the exogenous signal. The scope of the predicate ends at goods: the provisions on negotiable documents,
+documents of title and investment securities let a secured party cut prior claims as well, decide
+by control and its timing rather than by possession, and do not trace the same item through
+indirect holding \parencite{dc-code-title-28}, so those transfers lie outside the predicate.
+
+\paragraph{Rejected alternative definitions.}
+The docstrings reject opening the two index fields of the pledge as options, because the glossary
+layer partitions pledges into the security-interest form and the title-transfer form and registers
+the two as exclusive, so a third form would break the partition; they reject a field for the kind
+of the delivered item, which would make the link a conjunction of four conditions. The docstrings reject
+reading the parties of a delivery from return claims, which a delivery does not have, merging the
+delivery set into the pledge set, and keeping the time as a field of the delivery. The docstrings reject
+changing the old link to accept deliveries, which would silently change the meaning of every
+predicate built on it and of the excluded cases recorded against it, and they reject a transitive
+closure over several deliveries and counting deliveries in the length of a chain. The docstrings reject
+re-pointing the old chain head to the new link, because its docstring names it as what the
+denominator of the velocity counts. For the defeat they reject a field of the pledge, a
+constructive check of all requirements, which are legal judgments that a court makes only in a
+dispute, and a scope restricted by whether the pledged item is a claim, which would drop a
+warehouse that sells goods while a receipt was pledged.
+
+\subsection*{Possession and the two paths of defeat}
+
+\begin{definition}[\lean{CrisisFramework.Definition.CollateralPossession}]
+\label{decl:CrisisFramework.Definition.CollateralPossession}
+A possession state over \texttt{Asset} and \texttt{Party} consists of a map \texttt{possessorOf}
+from assets to an optional party, which is \texttt{none} when no possessor stands.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.CollateralPossessionFamily}]
+\label{decl:CrisisFramework.Definition.CollateralPossessionFamily}
+A possession family is a map from natural-number time indices to possession states.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.CollateralPossession.heldBy}]
+\label{decl:CrisisFramework.Definition.CollateralPossession.heldBy}
+In a possession state $G$, the asset $a$ is held by the party $p$ exactly when the possessor of $a$
+is \texttt{some} of $p$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.Pledge.pledgeeHolds}]
+\label{decl:CrisisFramework.Definition.Pledge.pledgeeHolds}
+For a claim set $S$, a possession state $G$ and a pledge $p$, the secured party holds the
+collateral exactly when the pledged asset of $p$ is held by the obligor of the return claim of $p$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.OutrightDelivery.takerHolds}]
+\label{decl:CrisisFramework.Definition.OutrightDelivery.takerHolds}
+For a possession state $G$ and a delivery $d$, the taker holds the goods exactly when the conveyed
+asset of $d$ is held by the taker of $d$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.OutrightDelivery.bySettlorOf}]
+\label{decl:CrisisFramework.Definition.OutrightDelivery.bySettlorOf}
+For $S$, a pledge $p$ and a delivery $d$, the delivery is made by the settlor of $p$ exactly when
+the giver of $d$ equals the provider of $p$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.OutrightDelivery.byEntrusteeOf}]
+\label{decl:CrisisFramework.Definition.OutrightDelivery.byEntrusteeOf}
+For $S$, a pledge $p$ and a delivery $d$, the delivery is made by an entrustee exactly when the
+giver of $d$ differs from the provider of $p$ and from the obligor of the return claim of $p$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.PledgeSet.rightDefeatedByPath}]
+\label{decl:CrisisFramework.Definition.PledgeSet.rightDefeatedByPath}
+For $S$, a delivery set $D$, a possession family $G$, time indices $t_{\mathrm{sale}}$ and
+$t_{\mathrm{after}}$, a pledge set $P$ and a pledge index $i$, the security interest of the pledge
+at $i$ is defeated by a path exactly when some $k$ in the index of $D$ assigns a delivery such that
+its conveyed asset equals the pledged asset of the pledge at $i$, it is made by the settlor or by an
+entrustee of that pledge, its taker holds the goods in $G\ t_{\mathrm{after}}$, the secured party of
+the pledge does not hold the collateral in $G\ t_{\mathrm{sale}}$, and its signal
+\texttt{defeatsPriorClaims} is true.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_settlor_path_beyond_rightDefeated}]
+\label{decl:CrisisFramework.Definition.exists_settlor_path_beyond_rightDefeated}
+There exist a claim set $S$, a delivery set $D$, a possession family $G$, a pledge set $P$ and a
+pledge index $i$ such that the security interest of the pledge at $i$ is defeated by a path with
+$t_{\mathrm{sale}} = 0$ and $t_{\mathrm{after}} = 1$, and it is not defeated in the sense of
+\cref{decl:CrisisFramework.Definition.PledgeSet.rightDefeated}.
+\end{theorem}
+
+The T-3 classification calls the theorem a contribution: the path on which the settlor of the
+interest sells the goods, which the formal layers lacked, now exists, and a configuration in which
+the old predicate is false and the new one is true is real. The auxiliary lemma
+\lean{CrisisFramework.Definition.rightDefeatedByPath_eq_false_of_pledgeeHolds} states that the
+interest is not defeated by a path when the secured party holds the collateral at the time of the
+sale, and \lean{CrisisFramework.Definition.rightDefeatedByPath_pins_each_conjunct} pins each
+conjunct. The predicate reads possession at two times, because a single state with one possessor
+would make the possession of the buyer imply that the secured party does not possess, which would
+collapse the conjunction. The exogenous signal now carries only good faith and the ordinary course
+of business: the possession of the buyer comes from the possession family, the exclusion of buyers
+that take as security for a money debt comes from the exclusivity of pledge and delivery in the
+glossary layer, and the exclusion of bulk transfers falls under the ordinary course.
+
+\paragraph{Excluded cases and rejected alternatives.}
+All excluded cases of this subsection come from the Uniform Commercial Code as the extraction
+record E-66 reads it \parencite{ali-ulc-ucc}, except one. The possession state excludes the reading
+that a buyer in the ordinary course cuts an interest whose secured party possesses the goods,
+because section 9-320(e) protects that interest. The family excludes possession without time,
+because section 1-201(b)(9) ties the status of the buyer to obtaining possession and the protection
+of the interest to the possession of the secured party. The predicate \texttt{heldBy} excludes
+folding a missing possessor into true, which would block every defeat where possession is not
+measured. The predicate \texttt{pledgeeHolds} excludes reading the secured party as the holder of
+the secured claim, which diverges when a third party holds the collateral; for this case the
+docstring names a work that the bibliography does not hold, and its provenance line points to the
+reading of the two annexes of the margin norm \parencite{bcbs-iosco-2020-margin}. The predicate
+\texttt{takerHolds} excludes a buyer that has not received the goods, because section 1-201(b)(9)
+makes possession or a right to recover the goods from the seller one condition of the status. The
+settlor path excludes a sale by someone other than the settlor, because section 9-320(a) cuts only
+interests that the seller created, and the entrustee path excludes merging it with the settlor
+path, because section 2-403(2) sets different requirements. The defeat by a path excludes a defeat
+while the secured party holds the goods. The docstrings reject possession as a field of the
+delivery or of the pledge, a family indexed by asset first, exporting the optional possessor, a new
+field for the secured party, adding the right to recover the goods to \texttt{takerHolds}, which
+\texttt{network-12} placed in a separate predicate, reading the settlor as the obligor of the
+secured claim, folding the two paths into the single condition that the giver is not the secured
+party, changing the old predicate of defeat, and removing the exogenous signal.
+
+\subsection*{Disclosure channels of delivery and defeat}
+
+\begin{definition}[\lean{CrisisFramework.Observation.OutrightDeliveryChannel}]
+\label{decl:CrisisFramework.Observation.OutrightDeliveryChannel}
+A disclosure channel of outright delivery consists of Booleans \texttt{readsConveyingParties},
+\texttt{readsConveyedKind} and \texttt{reportsTransfers}, a recipient and a provenance.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.OutrightDeliveryChannel.answersOutrightDelivery}]
+\label{decl:CrisisFramework.Observation.OutrightDeliveryChannel.answersOutrightDelivery}
+A channel answers outright delivery exactly when it reads the conveying parties and reads the
+conveyed kind.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.conveyanceInventoryNote}]
+\label{decl:CrisisFramework.Observation.conveyanceInventoryNote}
+The channel of the note on pledged inventories reads neither the parties nor the kind and does not
+report transfers; it goes to the public reader and has the provenance of an official report.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.conveyanceEncumbranceReport}]
+\label{decl:CrisisFramework.Observation.conveyanceEncumbranceReport}
+The channel of the public disclosure of asset encumbrance reads neither the parties nor the kind
+and does not report transfers; it goes to the public reader and has the provenance of an official
+report.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.outrightDeliveryChannels}]
+\label{decl:CrisisFramework.Observation.outrightDeliveryChannels}
+The list of channels of outright delivery consists of the inventory note channel and the
+encumbrance report channel.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.outrightDeliveryObserved}]
+\label{decl:CrisisFramework.Observation.outrightDeliveryObserved}
+For a list of channels, outright delivery is observed as \texttt{holds} when some channel of the
+list answers it, and as undetermined for want of a measurement source otherwise.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.no_channel_answers_outright_delivery},
+\lean{CrisisFramework.Observation.outright_delivery_axes_both_absent},
+\lean{CrisisFramework.Observation.outright_delivery_no_channel_reports_transfers},
+\lean{CrisisFramework.Observation.outright_delivery_observed_undetermined}]
+\label{decl:CrisisFramework.Observation.no_channel_answers_outright_delivery}
+\label{decl:CrisisFramework.Observation.outright_delivery_axes_both_absent}
+\label{decl:CrisisFramework.Observation.outright_delivery_no_channel_reports_transfers}
+\label{decl:CrisisFramework.Observation.outright_delivery_observed_undetermined}
+On the list of channels of outright delivery, every channel fails to answer outright delivery;
+every channel fails to read the conveying parties and every channel fails to read the conveyed
+kind; every channel fails to report transfers; and outright delivery is observed as undetermined
+for want of a measurement source.
+\end{theorem}
+
+The T-3 classifications call the four theorems contributions. They state that the delivery that
+the definition layer added is not answered by disclosure, that both axes of measurement are empty
+rather than one, and that the reason is that both channels report balances of encumbered assets
+and not transfers. The resolution is therefore the procurement of a report of transfers, which no
+extraction record has opened, and not the addition of items to the existing disclosures. The
+auxiliary lemma \lean{CrisisFramework.Observation.outright_delivery_answer_pins_each_conjunct}
+pins the conjunction of the answer.
+
+The channel excludes the reading that the note on pledged inventories reports the kind of what was
+delivered, because the inventory standard reports pledged inventories as a single amount and does
+not apply its classification there \parencite{iasb-ias-2}. The answer excludes combining two
+channels that each supply one axis, because the channel that splits by category does not see the
+entities of the question \parencite{iasb-ias-2,eba-2014-encumbrance}. The note channel excludes the
+reading that the note covers inventories financed by a transfer of title: a repo that removes the
+inventory from the balance sheet empties that note \parencite{minko-2016}. The report channel
+excludes trading entities, because the guidelines on encumbrance apply to institutions under the
+capital requirements regulation \parencite{eba-2014-encumbrance}. The list and the observed answer
+exclude the reading that channels that each cover one axis fill the gap, because a commodity repo
+of a trading entity stands in no channel. The docstrings reject a structure with the two axes only,
+fields for scope and for the capture of title transfer, which belongs to the channel of
+\cref{sec:collateral:capacity}, dropping the recipient and the provenance, a disjunction of the
+two axes, the field of transfers inside the conjunction, dropping the note channel, giving the
+report channel an axis or a supervisory recipient, an empty list, and answering with a missing
+target or with false.
+
+\begin{definition}[\lean{CrisisFramework.Observation.PledgeDefeatChannel}]
+\label{decl:CrisisFramework.Observation.PledgeDefeatChannel}
+A disclosure channel of the signal of defeat consists of Booleans \texttt{readsOrdinaryCourse},
+\texttt{readsFungibleDealer} and \texttt{statesQualification}, a recipient and a provenance.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.PledgeDefeatChannel.answersPledgeDefeat}]
+\label{decl:CrisisFramework.Observation.PledgeDefeatChannel.answersPledgeDefeat}
+A channel answers the signal of defeat exactly when it reads whether the disposition was in the
+ordinary course and reads whether the giver deals in fungible goods.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.warehouseDispositionNorm}]
+\label{decl:CrisisFramework.Observation.warehouseDispositionNorm}
+The channel of the rule on dispositions by a warehouse states the qualification and reads neither
+the ordinary course nor the dealer status; it goes to the public reader and has the provenance of
+an official report.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.negotiableDocumentPriorityNorm}]
+\label{decl:CrisisFramework.Observation.negotiableDocumentPriorityNorm}
+The channel of the priority rule for negotiable documents reads neither the ordinary course nor the
+dealer status and does not state the qualification; it goes to the public reader and has the
+provenance of an official report.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.pledgeDefeatChannels}]
+\label{decl:CrisisFramework.Observation.pledgeDefeatChannels}
+The list of channels of defeat consists of the warehouse disposition channel and the negotiable
+document priority channel.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.pledgeDefeatObserved}]
+\label{decl:CrisisFramework.Observation.pledgeDefeatObserved}
+For a list of channels, the signal of defeat is observed as \texttt{holds} when some channel of the
+list answers it, and as undetermined for want of a measurement source otherwise.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.no_channel_answers_pledge_defeat},
+\lean{CrisisFramework.Observation.pledge_defeat_rule_stated_not_reported},
+\lean{CrisisFramework.Observation.pledge_defeat_observed_undetermined}]
+\label{decl:CrisisFramework.Observation.no_channel_answers_pledge_defeat}
+\label{decl:CrisisFramework.Observation.pledge_defeat_rule_stated_not_reported}
+\label{decl:CrisisFramework.Observation.pledge_defeat_observed_undetermined}
+On the list of channels of defeat, every channel fails to answer the signal of defeat; the
+warehouse disposition channel states the qualification, every channel fails to read the ordinary
+course and every channel fails to read the dealer status; and the signal of defeat is observed as
+undetermined for want of a measurement source.
+\end{theorem}
+
+The T-3 classifications call the three theorems contributions. When a definition receives a clause
+that cannot be verified as an exogenous signal, the observation layer must record that the signal
+has no measurement source, and these theorems carry out that record. The second theorem separates
+a gap that arises because the rule is unknown from a gap that arises because no channel reports the
+facts; here the rule stands in the statute and only the facts are missing. The auxiliary lemma
+\lean{CrisisFramework.Observation.pledge_defeat_answer_pins_each_conjunct} pins the conjunction.
+Every excluded case of this file comes from the warehouse receipt rules of the Uniform Commercial
+Code \parencite{ali-ulc-ucc}. Holding a receipt does not secure the goods, because a sale by the
+warehouse cuts the claims under the receipt, so the holding cannot stand in for the signal; the
+statute requires both a dealer in fungible goods and a sale in the ordinary course, so one input
+does not suffice; the rule on dispositions states the requirements but does not report which sale
+met them; the priority rule for negotiable documents does not block the cut, which applies even
+when the receipt was duly negotiated; and the list keeps the priority rule, because the rule on
+dispositions overrides it. The docstrings reject folding the two requirements into one field,
+dropping the field of the stated qualification or putting it into the conjunction, dropping the
+warehouse channel, giving the priority channel the qualification, an empty list, and answering with
+a reason of scope or of ambiguous legal text.
+
+\begin{definition}[\lean{CrisisFramework.Observation.CollateralChainDomainChannel}]
+\label{decl:CrisisFramework.Observation.CollateralChainDomainChannel}
+A disclosure channel of the domain of the collateral chain consists of Booleans
+\texttt{readsPossessor}, \texttt{readsDisposalGiver} and \texttt{readsBackingOriginator}, a
+recipient and a provenance.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.CollateralChainDomainChannel.answersChainDomain}]
+\label{decl:CrisisFramework.Observation.CollateralChainDomainChannel.answersChainDomain}
+A channel answers the chain domain exactly when it reads the possessor, the giver of a disposal and
+the originator of the backing assets.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.encumbranceAmountDisclosure}]
+\label{decl:CrisisFramework.Observation.encumbranceAmountDisclosure}
+The channel of the disclosure of encumbered amounts reads none of the three inputs; it goes to the
+public reader and has the provenance of an official report.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.centralBankCollateralSchedule}]
+\label{decl:CrisisFramework.Observation.centralBankCollateralSchedule}
+The channel of the collateral schedule of a central bank reads none of the three inputs; it goes to
+the public reader and has the provenance of an official report.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.collateralChainDomainChannels}]
+\label{decl:CrisisFramework.Observation.collateralChainDomainChannels}
+The list of channels of the chain domain consists of the encumbered amount channel and the
+collateral schedule channel.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.collateralChainDomainObserved}]
+\label{decl:CrisisFramework.Observation.collateralChainDomainObserved}
+For a list of channels, the chain domain is observed as \texttt{holds} when some channel of the list
+answers it, and as undetermined for want of a measurement source otherwise.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.chain_domain_observed_undetermined}]
+\label{decl:CrisisFramework.Observation.chain_domain_observed_undetermined}
+On the list of channels of the chain domain, the chain domain is observed as undetermined for want
+of a measurement source.
+\end{theorem}
+
+The T-3 classification calls the theorem a contribution: the inputs of the three axes that
+\texttt{network-9} added to the definition layer, namely the possessor, the giver of a disposal and
+the originator, do not appear together in one disclosure. On the originator axis a source with a
+narrowed recipient exists: the delegated regulation on securitization information lists for each
+underlying exposure the name, the legal entity identifier and the country of the originator and
+sends the data to investors, potential investors and supervisors \parencite{eu-2020-1224}. Its
+templates do not report who holds or pledges the security, and the ledger did not take such a
+template into a list of channels, because its recipients are several and the recipient field takes
+one value. The auxiliary lemma
+\lean{CrisisFramework.Observation.chain_domain_answer_pins_each_conjunct} pins the conjunction.
+
+The channel excludes the reading that published encumbered amounts reveal who holds the collateral,
+because the inventory standard reports a single amount \parencite{iasb-ias-2}. The answer excludes
+the reading that a published counterparty of a disposal decides the defeat, because section 9-320(e)
+makes the possession of the secured party block the cut \parencite{ali-ulc-ucc}. The encumbrance
+channel excludes the reading that a finer category reveals the counterparty, because the guidelines
+keep the disclosure aggregated and the templates name no receiving counterparty
+\parencite{eba-2014-encumbrance}. The schedule channel excludes the reading that the originator is
+disclosed because the policy uses it, since the haircut document reserves an additional haircut on
+any security \parencite{boe-2026-haircuts}. The list and the observed answer exclude the readings
+that the union covers the inputs and that a stated requirement yields its value
+\parencite{iasb-ias-2,ali-ulc-ucc}. The docstrings reject folding the three axes into one field,
+splitting possession into a provider field and a secured-party field, answering with two inputs
+and keeping the originator apart, dropping either channel, a supervisory recipient for the
+encumbrance channel, a schedule that reads the originator, an empty list, and a reason of missing
+target.
+
+\section{Ownership of external assets and collateral capacity}
+\label{sec:collateral:ownership}
+
+The pledge of \cref{sec:collateral:pledge} cannot tell whether two pledges of the same metal draw
+on the same stock. Fungible goods in a warehouse are commingled, and the holders of receipts share
+the commingled mass \parencite{ali-ulc-ucc}, so the formalization records shares of an external
+asset rather than quantities or identities of lots. A share is either held or pledged, and the sum
+of pledged shares can exceed the sum of held shares; that excess is double counting, as at Qingdao
+in 2014 \parencite{minko-2016}. The held shares that a constraint deems eligible form the
+collateral capacity of an entity, which \cref{sec:collateral:capacity} turns into an amount and
+into a limit on funding.
+
+\begin{definition}[\lean{CrisisFramework.Definition.ShareKind}]
+\label{decl:CrisisFramework.Definition.ShareKind}
+The kind of a share is either \texttt{held}, a share kept without being pledged, or
+\texttt{pledged}, a share bound to a pledge.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.AssetShare}]
+\label{decl:CrisisFramework.Definition.AssetShare}
+A share of an external asset over \texttt{Asset}, \texttt{Party}, \texttt{PIdx} and \texttt{Num}
+consists of an \texttt{asset}, a \texttt{holder}, a \texttt{share} of type \texttt{Num}, a
+\texttt{kind} and an optional pledge index \texttt{pledge}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.ShareSet}]
+\label{decl:CrisisFramework.Definition.ShareSet}
+A share set consists of a finite set \texttt{index} of share indices and an assignment
+\texttt{assign} from share indices to shares of external assets.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.ShareSet.hasShareOfKind}]
+\label{decl:CrisisFramework.Definition.ShareSet.hasShareOfKind}
+A share set $H$ has a share of kind $k$ of asset $a$ held by party $p$ exactly when some $i$ in the
+index of $H$ is assigned a share whose asset is $a$, whose holder is $p$ and whose kind is $k$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.PledgeSet.hasMultiplePledgesOn}]
+\label{decl:CrisisFramework.Definition.PledgeSet.hasMultiplePledgesOn}
+A pledge set $P$ has multiple pledges on the asset $a$ exactly when there are distinct $i$ and $j$
+in the index of $P$ whose pledged assets both equal $a$ and whose pledged items are both not
+claims.
+\end{definition}
+
+The predicate \lean{CrisisFramework.Definition.AssetShare.wellFormed} checks that a held share
+names no pledge and a pledged share names one, and \lean{CrisisFramework.Definition.ShareFamily}
+indexes share sets by time. The auxiliary lemmas
+\lean{CrisisFramework.Definition.ShareSet.hasShareOfKind_pins_each_conjunct} and
+\lean{CrisisFramework.Definition.PledgeSet.hasMultiplePledgesOn_pins_each_conjunct} pin the
+conjunctions of the two predicates.
+
+\paragraph{Excluded cases.}
+The kind of a share excludes inventory financed by a transfer of title, which leaves the books and
+falls into neither kind; a large part of the financing at Qingdao took that form
+\parencite{minko-2016}, so the two kinds do not cover all shares. The share excludes possession,
+because lots of fungible goods may be commingled and then belong to the holders in common
+\parencite{ali-ulc-ucc}; a unique possessor would make the several pledges on the same metal at
+Qingdao impossible \parencite{minko-2016}. The share also does not record the warehouse, so a
+warehouse registered with an exchange and a bonded warehouse take the same place. The share set
+excludes the rule by which an exchange aggregates related holdings when it measures concentration,
+and the predicate \texttt{hasShareOfKind} cannot tell a missing share from a holder that the public
+disclosure does not identify; for both cases the docstrings cite a notice of the London Metal
+Exchange that has no entry in the bibliography. The predicate of multiple pledges excludes pledges
+that repeat over time, as when goods in a bonded warehouse are sold back and financed again
+\parencite{tang-zhu-2016}; conversely, a lawful split of one asset among several receivers makes
+the predicate true, so a true value is not double counting.
+
+\paragraph{Rejected alternative definitions.}
+The docstrings reject recording whether a share is pledged as a Boolean, which leaves no place for
+the pledge index, and a third kind for title transfer, which moves the share to another holder.
+The docstrings reject quantities, whose units differ by good and which the dimensionless definition layer
+cannot hold, market values, whose determination lies in the dynamics layer, and two separate sets
+of held and pledged shares, which would need a correspondence of indices. The docstrings keep the sign of a
+share, because short positions appear as negative shares \parencite{aramonte-schrimpf-shin-2023}.
+The docstrings reject a finite set of shares and a function from pairs of party and asset to a share, under
+which a zero share and an unrecorded share would coincide. The docstrings reject requiring a positive share in
+\texttt{hasShareOfKind} and dropping the kind argument. The docstrings reject counting pledges in the
+definition layer, which may not use natural numbers outside time indices, and including pledged
+claims, whose index already groups them.
+
+\subsection*{The ownership book}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.heldShareTotalOn}]
+\label{decl:CrisisFramework.Accounting.heldShareTotalOn}
+For a share set $H$ over $\mathbb{Z}$ and an asset $a$, the held share total is the sum over $i$ in
+the index of $H$ of the share of $i$, counted only when its asset is $a$ and its kind is
+\texttt{held}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.pledgedShareTotalOn}]
+\label{decl:CrisisFramework.Accounting.pledgedShareTotalOn}
+The pledged share total on $a$ is the same sum counted only when the asset is $a$ and the kind is
+\texttt{pledged}.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.exists_pledgedShareTotalOn_gt_heldShareTotalOn}]
+\label{decl:CrisisFramework.Accounting.exists_pledgedShareTotalOn_gt_heldShareTotalOn}
+There exist a share set $H$ and an asset $a$ such that the held share total on $a$ is less than the
+pledged share total on $a$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.exists_multiplePledges_and_pledgedShareTotalOn_le_heldShareTotalOn}]
+\label{decl:CrisisFramework.Accounting.exists_multiplePledges_and_pledgedShareTotalOn_le_heldShareTotalOn}
+There exist a pledge set $P$, a share set $H$ and an asset $a$ such that $P$ has multiple pledges
+on $a$ and the pledged share total on $a$ does not exceed the held share total on $a$.
+\end{theorem}
+
+The first theorem states the formal form of double counting without an identity judgment on items;
+it states that the configuration is possible and not that it is unlawful, because over-issued
+receipts for fungible goods also give rights \parencite{ali-ulc-ucc}. The second theorem pairs with
+it: several pledges alone are not double counting, and counting pledges would misjudge a lawful
+split, which the comparison of the two totals avoids. The count
+\lean{CrisisFramework.Accounting.pledgeCountOn} of pledges on an asset records the scale of such a
+configuration and does not enter the judgment.
+
+\begin{definition}[\lean{CrisisFramework.Accounting.heldShareTotalOfHolderOn}]
+\label{decl:CrisisFramework.Accounting.heldShareTotalOfHolderOn}
+For $H$, a party $p$ and an asset $a$, the held share total of $p$ on $a$ is the sum over $i$ in the
+index of $H$ of the share of $i$, counted only when its holder is $p$, its asset is $a$ and its kind
+is \texttt{held}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.pledgedShareTotalOfHolderOn}]
+\label{decl:CrisisFramework.Accounting.pledgedShareTotalOfHolderOn}
+The pledged share total of $p$ on $a$ is the same sum counted only when the holder is $p$, the asset
+is $a$ and the kind is \texttt{pledged}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.collateralCapacityOf}]
+\label{decl:CrisisFramework.Accounting.collateralCapacityOf}
+For $H$, a constraint $k$ (\lean{CrisisFramework.Definition.Constraint}, \cref{ch:framework}) over
+$\mathbb{Z}$ and a party $p$, the collateral capacity of $p$ is the sum over $i$ in the index of $H$
+of the share of $i$, counted only when its holder is $p$, its kind is \texttt{held} and the asset
+eligibility of $k$ is true for its asset.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.meetsHolderPledgeLimit}]
+\label{decl:CrisisFramework.Accounting.meetsHolderPledgeLimit}
+The party $p$ meets the pledge limit on $a$ exactly when its pledged share total on $a$ does not
+exceed its held share total on $a$.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.collateralCapacityOf_le_of_assetEligible_imp}]
+\label{decl:CrisisFramework.Accounting.collateralCapacityOf_le_of_assetEligible_imp}
+For every share set $H$, constraints $k_1$ and $k_2$ and party $p$, if every share in the index of
+$H$ is nonnegative and every asset that $k_1$ deems eligible is also deemed eligible by $k_2$, then
+the collateral capacity of $p$ under $k_1$ does not exceed that under $k_2$.
+\end{theorem}
+
+This theorem is the first place where the propagation of collateral availability stands in the
+formalization: a wider eligibility does not lower the capacity. Reading the theorem as a statement
+about a central bank that widens its eligible collateral is an auxiliary claim, and the judgment
+paragraph of its docstring grades it; the ledger entry CF-4986 receives the judgment. The claim
+needs that the constraint of the entity follows the eligible collateral of the central bank, which
+is unmeasurable because participation in the facilities is confidential
+\parencite{boe-smf-participation-terms}, and that a published widening becomes actual acceptance,
+which is a proxy estimate whose premise is that the Bank of England does not use the discretion it
+reserves to reject any collateral \parencite{boe-2026-level-b,boe-2026-eligibility}. The
+combination is unmeasurable; after the paragraph narrows the claim to entities whose constraint
+follows the central bank, the grade is a proxy estimate. \Cref{ch:auxiliary} reports the
+measurement of this claim.
+
+\paragraph{Excluded cases and rejected alternatives.}
+The held share total mixes shares that a disclosure confirms with shares that it does not, because
+the exchange publishes stocks inside registered warehouses only; the docstring cites a publication
+of the London Metal Exchange that has no entry in the bibliography, and the metal at Qingdao lay in
+bonded warehouses outside that scope \parencite{minko-2016}. The pledged share total excludes
+inventory financed by a transfer of title, which leaves the disclosure of pledged inventories
+\parencite{iasb-ias-2,minko-2016}. The held total of a holder excludes a cash pool that one
+treasurer manages across several legal entities, because the holder field takes a legal entity
+\parencite{pozsar-2011}. The pledged total of a holder counts the same item twice when collateral
+received under rehypothecation is pledged again, because the provider still records its own pledge;
+reuse is wider than rehypothecation and includes sales and loans \parencite{singh-2011}. The
+collateral capacity excludes the supervisory discretion to count non-eligible assets in
+jurisdictions with very narrow eligibility lists \parencite{bcbs-2013-lcr}. The pledge limit
+excludes over-issued receipts for fungible goods, whose holders share the mass lawfully
+\parencite{ali-ulc-ucc}; a false value means that the constraint has passed the point where it
+binds, not that the configuration is unlawful. The docstrings reject weighting shares by valuation
+rates, summing across assets, summing per pledge, checking that the bound pledge exists, adding the
+holder as an argument of the existing total, taking a finite set of eligible assets, adding
+holdings as a third field of the constraint, which would break the partition of the constraint
+that the glossary layer registers, valuing shares by prices that the dynamics layer determines,
+and comparing shares with a liability total or with the collateral capacity.
+
+\subsection*{Disclosure channels of ownership}
+
+\begin{definition}[\lean{CrisisFramework.Observation.ShareChannel}]
+\label{decl:CrisisFramework.Observation.ShareChannel}
+A disclosure channel of shares over \texttt{Asset} consists of Booleans \texttt{reportsTotal},
+\texttt{reportsHolderShare}, \texttt{reportsPledgedShare}, \texttt{coversUnregistered} and
+\texttt{coversBonded}, a predicate \texttt{resolvesAsset} on assets, and Booleans
+\texttt{reportsCarryingAmount} and \texttt{reportsEligibility}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.ShareChannel.noSource}]
+\label{decl:CrisisFramework.Observation.ShareChannel.noSource}
+The no-source channel of shares sets every Boolean field to false and resolves no asset. The channel is
+the witness that the structure is inhabited and the default value of a missing source.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.exchangeWarehouseChannel}]
+\label{decl:CrisisFramework.Observation.exchangeWarehouseChannel}
+For a predicate \texttt{resolves} on assets, the channel of the warehouse publication of an
+exchange reports the total and covers unregistered stocks, resolves assets by \texttt{resolves},
+and reports neither holder shares nor pledged shares nor carrying amounts nor eligibility, and
+does not cover bonded warehouses.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.financialStatementShareChannel}]
+\label{decl:CrisisFramework.Observation.financialStatementShareChannel}
+The channel of financial statements reports pledged shares and covers unregistered stocks and
+bonded warehouses, resolves no asset, and reports neither the total nor holder shares nor carrying
+amounts nor eligibility.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.eligibleSecuritiesListChannel}]
+\label{decl:CrisisFramework.Observation.eligibleSecuritiesListChannel}
+For a predicate \texttt{resolves} on assets, the channel of the published list of eligible
+securities resolves assets by \texttt{resolves}, and every other field is false.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.ShareChannel.answersCarryingAmount}]
+\label{decl:CrisisFramework.Observation.ShareChannel.answersCarryingAmount}
+A channel answers the carrying amount of $a$ exactly when it resolves $a$ and reports holder
+shares, carrying amounts and eligibility.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.ShareChannel.answersEligibleHolding}]
+\label{decl:CrisisFramework.Observation.ShareChannel.answersEligibleHolding}
+A channel answers the eligible holding of $a$ exactly when it reports eligibility and holder
+shares, covers unregistered stocks and bonded warehouses, and resolves $a$.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.answersCarryingAmount_eq_false_on_all_channels}]
+\label{decl:CrisisFramework.Observation.answersCarryingAmount_eq_false_on_all_channels}
+For every predicate \texttt{resolves} on assets and every asset $a$, the channel
+\lean{CrisisFramework.Observation.ShareChannel.noSource}, the exchange warehouse channel, the
+financial statement channel and the eligible securities list channel each fail to answer the
+carrying amount of $a$, and each of the four reports no eligibility.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.answersEligibleHolding_pins_each_conjunct}]
+\label{decl:CrisisFramework.Observation.answersEligibleHolding_pins_each_conjunct}
+On assets of type \texttt{Unit}, the channel obtained from the no-source channel by setting holder
+shares, unregistered stocks, bonded warehouses, eligibility and the resolution of assets to true
+answers the eligible holding, and each channel that sets all of these but one to true does not.
+\end{theorem}
+
+The T-3 classifications call both theorems contributions. The first records that no channel fixes
+eligibility; the list of eligible securities enumerates eligibility and still leaves the field
+false, because the Bank of England states that it is not bound by the published list
+\parencite{boe-2026-level-b}. A disclosure that holds no eligibility and a disclosure that holds it
+without fixing it are different facts, and in the second the reservation itself is the reason of
+the gap. The second theorem carries the requirement to exhibit, for each conjunction that a
+judgment assembles, the case in which each argument alone decides the value. The predicate
+\lean{CrisisFramework.Observation.ShareChannel.answersShare} asks whether a channel reports held and
+pledged shares together, and the theorem
+\lean{CrisisFramework.Observation.exchangeWarehouseChannel_answersShare_when_resolved} states that
+the exchange channel answers it once holder shares, pledged shares and bonded warehouses are added
+and the asset is resolved, which stands in for a reopen trigger that cannot be written.
+
+The channel structure excludes the change of frequency and delay of the publication of
+unregistered stocks over time; the docstring cites a publication of the London Metal Exchange that
+has no entry in the bibliography. The exchange channel excludes stocks outside registered
+warehouses, where the metal of Qingdao lay \parencite{minko-2016}. The financial statement channel
+excludes inventories financed by a transfer of title \parencite{iasb-ias-2,minko-2016}. The list
+channel excludes the security whose eligibility depends on its holder
+\parencite{boe-2026-level-b}. The carrying amount answer excludes eligibility that results from a
+request and a review, for which the Bank of England may charge the participant
+\parencite{boe-2026-level-b}. The eligible holding answer excludes goods in a bonded warehouse
+against which a receipt is issued \parencite{tang-zhu-2016}, because a channel that does not cover
+bonded warehouses does not see them. The docstrings reject fields for frequency and delay and for
+article numbers, two judgments for the two shares, an answer from totals, an answer that ignores
+bonded warehouses, two channels for registered and unregistered stocks, reading amounts as holder
+shares, a resolved asset in financial statements, setting the eligibility field of the list to
+true, replacing the list channel by the financial statement channel, an answer without
+eligibility, a separate function for eligibility, an eligible holding answer with only holder
+shares and eligibility, and one that also asks for carrying amounts.
+
+\section{Debt capacity and its dependence on collateral}
+\label{sec:collateral:capacity}
+
+The second clause of the foundational thesis names collateral availability and the debt capacity
+that depends on it as what propagates. CQ-fin-4 asks whether the debt capacity of an entity depends
+on the collateral value of a commodity. \textcite{tang-zhu-2016} describe trading firms and
+financial investors that import a commodity, pledge the warehouse receipt and borrow against it, so
+that the price of the commodity enters their funding. The definition layer asks whether an entity
+borrowed against an item that it pledged itself or that it received and pledged again. The
+accounting layer turns the collateral capacity of \cref{sec:collateral:ownership} into an amount,
+sets it beside the headroom that a liability cap leaves, and defines the effective funding limit as
+the smaller of the two. The observation layer assembles the answer to CQ-fin-4 from a channel of
+pledges and a channel of shares.
+
+\subsection*{The dependence in the definition layer}
+
+\begin{definition}[\lean{CrisisFramework.Definition.PledgeSet.securesBorrowingOf}]
+\label{decl:CrisisFramework.Definition.PledgeSet.securesBorrowingOf}
+For a claim set $S$, a pledge set $P$, a rates set $R$, a party $m$ and an asset $k$, the predicate
+is true exactly when some $i$ in the index of $P$ satisfies that the pledged asset of the pledge at
+$i$ is $k$, the obligor of the claim that it secures is $m$, and $R$ has rates for $i$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.PledgeSet.securesRechainedBorrowingOf}]
+\label{decl:CrisisFramework.Definition.PledgeSet.securesRechainedBorrowingOf}
+For the same arguments, the predicate is true exactly when some $j$ in the index of $P$ satisfies
+that the obligor of the claim that the pledge at $j$ secures is $m$, that $R$ has rates for $j$, and
+that some $i$ in the index of $P$ has the pledged asset $k$, a return claim whose obligor is $m$,
+and reaches $j$ within as many steps as the index of $P$ has elements.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.PledgeSet.debtCapacityDependsOn}]
+\label{decl:CrisisFramework.Definition.PledgeSet.debtCapacityDependsOn}
+The debt capacity of $m$ depends on $k$ exactly when $m$ secures borrowing with $k$ or secures
+rechained borrowing with $k$.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_securesBorrowing_and_not_rechained}]
+\label{decl:CrisisFramework.Definition.exists_securesBorrowing_and_not_rechained}
+There exist a claim set, a pledge set, a rates set, a party $m$ and an asset $k$ such that $m$
+secures borrowing with $k$ and does not secure rechained borrowing with $k$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_rechained_and_not_securesBorrowing}]
+\label{decl:CrisisFramework.Definition.exists_rechained_and_not_securesBorrowing}
+There exist a claim set, a pledge set over \texttt{Bool} assets, a rates set, a party $m$ and an
+asset $k$ such that $m$ secures rechained borrowing with $k$ and does not secure borrowing with $k$.
+\end{theorem}
+
+The two theorems state that the direct and the rechained dependence are independent. The predicate
+answers only on the true side: a false value does not mean that no dependence exists, because the
+predicate looks at pledged items and not at eligible holdings that the entity did not pledge. The
+auxiliary lemmas \lean{CrisisFramework.Definition.PledgeSet.debtCapacityDependsOn_pins_each_disjunct}
+and \lean{CrisisFramework.Definition.PledgeSet.securesRechainedBorrowingOf_pins_each_conjunct} pin
+the disjunction and the conjunction.
+
+The direct predicate excludes the financial investor that imports copper, pledges the bonded
+warehouse receipt and invests the proceeds: the copper stays in the warehouse and does not reach
+consumption, so the predicate is true while the dependence does not pass to trade volumes
+\parencite{tang-zhu-2016}. The rechained predicate excludes the rule of the margin norm that bans
+the rehypothecation of initial margin except once under conditions, because the predicate asks
+whether a chain reaches and not how many steps it takes \parencite{bcbs-iosco-2020-margin}. The
+dependence excludes the margin calls on the European gas and power markets in 2022, where cash and
+liquid assets were the collateral and the commodity was the underlying of the position, so the
+predicate, which needs the commodity as the pledged item, misses that path; the docstring cites a
+bulletin of the Bank for International Settlements that has no entry in the bibliography. The
+docstrings reject ignoring the rates set, because the structure can measure a pledge without rates
+as a gap; measuring the pledged item by the kind of the return claim; taking the bound of the chain
+from outside; reading the receiving party as the holder of the return claim, which reverses the
+direction; including unpledged eligible holdings in the predicate, because the observation layer
+receives the pledge judgment and the holding judgment separately and attaches each to the channel
+that sees it; and one predicate that merges direct and rechained dependence, which disclosures
+reveal to different degrees.
+
+\subsection*{Headroom, collateral amount and the effective funding limit}
+
+The accounting file takes the carrying value of each asset as an argument. The value is a recorded
+integer whose determination lies in the dynamics layer, in the same way as the totals of
+\cref{sec:collateral:pledge} take an evaluation environment. The leverage cap of the constraint enters through
+the credit supply \lean{CrisisFramework.Accounting.creditSupply} of \cref{ch:nodes}, the product of
+the cap and the equity.
+
+\begin{definition}[\lean{CrisisFramework.Accounting.meetsLiabilityCapAmount}]
+\label{decl:CrisisFramework.Accounting.meetsLiabilityCapAmount}
+For integers \texttt{liabilityTotal}, \texttt{cap} and \texttt{equity}, the liability cap is met
+exactly when \texttt{liabilityTotal} does not exceed the credit supply of \texttt{cap} and
+\texttt{equity}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.debtCapacityHeadroom}]
+\label{decl:CrisisFramework.Accounting.debtCapacityHeadroom}
+The debt capacity headroom of \texttt{liabilityTotal}, \texttt{cap} and \texttt{equity} is the
+credit supply of \texttt{cap} and \texttt{equity} minus \texttt{liabilityTotal}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.collateralCapacityAmountOf}]
+\label{decl:CrisisFramework.Accounting.collateralCapacityAmountOf}
+For a share set $H$ over $\mathbb{Z}$, a constraint $k$, a carrying value map from assets to
+integers and a party $p$, the collateral capacity amount is the sum over $i$ in the index of $H$ of
+the share of $i$ times the carrying value of its asset, counted only when the holder is $p$, the
+kind is \texttt{held} and $k$ deems the asset eligible.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.effectiveFundingLimit}]
+\label{decl:CrisisFramework.Accounting.effectiveFundingLimit}
+The effective funding limit of integers \texttt{headroom} and \texttt{collateralAmount} is
+\texttt{headroom} when \texttt{headroom} does not exceed \texttt{collateralAmount}, and
+\texttt{collateralAmount} otherwise.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.exists_effectiveFundingLimit_eq_collateralAmount}]
+\label{decl:CrisisFramework.Accounting.exists_effectiveFundingLimit_eq_collateralAmount}
+There exist integers \texttt{headroom} and \texttt{collateralAmount} such that
+\texttt{collateralAmount} is less than \texttt{headroom} and the effective funding limit equals
+\texttt{collateralAmount}.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.debtCapacityHeadroom_lt_of_liabilityCap_lt}]
+\label{decl:CrisisFramework.Accounting.debtCapacityHeadroom_lt_of_liabilityCap_lt}
+For all integers \texttt{liabilityTotal}, $\mathit{cap}_1$, $\mathit{cap}_2$ and \texttt{equity},
+if \texttt{equity} is positive and $\mathit{cap}_1 < \mathit{cap}_2$, then the headroom under
+$\mathit{cap}_1$ is less than the headroom under $\mathit{cap}_2$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.collateralCapacityAmountOf_le_of_assetEligible_imp}]
+\label{decl:CrisisFramework.Accounting.collateralCapacityAmountOf_le_of_assetEligible_imp}
+For every share set $H$, constraints $k_1$ and $k_2$, carrying value map and party $p$, if for every
+share in the index of $H$ the product of the share and the carrying value of its asset is
+nonnegative and every asset that $k_1$ deems eligible is deemed eligible by $k_2$, then the
+collateral capacity amount of $p$ under $k_1$ does not exceed that under $k_2$.
+\end{theorem}
+
+The first theorem is the first place where the second clause of the thesis stands in the formal
+layers at the level of upper bounds: where the collateral side is the smaller bound, a wider
+eligibility does not lower the collateral amount by the third theorem, so a change in collateral
+availability passes to a change in debt capacity. Whether actual funding reaches the limit is not claimed. The auxiliary
+lemmas \lean{CrisisFramework.Accounting.effectiveFundingLimit_le_headroom} and
+\lean{CrisisFramework.Accounting.effectiveFundingLimit_le_collateralAmount} state that the limit
+does not exceed either bound.
+
+The judgment paragraph of the effective funding limit grades the auxiliary claim that the two
+bounds come from different axes and that the smaller one actually binds; the ledger entry CF-5301
+receives the judgment. The liability cap and the carrying amounts of unpledged holdings are
+published measurements \parencite{bcbs-2026-basel-framework,eba-2014-encumbrance}; the eligibility
+of those holdings and the valuation by private lenders are restricted measurements reported to
+supervisors \parencite{bcbs-2026-basel-framework,boe-2026-level-b}; the claim that the central bank
+values collateral at no more than its carrying amount is a published measurement
+\parencite{boe-2026-haircuts}. The claim that new funding requires collateral because unsecured
+funding was unavailable is unmeasurable, because it needs the amount of funding not obtained. The
+claim that funding reaches the smaller bound is a restricted measurement: the discount window data
+report actual borrowing and the collateral-side limit of that one lender by institution and day
+\parencite{frb-2026-discount-window-lending}, an exogenous change in eligibility is identified as
+passing to loan supply \parencite{van-bekkum-gabarro-irani-2018}, and eligible institutions often
+leave access unused \parencite{armantier-ghysels-sarkar-shrader-2015}. The combination is
+unmeasurable; after the paragraph narrows the claim to secured funding, it is a restricted
+measurement. \Cref{ch:auxiliary} reports its measurement.
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.effectiveFundingLimit_le_of_hierarchy_above}]
+\label{decl:CrisisFramework.Accounting.effectiveFundingLimit_le_of_hierarchy_above}
+Let $M$ be a money asset (\lean{CrisisFramework.Definition.MoneyAsset}, \cref{ch:hierarchy}), $H$ a
+share set, $k$ a map from parties to constraints, a carrying value map, parties $p$, $m$ and $n$, a
+currency $c$ and integers \texttt{liabilityTotal} and \texttt{equity}. Assume that \texttt{equity}
+is nonnegative; that the product of the share and the carrying value is nonnegative for every share
+in the index of $H$; that $m$ is above or equal to $n$ in $M$ and $n$ is not above or equal to $m$;
+that whenever $x$ is above or equal to $y$ and $y$ is not above or equal to $x$, the liability cap
+of $k\ y$ in $c$ does not exceed that of $k\ x$; and that under the same condition every asset that
+$k\ y$ deems eligible is deemed eligible by $k\ x$. Then the effective funding limit of the headroom
+of \texttt{liabilityTotal} under the liability cap of $k\ n$ in $c$ and \texttt{equity} and of the
+collateral capacity amount of $p$ under $k\ n$ does not exceed the effective funding limit of the
+headroom of \texttt{liabilityTotal} under the liability cap of $k\ m$ in $c$ and \texttt{equity} and
+of the collateral capacity amount of $p$ under $k\ m$.
+\end{theorem}
+
+This theorem restates the fourth clause of the thesis at the level of upper bounds: the limit does
+not shrink at a place higher in the hierarchy. The sign condition on equity comes from a
+counterexample; without it the statement is false, because the headroom falls as the cap rises
+when equity is negative. The theorem allows equality, because zero equity makes the two headrooms
+equal. The judgment paragraph of its docstring grades the behavioral premise in the two link
+assumptions, and the ledger entry CF-4982 receives the judgment. That an entity higher in the
+hierarchy has a cap that is not smaller is unmeasurable, because the minimum leverage ratio applies
+to all banks alike and the disclosure of risk-weighted assets has no currency axis
+\parencite{bcbs-2026-basel-framework}. That its eligibility contains the eligibility below is
+unmeasurable, because the channels of eligible collateral and participation terms of
+\cref{ch:hierarchy} resolve nothing
+(\lean{CrisisFramework.Observation.eligibleCollateralDisclosureChannel_resolves_nothing},
+\lean{CrisisFramework.Observation.participationTermsChannel_resolves_nothing}). The inputs of the two
+bounds are a restricted measurement. The combination is unmeasurable; after the paragraph weakens
+the reading to configurations in which the hierarchy widens constraints monotonically, it is a
+restricted measurement. \Cref{ch:auxiliary} reports its measurement.
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.failsRepayment_eq_false_of_shortTerm_le_effectiveFundingLimit}]
+\label{decl:CrisisFramework.Accounting.failsRepayment_eq_false_of_shortTerm_le_effectiveFundingLimit}
+For an evaluation environment $e$, a claim set $S$, a share set $H$, a constraint $k$, a carrying value map, a
+party $p$, a currency $c$, time indices $t$ and \texttt{horizon} and an integer \texttt{equity}, let
+$L$ be the effective funding limit of the headroom of the liability total of $p$ in $c$ under the
+liability cap of $k$ in $c$ and \texttt{equity}, and of the collateral capacity amount of $p$ under
+$k$. If the short-term liability of $p$ in $c$ at $t$ within \texttt{horizon} does not exceed $L$,
+then repayment failure with that short-term liability as the due amount and $L$ as the paid amount
+is false.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.failsRepayment_eq_true_of_effectiveFundingLimit_lt_shortTerm}]
+\label{decl:CrisisFramework.Accounting.failsRepayment_eq_true_of_effectiveFundingLimit_lt_shortTerm}
+For the same arguments and an integer \texttt{paid}, with $L$ as above, if $L$ is less than the
+short-term liability of $p$ in $c$ at $t$ within \texttt{horizon} and \texttt{paid} does not exceed
+$L$, then repayment failure with that short-term liability as the due amount and \texttt{paid} as
+the paid amount is true.
+\end{theorem}
+
+The liability total \lean{CrisisFramework.Accounting.liabilityTotalOf}, the short-term liability
+\lean{CrisisFramework.Accounting.shortTermLiabilityOf} and the repayment failure
+\lean{CrisisFramework.Accounting.failsRepayment} belong to \cref{ch:hierarchy}. The T-3
+classifications call both theorems contributions although their proofs unfold definitions. The
+first is the first place where both arguments of the repayment failure receive values, which breaks
+the independence of premise and conclusion that made an earlier universal form of the fourth clause
+false; its reading relies on the entity funding itself up to the limit. The second is the only place
+that states the part of the fourth clause that does not rely on that: when the limit falls short of
+the short-term liability and payment comes only from secured funding, repayment fails.
+
+\paragraph{Excluded cases and rejected alternatives.}
+The liability cap and the headroom exclude the loan-to-deposit cap of Korea, which ties won loans
+to won deposits and leaves certificates of deposit out of the denominator, and the reading of
+equity as a buffer against losses; the formalization measures the cap of total assets relative to
+equity as a constraint, as \textcite{hahm-mishkin-shin-shin} argue. The collateral amount excludes
+the value that a lender assigns after haircuts, which the haircut grid of the Bank of England sets
+by category and residual maturity \parencite{boe-2026-haircuts}. The effective funding limit
+excludes eligibility that changes over time, such as the abolition of the split between Level B and
+Level C \parencite{boe-2026-eligibility}. The docstrings reject ratios, which would bring division;
+the short-term liability total in place of the liability total, because the cap does not split
+maturities; truncating a negative headroom at zero, which the credit support annexes do for their
+credit support amount but which would erase whether the constraint binds; applying valuation rates
+inside the share version; a separate finite set of eligible assets; the sum of the two bounds,
+under which slack on one axis would seem to relieve the other; and keeping the two bounds without
+comparing them. The minimum is written as a conditional because the minimum of the order structure
+draws instances that exceed the axiom baseline of the layer.
+
+\subsection*{The enforcer outside the domain of the public put}
+
+The accounting file of \cref{ch:currency} widens a constraint through access to the public put,
+and that access comes from the emergency funding tier of \cref{ch:hierarchy}. The entity that
+enforces the hierarchy of puts has no tier, so the widening never reaches it, while a ruling of the
+ledger treats that entity as unconstrained on the liquidity axis.
+
+\begin{definition}[\lean{CrisisFramework.Accounting.isEnforcerOver}]
+\label{decl:CrisisFramework.Accounting.isEnforcerOver}
+For an emergency funding access $A$ (\lean{CrisisFramework.Definition.EmergencyFundingAccess},
+\cref{ch:hierarchy}), a money asset $M$, a list \texttt{ns} of entities and an entity $n$, the
+entity $n$ is the enforcer over \texttt{ns} exactly when $A$ assigns no tier to $n$ and $n$ is above
+or equal in $M$ to every entity of \texttt{ns}.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.exists_enforcer_assetEligible_narrower_than_accessor}]
+\label{decl:CrisisFramework.Accounting.exists_enforcer_assetEligible_narrower_than_accessor}
+There exist a public put access $P$, a base constraint, a public cap, a public eligibility and an
+asset $a$ such that, with the tier access \texttt{moneyMatrixTierAccess 0} and the money asset
+\texttt{moneyMatrixAssetFamily 0} of \cref{ch:hierarchy}, the central bank is the enforcer over
+the list of the central bank, the bank, the government desk, the government-only fund and the prime
+fund; the constraint of the bank widened by the public put
+(\lean{CrisisFramework.Accounting.constraintWithPublicPut}, \cref{ch:currency}) deems $a$ eligible;
+and the widened constraint of the central bank does not.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.assetEligible_eq_base_of_isEnforcerOver}]
+\label{decl:CrisisFramework.Accounting.assetEligible_eq_base_of_isEnforcerOver}
+For every emergency funding access $A$, money asset $M$, list \texttt{ns}, public put access $P$,
+base constraint, public cap, public eligibility and entity $n$, if $n$ is the enforcer over
+\texttt{ns}, then the asset eligibility of the constraint of $n$ widened by the public put equals the
+asset eligibility of the base constraint.
+\end{theorem}
+
+The T-3 classifications call both theorems contributions. The first turns the gap that the enforcer
+lies outside the domain of the link into a statement of the structure; the second states for every
+configuration what the link does to the enforcer. Neither changes the link, because no answer of a
+competency question uses it. The predicate excludes placing the top of the hierarchy among the
+accessors with a tier: the supervisory norm uses the correlation between issuer and holder as a
+ground of exclusion while the central bank uses realizability and predictability only, so only the
+entity with nobody above can drop that axis \parencite{bcbs-2013-lcr,boe-2026-level-b}. The
+docstring rejects defining the enforcer by a missing tier alone, which would merge an unrecorded tier
+with the enforcer, and by the top position alone, which a tiered accessor may share.
+
+\subsection*{The answer to CQ-fin-4}
+
+\begin{definition}[\lean{CrisisFramework.Observation.PledgeLegalForm}]
+\label{decl:CrisisFramework.Observation.PledgeLegalForm}
+The legal form of a pledge is either \texttt{securityInterest}, under which ownership stays with
+the provider, or \texttt{titleTransfer}, under which ownership passes to the receiver with an
+obligation to return the same kind.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.CollateralizedBorrowingChannel}]
+\label{decl:CrisisFramework.Observation.CollateralizedBorrowingChannel}
+A disclosure channel of collateralized borrowing over \texttt{Entity} and \texttt{Commodity}
+consists of a predicate \texttt{coversEntity} on entities, a predicate \texttt{coversLegalForm} on
+legal forms, a Boolean \texttt{reportsPledgedAmount}, a predicate \texttt{resolvesCommodity} on
+commodities and a Boolean \texttt{pointInTime}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.CollateralizedBorrowingChannel.noSource}]
+\label{decl:CrisisFramework.Observation.CollateralizedBorrowingChannel.noSource}
+The no-source channel of collateralized borrowing covers no entity and no legal form, does not
+report the pledged amount, resolves no commodity and does not report point-in-time values. The channel is
+the witness that the structure is inhabited and the default value of a missing source.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.CollateralizedBorrowingChannel.answersDependence}]
+\label{decl:CrisisFramework.Observation.CollateralizedBorrowingChannel.answersDependence}
+A channel answers the dependence of $m$ on $k$ exactly when it covers $m$, reports the pledged
+amount, resolves $k$, reports point-in-time values, and covers both the security-interest form and
+the title-transfer form.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.debtCapacityCollateralDependenceFrom}]
+\label{decl:CrisisFramework.Observation.debtCapacityCollateralDependenceFrom}
+For a channel of collateralized borrowing \texttt{pledge}, a channel of shares \texttt{share}, and
+judgments \texttt{pledges} and \texttt{holdsEligible} from entity, commodity and time to Booleans,
+the answer to CQ-fin-4 at $m$, $k$ and $t$ is \texttt{holds} when the share channel answers the
+eligible holding of $k$ and \texttt{holdsEligible} $m\ k\ t$ is true, or the pledge channel answers
+the dependence of $m$ on $k$ and \texttt{pledges} $m\ k\ t$ is true. Otherwise it is \texttt{fails}
+when the share channel answers the eligible holding of $k$ and the pledge channel answers the
+dependence of $m$ on $k$, and it is undetermined for want of a measurement source in every other
+case.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.financialStatementChannel}]
+\label{decl:CrisisFramework.Observation.financialStatementChannel}
+The channel of the pledge disclosure of financial statements covers every entity, covers the
+security-interest form only, reports the pledged amount and point-in-time values, and resolves no
+commodity.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.supervisoryEncumbranceChannel}]
+\label{decl:CrisisFramework.Observation.supervisoryEncumbranceChannel}
+For a predicate \texttt{isInstitution} on entities, the channel of the supervisory disclosure of
+asset encumbrance covers the entities for which \texttt{isInstitution} is true, covers both legal
+forms, reports the pledged amount, resolves no commodity and does not report point-in-time values.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.debtCapacityCollateralDependence_never_fails_on_known_share_channels}]
+\label{decl:CrisisFramework.Observation.debtCapacityCollateralDependence_never_fails_on_known_share_channels}
+For every channel of collateralized borrowing, judgments \texttt{pledges} and \texttt{holdsEligible},
+predicate \texttt{resolves} on commodities, entity $m$, commodity $k$ and time $t$, the answer to
+CQ-fin-4 at $m$, $k$ and $t$ is not \texttt{fails} when the share channel is the no-source channel,
+the exchange warehouse channel with \texttt{resolves}, the financial statement share channel, or the
+eligible securities list channel with \texttt{resolves}.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.debtCapacityCollateralDependence_pins_each_branch}]
+\label{decl:CrisisFramework.Observation.debtCapacityCollateralDependence_pins_each_branch}
+On \texttt{Unit} types, let the full pledge channel be the channel whose fields are all true and the
+full share channel the no-source share channel with holder shares, unregistered stocks, bonded
+warehouses, the resolution of assets and eligibility set to true, and let the judgments be
+constant. Then the answer is \texttt{holds} with the full pledge channel, the no-source share channel
+and \texttt{pledges} true and \texttt{holdsEligible} false; undetermined for want of a measurement
+source with the same channels and both judgments false; \texttt{holds} with the no-source pledge
+channel, the full share channel, \texttt{pledges} false and \texttt{holdsEligible} true;
+undetermined with the same channels and both judgments false; \texttt{fails} with both full
+channels and both judgments false; and \texttt{holds} with both full channels when exactly one of
+the two judgments is true, in each of the two cases.
+\end{theorem}
+
+The T-3 classifications call both theorems contributions. The first states that the false side of
+the answer stands in no known channel today, because none of the share channels fixes eligibility.
+The second exhibits, for each branch of the assembly, the case in which each channel and each
+judgment alone decides the answer. The answer counts unpledged eligible holdings as dependence and
+does not ask whether the collateral-side bound actually binds. The theorems
+\lean{CrisisFramework.Observation.financialStatementChannel_answers_when_resolved} and
+\lean{CrisisFramework.Observation.supervisoryEncumbranceChannel_answers_when_resolved} state which
+fields each pledge channel lacks: the financial statement channel answers once it resolves
+commodities and covers both forms, and the supervisory channel answers for an institution once it
+resolves commodities and reports point-in-time values. The two theorems take the role of a reopen trigger that
+cannot be written, because a change of the standards would break them. The auxiliary lemma
+\lean{CrisisFramework.Observation.CollateralizedBorrowingChannel.answersDependence_pins_each_conjunct}
+pins the conjunction of the channel judgment.
+
+\paragraph{Excluded cases and rejected alternatives.}
+The legal form does not record how the English-law and the New York-law annexes differ in
+insolvency, close-out netting against enforcement of the security interest
+\parencite{isda-1995-csa,isda-1994-csa}. The channel excludes assets that cannot be used for reasons
+other than legal encumbrance, which the staff of the standard setter noted in a redraft
+\parencite{iasb-2015-encumbered-assets}. The channel judgment excludes trading entities from the
+supervisory disclosure, which applies to credit institutions \parencite{eba-2014-encumbrance}. The
+answer excludes the duplicate warehouse receipts on metal stored at two ports of Shandong, which
+involved Chinese and international banks and came to light in another investigation rather than in
+periodic disclosure \parencite{minko-2016}. The financial statement channel excludes inventory
+financed by a transfer of title, which leaves the books and the pledge note
+\parencite{minko-2016}, so the same economic substance appears or disappears with the legal form.
+The supervisory channel excludes trading entities that borrow against commodity inventory
+\parencite{eba-2014-encumbrance}. The docstrings reject ignoring the legal form, a legal form field
+on the pledge, fields for unpledged assets and for covenants, which no judgment reads, a channel
+judgment satisfied by one legal form, a channel judgment that includes unpledged capacity,
+computing the structural judgments inside the observation layer, a single pledge channel under
+which the false side never stands, an answer of \texttt{fails} when only one channel sees, fields
+by asset class in financial statements, a covenant field, a hard-coded set of institutions, and
+reading the categories of the template as commodities.
+
+\section{Debt capacity across investors and limits set by measured risk}
+\label{sec:collateral:system}
+
+\textcite{aramonte-schrimpf-shin-2023} bound the debt of each investor by its holdings of the debt
+claims, equity claims and external assets of the others, each multiplied by one minus its margin,
+and collect the debts into a system of inequalities. Their first proposition states that the debt
+capacity of one investor increases in the debt capacity of the others, so leverage begets leverage,
+and their inverse-matrix form rests on the condition that the row sums of the coefficients stay
+below one. The accounting layer states the system on integers, currency by currency, and proves
+comparison theorems without solving it. A second file maps measured risk to a risk budget and to a
+liability-side limit: a margin, a unit value-at-risk \parencite{adrian-shin-2013} or a risk weight
+times the minimum capital ratio \parencite{bcbs-2026-basel-framework} all fold into one
+cross-multiplied inequality.
+
+\subsection*{The system of debt capacities}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.systemCapacityBound}]
+\label{decl:CrisisFramework.Accounting.systemCapacityBound}
+For a finite set $S$ of investors, a currency map \texttt{cur}, a currency $c$, a coefficient map
+\texttt{coef}, an exogenous term \texttt{ext}, a debt vector \texttt{debt} and an investor $j$, the
+system capacity bound of $j$ is the sum over $k$ in $S$ of $\mathtt{debt}\ k$ times
+$\mathtt{coef}\ k\ j$, counted only when $\mathtt{cur}\ k = c$, plus $\mathtt{ext}\ j$.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.systemCapacityBound_le_of_debt_le}]
+\label{decl:CrisisFramework.Accounting.systemCapacityBound_le_of_debt_le}
+For all $S$, \texttt{cur}, $c$, \texttt{coef}, \texttt{ext}, debt vectors $\mathit{debt}_1$ and
+$\mathit{debt}_2$ and investor $j$, if $\mathtt{coef}\ k\ j$ is nonnegative for every $k$ in $S$ and
+$\mathit{debt}_1\ k \le \mathit{debt}_2\ k$ for every $k$ in $S$ with $\mathtt{cur}\ k = c$, then the
+bound of $j$ under $\mathit{debt}_1$ does not exceed the bound of $j$ under $\mathit{debt}_2$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.le_of_systemCapacityBound}]
+\label{decl:CrisisFramework.Accounting.le_of_systemCapacityBound}
+For all $S$, \texttt{cur}, $c$, \texttt{coef}, \texttt{ext}, an integer \texttt{scale} and vectors
+\texttt{debt} and \texttt{cap}, assume that $\mathtt{coef}\ k\ j \ge 0$ for all $k$ and $j$ in $S$;
+that for every $k$ in $S$ with $\mathtt{cur}\ k = c$ the sum over $j$ in $S$ of
+$\mathtt{coef}\ k\ j$, counted only when $\mathtt{cur}\ j = c$, is at most $\mathtt{scale} - 1$;
+that for every $j$ in $S$ with $\mathtt{cur}\ j = c$, $\mathtt{scale} \cdot \mathtt{debt}\ j$ is at
+most the bound of $j$ under \texttt{debt}; and that for every such $j$ the bound of $j$ under
+\texttt{cap} is at most $\mathtt{scale} \cdot \mathtt{cap}\ j$. Then $\mathtt{debt}\ j \le
+\mathtt{cap}\ j$ for every $j$ in $S$ with $\mathtt{cur}\ j = c$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.le_of_systemCapacityBound_of_ext_le}]
+\label{decl:CrisisFramework.Accounting.le_of_systemCapacityBound_of_ext_le}
+For all $S$, \texttt{cur}, $c$, \texttt{coef}, exogenous terms $\mathit{ext}_1$ and $\mathit{ext}_2$,
+\texttt{scale}, \texttt{debt} and \texttt{cap}, assume the nonnegativity and row-sum conditions of
+\cref{decl:CrisisFramework.Accounting.le_of_systemCapacityBound}; that $\mathit{ext}_1\ j \le
+\mathit{ext}_2\ j$ for every $j$ in $S$ with $\mathtt{cur}\ j = c$; that \texttt{debt} satisfies the
+system with $\mathit{ext}_1$; and that \texttt{cap} satisfies the reverse inequality with
+$\mathit{ext}_2$. Then $\mathtt{debt}\ j \le \mathtt{cap}\ j$ for every $j$ in $S$ with
+$\mathtt{cur}\ j = c$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.le_of_systemCapacityBound_of_coef_le}]
+\label{decl:CrisisFramework.Accounting.le_of_systemCapacityBound_of_coef_le}
+For all $S$, \texttt{cur}, $c$, coefficient maps $\mathit{coef}_1$ and $\mathit{coef}_2$,
+\texttt{ext}, \texttt{scale}, \texttt{debt} and \texttt{cap}, assume the nonnegativity and row-sum
+conditions for $\mathit{coef}_2$; that $\mathit{coef}_1\ k\ j \le \mathit{coef}_2\ k\ j$ for all
+$k$ and $j$ in $S$; that $\mathtt{debt}\ k \ge 0$ for every $k$ in $S$ with $\mathtt{cur}\ k = c$;
+that \texttt{debt} satisfies the system with $\mathit{coef}_1$; and that \texttt{cap} satisfies the
+reverse inequality with $\mathit{coef}_2$. Then $\mathtt{debt}\ j \le \mathtt{cap}\ j$ for every $j$
+in $S$ with $\mathtt{cur}\ j = c$.
+\end{theorem}
+
+The T-3 classifications call the four theorems contributions. The first states the first
+proposition of \textcite{aramonte-schrimpf-shin-2023}: the bound of one investor does not fall when
+the debts of the others rise. The second states, without solving the system, what the inverse-matrix
+form gives: a debt vector that satisfies the system does not exceed any vector that satisfies the
+reverse inequality, and a solution of the system as equalities is such a vector. The row-sum
+condition is footnote 4 of the original paper and does not follow from its equations; it excludes
+the configuration in which the margin on debt claims is zero and the investors hold all of that
+debt among themselves, the limit at which the paper says the debt capacity of the system can rise
+quickly. The third states that the capacity of the system rises with the market price of the
+assets, entered through the exogenous term. The fourth states the direction in which a lower
+margin, which raises the coefficient, raises the total debt capacity through the system; its
+nonnegativity assumption excludes short positions that make the exogenous term negative.
+
+The bound excludes an investor that borrows in another currency and lends in it, such as a European
+bank that funds itself in dollars in the United States and lends there \parencite{shin-2012}: the
+euro system does not include that debt, and the dollar system receives it. The docstring rejects
+solving the system by inverse matrices or by Cramer's rule, because the inverse of a square matrix
+in the pinned Mathlib is noncomputable and a computable determinant would add matrix types without
+proving more than the comparison theorem; holdings as rational numbers, because the cross-multiplied
+inequality is the canonical form of a ratio constraint; and summing the debts of all investors across
+currencies.
+
+\subsection*{Measured risk, the risk budget and the liability-side limit}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.positionTotal}]
+\label{decl:CrisisFramework.Accounting.positionTotal}
+For a finite set $S$ of positions, a currency map \texttt{cur}, an amount map \texttt{amount} and a
+currency $c$, the position total is the sum over $i$ in $S$ of $\mathtt{amount}\ i$, counted only
+when $\mathtt{cur}\ i = c$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.measuredRiskUse}]
+\label{decl:CrisisFramework.Accounting.measuredRiskUse}
+For $S$, \texttt{cur}, a unit risk map \texttt{unitRisk}, \texttt{amount} and $c$, the measured risk
+use is the sum over $i$ in $S$ of $\mathtt{unitRisk}\ i$ times $\mathtt{amount}\ i$, counted only
+when $\mathtt{cur}\ i = c$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.meetsMeasuredRiskBudget}]
+\label{decl:CrisisFramework.Accounting.meetsMeasuredRiskBudget}
+The measured risk budget is met for integers \texttt{scale} and \texttt{equity} exactly when the
+measured risk use does not exceed \texttt{scale} times \texttt{equity}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.measuredDebtCapacity}]
+\label{decl:CrisisFramework.Accounting.measuredDebtCapacity}
+The measured debt capacity for \texttt{scale} is the sum over $i$ in $S$ of $\mathtt{scale} -
+\mathtt{unitRisk}\ i$ times $\mathtt{amount}\ i$, counted only when $\mathtt{cur}\ i = c$.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.measuredRiskUse_add_measuredDebtCapacity}]
+\label{decl:CrisisFramework.Accounting.measuredRiskUse_add_measuredDebtCapacity}
+For all $S$, \texttt{cur}, \texttt{unitRisk}, \texttt{amount}, $c$ and integers \texttt{scale},
+\texttt{debt} and \texttt{equity}, if the position total in $c$ equals $\mathtt{debt} +
+\mathtt{equity}$, then the measured risk use plus the measured debt capacity equals
+$\mathtt{scale} \cdot \mathtt{debt} + \mathtt{scale} \cdot \mathtt{equity}$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.measuredDebtCapacity_le_of_unitRisk_le}]
+\label{decl:CrisisFramework.Accounting.measuredDebtCapacity_le_of_unitRisk_le}
+For all $S$, \texttt{cur}, unit risk maps $\mathit{unitRisk}_1$ and $\mathit{unitRisk}_2$,
+\texttt{amount}, $c$ and \texttt{scale}, if $\mathtt{amount}\ i \ge 0$ and $\mathit{unitRisk}_1\ i
+\le \mathit{unitRisk}_2\ i$ for every $i$ in $S$ with $\mathtt{cur}\ i = c$, then the measured debt
+capacity under $\mathit{unitRisk}_2$ does not exceed that under $\mathit{unitRisk}_1$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.exists_meetsMeasuredRiskBudget_true_false}]
+\label{decl:CrisisFramework.Accounting.exists_meetsMeasuredRiskBudget_true_false}
+On a single position of type \texttt{Unit} with a single currency, there exist an amount map, unit
+risk maps $\mathit{unitRisk}_1$ and $\mathit{unitRisk}_2$ and integers \texttt{scale},
+\texttt{debt} and \texttt{equity} such that the position total equals $\mathtt{debt} +
+\mathtt{equity}$, $\mathit{unitRisk}_1$ does not exceed $\mathit{unitRisk}_2$ at the position, the
+budget is met under $\mathit{unitRisk}_1$, and the budget is not met under $\mathit{unitRisk}_2$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.meetsMeasuredRiskBudget_of_meetsLiabilityCapAmount}]
+\label{decl:CrisisFramework.Accounting.meetsMeasuredRiskBudget_of_meetsLiabilityCapAmount}
+For all $S$, \texttt{cur}, \texttt{unitRisk}, \texttt{amount}, $c$ and integers \texttt{scale},
+\texttt{debt}, \texttt{equity}, \texttt{cap} and $m$, assume that $\mathtt{unitRisk}\ i = m$ for
+every $i$ in $S$ with $\mathtt{cur}\ i = c$, that $m \ge 0$ and $\mathtt{equity} \ge 0$, that $m
+\cdot (\mathtt{cap} + 1) \le \mathtt{scale}$, that the position total in $c$ equals $\mathtt{debt}
++ \mathtt{equity}$, and that the liability cap of
+\cref{decl:CrisisFramework.Accounting.meetsLiabilityCapAmount} is met for \texttt{debt},
+\texttt{cap} and \texttt{equity}. Then the measured risk budget is met.
+\end{theorem}
+
+The T-3 classifications call the four theorems contributions. The first states the step at which
+\textcite{aramonte-schrimpf-shin-2023} substitute the margin constraint into the balance sheet
+identity to obtain debt capacity: the slack of the risk budget equals the slack of the
+liability-side limit. The second is the first place where the first clause of the foundational
+thesis stands in the formal layers: when measured risk rises, the liability-side limit tightens.
+The third states that the same debt and equity can pass from meeting the budget to breaking it when
+only the assessment changes. The fourth links the integer multiple cap of
+\cref{sec:collateral:capacity} with measured risk, as the integer version of the leverage cap that
+one unit risk gives; the link is an assumption in cross-multiplied form, because computing the
+multiple by division would bring rounding. The unit risk is received and not determined: in a
+rational expectations equilibrium the volatility that banks use equals the equilibrium volatility,
+and when it is estimated from past realizations the two diverge
+\parencite{danielsson-shin-zigrand-2012}; the actual risk is a value that the model computes and
+has no measurement source.
+
+The position total excludes the exposure measure of the leverage ratio, which adds derivative,
+securities financing and off-balance-sheet exposures to on-balance-sheet exposures
+\parencite{bcbs-2026-basel-framework}. The measured risk use excludes the capital for market risk
+under internal models, which the Basel Framework measures at the level of the bank portfolio
+without supervisory constraints on correlation across risk classes. The budget excludes the capital
+requirement under the output floor, which takes the larger of two totals and so imposes two budgets
+at once. The measured debt capacity excludes the bound that depends again on the debt capacity of
+other investors \parencite{aramonte-schrimpf-shin-2023}, which the system above receives. The
+docstrings reject summing across currencies, amounts taken from claim terms, one unit risk per
+entity, rational unit risks, a leverage cap computed by integer division, economic capital apart
+from equity, equity times leverage minus debt, and truncation of negative values at zero.
+
+\subsection*{Disclosure channels of measured risk and of the system}
+
+\begin{definition}[\lean{CrisisFramework.Observation.RiskBudgetInputChannel}]
+\label{decl:CrisisFramework.Observation.RiskBudgetInputChannel}
+A disclosure channel of the inputs of the risk budget consists of Booleans
+\texttt{resolvesRiskUse}, \texttt{resolvesBudgetCapital}, \texttt{itemizesPositionRisk} and
+\texttt{splitsByCurrency}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.riskWeightedAssetOverviewChannel}]
+\label{decl:CrisisFramework.Observation.riskWeightedAssetOverviewChannel}
+The channel of the key metrics template and the overview of risk-weighted assets resolves the risk
+use and the budget capital, and neither itemizes position risk nor splits by currency.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.HeldDebtInputChannel}]
+\label{decl:CrisisFramework.Observation.HeldDebtInputChannel}
+A disclosure channel of the coefficients of the system consists of Booleans
+\texttt{itemizesHeldDebt}, \texttt{coversAllHeldDebt}, \texttt{itemizesDebtMargin} and
+\texttt{publicRecipient}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.moneyMarketFundHoldingsChannel}]
+\label{decl:CrisisFramework.Observation.moneyMarketFundHoldingsChannel}
+The channel of the website schedule of investments of United States money market funds itemizes
+held debt, covers all held debt and has a public recipient, and does not itemize debt margins.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.largeExposureReportChannel}]
+\label{decl:CrisisFramework.Observation.largeExposureReportChannel}
+The channel of the supervisory report of large exposures itemizes held debt, and neither covers all
+held debt nor itemizes debt margins nor has a public recipient.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.unencumberedAssetMetricChannel}]
+\label{decl:CrisisFramework.Observation.unencumberedAssetMetricChannel}
+The channel of the supervisory metric of available unencumbered assets itemizes debt margins, and
+neither itemizes held debt nor covers all held debt nor has a public recipient.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.riskBudget_inputs_aggregate_only}]
+\label{decl:CrisisFramework.Observation.riskBudget_inputs_aggregate_only}
+The overview channel resolves the risk use and the budget capital, does not itemize position risk
+and does not split by currency.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.heldDebt_coefficient_inputs_split}]
+\label{decl:CrisisFramework.Observation.heldDebt_coefficient_inputs_split}
+The money market fund channel itemizes held debt, covers all held debt, has a public recipient and
+does not itemize debt margins; the unencumbered asset channel itemizes debt margins and has no
+public recipient; and the large exposure channel itemizes held debt, does not cover all held debt
+and has no public recipient.
+\end{theorem}
+
+The T-3 classifications call both theorems contributions, and both record the absence of a
+measurement source. The two sides of the budget appear each quarter as totals by type of risk
+\parencite{bcbs-2026-basel-framework}, so the budget judgment can be read from disclosure, while
+the unit risks by position, whose change is the premise of the monotonicity theorem, and the values by
+currency, on which the accounting layer stands, appear in no channel. The coefficients of the
+system are products of held amounts and margins, and no channel gives both to the public: holdings
+appear in full only where a money market fund is the holder, and margins appear only in reports to
+supervisors.
+
+The input channel excludes reading the unit risks back from the minimum capital requirement, which
+the overview template sets as a fraction of risk-weighted assets that floors and national
+adjustments may change \parencite{bcbs-2026-basel-framework}. The overview channel excludes reading
+unit risks by position from the market risk row, which carries capital measured on the whole
+portfolio. The coefficient channel excludes the disclosure of the largest holdings that the
+European regulation on money market funds requires managers to give to their investors each week
+\parencite{eu-2017-mmf-regulation}, because its recipients are not the public. The money market
+fund channel excludes reading margins from the category of repos whose collateral goes beyond
+Treasuries, agencies and cash \parencite{sec-rule-2a-7}. The large exposure channel excludes
+reading collateral-only exposures from values after mitigation, which subtract guarantees and
+credit derivatives as well \parencite{bcbs-2026-basel-framework}. The unencumbered asset channel
+excludes reading the type of an asset from an enumeration that the requirement does not give. The
+docstrings reject one field for the risk budget, a structure without a currency field, one field
+for holdings and margins, a structure without a recipient field, and the opposite value for each
+field that the channels fix.
+
+\section{States on a realized path, state-contingent capacity and continuation liquidity}
+\label{sec:collateral:states}
+
+\textcite{rampini-viswanathan-2010} impose a collateral constraint in each state of the next date:
+the repayment promised in a state may not exceed the collateralizable fraction of the resale value
+of capital in that state. A firm that promises less than its debt capacity in some state keeps
+financial slack there, and the model reads this as risk management. The reading families and
+trigger families of \cref{ch:claims} take one value per date on one realized path, so the
+definition layer adds the branch of states that could have stood at each date and reads the promise
+of a claim in each state. The accounting layer states the collateral constraint and the slack state
+by state and links the slack to the liquidity that carries an entity through a shock, which
+\textcite{holmstrom-tirole-1998} model as the condition that the pledgeable part and the reserves
+prepared in advance cover the reinvestment need.
+
+\subsection*{The branch of states and the promise in a state}
+
+\begin{definition}[\lean{CrisisFramework.Definition.StateBranch}]
+\label{decl:CrisisFramework.Definition.StateBranch}
+A state branch over a type \texttt{S} consists of the state \texttt{realized} and a finite set
+\texttt{alternatives} of the other states that could have stood.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.StateBranchFamily}]
+\label{decl:CrisisFramework.Definition.StateBranchFamily}
+A state branch family is a map from natural-number time indices to state branches.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.StateReadingFamily}]
+\label{decl:CrisisFramework.Definition.StateReadingFamily}
+A state reading family is a map from a time index and a state to a reading
+(\lean{CrisisFramework.Definition.Reading}, \cref{ch:claims}).
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.StateReadingFamily.realizedOn}]
+\label{decl:CrisisFramework.Definition.StateReadingFamily.realizedOn}
+For a state reading family $R$ and a state branch family $B$, the realized reading family assigns to
+each time index $t$ the reading $R\ t$ of the realized state of $B\ t$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.Claim.promiseIn}]
+\label{decl:CrisisFramework.Definition.Claim.promiseIn}
+For a claim $c$, operations \texttt{ops} (\lean{CrisisFramework.Definition.Ops}), a state reading
+family $R$, a time index $t$ and a state $s$, the promise of $c$ in $s$ at $t$ is the pair of
+whether the trigger of $c$ at $t$ fires and the evaluated amount of $c$, both computed in the
+evaluation environment that combines \texttt{ops} with the reading $R\ t\ s$.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.Claim.promiseIn_realized}]
+\label{decl:CrisisFramework.Definition.Claim.promiseIn_realized}
+For every claim $c$, operations \texttt{ops}, state reading family $R$, state branch family $B$ and
+time index $t$, the promise of $c$ in the realized state of $B\ t$ equals the pair of whether the
+trigger of $c$ at $t$ fires and the evaluated amount of $c$, computed in the evaluation environment that
+combines \texttt{ops} with the realized reading of $R$ on $B$ at $t$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.Claim.promiseIn_eq_of_reading_eq}]
+\label{decl:CrisisFramework.Definition.Claim.promiseIn_eq_of_reading_eq}
+For every claim $c$, operations \texttt{ops}, state reading family $R$, time index $t$ and states
+$s_1$ and $s_2$, if $R\ t\ s_1 = R\ t\ s_2$, then the promise of $c$ in $s_1$ at $t$ equals the
+promise of $c$ in $s_2$ at $t$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_promiseIn_unrealized_differs}]
+\label{decl:CrisisFramework.Definition.exists_promiseIn_unrealized_differs}
+There exist a claim $c$, operations \texttt{ops}, a state branch family $B$ over \texttt{Bool},
+state reading families $R_1$ and $R_2$, a time index $t$ and a state $s$ such that the realized
+reading families of $R_1$ and $R_2$ on $B$ are equal, $s$ belongs to the alternatives of $B\ t$, $s$
+differs from the realized state of $B\ t$, and the promise of $c$ in $s$ at $t$ under $R_1$ differs
+from that under $R_2$.
+\end{theorem}
+
+The T-3 classifications call the three theorems contributions. The first states that the promise
+read in the realized state meets the judgment on the realized path. The second states that a claim
+separates states only through their readings. The third states that the reading family on the
+realized path does not determine the promise in an unrealized state; the slack left in such a state
+inherits this indeterminacy, and the accounting layer receives it.
+
+The branch excludes branches below unrealized states: the states of
+\textcite{rampini-viswanathan-2010} are histories, so the set of next states differs by history,
+and the structure keeps only the branch of the realized state. The family excludes a state set
+without time, which would merge the first date, whose state set has a single element, with later
+dates. The reading family excludes the use of a state itself as the condition of a contract: the
+model assumes complete markets and does not say how a state is verified, and in the structure two
+states with the same reading cannot be told apart by any claim. The realized reading excludes the
+expectation across states, because the borrowing limit per unit of asset in the model rests on the
+expected resale value of the next date, which is no single reading. The promise excludes reading
+the exercise dates state by state, because the exercise predicate of a claim takes only the time.
+The docstrings reject states as histories with a recursive type, a single set with a membership
+judgment for the realized state, states per node, because the crisis and non-crisis states of
+\textcite{di-iasio-pozsar-2015} are aggregate states of the whole economy, a family whose value at
+$t$ is the branch to $t+1$, the time as a field of the branch, the readings as a field of the branch,
+a separate realized reading family with an equality judgment, which quantifies over all times and is
+not decided by computation, a promise as one amount with zero when the trigger does not fire, and a
+product with the exercise predicate.
+
+\subsection*{The collateral constraint and the slack in each state}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.statePromisedRepayment}]
+\label{decl:CrisisFramework.Accounting.statePromisedRepayment}
+For operations \texttt{ops} over $\mathbb{Z}$, a state reading family $R$, a claim set $C$, a party
+$p$, a currency $c$, a time index $t$ and a state $s$, the promised repayment is the sum over $i$ in
+the index of $C$ of the second component of the promise of the claim $i$ in $s$ at $t$, counted only
+when the obligor of $i$ is $p$, its currency is $c$ and the first component of its promise is true.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.stateCollateralValueIn}]
+\label{decl:CrisisFramework.Accounting.stateCollateralValueIn}
+For a share set $H$ over $\mathbb{Z}$, a constraint $k$, a map \texttt{carryingCurrency} from assets
+to currencies, a carrying value map \texttt{carrying} from states and assets to integers, a party
+$p$, a currency $c$ and a state $s$, the collateral value in $s$ is the sum over $i$ in the index of
+$H$ of the share of $i$ times $\mathtt{carrying}\ s$ of its asset, counted only when the holder is
+$p$, $k$ deems the asset eligible and the carrying currency of the asset is $c$. Held and pledged
+shares both count.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.stateSlack}]
+\label{decl:CrisisFramework.Accounting.stateSlack}
+The slack in state $s$ is the collateral value in $s$ minus the promised repayment in $s$ at $t$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.meetsStateCollateralConstraint}]
+\label{decl:CrisisFramework.Accounting.meetsStateCollateralConstraint}
+The collateral constraint in state $s$ is met exactly when the promised repayment in $s$ at $t$ does
+not exceed the collateral value in $s$.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.meetsStateCollateralConstraint_eq_decide_zero_le_stateSlack}]
+\label{decl:CrisisFramework.Accounting.meetsStateCollateralConstraint_eq_decide_zero_le_stateSlack}
+For all arguments, the collateral constraint in state $s$ is met exactly when the slack in $s$ is
+nonnegative.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.stateSlack_realized_eq_of_realized_eq}]
+\label{decl:CrisisFramework.Accounting.stateSlack_realized_eq_of_realized_eq}
+For a share set $H$, a constraint $k$, a carrying currency map, carrying value maps
+$\mathit{carrying}_1$ and $\mathit{carrying}_2$, operations, state reading families $R_1$ and $R_2$,
+a claim set $C$, a party $p$, a currency $c$, a state branch family $B$ and a time index $t$, if the
+realized reading families of $R_1$ and $R_2$ on $B$ are equal and $\mathit{carrying}_1$ and
+$\mathit{carrying}_2$ agree on the realized state of $B\ t$, then the slack in the realized state of
+$B\ t$ under $\mathit{carrying}_1$ and $R_1$ equals that under $\mathit{carrying}_2$ and $R_2$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.stateSlack_le_of_carrying_le}]
+\label{decl:CrisisFramework.Accounting.stateSlack_le_of_carrying_le}
+For all arguments and states $s_1$ and $s_2$, if every share in the index of $H$ is nonnegative,
+$\mathtt{carrying}\ s_1\ a \le \mathtt{carrying}\ s_2\ a$ for every asset $a$, and the promised
+repayment in $s_2$ does not exceed that in $s_1$, then the slack in $s_1$ does not exceed the slack
+in $s_2$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.exists_unrealized_stateSlack_decides_continuation}]
+\label{decl:CrisisFramework.Accounting.exists_unrealized_stateSlack_decides_continuation}
+Over \texttt{Unit} parties, assets and currencies and the constant carrying currency map, there
+exist a share set $H$, a constraint $k$, carrying value maps $\mathit{carrying}_1$ and
+$\mathit{carrying}_2$ over \texttt{Bool} states, operations, a state reading family $R$, a claim set
+$C$, a state branch family $B$, a time index $t$, a state $s$ and an integer \texttt{need} such that
+$\mathit{carrying}_1$ and $\mathit{carrying}_2$ agree on the realized state of $B\ t$, $s$ belongs to
+the alternatives of $B\ t$ and differs from its realized state, the continuation need is met when
+the slack in $s$ under $\mathit{carrying}_1$ is the shock capacity and the liquid assets and the
+undrawn commitment are zero, and the continuation need is not met when the slack in $s$ under
+$\mathit{carrying}_2$ is the shock capacity and the other two are zero.
+\end{theorem}
+
+The T-3 classifications call the four theorems contributions. The first states that the constraint
+in a state is the nonnegativity of the slack, as \textcite{rampini-viswanathan-2010} write. The
+second states that the slack in the realized state depends only on the realized readings and
+carrying values, so it meets the judgment on the realized path. The third states that the debt
+capacity left in a state depends on the asset price in that state, so the slack shrinks in states
+where prices fall. The fourth links the slack to the shock capacity of the continuation judgment
+below and states that values on the realized path do not determine that input in an unrealized
+state; the model treats unused debt capacity as a third form of reserves.
+
+The promised repayment excludes a loan commitment that the entity received, in which the lender is
+the obligor \parencite{rampini-viswanathan-2010}. The collateral value excludes the collateralizable
+fraction of the model, which multiplies the price and the capital; the model's debt capacity is this
+value times that fraction. The slack excludes the net worth that a loan commitment adds in a state,
+which the model equates with buying a state-contingent security; the continuation judgment receives
+undrawn commitments separately. The constraint does not distinguish a state in which the firm uses
+all its debt capacity from one with slack; the model notes that a firm that exhausts its capacity
+arranges no loan commitment either. The docstrings reject summing all claims of the entity without
+the firing filter, filtering by maturity, re-reading triggers in the accounting layer, counting
+held shares only, which would subtract pledged collateral twice, multiplying by valuation rates,
+carrying values by time and state, truncating the slack at zero, a Boolean slack, storing the slack
+in the branch, one judgment over all states of the branch, a ratio, and a liability-side bound in
+each state, whose equity input the dynamics layer determines.
+
+\subsection*{Continuation liquidity}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.meetsContinuationNeed}]
+\label{decl:CrisisFramework.Accounting.meetsContinuationNeed}
+For integers \texttt{need}, \texttt{shockCapacity}, \texttt{liquidAssets} and
+\texttt{undrawnCommitment}, the continuation need is met exactly when \texttt{need} does not exceed
+$\mathtt{shockCapacity} + \mathtt{liquidAssets} + \mathtt{undrawnCommitment}$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.meetsInitialBudget}]
+\label{decl:CrisisFramework.Accounting.meetsInitialBudget}
+For integers \texttt{investment}, \texttt{liquidAssets}, \texttt{equity} and
+\texttt{externalFunding}, the initial budget is met exactly when $\mathtt{investment} +
+\mathtt{liquidAssets}$ does not exceed $\mathtt{equity} + \mathtt{externalFunding}$.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.investment_add_need_le_of_meetsInitialBudget_of_meetsContinuationNeed}]
+\label{decl:CrisisFramework.Accounting.investment_add_need_le_of_meetsInitialBudget_of_meetsContinuationNeed}
+For all integers \texttt{investment}, \texttt{need}, \texttt{liquidAssets}, \texttt{equity},
+\texttt{externalFunding}, \texttt{shockCapacity} and \texttt{undrawnCommitment}, if the initial
+budget is met with \texttt{liquidAssets} and the continuation need is met with the same
+\texttt{liquidAssets}, then $\mathtt{investment} + \mathtt{need}$ does not exceed
+$\mathtt{equity} + \mathtt{externalFunding} + \mathtt{shockCapacity} + \mathtt{undrawnCommitment}$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.exists_meetsContinuationNeed_restored_by_liquidAssets}]
+\label{decl:CrisisFramework.Accounting.exists_meetsContinuationNeed_restored_by_liquidAssets}
+There exist integers \texttt{headroom}, $\mathit{collateralAmount}_0$, $\mathit{collateralAmount}_1$
+and \texttt{need} such that, writing $L_0$ and $L_1$ for the effective funding limits of
+\texttt{headroom} with $\mathit{collateralAmount}_0$ and with $\mathit{collateralAmount}_1$,
+\texttt{need} does not exceed $L_0$, $L_1$ is less than \texttt{need}, the continuation need is not
+met with shock capacity $L_1$ and no reserves, and it is met with shock capacity $L_1$, liquid assets
+$\mathtt{need} - L_1$ and no undrawn commitment.
+\end{theorem}
+
+The T-3 classifications call both theorems contributions. The first states that leverage and
+insurance share the same resources: with fixed resources, a larger investment leaves less
+reinvestment need covered, the trade-off that \textcite{holmstrom-tirole-1998} derive from the
+break-even constraint of investors. The second states that when the limit at the time of contract
+covers the need and the limit at the time of the shock does not, liquid assets restore continuation,
+which links the two values that one collateral has at two times; \textcite{di-iasio-pozsar-2017}
+report those values in a table. The continuation judgment excludes a liquidity facility
+structured as a repo, under which the entity must deliver high-quality liquid assets to draw;
+counting those assets in the liquid assets or the shock capacity as well would count them twice
+\parencite{bcbs-2026-basel-framework}. The initial budget excludes the cost at the first date of a
+credit line backed by liquid assets, which the budget of \textcite{holmstrom-tirole-2010} covers. The
+docstrings reject one reserve value, because liquid assets earn a premium in general equilibrium and
+a credit line may not be honored; the reinvestment need as a repayment obligation, under which a
+reduction of scale would read as default; computing the shock capacity as the effective funding
+limit, which would drop the issue of new claims; the undrawn commitment as a use of the budget; and
+external funding fixed at the effective funding limit.
+
+\subsection*{Disclosure channels of states and continuation}
+
+\begin{definition}[\lean{CrisisFramework.Observation.StateContingencyChannel}]
+\label{decl:CrisisFramework.Observation.StateContingencyChannel}
+A disclosure channel of state-contingent promises consists of Booleans
+\texttt{resolvesPossibleStates}, \texttt{namesStipulatedStates}, \texttt{resolvesUnrealizedPromises}
+and \texttt{publicRecipient}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.reserveTemplateOptionMemoChannel}]
+\label{decl:CrisisFramework.Observation.reserveTemplateOptionMemoChannel}
+The channel of the memo item on in-the-money options of the reserves template names stipulated
+states, resolves unrealized promises and has a public recipient, and does not resolve the possible
+states.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.reserveTemplateOptionMemo_stipulated_only}]
+\label{decl:CrisisFramework.Observation.reserveTemplateOptionMemo_stipulated_only}
+The memo channel names stipulated states, resolves unrealized promises, has a public recipient and
+does not resolve the possible states.
+\end{theorem}
+
+\begin{definition}[\lean{CrisisFramework.Observation.StateCollateralValueChannel}]
+\label{decl:CrisisFramework.Observation.StateCollateralValueChannel}
+A disclosure channel of the collateral value in a state consists of Booleans
+\texttt{resolvesRealizedCarrying}, \texttt{resolvesUnrealizedCarrying}, \texttt{resolvesEligibility}
+and \texttt{publicRecipient}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.encumbranceCarryingChannel}]
+\label{decl:CrisisFramework.Observation.encumbranceCarryingChannel}
+The channel of the asset encumbrance template resolves realized carrying values and has a public
+recipient, and resolves neither unrealized carrying values nor eligibility.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.encumbranceCarrying_realized_only}]
+\label{decl:CrisisFramework.Observation.encumbranceCarrying_realized_only}
+The encumbrance channel resolves realized carrying values, has a public recipient, and resolves
+neither unrealized carrying values nor eligibility.
+\end{theorem}
+
+\begin{definition}[\lean{CrisisFramework.Observation.ContinuationLiquidityInputChannel}]
+\label{decl:CrisisFramework.Observation.ContinuationLiquidityInputChannel}
+A disclosure channel of the inputs of continuation liquidity consists of Booleans
+\texttt{resolvesReinvestmentNeed}, \texttt{resolvesShockCapacity}, \texttt{resolvesLiquidAssets},
+\texttt{resolvesReceivedCommitment} and \texttt{publicRecipient}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.liquidityCoverageDisclosureChannel}]
+\label{decl:CrisisFramework.Observation.liquidityCoverageDisclosureChannel}
+The channel of the disclosure template of the liquidity coverage ratio resolves liquid assets and
+has a public recipient, and resolves neither the reinvestment need nor the shock capacity nor the
+received commitment.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.continuationLiquidity_inputs_liquidAssets_only}]
+\label{decl:CrisisFramework.Observation.continuationLiquidity_inputs_liquidAssets_only}
+The liquidity coverage channel resolves liquid assets and has a public recipient, and resolves
+neither the received commitment nor the shock capacity nor the reinvestment need.
+\end{theorem}
+
+The T-3 classifications call the three theorems contributions, and each records the absence of a
+measurement source. In the disclosures read, a state-contingent promise appears only in states that
+the disclosure stipulates: the memo item of the reserves template reports the notional value of
+options at stipulated exchange rate movements \parencite{imf-reserves-data-template}, which are not
+the states in which the economy could stand. The collateral value in a state appears only through
+the carrying amounts of the realized state, which the encumbrance template of the Basel Framework
+reports twice a year \parencite{bcbs-2026-basel-framework}; the slack in an unrealized state is
+therefore measured in no disclosure that these files read. Among the inputs of continuation
+liquidity only one form of reserves appears, the total of high-quality liquid assets.
+
+The memo channel excludes reading the stipulated exchange rates as states of the economy
+\parencite{imf-reserves-data-template}. The value channel excludes reading the valuation of a lender
+as a carrying value: the eligibility and the valuation on which the collateral-side bound rests
+appear in supervisory metrics, which report estimated haircuts and liquidation values to the
+supervisor, and not in the disclosure chapter \parencite{bcbs-2026-basel-framework}. The
+encumbrance channel excludes reading unencumbered assets as eligible collateral, because the
+template splits by encumbrance only. The continuation channel excludes reading commitments that a
+bank gave as commitments it received, because the Basel Framework defines credit and liquidity
+facilities as contracts to fund a counterparty in the future, and the coverage template lists them
+among outflows; the coverage channel excludes splitting the liquid assets by level, because the
+template reports their total in one row \parencite{bcbs-2026-basel-framework}. The docstrings reject
+one field for possible and stipulated states, structures without a recipient field, a field for the
+realized state, one field for carrying values, a structure without an eligibility field, one field
+for reserves, and the opposite value for each field that the channels fix.
+
+\section{The definitional holes of this chapter}
+\label{sec:collateral:holes}
+
+The holes of the assigned files are the deferred items that \cref{sec:framework:holes} defines as
+the holes of a file. No docstring of the assigned files names a
+deferred item; every hole below enters through the field \texttt{related}. The ledger has retired
+every one of them, so none has an open reopen trigger. For each hole the list gives its ledger ID,
+the layer and the phase that issued it, its statement in our translation, the files that reach it,
+and the retirement that ended it with its fields \texttt{reason} and \texttt{replaced\_by}, also in
+our translation. \Cref{ch:holes} explains the method of holes and the registers of the ledger.
+
+\begin{description}
+\item[CF-741] Accounting layer, \texttt{collateral-2}. ``It is unconfirmed whether the denominator
+and the numerator of the collateral velocity count the same objects.'' The file
+CrisisFramework/Definition/Collateral.lean reaches it through CF-740. The retirement CF-821 in
+\texttt{collateral-4} states that the question has its answer, which is that they do not: the
+numerator counts every link of the rehypothecation chain and the denominator counts only the
+zeroth-order term. It splits the problem of delivery by sale into a new hole and formalizes the
+missing denominator under cycles as an existence statement. The retirement names as replacement the decision CF-802,
+which takes all pledges received with the right of rehypothecation as the numerator and the chain
+heads among them as the denominator.
+
+\item[CF-743] Observation layer, \texttt{collateral-2}. ``The disclosed value of rehypothecatable
+collateral differs from the value derived in the structure.'' CrisisFramework/Definition/Collateral.lean
+reaches it through CF-742. The retirement CF-822 in \texttt{collateral-4} states that the divergence
+came from the definition in the structure: the disclosed value is the fair value of instruments that
+may be delivered or re-pledged, which corresponds to all pledges received with the right rather than
+to those not yet re-pledged. The retirement names as replacement CF-802.
+
+\item[CF-823] Definition layer, \texttt{collateral-4}. ``Reuse is wider than rehypothecation, so the
+chain that the structure derives is shorter than the chain of the author.''
+CrisisFramework/Definition/Collateral.lean reaches it through CF-740, and
+CrisisFramework/Accounting/Collateral.lean through CF-802. The retirement CF-856 in
+\texttt{collateral-5} states that the width of reuse comes from delivery by sale, which requires the
+structure to accept transfers that are not pledges and lies outside the discriminator of the
+collateral arc; since the trigger pointed at that arc, the ledger retired the hole and issued the
+replacement CF-835, which states that the structure does not hold delivery by sale. The retirement
+CF-3813 in \texttt{network-7} ended CF-835 without replacement, because the outright delivery of
+\cref{sec:collateral:delivery} makes the chain of the structure as long as the chain of the author.
+
+\item[CF-1005] Definition layer, \texttt{collateral-7}. ``The structure does not hold how much of an
+asset each pledge demands.'' CrisisFramework/Definition/Ownership.lean reaches it through CF-958. The
+retirement CF-1606 in \texttt{propagation-3} states that the gap remained while the trigger pointed
+at the current arc, so it issued the replacement CF-1596 with the same statement for the network arc.
+The retirement CF-3851 in \texttt{network-8} ended CF-1596 without replacement, because the
+accounting decision of the share and the derived headroom of \cref{sec:collateral:margin} answer
+both statements that its trigger named.
+
+\item[CF-1007] Definition layer, \texttt{collateral-7}. ``The constraint holds only the eligibility
+of assets and not holdings, so collateral capacity does not enter the constraint.''
+CrisisFramework/Definition/Ownership.lean reaches it through CF-958. The retirement CF-1961 in
+\texttt{propagation-6} states that the glossary layer partitions the constraint into the liability
+cap and asset eligibility, so a third field is barred, and that the accounting layer instead takes
+totals of holdings indexed by holder, which links collateral capacity to the constraint. Its
+replacement is the decision CF-1878, which places collateral capacity in the accounting layer, and
+no new hole was issued.
+
+\item[CF-1949] Accounting layer, \texttt{propagation-6}. ``The link by which collateral capacity
+supports debt capacity stays broken in the formal layers.'' CrisisFramework/Accounting/Ownership.lean
+reaches it through CF-1881. The retirement CF-2116 in \texttt{propagation-7} states that taking
+carrying values as arguments does not break the separation of layers, so the link closes in the
+effective funding limit, and that the measurement source of carrying values goes to a new hole. Its
+replacement is the decision CF-2015, which defines the effective funding limit.
+
+\item[CF-3811] Definition layer, \texttt{network-7}. ``It is not settled which of the two chain-head
+predicates the denominator of the collateral velocity counts.''
+CrisisFramework/Definition/OutrightDelivery.lean reaches it through CF-3802 and CF-3806. The
+retirement CF-4949 in \texttt{bypass1-6} states that the two heads differ exactly at the pledges into
+which a delivery bridges, so the totals stand in order, and that the author measures the denominator
+by the kind of party, so no fixed predicate would match the measurement; no answer of a competency
+question uses the heads. The retirement names as replacement the decision CF-4942, which adds the equality and the
+implication of \cref{sec:collateral:delivery}.
+
+\item[CF-3812] Definition layer, \texttt{network-7}. ``The bundle does not hold the general rule that
+a security interest survives disposition or the exception for buyers in the ordinary course.''
+CrisisFramework/Definition/OutrightDelivery.lean reaches it through CF-3805. The retirement CF-3853
+in \texttt{network-8} states that the extraction record of the four provisions fired the trigger and
+that only the official comment on the scope of the provisions remained missing, a gap of procurement
+rather than of definition. The retirement names as replacement CF-3849, which records that gap; the retirement CF-4760 in
+\texttt{housekeeper1-5} ended it once the comments on sections 9-315 and 9-320 were procured and
+issued CF-4750 for the comments on sections 1-201 and 2-403, which the retirement CF-4829 in
+\texttt{housekeeper1-7} ended without replacement.
+
+\item[CF-3846] Definition layer, \texttt{network-8}. ``The question asks for the originator of the
+assets that back a pledged item, but the structure has no relation from what points to what is
+pointed to.'' CrisisFramework/Definition/Collateral.lean reaches it through CF-959, and
+CrisisFramework/Definition/IssuerIdentity.lean through CF-3837. The retirement CF-3904 in
+\texttt{network-9} ended it without replacement, because the asset backing and the originator
+judgment of \cref{sec:collateral:issuer} stand; deeper nesting lies outside the statement of the
+hole.
+
+\item[CF-3847] Definition layer, \texttt{network-8}. ``The formal layers lack the path of defeat on
+which the settlor of a security interest sells.''
+CrisisFramework/Observation/PledgeDefeatChannel.lean reaches it through CF-3809. The retirement
+CF-3905 in \texttt{network-9} ended it without replacement, because the settlor judgment and the
+defeat by a path of \cref{sec:collateral:delivery} stand and no gap remains.
+
+\item[CF-3848] Definition layer, \texttt{network-8}. ``Possession is an axis of defeat in two
+directions, but the formal layers have no place for possession.''
+CrisisFramework/Observation/PledgeDefeatChannel.lean reaches it through CF-3809. The retirement
+CF-3906 in \texttt{network-9} states that the possession state and the judgments of possession by the
+secured party and by the buyer resolve half of the hole, and that the right of the buyer to recover
+the goods from the seller remains. The retirement names as replacement CF-3901.
+
+\item[CF-3900] Accounting layer, \texttt{network-9}. ``The constraint of the enforcer does not follow
+from its position in the hierarchy, so the part that would amend the branch to accept the enforcer
+remains.'' CrisisFramework/Accounting/EnforcerConstraint.lean reaches it through CF-3877. The
+retirement CF-4934 in \texttt{bypass1-5} states that no answer of a competency question uses the
+widening or the enforcer judgment, that the universal theorem states that the enforcer always
+receives the base eligibility, and that the existence theorem and the universal theorem record the
+opposite direction of the ruling that treats the central bank as unconstrained. The retirement names
+as replacement the decision CF-4923.
+
+\item[CF-3901] Definition layer, \texttt{network-9}. ``The status of a buyer is the disjunction of
+obtaining possession and of a right to recover the goods from the seller, but the structure receives
+only the first.'' CrisisFramework/Definition/CollateralPossession.lean reaches it through CF-3878.
+The retirement CF-3996 in \texttt{network-12} ended it without replacement, because that phase added
+the input of the right, a predicate of the disjunction and a configuration in which the two
+judgments of defeat differ.
+
+\item[CF-4309] Definition layer, \texttt{sanction-3}. ``When several ownership paths reach one
+entity, the procured text does not state the criterion for summing the shares of the paths.''
+CrisisFramework/Definition/Ownership.lean reaches it through CF-973. The retirement CF-4355 in
+\texttt{sanction-4} states that the procured text now holds the criterion for one provision, so the
+statement became false, while it remains open whether the criterion extends to designated persons.
+The retirement names as replacement CF-4351, whose further history \cref{ch:sanctions} reports.
+
+\item[CF-4752] Definition layer, \texttt{housekeeper1-5}. ``The judgment of defeat covers only the
+two statutory paths for buyers of goods, but its asset is not restricted to goods; the gap is issued
+as a deferral whose trigger cannot be written.'' CrisisFramework/Definition/CollateralPossession.lean
+reaches it through CF-3883. The retirement CF-4950 in \texttt{bypass1-6} states that the transfers of
+negotiable documents, documents of title and investment securities depend on events, control and
+tracing that the exogenous signal cannot absorb, so the scope of the judgments is restricted to
+deliveries of items that are not claims. The retirement names as replacement the decision CF-4943, which writes that
+scope into the docstrings.
+
+\item[CF-4967] Accounting layer, \texttt{bypass2-2}. ``The judgment on the effective funding limit
+links collateral availability to debt capacity only at the level of upper bounds, so whether the
+change passes to actual funding, and the reading of the repayment and hierarchy theorems as the
+fourth clause, rest on the counterfactual that funding reaches the limit, and no data measure that
+counterfactual.'' CrisisFramework/Accounting/DebtCapacity.lean reaches it through CF-1997, CF-2015
+and CF-4966. The retirement CF-5303 in \texttt{structure1-8} states that the data its trigger named
+now stand in extraction records: the discount window data report actual borrowing and the
+collateral-side limit for one lender \parencite{frb-2026-discount-window-lending}, and
+\textcite{van-bekkum-gabarro-irani-2018} identify the passage of an exogenous change in eligibility
+to loan supply. The factor becomes a restricted measurement, and the remaining limits stay in the
+judgment paragraph. The retirement names as replacement the decision CF-5301.
+
+\item[CF-4988] Observation layer, \texttt{bypass2-5}. ``The answer assembly of CQ-fin-4 has no place
+for the holding judgment and the channel that sees it, so its false side cannot stand although
+unpledged holdings stand in the formal layers.'' CrisisFramework/Definition/Ownership.lean,
+CrisisFramework/Accounting/Ownership.lean and CrisisFramework/Observation/OwnershipChannel.lean reach
+it through CF-958, CF-973, CF-1878 and CF-977. The retirement CF-5191 in \texttt{bypass2-22} states
+that the decision to count unpledged eligible holdings as dependence and the new assembly of
+\cref{sec:collateral:capacity} settle both parts, and that whether the collateral-side bound binds
+belongs to CF-4967. The retirement names as replacement the decision CF-5163.
+
+\item[CF-5363] Definition layer, \texttt{grounding1-4}. ``The formal layers lack a state-contingent
+index for the debt capacity of unrealized states and for the slack left in them.''
+CrisisFramework/Accounting/ContinuationLiquidity.lean reaches it through CF-5360. The retirement
+CF-5395 in \texttt{contingency-3} states that the state branch, the state-by-state constraint and
+slack, and the theorem that values on the realized path do not determine the slack in an unrealized
+state of \cref{sec:collateral:states} stand; the absence of disclosures of unrealized values is a
+missing measurement source in the observation layer, and the probabilities and prices of states
+remain in the dynamics layer. The retirement names as replacement the decision CF-5387, and no new hole was issued.
+\end{description}
+
+\fussy

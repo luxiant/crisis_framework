@@ -26,3 +26,1100 @@
 
 \chapter{Nodes, decision units and networks}
 \label{ch:nodes}
+
+This chapter answers the question of what a node of a network is in the formalization, and of how the formalization follows nodes, the links between nodes and the events of nodes over time. The glossary layer defines the decision unit as the smallest unit in which one decision on balance-sheet management is taken, and it states that this concept defines the node (\lean{CrisisFramework.Glossary.Concept.decisionUnit}). Decision J-1 of the ledger, entry CF-122, treats institution types, stages of intermediation, desks and legal entities as projections of the decision unit that data record. The chapter therefore keeps apart what data usually join: the entity that a filing names and the node that takes a decision.
+
+The files of the chapter answer CQ-fin-3 through the index of a network. CQ-fin-3 is the competency question \lean{CrisisFramework.Observation.CQ.SanctionTextCut}, which \cref{ch:framework} introduces and which asks whether the text of a sanction cuts an entity at a time in a kind of network. \Cref{sec:nodes:networks} assembles an answer to it from the disclosure channels that index networks, and \cref{ch:sanctions} explains the sanctions that CQ-fin-3 asks about together with the other answers to the same item. The decision unit of this chapter is also the type of nodes with which the observation layer answers CQ-fin-7, the question about claims by decision unit, and \cref{ch:holders} explains that answer (\lean{CrisisFramework.Observation.claimsByDecisionUnit}).
+
+The sections follow the concepts of the files. \Cref{sec:nodes:decision-units} defines the decision unit and the assignment of parties to holder sectors and describes the disclosure channels that read them. \Cref{sec:nodes:granularity} separates entities from nodes and states the aggregation theorem for balance sheets, which says when nodes can be merged without changing aggregate credit supply. \Cref{sec:nodes:networks} classifies networks by kind, defines the links between nodes, models links that constraints induce and describes the disclosure channels that index networks. \Cref{sec:nodes:node-set} lets the set of nodes change over time. \Cref{sec:nodes:events} defines the events of a node, their aggregation and the map from accounting values to events. \Cref{sec:nodes:composition} composes several claims on one network and proves that aggregation preserves net assets. \Cref{sec:nodes:holes} names the definitional holes of the files.
+
+The docstrings of the declarations and the entries of the ledger are written in Korean. Each English rendering of them in this chapter, including the excluded cases, the rejected alternative definitions, the auxiliary claims, the statements of holes and the reasons of retirements, is our translation. Inside a statement, we write a declaration of the same file by its short name in typewriter type, and we write \texttt{true} and \texttt{false} for the values of the Lean type \texttt{Bool}. The chapter uses the terms disclosure channel, falsification condition and witness as \cref{ch:framework} defines them. The files that hold disclosure channels end in \texttt{Channel}, and no theorem of this chapter rests on a witness. The answer \emph{no measurement source} is the reason \lean{CrisisFramework.Observation.UndeterminedReason.noMeasurementSource}, which the observation layer gives when no disclosure channel gives a quantity. \Cref{sec:framework:docstrings} explains the T-3 classification of a theorem as a contribution or as an auxiliary lemma. The chapter states each contribution and names each auxiliary lemma only where the explanation of another declaration needs it.
+
+\section{Decision units and holder sectors}
+\label{sec:nodes:decision-units}
+
+This section explains CrisisFramework/Definition/DecisionUnit.lean and the part of CrisisFramework/Observation/DecisionUnitChannel.lean that reads holder sectors, decision horizons and capital regulation. \Cref{sec:nodes:granularity} explains the remaining part of that disclosure channel.
+
+\subsection{The decision unit}
+
+Decision units differ by their holder mandate and by their decision horizon. The holder mandate, which \cref{ch:holders} defines (\lean{CrisisFramework.Definition.HolderMandate}), fixes the form of the constraint that binds a unit. The decision horizon, the time until a decision on balance-sheet management is evaluated, fixes where an aggregation of units stops. In the model of \textcite{plantin-sapra-shin-2007}, the manager rather than the institution takes the decision, the manager maximizes the expected book value at an intermediate date, and the distortion that the model studies arises only when the maturity of the assets exceeds the horizon of the manager. The formalization keeps only the comparison between the horizon and the maturity of the assets.
+
+\begin{definition}[\lean{CrisisFramework.Definition.DecisionHorizonFit}]
+\label{decl:CrisisFramework.Definition.DecisionHorizonFit}
+The inductive type \texttt{DecisionHorizonFit} has the constructors \texttt{horizonCoversMaturity}, under which a decision is evaluated after the cash flows of the assets of the unit are realized, and \texttt{maturityExceedsHorizon}, under which a decision is evaluated before those cash flows are realized.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.DecisionUnit}]
+\label{decl:CrisisFramework.Definition.DecisionUnit}
+A decision unit is an element of the structure \texttt{DecisionUnit}, whose fields are \texttt{mandate}, of type \lean{CrisisFramework.Definition.HolderMandate}, and \texttt{horizonFit}, of type \texttt{DecisionHorizonFit}.
+\end{definition}
+
+The formalization defines the decision unit by these fields rather than by an enumeration of the pairs of a mandate and a horizon fit. The auxiliary lemma \lean{CrisisFramework.Definition.mandate_does_not_determine_horizonFit} records that the fields do not constrain each other, so that a mandate leaves the horizon fit open.
+
+\subsection{Assignment of parties to holder sectors}
+
+\Cref{ch:hierarchy} assigns the ultimacy of a creditor to holder sectors (\lean{CrisisFramework.Definition.ClaimHolderSector.ultimacy}), while the order that the holdings of money assets induce takes parties. A map from parties to holder sectors joins the two.
+
+\begin{definition}[\lean{CrisisFramework.Definition.SectorAssignment}]
+\label{decl:CrisisFramework.Definition.SectorAssignment}
+For a type \texttt{Party}, a sector assignment is an element of the structure \texttt{SectorAssignment Party}, whose single field is
+\[ \mathtt{sectorOf} : \mathtt{Party} \to \mathtt{Option}\ \mathtt{ClaimHolderSector}, \]
+where \texttt{ClaimHolderSector} is the type \lean{CrisisFramework.Definition.ClaimHolderSector} of \cref{ch:hierarchy}. The value \texttt{none} states that the party belongs to no holder sector.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.SectorSampleParty}]
+\label{decl:CrisisFramework.Definition.SectorSampleParty}
+The inductive type \texttt{SectorSampleParty} has the constructors \texttt{centralBank}, \texttt{multiPersonHousehold}, \texttt{institutionalHousehold}, \texttt{quasiCorporation}, \texttt{multiBeneficiaryFamilyTrust} and \texttt{internationalOrganisation}.
+\end{definition}
+
+The constructors copy the parties that the System of National Accounts names where it draws the boundaries between sectors \parencite{sna-2025}. The docstring states that the enumeration corresponds to no informal concept and is the domain of the counterexamples below.
+
+\begin{definition}[\lean{CrisisFramework.Definition.sectorSampleAssignment}]
+\label{decl:CrisisFramework.Definition.sectorSampleAssignment}
+The sector assignment \texttt{sectorSampleAssignment : SectorAssignment SectorSampleParty} sends \texttt{centralBank} to \texttt{none}, \texttt{multiPersonHousehold} and \texttt{institutionalHousehold} to \texttt{some household}, \texttt{quasiCorporation} to \texttt{some nonfinancialFirm}, \texttt{multiBeneficiaryFamilyTrust} to \texttt{some financialInstitution} and \texttt{internationalOrganisation} to \texttt{some externalSector}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.SectorAssignment.ultimacyOf}]
+\label{decl:CrisisFramework.Definition.SectorAssignment.ultimacyOf}
+For a sector assignment \texttt{A : SectorAssignment Party} and a party \texttt{p}, the ultimacy of \texttt{p} under \texttt{A} is
+\[ \mathtt{A.ultimacyOf}\ p = \mathtt{Option.map}\ \mathtt{ClaimHolderSector.ultimacy}\ (\mathtt{A.sectorOf}\ p), \]
+which is \texttt{none} when \texttt{A} gives \texttt{p} no sector and otherwise the ultimacy (\lean{CrisisFramework.Definition.CreditorUltimacy}) of the sector of \texttt{p}.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.sectorSampleAssignment_not_total}, \lean{CrisisFramework.Definition.ultimacyOf_not_total}, \lean{CrisisFramework.Definition.sectorSampleAssignment_not_injective}, \lean{CrisisFramework.Definition.exists_undetermined_ultimacy_of_party}]
+\label{decl:CrisisFramework.Definition.sectorSampleAssignment_not_total}
+\label{decl:CrisisFramework.Definition.ultimacyOf_not_total}
+\label{decl:CrisisFramework.Definition.sectorSampleAssignment_not_injective}
+\label{decl:CrisisFramework.Definition.exists_undetermined_ultimacy_of_party}
+Write $\sigma$ for \texttt{sectorSampleAssignment}. The following statements hold.
+\begin{enumerate}
+\item (\texttt{sectorSampleAssignment\_not\_total}) There exists $p : \mathtt{SectorSampleParty}$ with $\sigma.\mathtt{sectorOf}\ p = \mathtt{none}$.
+\item (\texttt{ultimacyOf\_not\_total}) There exists $p : \mathtt{SectorSampleParty}$ with $\sigma.\mathtt{ultimacyOf}\ p = \mathtt{none}$.
+\item (\texttt{sectorSampleAssignment\_not\_injective}) There exist $p, q : \mathtt{SectorSampleParty}$ with $p \neq q$ and $\sigma.\mathtt{sectorOf}\ p = \sigma.\mathtt{sectorOf}\ q$.
+\item (\texttt{exists\_undetermined\_ultimacy\_of\_party}) There exists $p : \mathtt{SectorSampleParty}$ with $\sigma.\mathtt{ultimacyOf}\ p = \mathtt{some}\ \mathtt{undetermined}$.
+\end{enumerate}
+\end{theorem}
+
+The docstrings of these theorems carry no T-3 classification. The proofs take the central bank for the first and second statements, the multi-person household and the institutional household for the third, and the quasi-corporation for the fourth. The falsification condition of the first statement argues that it would be false only if the external standards gave the central bank a single holder sector. They do not: the System of National Accounts places the central bank among financial corporations as an exception to the test of market producers \parencite{sna-2025}, and the reporting guidelines of the international banking statistics assign the central bank differently in the locational and in the consolidated statistics \parencite{bis-lbs-2019}. The sector assignment therefore leaves the value of the central bank empty instead of choosing one of these assignments.
+
+\subsection{Sector assignments over time}
+
+The System of National Accounts separates a quasi-corporation from the household sector by the existence of a complete set of accounts \parencite{sna-2025}, so the same unincorporated enterprise belongs to different sectors before and after it keeps such accounts. Rule L-13 requires the objects of the definition layer to be families indexed by time, and the formalization lifts the sector assignment to such a family.
+
+\begin{definition}[\lean{CrisisFramework.Definition.SectorAssignmentFamily}]
+\label{decl:CrisisFramework.Definition.SectorAssignmentFamily}
+For a type \texttt{Party}, a family of sector assignments is a function
+\[ \mathtt{SectorAssignmentFamily}\ \mathtt{Party} := \mathbb{N} \to \mathtt{SectorAssignment}\ \mathtt{Party}. \]
+\end{definition}
+
+The definition \lean{CrisisFramework.Definition.SectorAssignment.constant} sends an assignment to the constant family, so declarations that do not use time keep the assignment of the previous subsection.
+
+\begin{definition}[\lean{CrisisFramework.Definition.AccountingSeparationParty}]
+\label{decl:CrisisFramework.Definition.AccountingSeparationParty}
+The inductive type \texttt{AccountingSeparationParty} has the constructors \texttt{separatingEnterprise}, an unincorporated enterprise that keeps complete accounts and separates as a quasi-corporation, and \texttt{stayingEnterprise}, an unincorporated enterprise that keeps no accounts of its own and stays in the household sector.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.accountingSeparationFamily}]
+\label{decl:CrisisFramework.Definition.accountingSeparationFamily}
+The family \texttt{accountingSeparationFamily : SectorAssignmentFamily AccountingSeparationParty} gives at time $0$ every party the sector \texttt{some household}. At every time $t + 1$ it gives \texttt{separatingEnterprise} the sector \texttt{some nonfinancialFirm} and \texttt{stayingEnterprise} the sector \texttt{some household}.
+\end{definition}
+
+The docstring states that, when the family was written, it was the first declaration of the repository that splits time by a pattern, because every earlier instance of a family indexed by time was constant.
+
+\begin{theorem}[\lean{CrisisFramework.Definition.accountingSeparationFamily_varies}]
+\label{decl:CrisisFramework.Definition.accountingSeparationFamily_varies}
+There exist $p : \mathtt{AccountingSeparationParty}$ and $t, u \in \mathbb{N}$ such that
+\[ (\mathtt{accountingSeparationFamily}\ t).\mathtt{sectorOf}\ p \neq (\mathtt{accountingSeparationFamily}\ u).\mathtt{sectorOf}\ p. \]
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.accountingSeparationFamily_fixes_some}]
+\label{decl:CrisisFramework.Definition.accountingSeparationFamily_fixes_some}
+There exists $p : \mathtt{AccountingSeparationParty}$ such that for all $t, u \in \mathbb{N}$,
+\[ (\mathtt{accountingSeparationFamily}\ t).\mathtt{sectorOf}\ p = (\mathtt{accountingSeparationFamily}\ u).\mathtt{sectorOf}\ p. \]
+\end{theorem}
+
+\Cref{decl:CrisisFramework.Definition.accountingSeparationFamily_varies} states that a sector assignment must take time, and \cref{decl:CrisisFramework.Definition.accountingSeparationFamily_fixes_some} states that lifting the assignment to a family does not move every party. The falsification conditions argue that either statement would be false only if the declarations misread the condition of the System of National Accounts, which makes complete accounts a necessary condition of a quasi-corporation \parencite{sna-2025}.
+
+\subsection{Excluded cases and rejected alternative definitions}
+
+The docstrings give the following excluded cases and rejected alternative definitions, in our translation.
+
+\begin{itemize}
+\item \texttt{DecisionHorizonFit}. The enumeration excludes the comparison of funding maturity with asset maturity, that is, maturity mismatch. That comparison pairs the maturity structure of liabilities with the maturity of assets and is measured from the maturity structure of liabilities, whereas the enumeration pairs the decision horizon with the maturity of assets and is measured from the cycles of executive pay and the tenure of executives \parencite{plantin-sapra-shin-2007}. Because a different method of measurement makes a different concept, the enumeration does not hold the funding side. The docstring rejects an enumeration of horizon intervals such as intraday, daily, quarterly and several years, because no work of the bundle gives such intervals and an excluded case would have no provenance line. It rejects a horizon given by a natural number, because that number would not be a time index and would break the restriction of the definition layer to time indices, and because the source gives no unit for the length. It rejects a further constructor for a horizon that equals the maturity, because the source sets one threshold and describes no behavior at the threshold. The docstring does not claim that the constructors exhaust the relation between horizon and maturity (rule V-7).
+\item \texttt{DecisionUnit}. The structure excludes a node that spans several legal entities and a legal entity that splits into several nodes. \textcite{pozsar-2011} reports that an institutional cash pool is a single legal entity that manages the cash balances of several legal entities and whose investment decisions a single decision maker takes, so legal entities and nodes correspond many to many. The structure has no field for the boundary of a legal entity; the parameter for the type of parties of a claim carries both directions (\cref{sec:nodes:granularity}), and the observation layer records that no channel gives the boundary of a decision. The docstring rejects an enumeration of the products of mandates and horizon fits, because no work of the bundle names an actor for each product and the structure would admit products without actors, as the formalization found earlier for the strength of money claims. It rejects a field for the horizon in the structure of node states, because changing that declaration would move its witness and its ledger markers. It rejects equivalence classes of parties with the same constraint, because the equality of constraints is not decidable when the eligibility of assets is a function, so the boundary of a unit could not be read from the structure.
+\item \texttt{SectorAssignment}. The structure excludes a family trust with several beneficiaries that moves from the household sector to financial corporations. The System of National Accounts links a trust with one beneficiary to the household and treats a trust with several beneficiaries as a separate institutional unit in a subsector of financial corporations \parencite{sna-2025}; the assignment takes parties as given and does not split a party by the number of beneficiaries. The docstring rejects a map from sectors to sets of parties, because a membership predicate would let a party belong to several sectors without any basis, while the System of National Accounts assigns each resident institutional unit to exactly one sector. It rejects a total function, because the central bank belongs to none of the holder sectors and the external standards disagree on its sector. It rejects maps in both directions without a theorem that they are inverse, because the declarations could diverge and a theorem that prevents it would need data on the distribution of holders by instrument, which the project did not procure.
+\item \texttt{SectorSampleParty}. The enumeration excludes the subsectors of households by deciles of income and wealth, which an annex of the System of National Accounts sets as standard subsectors \parencite{sna-2025}. The enumeration holds only the places where boundaries between sectors arise. The docstring adds that the code list of the deciles in that annex repeats one code number and omits another, which looks like an editing error but is not confirmed. The docstring rejects parties given as a parameter whose values the caller supplies, because the reason why a counterexample holds would then lie outside the repository. It rejects an enumeration with the central bank alone, because the theorem that the assignment is not injective needs distinct parties with the same sector.
+\item \texttt{sectorSampleAssignment}. The assignment excludes placing the central bank in the sector of financial institutions. The System of National Accounts places the central bank among financial corporations as an exception to the test of market producers, groups it with market producers of financial services although it mainly produces non-market services, and exempts it both from the statement that corporations do not consume and from the statement that corporations produce for the market \parencite{sna-2025}. Because the external standards give different assignments, the formalization leaves the value empty. The docstring rejects giving the central bank the financial sector and recording the exception only in prose, because the structure would then lose the counterexample and the divergence of external standards would be removed from the structure instead of recorded. It rejects leaving international organizations empty, because the System of National Accounts treats them as non-residents of the territory in which they are located and the external sector consists of all non-resident units. It rejects placing quasi-corporations in the household sector, because complete accounts make an unincorporated enterprise a corporation in that standard.
+\item \texttt{SectorAssignment.ultimacyOf}. The composition excludes a firm with access to market funding that issues bonds and deposits the proceeds at banks. \textcite{shin-shin-2010} argue that such a firm acts like an intermediary and should not be counted in the core, and they give Japan as an example. The composition passes through sectors, cannot separate parties of one sector and gives the middle value. The docstring rejects a separate map from parties to ultimacy, because it could diverge from the composition and the source gives ultimacy only by sector. It rejects a total composition that gives the middle value where no sector exists, because the middle value states that the sector does not decide ultimacy, which differs from the absence of a sector.
+\item \texttt{SectorAssignmentFamily}. The family excludes splitting one party into the household as consumer and the household as producer, which the System of National Accounts requires to be separable down to financial assets and cash \parencite{sna-2025}; the family takes a type of parties that does not depend on time. The docstring rejects a field that takes time inside the structure of assignments, because every existing declaration would have to fill it. It rejects a separate structure that takes time, because separate types would name one thing.
+\item \texttt{AccountingSeparationParty}. The enumeration excludes splitting quasi-corporations by size. The System of National Accounts states that an additional criterion of size is not useful and that an enterprise that does not operate like a corporation and keeps no accounts of its own cannot be a quasi-corporation however large it is \parencite{sna-2025}. The docstring rejects the central bank as the party, because its sector in a crisis would have to be invented, and it rejects parties given as a parameter for the reason given for \texttt{SectorSampleParty}.
+\item \texttt{accountingSeparationFamily}. The family excludes splitting partnerships by liability. The System of National Accounts keeps partnerships with unlimited liability in the household sector and treats partnerships with limited liability as corporations \parencite{sna-2025}, which moves a party by another criterion; the family holds only the separation of accounts. The docstring rejects splitting time by a comparison with a threshold, because the threshold would be a number that is not a time index and no source gives its value. It rejects a constant family that leaves the change to the caller, because no evidence in the repository would then show that the family changes.
+\end{itemize}
+
+\subsection{An auxiliary claim}
+
+The docstring of \texttt{DecisionUnit} carries a judgment paragraph. The auxiliary claim is that each actual decision unit carries exactly one of the mandates that the source distinguishes, which extends to units a frame that the source applies to classes of holders. The paragraph grades the combination of its factors as unmeasurable: the boundary of a decision has no measurement source, and the attribution of one decision to one mandate is not unique for holders outside the classes of the source and for holders that move the shares of several mandates by one decision. After a bypass that leaves the boundary of decisions outside the question and narrows the claim to units that carry one of the mandates, the paragraph grades the combination as restricted measurement, because some mandates are fixed only in supervisory reports or in documents between the parties. Ledger entry CF-5004 receives the judgment, and \cref{ch:auxiliary} explains how the project measures auxiliary claims.
+
+\subsection{Disclosure channels for sectors and horizons}
+
+The holder sector of a party, the holder sector of each instrument, the decision horizon of a party and the fit of that horizon come from different disclosures or from none. The observation layer therefore keeps them in separate fields, so that a source for one quantity does not cover the absence of a source for another.
+
+\begin{definition}[\lean{CrisisFramework.Observation.DecisionUnitChannel}]
+\label{decl:CrisisFramework.Observation.DecisionUnitChannel}
+For a type \texttt{Entity}, the structure \texttt{DecisionUnitChannel Entity} has the fields
+\begin{itemize}
+\item \texttt{coversSectorAssignment : Entity → Bool}, whether the channel sees the holder sector of the entity;
+\item \texttt{resolvesInstrumentHolder : Bool}, whether the channel gives the holder sector for each instrument;
+\item \texttt{coversDecisionHorizon : Entity → Bool}, whether the channel sees the decision horizon of the entity;
+\item \texttt{resolvesHorizonFit : Bool}, whether the channel compares the decision horizon with the maturity of assets and gives the fit;
+\item \texttt{coversNodeGranularity : Entity → Bool}, whether the channel gives the granularity at which the entity is grouped into nodes;
+\item \texttt{resolvesDecisionBoundary : Bool}, whether the channel gives that granularity as the boundary of a decision;
+\item \texttt{coversCapitalRegulationType : Entity → Bool}, whether the channel sees which kind of capital regulation binds the entity;
+\item \texttt{resolvesRegulationSplit : Bool}, whether the channel separates entities with the same mandate by that regulation.
+\end{itemize}
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.locationalBankingStatisticsChannel}, \lean{CrisisFramework.Observation.consolidatedBankingStatisticsChannel}, \lean{CrisisFramework.Observation.executiveCompensationFilingChannel}]
+\label{decl:CrisisFramework.Observation.locationalBankingStatisticsChannel}
+\label{decl:CrisisFramework.Observation.consolidatedBankingStatisticsChannel}
+\label{decl:CrisisFramework.Observation.executiveCompensationFilingChannel}
+For every type \texttt{Entity}, the channels \texttt{locationalBankingStatisticsChannel} and \texttt{consolidatedBankingStatisticsChannel} of type \texttt{DecisionUnitChannel Entity} set \texttt{coversSectorAssignment} and \texttt{coversNodeGranularity} to the constant function \texttt{true} and every other field to \texttt{false} or to the constant function \texttt{false}. The channel \texttt{executiveCompensationFilingChannel} sets \texttt{coversDecisionHorizon} to the constant function \texttt{true} and every other field to \texttt{false} or to the constant function \texttt{false}.
+\end{definition}
+
+The first channel reads the locational banking statistics, whose reporting guidelines allocate financial assets and liabilities to counterparty sectors \parencite{bis-lbs-2019}. On the liability side the counterparty is the holder, so the allocation indexes holder sectors. The second channel reads the consolidated banking statistics of the same guidelines, which allocate claims to counterparty sectors on a consolidated basis. The third channel reads the items on executive pay in regulatory filings, which give the cycles of pay and the tenure that \textcite{plantin-sapra-shin-2007} take as the measurement source of the decision horizon. The witness \lean{CrisisFramework.Observation.DecisionUnitChannel.noSource} sets every field to \texttt{false}. In the statements below, $L$, $C$ and $X$ stand for \texttt{locationalBankingStatisticsChannel}, \texttt{consolidatedBankingStatisticsChannel} and \texttt{executiveCompensationFilingChannel} at the type \texttt{Entity}.
+
+\begin{theorem}[\lean{CrisisFramework.Observation.channels_resolve_neither_instrument_holder_nor_horizon_fit}]
+\label{decl:CrisisFramework.Observation.channels_resolve_neither_instrument_holder_nor_horizon_fit}
+For every type \texttt{Entity}, the field \texttt{resolvesInstrumentHolder} and the field \texttt{resolvesHorizonFit} equal \texttt{false} in each of $L$, $C$ and $X$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.sector_and_horizon_channels_are_disjoint}]
+\label{decl:CrisisFramework.Observation.sector_and_horizon_channels_are_disjoint}
+For every type \texttt{Entity} and every $e : \mathtt{Entity}$,
+\begin{gather*}
+L.\mathtt{coversSectorAssignment}\ e = \mathtt{true}, \qquad L.\mathtt{coversDecisionHorizon}\ e = \mathtt{false},\\
+X.\mathtt{coversSectorAssignment}\ e = \mathtt{false}, \qquad X.\mathtt{coversDecisionHorizon}\ e = \mathtt{true}.
+\end{gather*}
+\end{theorem}
+
+The docstrings of these theorems carry no T-3 classification. Their falsification conditions argue as follows, in our translation. The dataset that indexes holder sectors splits instruments only by negotiability, the dataset that splits instruments finely removes repurchase agreements and debt securities issued from the allocation to counterparties, and the filings on executive pay give no maturity of assets. The banking statistics index the sector, the country and the currency of the counterparty and not the governance of the reporting institution, and the filings on executive pay do the converse.
+
+\begin{theorem}[\lean{CrisisFramework.Observation.no_channel_resolves_regulation_split}]
+\label{decl:CrisisFramework.Observation.no_channel_resolves_regulation_split}
+For every type \texttt{Entity} and every $e : \mathtt{Entity}$, $L.\mathtt{coversCapitalRegulationType}\ e = \mathtt{false}$ and $C.\mathtt{coversCapitalRegulationType}\ e = \mathtt{false}$, and the field \texttt{resolvesRegulationSplit} equals \texttt{false} in each of $L$, $C$ and $X$.
+\end{theorem}
+
+The docstring states that \cref{decl:CrisisFramework.Observation.no_channel_resolves_regulation_split} does not record an absence of sources. The guidelines of the banking statistics list hedge funds, securities brokers and money market funds in the sector of non-bank financial institutions under a single code \parencite{bis-lbs-2019}, so these channels do not separate entities with the same mandate by their capital regulation. Reports that carry the values of that regulation exist and go to different recipients: banks disclose the leverage ratio every quarter \parencite{bcbs-2026-basel-framework}, the net capital of a dealer appears in its annual statement of financial condition and in the notes to the statements sent to customers \parencite{sec-rule-17a-5}, the portfolio reports of registered funds become public for the last month of each quarter \parencite{sec-form-n-port}, and the reports on private funds go only to supervisors \parencite{sec-cftc-2011-form-pf}. The reading that the report an entity files reveals its regulation belongs to the extraction record and not to these works, so the structure does not list these reports as channels.
+
+The docstrings of the channel declarations give the following excluded cases and rejected alternative definitions, in our translation.
+
+\begin{itemize}
+\item \texttt{DecisionUnitChannel}. The structure excludes the table of the consolidated banking statistics that lists the items without allocation to counterparties: repurchase agreements, reverse repurchase agreements and short-term and long-term debt securities issued, which are reported only as worldwide consolidated totals \parencite{bis-lbs-2019}. The fields of the structure look at holder sectors, so that table does not fill the field for the holder of each instrument. The docstring rejects a structure with one field for the sector and one for the horizon, because the assignment of sectors is partly readable and the holder of each instrument is not, and one field would let the readable part cover the other; the disclosure channel for holder mandates separates its fields for the same reason. It rejects fields that are constant over entities, because channels read the sector of some entities better than others and some entities appear as counterparties without being reporters.
+\item \texttt{locationalBankingStatisticsChannel}. The channel excludes the subdivision of non-bank financial institutions. The guidelines define that sector as private or public financial institutions other than banks that mainly provide services auxiliary to financial intermediation, list special purpose vehicles, hedge funds, securities brokers, money market funds and other kinds under it, and give all of them one code, while another part of the guidelines notes that the balance of payments subdivides the sector more finely \parencite{bis-lbs-2019}. The docstring rejects a channel that resolves the holder of each instrument, because the cross-table of these statistics splits instruments only into broad classes and lists repurchase agreements and asset-backed securities as examples inside them. It rejects a channel that sees the decision horizon, because the statistics index the counterparty and not the governance of the reporter.
+\item \texttt{consolidatedBankingStatisticsChannel}. The channel excludes the holders of negotiable liabilities that the reporting bank issued. The guidelines state that reporting banks may have difficulty identifying the holders of the debt securities and other negotiable liabilities they issued, and the definition of the unallocated sector states that a bank knows the counterparties of its claims but not always those of its liabilities \parencite{bis-lbs-2019}, so the sectors that this channel gives lean toward claims. The docstring rejects a channel that resolves the holder of each instrument, because the finer split of instruments removes exactly the repurchase agreements, the reverse repurchase agreements and the debt securities issued from the allocation to counterparties. It rejects replacing this channel by the locational one, because the guidelines state that the locational and the consolidated datasets assign the central bank differently.
+\item \texttt{executiveCompensationFilingChannel}. The channel excludes the relation between earners of income and households. The System of National Accounts states that individuals earn income while households consume, so that no natural relation joins an earner and the household \parencite{sna-2025}; filings on executive pay give the cycle of pay of an individual and not the decision unit of the individual. The docstring rejects a channel that gives the horizon fit, because the fit compares the horizon with the maturity of assets, whose source is the reporting of maturity structures. It rejects a channel that sees holder sectors, because the filings index the governance of the reporter and not the holders of its claims.
+\end{itemize}
+
+\section{Entities, nodes and the aggregation of balance sheets}
+\label{sec:nodes:granularity}
+
+This section explains CrisisFramework/Definition/NodeGranularity.lean and CrisisFramework/Accounting/Aggregation.lean, together with the theorem of CrisisFramework/Observation/DecisionUnitChannel.lean on the boundary of decisions. The question is when several parties form one node and when one party forms several nodes.
+
+\subsection{Merging and splitting parties}
+
+The accounting layer moves the parties of claims to nodes with a function from parties to nodes (\lean{CrisisFramework.Definition.ClaimSet.mapParty}, \cref{ch:claims}), and its aggregation identities hold for any such function. A function can send several parties to one node, but it cannot send one party to several nodes. The ledger answered this limitation in decision CF-3695: the type of parties is a parameter without constraints, so a caller that instantiates it with pairs of an entity and a slot gives different slots of one entity different nodes while the map stays a function, and the identities hold unchanged because they carry no hypotheses. The file gives evidence that this instantiation works.
+
+The docstring of the file argues that splitting is not the inverse of merging. Merging keeps the set of claims and moves only the parties. Splitting changes the set of claims: one flow of goods inside one decision unit appears once in the totals as inventory, but the same flow between decision units appears in the totals of both units as a receivable. The file therefore proves existence statements and no inverse identity (decision CF-3696).
+
+The sources of the examples are works on banks and on supply chains. \textcite{avdjiev-mccauley-shin-2016} describe a European global bank that borrows dollars from money market funds through its New York branch and lends to Asian borrowers through its Hong Kong branch, so that its liabilities stand in New York, its assets in Hong Kong and its head office elsewhere. \textcite{bruno-shin-2014} identify the consolidated balance sheet, and not the national border, as the unit that best captures the decision unit of balance-sheet management. In the model of \textcite{bruno-kim-shin-2018}, each stage of a production chain is a node and a multinational firm may own several stages, and \textcite{kim-shin-2023} add that each stage may be read as a plant of a multi-plant firm and that the model does not say where on the chain the boundary of the firm lies.
+
+\begin{definition}[\lean{CrisisFramework.Definition.NodeGranularityParty}]
+\label{decl:CrisisFramework.Definition.NodeGranularityParty}
+The inductive type \texttt{NodeGranularityParty} has the constructors \texttt{headOffice}, \texttt{newYorkBranch} and \texttt{hongKongBranch}, the places of the global bank, and \texttt{multinationalFirm}, a firm that owns several stages of a production chain.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.NodeGranularityNode}]
+\label{decl:CrisisFramework.Definition.NodeGranularityNode}
+The inductive type \texttt{NodeGranularityNode} has the constructors \texttt{globalBank}, \texttt{upstreamStage} and \texttt{downstreamStage}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.NodeGranularitySlot}]
+\label{decl:CrisisFramework.Definition.NodeGranularitySlot}
+The inductive type \texttt{NodeGranularitySlot} has the constructors \texttt{whole}, a place where the decisions of the party are not split, and \texttt{upstream} and \texttt{downstream}, the places where the upstream and the downstream decisions are taken.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.nodeGranularityAssignment}]
+\label{decl:CrisisFramework.Definition.nodeGranularityAssignment}
+The function
+\[ \mathtt{nodeGranularityAssignment} : \mathtt{NodeGranularityParty} \times \mathtt{NodeGranularitySlot} \to \mathtt{NodeGranularityNode} \]
+sends $(\mathtt{headOffice}, s)$, $(\mathtt{newYorkBranch}, s)$ and $(\mathtt{hongKongBranch}, s)$ to \texttt{globalBank} for every slot $s$, sends $(\mathtt{multinationalFirm}, \mathtt{upstream})$ to \texttt{upstreamStage}, and sends $(\mathtt{multinationalFirm}, \mathtt{whole})$ and $(\mathtt{multinationalFirm}, \mathtt{downstream})$ to \texttt{downstreamStage}.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.nodeGranularityAssignment_merges}]
+\label{decl:CrisisFramework.Definition.nodeGranularityAssignment_merges}
+There exist $p, q : \mathtt{NodeGranularityParty}$ with $p \neq q$ and
+\[ \mathtt{nodeGranularityAssignment}\ (p, \mathtt{whole}) = \mathtt{nodeGranularityAssignment}\ (q, \mathtt{whole}). \]
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.nodeGranularityAssignment_splits}]
+\label{decl:CrisisFramework.Definition.nodeGranularityAssignment_splits}
+There exist $p : \mathtt{NodeGranularityParty}$ and $s, t : \mathtt{NodeGranularitySlot}$ with $s \neq t$ and
+\[ \mathtt{nodeGranularityAssignment}\ (p, s) \neq \mathtt{nodeGranularityAssignment}\ (p, t). \]
+\end{theorem}
+
+The proofs take the head office and the New York branch for \cref{decl:CrisisFramework.Definition.nodeGranularityAssignment_merges} and the upstream and downstream slots of the multinational firm for \cref{decl:CrisisFramework.Definition.nodeGranularityAssignment_splits}. The falsification condition of the first theorem argues that it would be false only if the places of the global bank were different decision units, which would misread the point of \textcite{avdjiev-mccauley-shin-2016} that one balance sheet spans these places. The falsification condition of the second argues that it would be false only if the stages owned by the multinational firm formed one decision unit, while \textcite{bruno-kim-shin-2018} put one node at each stage and leave the boundary of the firm open.
+
+The enumerations of the file are not families indexed by time. Rule L-13 binds types and not predicates on them, and a family would need an input that states, at each time, which party receives which node. The relationship records of the Global Legal Entity Identifier Foundation and the bulk data of the National Information Center of the Federal Reserve give relations of consolidation and control between legal entities with dates \parencite{gleif-rr-cdf-2-1,nic-2025-bulk-data-dictionary}, but they give relations between legal entities and not the groups that act as one decision unit. The file therefore defines no rule that derives an assignment from those relations; \cref{sec:nodes:holes} reports how the ledger ended the corresponding definitional hole.
+
+\subsection{The aggregation theorem}
+
+Decision J-9 of the ledger, entry CF-130, made the aggregation theorem the first target of the formalization, and CrisisFramework/Accounting/Aggregation.lean holds it. The accounting layer works over $\mathbb{Z}$: an amount is an integer multiple of the smallest unit of its currency, the cap is a dimensionless ratio that the layer represents as a scaled integer, and the identities below are homogeneous in cap and equity, so the scaling cancels on both sides.
+
+\begin{definition}[\lean{CrisisFramework.Accounting.creditSupply}]
+\label{decl:CrisisFramework.Accounting.creditSupply}
+For $\mathit{cap}, \mathit{equity} \in \mathbb{Z}$, the credit supply of a node is $\mathtt{creditSupply}\ \mathit{cap}\ \mathit{equity} = \mathit{cap} \cdot \mathit{equity}$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.aggregationError}]
+\label{decl:CrisisFramework.Accounting.aggregationError}
+For a type $\iota$, a finite set $S$ of elements of $\iota$ and functions $\mathit{cap}, \mathit{equity} : \iota \to \mathbb{Z}$,
+\[ \mathtt{aggregationError}\ S\ \mathit{cap}\ \mathit{equity} = |S| \cdot \sum_{i \in S} \mathit{cap}_i\, \mathit{equity}_i - \Bigl(\sum_{i \in S} \mathit{cap}_i\Bigr)\Bigl(\sum_{i \in S} \mathit{equity}_i\Bigr). \]
+\end{definition}
+
+The aggregation error is $|S|$ times the difference between the sum of the credit supplies of the nodes of $S$ and the credit supply of a single node whose cap is the average cap of $S$ and whose equity is the total equity of $S$. Multiplying by $|S|$ avoids the division by $|S|$ and keeps the value in $\mathbb{Z}$.
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.two_mul_aggregationError_eq_pairwise}]
+\label{decl:CrisisFramework.Accounting.two_mul_aggregationError_eq_pairwise}
+For every type $\iota$, every finite set $S$ of elements of $\iota$ and all functions $\mathit{cap}, \mathit{equity} : \iota \to \mathbb{Z}$,
+\[ 2 \cdot \mathtt{aggregationError}\ S\ \mathit{cap}\ \mathit{equity} = \sum_{i \in S} \sum_{j \in S} (\mathit{cap}_i - \mathit{cap}_j)(\mathit{equity}_i - \mathit{equity}_j). \]
+\end{theorem}
+
+The docstring calls \cref{decl:CrisisFramework.Accounting.two_mul_aggregationError_eq_pairwise} the main theorem of the file and carries no T-3 classification for it. It describes the theorem as a refinement of the claim that a set of nodes with identical constraints can be treated as one node: that claim states a sufficient condition, and the identity gives the exact size of the error. The auxiliary lemma \lean{CrisisFramework.Accounting.aggregationError_eq_zero_of_constant_cap} derives that claim from the identity, and the docstring concludes that the claim is a corollary and not a theorem in its own right. The identity also gives another corollary, which the docstring describes as absent from the literature from which the formalization started.
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.aggregationError_eq_zero_of_constant_equity}]
+\label{decl:CrisisFramework.Accounting.aggregationError_eq_zero_of_constant_equity}
+For every type $\iota$, every finite set $S$ of elements of $\iota$, every function $\mathit{cap} : \iota \to \mathbb{Z}$ and every $e \in \mathbb{Z}$, the value of \texttt{aggregationError} at $S$, $\mathit{cap}$ and the constant function with value $e$ equals $0$.
+\end{theorem}
+
+Equal equity therefore makes aggregation exact even when the constraints differ, so homogeneity of constraints is not a necessary condition for aggregation. The docstring of the main theorem states the consequence for decision J-1: a node has to be split when its constraints differ and its sizes differ, not when its constraints differ alone, because a pair with equal constraints or equal sizes adds nothing to the error. The auxiliary lemma \lean{CrisisFramework.Accounting.aggregationError_pair} computes the error on a set $\{i, j\}$ of distinct indices as the product of the difference of caps and the difference of equities, and the following contribution closes the converse direction on such sets.
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.aggregationError_ne_zero_of_pair_differs}]
+\label{decl:CrisisFramework.Accounting.aggregationError_ne_zero_of_pair_differs}
+For every type $\iota$ with decidable equality, all $i, j : \iota$ with $i \neq j$ and all functions $\mathit{cap}, \mathit{equity} : \iota \to \mathbb{Z}$ with $\mathit{cap}_i \neq \mathit{cap}_j$ and $\mathit{equity}_i \neq \mathit{equity}_j$,
+\[ \mathtt{aggregationError}\ \{i, j\}\ \mathit{cap}\ \mathit{equity} \neq 0. \]
+\end{theorem}
+
+The docstring argues that the set $\{i, j\}$ is the widest form in which the converse holds, because on larger sets the products of different pairs can cancel. The falsification condition of the main theorem names the case that would refute it: a pair of nodes whose caps differ and whose equities differ, for which the aggregate credit supply equals the sum of the credit supplies of the nodes, while the identity allows this only when the product of the differences vanishes.
+
+\subsection{Disclosure channels for the boundary of decisions}
+
+The locational and the consolidated banking statistics split entities into legal entities and branches, so they give a granularity at which entities are grouped. That granularity comes from the boundaries of accounting units, by residence in the locational statistics and by nationality in the consolidated statistics, and not from the boundary of decisions.
+
+\begin{theorem}[\lean{CrisisFramework.Observation.no_channel_resolves_decision_boundary}]
+\label{decl:CrisisFramework.Observation.no_channel_resolves_decision_boundary}
+For every type \texttt{Entity} and every $e : \mathtt{Entity}$, with $L$, $C$ and $X$ as in \cref{sec:nodes:decision-units}, $L.\mathtt{coversNodeGranularity}\ e = \mathtt{true}$ and $C.\mathtt{coversNodeGranularity}\ e = \mathtt{true}$, and the field \texttt{resolvesDecisionBoundary} equals \texttt{false} in each of $L$, $C$ and $X$.
+\end{theorem}
+
+The docstring states that this theorem records an absence of sources under rule L-14: the definition layer holds the granularity at which entities form nodes, and no disclosure channel measures that granularity as the boundary of decisions. Its falsification condition argues that one of the banking statistics would need an item that gives the boundary of decisions separately. \textcite{avdjiev-mccauley-shin-2016} report earlier work in which the international bonds outstanding on a nationality basis exceed those on a residence basis by a wide margin, so the same claim is attributed to different countries depending on the basis, and the channels give different answers.
+
+\subsection{Excluded cases and rejected alternative definitions}
+
+The docstrings give the following excluded cases and rejected alternative definitions, in our translation.
+
+\begin{itemize}
+\item \texttt{NodeGranularityParty}. The enumeration excludes dividing the stages of a chain by the number of workers or plants. \textcite{bruno-kim-shin-2018} attach each worker to one plant and chain the plants with a length that is a parameter of the model, so holding that axis would bring a number into the definition layer. The docstring rejects parties given as a parameter, because the reason why the evidence holds would then lie outside the repository; the enumeration of parties that the System of National Accounts names follows the same pattern (\cref{sec:nodes:decision-units}). It rejects an enumeration with the places of the global bank alone, because the evidence that one party splits into several nodes does not hold among them.
+\item \texttt{NodeGranularityNode}. The enumeration excludes the flow of inputs and outputs between stages, in which the output of one plant is the input of the next plant downstream \parencite{bruno-kim-shin-2018}. The enumeration holds only the places where decisions are cut, and the enumeration of kinds of network in \cref{sec:nodes:networks} also has no element for flows of inputs and outputs. The docstring rejects a separate node for each place of the global bank, because the point of the source is that one balance sheet spans these places. It rejects folding the stages of the chain into one node, because the evidence that one party splits into several nodes would disappear.
+\item \texttt{NodeGranularitySlot}. The enumeration excludes measuring the split by ownership shares. \textcite{bruno-kim-shin-2018} leave the boundary of the firm open and state only that its location changes the form of the balance sheets, so no source gives the shares. The docstring rejects slots given by natural numbers, because those numbers would not be time indices and no source gives the number of slots. It rejects an enumeration without the slot \texttt{whole}, because the slot that each place of the global bank receives would then be arbitrary and one assignment could not hold both parties that split and parties that do not.
+\item \texttt{nodeGranularityAssignment}. The assignment excludes assigning one legal entity differently on a residence basis and on a nationality basis. \textcite{avdjiev-mccauley-shin-2016} report that the same claim is attributed to different countries depending on the basis, so that axis separates the paths that measure the assignment and belongs to the observation layer. The docstring rejects an assignment from parties to nodes without slots, because the direction that splits a party would then need a relation, the map that the aggregation identities take would stop being a function, and the totals after merging would be undefined. It rejects an assignment with optional values, because the sources assign every party of the enumeration to a decision unit and no source would justify an empty value.
+\item \texttt{creditSupply}. The definition excludes the state in which the constraint does not bind, because it assumes that the cap always binds. The docstring argues from an empirical regression of leverage on risk, whose coefficient falls short of its predicted value and comes close to it only in crises, that the constraint is an inequality that shows only when it binds; it names no work for this regression. The docstring rejects the inequality between credit and the product of cap and equity, because the aggregation theorem concerns the aggregation of the cap itself and the equation suffices there, and it defers the inequality to the treatment of binding constraints.
+\item \texttt{aggregationError}. The docstring gives no excluded case and no rejected alternative definition. It explains the form of the definition, which multiplies by the number of nodes to avoid a denominator.
+\end{itemize}
+
+\section{Kinds of network and the links between nodes}
+\label{sec:nodes:networks}
+
+This section explains CrisisFramework/Definition/NetworkKind.lean, CrisisFramework/Definition/InducedTopology.lean, CrisisFramework/Observation/NetworkIndexChannel.lean and CrisisFramework/Observation/InducedLinkChannel.lean. It also assembles the answer to CQ-fin-3 that the index of a network gives.
+
+\subsection{Kinds of network}
+
+Earlier files of the formalization define chains of collateral pledges, the ownership of asset shares, swap agreements between central banks, the transmission of currency mismatch into constraints and the legs of trade finance, and \cref{ch:collateral,ch:currency,ch:tradefinance} explain them. Before NetworkKind.lean, no declaration stated that these networks are different graphs on one set of nodes. The structures for pledges, asset shares and swap networks are pairs of a finite index set and an assignment function. When the phase \texttt{bypass2-12} measured, in a copy outside the build target, the axioms of theorems that take such a structure in their signature, the output contained quotient soundness and propositional extensionality, while the axiom baseline of the observation layer is empty. Because sums over these structures appear in identities throughout the accounting layer, replacing the structures would rewrite that whole layer. The file instead adds a predicate on kinds of network that uses no index set, so that the observation layer can take networks and keep its axiom baseline empty.
+
+\begin{definition}[\lean{CrisisFramework.Definition.NetworkKind}]
+\label{decl:CrisisFramework.Definition.NetworkKind}
+The inductive type \texttt{NetworkKind} has the constructors \texttt{collateralPledge} (chains of collateral pledges), \texttt{ownershipShare} (ownership of asset shares), \texttt{centralBankSwap} (swap agreements between central banks), \texttt{currencyMismatchTransmission} (transmission of currency mismatch into constraints), \texttt{tradeFinanceLink} (legs of funding attached to trade) and \texttt{financialMessaging} (links through which financial messages pass).
+\end{definition}
+
+The docstring states that the enumeration corresponds to no informal concept: each constructor copies the name of a formal structure, and the enumeration indexes the graphs on one set of nodes.
+
+Kinds of network appear over time, so not every kind exists at every time. CQ-fin-3 takes the kind of network as a type that depends on time (\lean{CrisisFramework.Observation.CQ.SanctionTextCut}). If that type differed between times, the codomain of the answer would differ between times and break the fixed signature of the question. The file therefore fills the slot with a constant family of types and states by a separate predicate whether a kind exists at a time.
+
+\begin{definition}[\lean{CrisisFramework.Definition.NetworkVintage}]
+\label{decl:CrisisFramework.Definition.NetworkVintage}
+The structure \texttt{NetworkVintage} has the single field $\mathtt{present} : \mathbb{N} \to \mathtt{NetworkKind} \to \mathtt{Bool}$, which states whether a kind of network exists at a time.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.NetworkMembership}]
+\label{decl:CrisisFramework.Definition.NetworkMembership}
+For a type \texttt{Node}, the structure \texttt{NetworkMembership Node} has the single field
+\[ \mathtt{linked} : \mathtt{NetworkKind} \to \mathtt{Node} \to \mathtt{Node} \to \mathtt{Bool}, \]
+which states whether the first node is linked to the second in a network of the given kind.
+\end{definition}
+
+We call the value of \texttt{linked} the \emph{link} between two nodes in a kind of network. The pledges, asset shares and swap agreements define links through their index sets and assignment functions, and the transmission of currency mismatch and the correspondence of trade finance define them as Boolean relations. The structure takes links directly, without those derivations.
+
+\begin{definition}[\lean{CrisisFramework.Definition.NetworkMembershipFamily}]
+\label{decl:CrisisFramework.Definition.NetworkMembershipFamily}
+For a type \texttt{Node}, a family of links over time is a function
+\[ \mathtt{NetworkMembershipFamily}\ \mathtt{Node} := \mathbb{N} \to \mathtt{NetworkMembership}\ \mathtt{Node}. \]
+\end{definition}
+
+The definition \lean{CrisisFramework.Definition.NetworkMembership.constant} gives the constant family of a membership, and \lean{CrisisFramework.Definition.NetworkMembership.linkedInBoth} gives, for kinds $k_1$ and $k_2$ and nodes $a$ and $b$, the conjunction of the links of $a$ and $b$ in $k_1$ and in $k_2$. The docstring of the latter argues that the discriminator of the arc \texttt{network}, which asks how graphs on nodes compose, presupposes a place where one pair belongs to several graphs. The following declarations carry the evidence for the existence theorems of the file.
+
+\begin{definition}[\lean{CrisisFramework.Definition.NetworkWitnessNode}]
+\label{decl:CrisisFramework.Definition.NetworkWitnessNode}
+The inductive type \texttt{NetworkWitnessNode} has the constructors \texttt{inBoth}, a node that belongs to networks of both kinds of the evidence, and \texttt{inOne}, a node that belongs to a network of one kind only.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.networkMembershipWitness}]
+\label{decl:CrisisFramework.Definition.networkMembershipWitness}
+The membership \texttt{networkMembershipWitness : NetworkMembership NetworkWitnessNode} gives $\mathtt{linked}\ k\ a\ b = \mathtt{true}$ exactly for the triples $(\mathtt{centralBankSwap}, \mathtt{inBoth}, \mathtt{inBoth})$, $(\mathtt{centralBankSwap}, \mathtt{inBoth}, \mathtt{inOne})$, $(\mathtt{collateralPledge}, \mathtt{inBoth}, \mathtt{inBoth})$ and $(\mathtt{collateralPledge}, \mathtt{inOne}, \mathtt{inBoth})$, and \texttt{false} for every other triple.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.networkVintageWitness}]
+\label{decl:CrisisFramework.Definition.networkVintageWitness}
+The vintage \texttt{networkVintageWitness : NetworkVintage} gives $\mathtt{present}\ 0\ \mathtt{tradeFinanceLink} = \mathtt{false}$ and $\mathtt{present}\ t\ k = \mathtt{true}$ for every other pair of a time $t$ and a kind $k$.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_kind_absent_at_some_time}]
+\label{decl:CrisisFramework.Definition.exists_kind_absent_at_some_time}
+There exist $t \in \mathbb{N}$ and $k : \mathtt{NetworkKind}$ with $\mathtt{networkVintageWitness.present}\ t\ k = \mathtt{false}$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_pair_linked_in_one_kind_only}]
+\label{decl:CrisisFramework.Definition.exists_pair_linked_in_one_kind_only}
+There exist $a, b : \mathtt{NetworkWitnessNode}$ with
+\begin{gather*}
+\mathtt{networkMembershipWitness.linked}\ \mathtt{centralBankSwap}\ a\ b = \mathtt{true},\\
+\mathtt{networkMembershipWitness.linked}\ \mathtt{collateralPledge}\ a\ b = \mathtt{false}.
+\end{gather*}
+\end{theorem}
+
+\Cref{decl:CrisisFramework.Definition.exists_kind_absent_at_some_time} states that the structure holds the dependence of kinds on time while the codomain of the question stays fixed. \Cref{decl:CrisisFramework.Definition.exists_pair_linked_in_one_kind_only} states that one pair can be linked in one kind of network and not in another, which the composition of graphs presupposes. The falsification condition of the second theorem argues that if every pair linked in one kind were linked in every kind, the networks would fold into one graph and the question of the arc \texttt{network} would not arise. The auxiliary lemma \lean{CrisisFramework.Definition.linkedInBoth_pins_each_conjunct} states that each conjunct of \texttt{linkedInBoth} changes its value alone, as rule A-8 requires of each logical combination.
+
+The header of the file names the deferred item K-8, entry CF-151, on the dependence of the enumeration of stages on an era. Retirement CF-4718 resolved that item, and the header keeps the pointer as a historical record of why a predicate on kinds holds the dependence on time. The ledger records K-8 in the layer \texttt{meta}, so it is not a definitional hole of the file in the sense of \cref{sec:nodes:holes}.
+
+\subsection{Links that constraints induce}
+
+NetworkKind.lean takes links as exogenous and has no place where a tightening of constraints cuts a link or keeps it. The Bank of England announced that from a set date the bonds of firms that earn revenue from thermal coal mining become ineligible as collateral \parencite{boe-2026-eligibility}, so the link through which a bank pledges such bonds to it stops from that date. The same disclosures reserve the right to apply additional haircuts to any individual security at any time \parencite{boe-2026-level-b,boe-2026-haircuts}, so a tightening can also keep a link and reduce its value. Ineligibility removes the links through the excluded asset and not every pair that has the node at one end.
+
+\begin{definition}[\lean{CrisisFramework.Definition.ConstraintInducedLink}]
+\label{decl:CrisisFramework.Definition.ConstraintInducedLink}
+For types \texttt{Party}, \texttt{Node}, \texttt{Num}, \texttt{Currency} and \texttt{Asset}, the structure \texttt{ConstraintInducedLink Party Node Num Currency Asset} has the single field
+\[ \mathtt{induce} : \mathbb{N} \to \mathtt{NodeStateAssignment}\ \mathtt{Party}\ \mathtt{Num}\ \mathtt{Currency}\ \mathtt{Asset} \to \mathtt{NetworkMembership}\ \mathtt{Node}, \]
+which takes a time and the assignment of node states at that time and gives the links at that time. The type \lean{CrisisFramework.Definition.NodeStateAssignment} is the assignment of node states of \cref{ch:framework}.
+\end{definition}
+
+The structure takes the state of the constraints as input and does not compute it. The test that separates layers asks whether a model computes a value or takes it, and a declaration that computed the state would leave the definition layer. The file does not assert that the induced links agree with an exogenous family of links: a statement of that agreement would narrow the family to the image of the induction and close the path by which links are taken as exogenous. The structure takes time as an argument, as \texttt{NetworkVintage} does.
+
+\begin{definition}[\lean{CrisisFramework.Definition.constraintStateBy}, \lean{CrisisFramework.Definition.constraintInducedLinkWitness}]
+\label{decl:CrisisFramework.Definition.constraintStateBy}
+\label{decl:CrisisFramework.Definition.constraintInducedLinkWitness}
+For $\mathit{eligible} \in \mathtt{Bool}$, the assignment \texttt{constraintStateBy eligible : NodeStateAssignment Unit Unit Unit Unit} gives the single party a node state whose equity and liability cap are constant functions with the unit value and whose asset eligibility is the constant function with value $\mathit{eligible}$. The induction \texttt{constraintInducedLinkWitness : ConstraintInducedLink Unit Unit Unit Unit Unit} sends every time $t$ and every assignment $a$ to the membership whose link, for every kind and every pair of nodes, is the asset eligibility of the unit asset in the node state that $a$ gives the single party, and \texttt{false} when $a$ gives that party no state.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_induce_split_by_constraint}]
+\label{decl:CrisisFramework.Definition.exists_induce_split_by_constraint}
+The following equations hold:
+\begin{align*}
+(\mathtt{constraintInducedLinkWitness.induce}\ 0\ (\mathtt{constraintStateBy}\ \mathtt{true})).\mathtt{linked}\ \mathtt{collateralPledge}\ ()\ () &= \mathtt{true},\\
+(\mathtt{constraintInducedLinkWitness.induce}\ 0\ (\mathtt{constraintStateBy}\ \mathtt{false})).\mathtt{linked}\ \mathtt{collateralPledge}\ ()\ () &= \mathtt{false}.
+\end{align*}
+\end{theorem}
+
+The theorem states that a link can be a function of the constraint: the same induction gives different links for states that differ only in the eligibility of the asset. Its falsification condition argues that if every induction gave the same links for different constraints, the structure would have nothing to hold and the topology would not be endogenous. The witness \lean{CrisisFramework.Definition.ConstraintInducedLink.trivial} gives no link at any time and supports no theorem.
+
+\subsection{Disclosure channels that index networks}
+
+Whether a source gives the link of one pair and whether it gives all pairs of a network are different quantities. A disclosure that gives only its own pairs would count as a disclosure of the whole network if one field held both, and the absence of the second quantity would disappear.
+
+\begin{definition}[\lean{CrisisFramework.Observation.NetworkIndexChannel}]
+\label{decl:CrisisFramework.Observation.NetworkIndexChannel}
+For a type \texttt{Node}, the structure \texttt{NetworkIndexChannel Node} has the fields
+\begin{itemize}
+\item \texttt{readsKind : NetworkKind → Bool}, whether the channel gives networks of the kind;
+\item \texttt{readsMembership : Bool}, whether the channel gives whether one pair belongs to the network;
+\item \texttt{readsCompleteness : Bool}, whether the channel gives all pairs of the network;
+\item \texttt{coversOwnPairsOnly : Bool}, whether the channel gives only pairs that have its own node at one end;
+\item \texttt{readsVintage : Bool}, whether the channel gives whether the kind exists at a time;
+\item \texttt{recipient}, of type \lean{CrisisFramework.Observation.DisclosureRecipient} (\cref{ch:holders}), the recipient of the disclosure;
+\item \texttt{provenance}, of type \lean{CrisisFramework.Observation.MeasurementProvenance} (\cref{ch:currency}), the nature of the values that the channel gives.
+\end{itemize}
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.issuerCounterpartyTable}, \lean{CrisisFramework.Observation.thirdPartyNetworkStudy}, \lean{CrisisFramework.Observation.tradeFinanceRegistry}, \lean{CrisisFramework.Observation.correspondentBankingStatistics}, \lean{CrisisFramework.Observation.bicDirectoryPublication}, \lean{CrisisFramework.Observation.networkIndexChannels}]
+\label{decl:CrisisFramework.Observation.issuerCounterpartyTable}
+\label{decl:CrisisFramework.Observation.thirdPartyNetworkStudy}
+\label{decl:CrisisFramework.Observation.tradeFinanceRegistry}
+\label{decl:CrisisFramework.Observation.correspondentBankingStatistics}
+\label{decl:CrisisFramework.Observation.bicDirectoryPublication}
+\label{decl:CrisisFramework.Observation.networkIndexChannels}
+The channels of type \texttt{NetworkIndexChannel Unit} in the table below set \texttt{readsKind k} to \texttt{true} exactly for the kind $k$ in the column ``kind'' and set the other fields as the table gives. All of them have the recipient \texttt{publicReader}. The list \texttt{networkIndexChannels} consists of the channels in the order of the table. In the statements below, $N$ stands for \texttt{networkIndexChannels}.
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+channel & kind & membership & completeness & own pairs only & vintage & provenance\\
+\midrule
+\texttt{issuerCounterpartyTable} & \texttt{centralBankSwap} & \texttt{true} & \texttt{false} & \texttt{true} & \texttt{false} & \texttt{officialReport}\\
+\texttt{thirdPartyNetworkStudy} & \texttt{centralBankSwap} & \texttt{true} & \texttt{true} & \texttt{false} & \texttt{true} & \texttt{staffEstimate}\\
+\texttt{tradeFinanceRegistry} & \texttt{tradeFinanceLink} & \texttt{false} & \texttt{false} & \texttt{false} & \texttt{false} & \texttt{officialReport}\\
+\texttt{correspondentBankingStatistics} & \texttt{financialMessaging} & \texttt{false} & \texttt{false} & \texttt{false} & \texttt{false} & \texttt{officialReport}\\
+\texttt{bicDirectoryPublication} & \texttt{financialMessaging} & \texttt{false} & \texttt{false} & \texttt{false} & \texttt{false} & \texttt{officialReport}\\
+\bottomrule
+\end{tabular}}
+\end{center}
+\end{definition}
+
+The issuer counterparty table reads the page on policy instruments of a central bank that lists its swap counterparties \parencite{ecb-swap-lines}. The third-party study reads an analysis by a public institution that draws the whole network of central bank swap lines from another institution's paper, estimates the numbers of central banks and lines in it and states that the table of one issuer is not exhaustive \parencite{tresor-231}; a dataset that lists only officially announced lines also omits unannounced ones \parencite{bahaj-fuchs-reis-2026}. The trade finance registry reads the sources of data on trade finance that a report of the Committee on the Global Financial System compares \parencite{cgfs-2014}. The correspondent banking statistics read the publication of an international body that gives, by groups of countries, the numbers of active correspondent banks and of corridors \parencite{garratt-koo-wilkens-shin-2024}. The directory of business identifier codes reads the public directory in which the registration authority of the financial messaging system publishes the codes and the data record that the standard fixes \parencite{swift-2017-bic-policy,swift-2021-bic-registration,swift-2014-iso9362-white-paper,iso-9362-2022-fdis,swiftcodes-repository}. The witness \lean{CrisisFramework.Observation.NetworkIndexChannel.trivial} reads no kind and no quantity.
+
+\begin{definition}[\lean{CrisisFramework.Observation.readsNetworkCut}, \lean{CrisisFramework.Observation.readsNetworkCompleteness}]
+\label{decl:CrisisFramework.Observation.readsNetworkCut}
+\label{decl:CrisisFramework.Observation.readsNetworkCompleteness}
+For a type \texttt{Node}, a list \texttt{chs} of channels of type \texttt{NetworkIndexChannel Node} and a kind $k$,
+\begin{align*}
+\mathtt{readsNetworkCut}\ \mathtt{chs}\ k &= \mathtt{chs.any}\ (\lambda c.\ c.\mathtt{readsKind}\ k \mathbin{\&\&} c.\mathtt{readsMembership}),\\
+\mathtt{readsNetworkCompleteness}\ \mathtt{chs}\ k &= \mathtt{chs.any}\ (\lambda c.\ c.\mathtt{readsKind}\ k \mathbin{\&\&} c.\mathtt{readsCompleteness}).
+\end{align*}
+The first is \texttt{true} when some channel of the list gives networks of kind $k$ and gives the membership of pairs, and the second is \texttt{true} when some channel gives networks of kind $k$ and gives all their pairs.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.no_official_channel_reads_completeness}, \lean{CrisisFramework.Observation.completeness_read_only_by_estimate}]
+\label{decl:CrisisFramework.Observation.no_official_channel_reads_completeness}
+\label{decl:CrisisFramework.Observation.completeness_read_only_by_estimate}
+The following statements hold.
+\begin{enumerate}
+\item (\texttt{no\_official\_channel\_reads\_completeness}) For every channel $c$ of $N$, $c.\mathtt{readsCompleteness} = \mathtt{false}$ or $c.\mathtt{provenance} \neq \mathtt{officialReport}$; in Lean, $N.\mathtt{all}$ applied to the Boolean form of this disjunction equals \texttt{true}.
+\item (\texttt{completeness\_read\_only\_by\_estimate}) $\mathtt{thirdPartyNetworkStudy.readsCompleteness} = \mathtt{true}$, the Boolean decision of $\mathtt{thirdPartyNetworkStudy.provenance} = \mathtt{officialReport}$ is \texttt{false}, and $\mathtt{issuerCounterpartyTable.readsCompleteness} = \mathtt{false}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.cut_splits_across_kinds}]
+\label{decl:CrisisFramework.Observation.cut_splits_across_kinds}
+$\mathtt{readsNetworkCut}\ N\ \mathtt{centralBankSwap} = \mathtt{true}$ and $\mathtt{readsNetworkCut}\ N\ \mathtt{tradeFinanceLink} = \mathtt{false}$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.messaging_cut_unread_though_kind_read}, \lean{CrisisFramework.Observation.bicDirectoryPublication_reads_kind_without_pairs}]
+\label{decl:CrisisFramework.Observation.messaging_cut_unread_though_kind_read}
+\label{decl:CrisisFramework.Observation.bicDirectoryPublication_reads_kind_without_pairs}
+The following statements hold.
+\begin{enumerate}
+\item (\texttt{messaging\_cut\_unread\_though\_kind\_read}) $N.\mathtt{any}\ (\lambda c.\ c.\mathtt{readsKind}\ \mathtt{financialMessaging}) = \mathtt{true}$, $\mathtt{readsNetworkCut}\ N\ \mathtt{financialMessaging} = \mathtt{false}$ and $\mathtt{readsNetworkCompleteness}\ N\ \mathtt{financialMessaging} = \mathtt{false}$.
+\item (\texttt{bicDirectoryPublication\_reads\_kind\_without\_pairs}) $\mathtt{bicDirectoryPublication.readsKind}\ \mathtt{financialMessaging} = \mathtt{true}$, $\mathtt{bicDirectoryPublication.readsMembership} = \mathtt{false}$ and $\mathtt{readsNetworkCut}\ [\mathtt{bicDirectoryPublication}]\ \mathtt{financialMessaging} = \mathtt{false}$.
+\end{enumerate}
+\end{theorem}
+
+The docstring of the file names the result of these theorems: a channel that gives the whole network of central bank swap lines exists, but the values it gives are estimates and not official reports, so the absence of completeness comes from the discretion of publication and not from the absence of a source. \Cref{decl:CrisisFramework.Observation.cut_splits_across_kinds} states that measurability depends on the kind of network. The theorems on financial messaging state that the network that sanctions cut has a channel that names the kind but no channel that gives its pairs. The definition layer derives the messaging link between two entities from the connections of each entity to a messaging system (\cref{ch:sanctions}), so reading a pair would need the connection of each entity. That connection is an attribute of reference data that the operator of the system provides by subscription; it is not part of the data record that the standard fixes and that the registration authority publishes in its directory, the convention of reading non-connection from the eighth character of a code was withdrawn at the end of a transition period \parencite{swift-2014-iso9362-white-paper}, and the set of published codes is not the set of connected codes. The docstring limits the scope of this conclusion to the standard, the policy and the procedures of the registration authority, the implementation white paper, a preview of the latest edition, a public copy of the directory and the published aggregates of correspondent relations; the reference data of the operator lie outside that scope. The auxiliary lemma \lean{CrisisFramework.Observation.reads_pin_each_conjunct} states that each conjunct of these readings changes its value alone.
+
+\subsection{The answer to CQ-fin-3 through the index of a network}
+
+CQ-fin-3 asks whether the text of a sanction cuts an entity at a time in a kind of network. The file assembles an answer from the list of channels and a function that gives the cut. The docstring treats the cut itself as exogenous: whether an entity is cut at a time is a predicate of the definition layer, the sequence of cuts over time is data and not part of the model, and the assembly therefore takes the cut as a function and defines no new type in the definition layer.
+
+\begin{definition}[\lean{CrisisFramework.Observation.sanctionTextCutVia}]
+\label{decl:CrisisFramework.Observation.sanctionTextCutVia}
+For types \texttt{Time} and \texttt{Node}, a list \texttt{chs} of channels of type \texttt{NetworkIndexChannel Node} and a function $\mathit{cut} : \mathtt{Time} \to \mathtt{Node} \to \mathtt{NetworkKind} \to \mathtt{Bool}$, the element \texttt{sanctionTextCutVia chs cut} of \texttt{CQ.SanctionTextCut Time Node (fun \_ => NetworkKind)} has the answer that sends a node $n$, a time $t$ and a kind $k$ to \texttt{holds} if $\mathtt{readsNetworkCut}\ \mathtt{chs}\ k = \mathtt{true}$ and $\mathit{cut}\ t\ n\ k = \mathtt{true}$, to \texttt{fails} if $\mathtt{readsNetworkCut}\ \mathtt{chs}\ k = \mathtt{true}$ and $\mathit{cut}\ t\ n\ k = \mathtt{false}$, and to $\mathtt{undetermined}\ \mathtt{noMeasurementSource}$ if $\mathtt{readsNetworkCut}\ \mathtt{chs}\ k = \mathtt{false}$. The values \texttt{holds}, \texttt{fails} and \texttt{undetermined} are the constructors of \lean{CrisisFramework.Observation.ObservedTruth} (\cref{ch:framework}).
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.noSanctionCut}]
+\label{decl:CrisisFramework.Observation.noSanctionCut}
+The function $\mathtt{noSanctionCut} : \mathtt{Unit} \to \mathtt{Unit} \to \mathtt{NetworkKind} \to \mathtt{Bool}$ is the constant function with value \texttt{false}.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.sanction_answer_undetermined_when_kind_unread}, \lean{CrisisFramework.Observation.sanction_answer_splits_on_kind}]
+\label{decl:CrisisFramework.Observation.sanction_answer_undetermined_when_kind_unread}
+\label{decl:CrisisFramework.Observation.sanction_answer_splits_on_kind}
+Write $A$ for the answer of $\mathtt{sanctionTextCutVia}\ N\ \mathtt{noSanctionCut}$. Then
+\begin{enumerate}
+\item (\texttt{sanction\_answer\_undetermined\_when\_kind\_unread}) $A\ ()\ ()\ \mathtt{collateralPledge} = \mathtt{undetermined}\ \mathtt{noMeasurementSource}$;
+\item (\texttt{sanction\_answer\_splits\_on\_kind}) the Boolean decision of $A\ ()\ ()\ \mathtt{centralBankSwap} = A\ ()\ ()\ \mathtt{tradeFinanceLink}$ is \texttt{false}.
+\end{enumerate}
+\end{theorem}
+
+The first statement states that the absence of a source is a value of the answer in the question that the arc \texttt{network} took up. The second states that the argument of the question for the kind of network decides the answer under one family of cuts. Because \texttt{noSanctionCut} gives \texttt{false} everywhere, the difference between the answers comes from the composition of the channels and not from the values of the cut. The answer for central bank swaps is \texttt{fails} and the answer for trade finance is \texttt{undetermined noMeasurementSource}. \Cref{ch:sanctions} explains the other assemblies of CQ-fin-3, which read the cut from the texts of sanctions and from data on ownership.
+
+\subsection{Disclosure channels for links that constraints induce}
+
+Whether a disclosure gives the eligibility judgment of a constraint and whether it gives the pairs that this judgment links are different quantities. Eligibility is published as a function of time, while the notes required by accounting standards give the carrying amount of pledged inventory as a single amount without classification \parencite{iasb-ias-2}, the supervisory templates on asset encumbrance split assets by category but apply to credit institutions \parencite{eba-2014-encumbrance}, and neither names the party to which an asset is pledged \parencite{iasb-ifrs-7,eba-2014-encumbrance}.
+
+\begin{definition}[\lean{CrisisFramework.Observation.InducedLinkChannel}, \lean{CrisisFramework.Observation.InducedLinkChannel.answersInducedLink}]
+\label{decl:CrisisFramework.Observation.InducedLinkChannel}
+\label{decl:CrisisFramework.Observation.InducedLinkChannel.answersInducedLink}
+For a type \texttt{Node}, the structure \texttt{InducedLinkChannel Node} has the fields \texttt{readsInducingConstraint : Bool}, whether the channel gives the eligibility judgment of the constraint that the induction takes; \texttt{readsInducedMembership : Bool}, whether the channel gives whether a pair that this judgment links belongs to the network; \texttt{recipient}, of type \texttt{DisclosureRecipient}; and \texttt{provenance}, of type \texttt{MeasurementProvenance}. A channel \texttt{ch} answers the induced link when
+\[ \mathtt{ch.answersInducedLink} = \mathtt{ch.readsInducingConstraint} \mathbin{\&\&} \mathtt{ch.readsInducedMembership} \]
+is \texttt{true}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.eligibleCollateralList}, \lean{CrisisFramework.Observation.pledgedAssetNote}, \lean{CrisisFramework.Observation.inducedLinkChannels}, \lean{CrisisFramework.Observation.pledgeMembershipReadByIndex}]
+\label{decl:CrisisFramework.Observation.eligibleCollateralList}
+\label{decl:CrisisFramework.Observation.pledgedAssetNote}
+\label{decl:CrisisFramework.Observation.inducedLinkChannels}
+\label{decl:CrisisFramework.Observation.pledgeMembershipReadByIndex}
+The channel \texttt{eligibleCollateralList : InducedLinkChannel Unit} sets \texttt{readsInducingConstraint} to \texttt{true} and \texttt{readsInducedMembership} to \texttt{false}. The channel \texttt{pledgedAssetNote : InducedLinkChannel Unit} sets both fields to \texttt{false}. Both channels have the recipient \texttt{publicReader} and the provenance \texttt{officialReport}. The list \texttt{inducedLinkChannels} is \texttt{[eligibleCollateralList, pledgedAssetNote]}, and the Boolean \texttt{pledgeMembershipReadByIndex} is $\mathtt{readsNetworkCut}\ N\ \mathtt{collateralPledge}$.
+\end{definition}
+
+The first channel reads the list of eligible collateral that a central bank publishes, and the second reads the notes in which firms disclose the amounts of pledged assets. The Boolean \texttt{pledgeMembershipReadByIndex} measures the same quantity, the membership of pledged pairs, through the channels that index networks, so the formalization reads it from independent lists of channels.
+
+\begin{definition}[\lean{CrisisFramework.Observation.inducedLinkObserved}]
+\label{decl:CrisisFramework.Observation.inducedLinkObserved}
+For a type \texttt{Node} and a list \texttt{chs} of channels of type \texttt{InducedLinkChannel Node}, the value \texttt{inducedLinkObserved chs} is \texttt{holds} if some channel of \texttt{chs} answers the induced link and $\mathtt{undetermined}\ \mathtt{noMeasurementSource}$ otherwise.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.no_channel_answers_induced_link}, \lean{CrisisFramework.Observation.induced_link_axes_split}, \lean{CrisisFramework.Observation.induced_link_observed_undetermined}]
+\label{decl:CrisisFramework.Observation.no_channel_answers_induced_link}
+\label{decl:CrisisFramework.Observation.induced_link_axes_split}
+\label{decl:CrisisFramework.Observation.induced_link_observed_undetermined}
+The following statements hold.
+\begin{enumerate}
+\item (\texttt{no\_channel\_answers\_induced\_link}) $\mathtt{inducedLinkChannels.all}\ (\lambda c.\ \lnot\, c.\mathtt{answersInducedLink}) = \mathtt{true}$.
+\item (\texttt{induced\_link\_axes\_split}) $\mathtt{eligibleCollateralList.readsInducingConstraint} = \mathtt{true}$, $\mathtt{inducedLinkChannels.all}\ (\lambda c.\ \lnot\, c.\mathtt{readsInducedMembership}) = \mathtt{true}$ and $\mathtt{pledgeMembershipReadByIndex} = \mathtt{false}$.
+\item (\texttt{induced\_link\_observed\_undetermined}) $\mathtt{inducedLinkObserved}\ \mathtt{inducedLinkChannels} = \mathtt{undetermined}\ \mathtt{noMeasurementSource}$.
+\end{enumerate}
+\end{theorem}
+
+These theorems state that a channel gives the eligibility judgment and that no channel gives the pairs that it links, so the absence lies in one quantity and not in both. The second statement measures the membership of pledged pairs both from the fields of this file and from the channels of NetworkIndexChannel.lean, so the value \texttt{false} does not come from the way this file sets its fields. The docstring of the third statement argues that the absence of a source is registered as a value of the observation layer for the induction that the definition layer holds. The auxiliary lemma \lean{CrisisFramework.Observation.induced_link_answer_pins_each_conjunct} states that each field changes the value of \texttt{answersInducedLink} alone.
+
+\subsection{Excluded cases and rejected alternative definitions}
+
+The docstrings give the following excluded cases and rejected alternative definitions, in our translation.
+
+\begin{itemize}
+\item \texttt{NetworkKind}. The enumeration excludes the split of the network of central bank swap lines into a standing unlimited kind and a temporary capped kind. \textcite{tresor-231} use that split as a summary of the main groups and not as an exhaustive classification; the split moves the term, the cap and the group of parties together, and the disclosure of another issuer lists standing lines with caps, so an enumeration of combinations would become false when the combinations separate. The docstring rejects kinds by function, such as collateral, funding and settlement, because one function spans several structures and an element would not name one declaration. It rejects a type class with an instance for each structure of a network, because a predicate cannot take a type class as a value and the competency question takes the kind as an argument.
+\item \texttt{NetworkVintage}. The structure excludes the bank payment obligation, which a report describes as a method that the industry introduced and under which banks confirm payment by matching data without handling documents \parencite{cgfs-2014}; a constant kind would erase that introduction. The docstring rejects a family of enumerations indexed by time, because the codomain of the answer of the competency question would differ between times, and the rejected alternative of that question already argues that a predicate on kinds adds triples without changing old answers. It rejects a field for the time at which each kind first exists, because it cannot hold kinds that disappear: the set of counterparties of an issuer grows and shrinks, and the shrinking is expiry and not retirement.
+\item \texttt{NetworkMembership}. The structure excludes reading links from the table of one issuer, which lists its own counterparties and not the agreements of its counterparties with each other or with third parties \parencite{ecb-swap-lines}; links derived from that table alone would present the other pairs as unlinked. The docstring rejects a structure with an index set and an assignment function for each kind, because theorems that take such a structure in their signature draw in quotient soundness and propositional extensionality and the empty axiom baseline of the observation layer would be exceeded. It rejects links indexed by claims, because the ownership of asset shares uses no claims as index.
+\item \texttt{NetworkMembershipFamily}. The family excludes the temporary swap lines that a central bank set up in an earlier crisis and let expire after the crisis subsided \parencite{frb-2020-swap-faq}; constant links would read a pair once linked as linked for ever. The docstring rejects a field that takes time inside the structure of links, for the reason given for \texttt{SectorAssignmentFamily}.
+\item \texttt{NetworkWitnessNode}. The enumeration excludes the unit type as the type of nodes of the evidence. \textcite{tresor-231} describe the network of advanced economies and a parallel network around one issuer as networks on one set of nodes, so the evidence needs a pair that overlaps and a pair that does not. The docstring rejects \texttt{Bool} as the type of nodes, because \texttt{Bool} is the type of the judgment and the precedent builds an enumeration for each type of evidence.
+\item \texttt{networkMembershipWitness}. The evidence excludes reading every kind as linking the same pairs, because \textcite{tresor-231} write that the network of advanced economies keeps excluding emerging economies although some of them sought swap agreements with its issuer. The docstring rejects using the witness of non-emptiness as evidence, because the value of a witness is accidental and an existence theorem that rests on it would change its meaning when the witness changes, as the phases \texttt{currency-3} and \texttt{currency-4} argued.
+\item \texttt{networkVintageWitness}. The evidence excludes reading every kind as present at every time, for the case of the bank payment obligation \parencite{cgfs-2014}. The docstring rejects evidence in which a kind disappears, because the theorem needs a kind that is absent at some time, either appearance or disappearance suffices, and evidence with both would blur which of them the theorem rests on.
+\item \texttt{ConstraintInducedLink}. The structure excludes a link that exchange controls cut by stopping settlement. A survey of the uniform rules for collections records that documents are not released when the immediate transfer of foreign currency is impossible \parencite{urc522}; that cut does not arise from the equity of a node or from its constraint and lies outside the state that the structure takes. The docstring rejects narrowing the family of links to the image of the induction, because links cut for reasons outside constraints, such as the excluded case, would have no place. It rejects a field for the constraint inside the structure of links, for the reason given for \texttt{SectorAssignmentFamily}.
+\item \texttt{NetworkIndexChannel} and \texttt{issuerCounterpartyTable}. Both exclude reading the table of one issuer as the whole network, because the extraction record notes that the table does not list the agreements of its counterparties with each other or with third parties \parencite{ecb-swap-lines}. The docstring of the structure rejects one field for both membership and completeness, because a disclosure of own pairs and a disclosure of all pairs would then take the same value. It rejects separate channels for each kind, because one disclosure gives several kinds and its recipient and provenance would repeat for each kind; the docstring of \texttt{issuerCounterpartyTable} rejects the same split for that table.
+\item \texttt{thirdPartyNetworkStudy}. The channel excludes reading the values of the study as official data, because the study notes that central banks give no details of the selection of counterparties and of the terms, so the measurement source is the estimate of researchers and not a disclosure \parencite{tresor-231}. The docstring rejects removing the study from the list, because the existence of a channel that gives completeness would disappear and the absence would read as an absence of values everywhere.
+\item \texttt{tradeFinanceRegistry}. The channel excludes reading the registry as giving the pairs of the legs of trade finance. \textcite{cgfs-2014} reports that bank-side sources see only the methods in which banks take part and that only firm-side sources separate prepayment from payment after delivery, so a source that gives the kind may fail to give some quantities. The docstring rejects removing the registry from the list, because a channel that gives no quantity for that kind would disappear and the registration of absent sources, which the observation layer reports as its main output, would not apply there.
+\item \texttt{correspondentBankingStatistics}. The channel excludes reading the aggregates as giving linked pairs, because a footnote of the publication states that an active correspondent bank is counted once for each corridor in which it is active, so the aggregates do not return a set of pairs \parencite{garratt-koo-wilkens-shin-2024}. The docstring rejects reading the aggregates as coarse pairs, because the unit of the publication is a group of countries and pairs are not that unit. It rejects a separate channel for each published series, because the series share one publication, one recipient, one provenance and one footnote.
+\item \texttt{bicDirectoryPublication}. The channel excludes reading the connection of a code from its eighth character. The implementation white paper kept, during a transition period, the convention that a code with a particular eighth character is not connected and withdrew it at the end of that period, so codes created later may be unconnected without that character \parencite{swift-2014-iso9362-white-paper}. The docstring rejects setting the membership field to \texttt{true} by that convention, because the convention was withdrawn, the public copy of the bundle fixes an undated earlier edition that its text does not identify as a copy of the operator's directory, unpublished connected codes exist and the unit of a code is a business party. It rejects listing the reference data service of the operator as a channel, because the white paper describes that service but the bundle does not hold it, it is available only by subscription, and the enumeration of recipients has no subscriber.
+\item \texttt{networkIndexChannels}. The list excludes removing channels that give no quantity. \textcite{cgfs-2014} compares sources by what each sees and does not see, which the extraction record takes as the reason to index specifications of measurement by sources; removing those channels would hide the fact that some sources give nothing. The docstring rejects filtering the channels by recipient, because every channel of the list has the public reader as recipient, so the filter removes nothing now, and a filter rebuilt at each use would make the judgments over the whole list depend on it.
+\item \texttt{readsNetworkCut}. The judgment excludes reading the pairs of a network from any channel that gives its kind, for the reason given for \texttt{tradeFinanceRegistry} \parencite{cgfs-2014}. The docstring rejects counting a kind as read when one channel gives the kind and another gives pairs, because a channel that gives pairs of another kind would then fill the links of this kind.
+\item \texttt{readsNetworkCompleteness}. The judgment excludes reading the table of one issuer as complete, because a value that needs the disclosures of several issuers would then follow from the disclosure of one \parencite{ecb-swap-lines}. The docstring rejects defining completeness as the negation of \texttt{coversOwnPairsOnly}, because a channel that gives nothing would then count as complete.
+\item \texttt{sanctionTextCutVia}. The assembly excludes attaching measurability to the entity. \textcite{tresor-231} write that the network of advanced economies keeps excluding emerging economies, so the parties differ by kind and an answer measurable by entity could not hold a kind in which it is read and a kind in which it is not. The docstring rejects a structure of the definition layer for the predicate of the cut, because the sequence of cuts is an exogenous input and that structure would hold only a function. It rejects giving no answer when no channel gives completeness, because the question asks whether one entity is cut and not whether pairs are missing, and requiring completeness would narrow the answers too far.
+\item \texttt{noSanctionCut}. The value excludes reading the difference between the answers as coming from the values of the cut: since central banks give no details of their selection of counterparties \parencite{tresor-231}, the theorem has to locate the difference in the channels, and a cut that is false everywhere locates it there. The docstring rejects a cut that is true for some kind, because the evidence would mix the value of the cut with the place where the cut can be read.
+\item \texttt{InducedLinkChannel}. The structure excludes reading a channel that publishes eligibility as giving the pairs that eligibility links, because the extraction record of the accounting standards notes that the pledged amount is a single amount to which no classification attaches \parencite{iasb-ias-2}. The docstring rejects taking the eligibility judgment from the fields of the earlier channel for constraint inputs (\cref{ch:framework}), because those fields give equity, total liabilities and the liability cap and not the eligibility of assets. It rejects removing the recipient and the provenance, because whether both quantities go to the same recipient and have the same nature decides how the absence could be resolved.
+\item \texttt{InducedLinkChannel.answersInducedLink}. The judgment excludes counting the induction as measured when separate channels each give one quantity. The extraction record notes that the path that separates unpledged assets does not see trading firms, while the path that sees trading firms does not separate those assets \parencite{eba-2014-encumbrance,iasb-ias-2}, so the intersection of the paths is empty. The docstring rejects the disjunction of the fields, because a channel that gives only eligibility would then answer the induction.
+\item \texttt{eligibleCollateralList}. The channel excludes reading the published list as exhausting the eligibility judgment, because the Bank of England reserves the right to apply additional haircuts to any security at any time, including collateral already delivered \parencite{boe-2026-level-b,boe-2026-haircuts}. The docstring rejects omitting this channel and setting both quantities to \texttt{false}, because the publication of eligibility and the absence of pairs are different facts and folding them would not separate the part of the absence that procurement could resolve.
+\item \texttt{pledgedAssetNote}. The channel excludes reading the note as naming which asset was pledged, because the inventory standard requires carrying amounts by class but gives the pledged amount without the class \parencite{iasb-ias-2}. The docstring rejects setting the eligibility field to \texttt{true}, because the note gives a pledged amount and not a judgment on whether an asset is accepted as collateral.
+\item \texttt{inducedLinkChannels}. The list excludes removing a channel that gives no quantity, because the extraction record counts the empty intersections of the paths as elements \parencite{eba-2014-encumbrance,iasb-ias-2}. The docstring rejects a list with only the channels that give eligibility, because the existence of a channel whose pair quantity is \texttt{false} would disappear and the absence would read as an absence of channels.
+\item \texttt{pledgeMembershipReadByIndex}. The value excludes concluding from the fields of this file alone that pairs are unread, because the channels that index networks separate disclosures of own pairs from disclosures of all pairs and list a channel that gives no quantity for trade finance \parencite{cgfs-2014}. The docstring rejects omitting this value, because the same quantity would then come from one list only and could not separate the nature of disclosures from the way the file sets its fields.
+\item \texttt{inducedLinkObserved}. The value excludes answering when one of the quantities is read. The extraction record notes that inventory finance through repurchase agreements on commodities appears in no path for trading firms \parencite{eba-2014-encumbrance,iasb-ias-2}, so channels that each give one quantity do not measure the induction. The docstring rejects the reason that the structure lacks the target, because the definition layer holds the induction and the absence is one of disclosure. It rejects the answer \texttt{fails}, because \texttt{fails} states that a pair is not linked and the absence of a channel states nothing about the pair.
+\end{itemize}
+
+\section{The set of nodes over time}
+\label{sec:nodes:node-set}
+
+This section explains CrisisFramework/Definition/TimeVaryingNodeSet.lean and CrisisFramework/Observation/NodeSetChannel.lean. \textcite{ashcraft-malz-pozsar-2012} report that the Federal Reserve did not take on the put of its asset-backed securities facility directly but set up a separate legal entity whose balance sheet absorbs the losses. The docstring reads this as evidence that the set of nodes is not fixed: a policy authority founds a node and moves the boundary of the network. Before the file, every declaration took nodes as a type parameter that does not depend on time, and no declaration stated which nodes exist at a time or which node takes the place of a node that leaves.
+
+The file keeps the type of nodes independent of time and states, for each time, which nodes are present and which nodes take their places. A type of nodes that depends on time would change the signature of every declaration that takes nodes and the signatures of the fixed competency questions, which change only by new items, new elements of enumerations and finer reasons of undetermined answers. The docstring names the cost of this choice: the type must contain in advance the nodes that will appear, and the signature does not prevent a family indexed by time from treating nodes that are absent at that time. The file states the latter cost as a judgment for links. Membership is a function to \texttt{Bool} and not a finite set, for the reason given for \texttt{NetworkMembership} in \cref{sec:nodes:networks}. The vintage of kinds of network and the family of node assignments (\lean{CrisisFramework.Definition.NodeStateAssignmentFamily}, \cref{ch:framework}) follow the same pattern.
+
+\subsection{Presence and succession}
+
+\begin{definition}[\lean{CrisisFramework.Definition.TimeVaryingNodeSet}]
+\label{decl:CrisisFramework.Definition.TimeVaryingNodeSet}
+For a type \texttt{Node}, the structure \texttt{TimeVaryingNodeSet Node} has the fields
+\[ \mathtt{present} : \mathbb{N} \to \mathtt{Node} \to \mathtt{Bool}, \qquad \mathtt{successors} : \mathbb{N} \to \mathtt{Node} \to \mathtt{List}\ \mathtt{Node}. \]
+The field \texttt{present} states whether a node is present as a node at a time. The field \texttt{successors} gives, for a time and a node, the nodes that take the place of the node between that time and the next. If the node is absent at the next time, the empty list is an exit without successor, a list with one node is an absorption and a longer list is a split. If the node is present at the next time, the list gives the nodes that receive the parts split off from it.
+\end{definition}
+
+We call the value of \texttt{present} the \emph{presence} of a node at a time and the value of \texttt{successors} its \emph{successor list}. The witness \lean{CrisisFramework.Definition.TimeVaryingNodeSet.empty} has no present node and no successors.
+
+\begin{definition}[\lean{CrisisFramework.Definition.TimeVaryingNodeSet.entered}, \lean{CrisisFramework.Definition.TimeVaryingNodeSet.exited}, \lean{CrisisFramework.Definition.TimeVaryingNodeSet.exitedWithoutSuccessor}, \lean{CrisisFramework.Definition.TimeVaryingNodeSet.absorbedInto}]
+\label{decl:CrisisFramework.Definition.TimeVaryingNodeSet.entered}
+\label{decl:CrisisFramework.Definition.TimeVaryingNodeSet.exited}
+\label{decl:CrisisFramework.Definition.TimeVaryingNodeSet.exitedWithoutSuccessor}
+\label{decl:CrisisFramework.Definition.TimeVaryingNodeSet.absorbedInto}
+For a type \texttt{Node}, a node set \texttt{S : TimeVaryingNodeSet Node}, a time $t \in \mathbb{N}$ and nodes $x$ and $y$,
+\begin{align*}
+\mathtt{S.entered}\ t\ x &= \lnot\, \mathtt{S.present}\ t\ x \mathbin{\&\&} \mathtt{S.present}\ (t+1)\ x,\\
+\mathtt{S.exited}\ t\ x &= \mathtt{S.present}\ t\ x \mathbin{\&\&} \lnot\, \mathtt{S.present}\ (t+1)\ x,\\
+\mathtt{S.exitedWithoutSuccessor}\ t\ x &= \mathtt{S.exited}\ t\ x \mathbin{\&\&} (\mathtt{S.successors}\ t\ x).\mathtt{isEmpty},
+\end{align*}
+and, when \texttt{Node} carries a Boolean equality \texttt{BEq},
+\[ \mathtt{S.absorbedInto}\ t\ x\ y = \mathtt{S.exited}\ t\ x \mathbin{\&\&} \mathtt{S.present}\ (t+1)\ y \mathbin{\&\&} (\mathtt{S.successors}\ t\ x == [y]). \]
+\end{definition}
+
+A node enters when it is absent at a time and present at the next. A node exits when it is present at a time and absent at the next; mergers, splits and failures all pass through an exit. An exit without successor is the case of a node that is wound up and closed, and an absorption is the case of a node whose whole place passes to one node that is present at the next time, as in a merger.
+
+The definition \lean{CrisisFramework.Definition.TimeVaryingNodeSet.ofAssignment} reads the presence from a family of node assignments: an entity is present at a time when the family gives it a node state at that time, and the caller supplies the successor lists. The docstring argues that the family of node assignments already describes the appearance of an entity as the acquisition of a state by an element that the type contains in advance, so both should give the same presence.
+
+\begin{definition}[\lean{CrisisFramework.Definition.NodeSetWitnessNode}]
+\label{decl:CrisisFramework.Definition.NodeSetWitnessNode}
+The inductive type \texttt{NodeSetWitnessNode} has the constructors \texttt{policyAuthority}, \texttt{facilityVehicle}, \texttt{acquirer}, \texttt{absorbedNode} and \texttt{closedNode}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.nodeSetWitness}]
+\label{decl:CrisisFramework.Definition.nodeSetWitness}
+The node set \texttt{nodeSetWitness : TimeVaryingNodeSet NodeSetWitnessNode} makes \texttt{policyAuthority} and \texttt{acquirer} present at every time, makes \texttt{facilityVehicle} absent at time $0$ and present at every later time, and makes \texttt{absorbedNode} and \texttt{closedNode} present at time $0$ and absent at every later time. Its successor lists are $[\mathtt{facilityVehicle}]$ for \texttt{policyAuthority} at time $0$, $[\mathtt{acquirer}]$ for \texttt{absorbedNode} at time $0$, and the empty list in every other case.
+\end{definition}
+
+The evidence holds, at time $0$, a policy authority that stays present and hands part of its place to a new vehicle, a node absorbed by an acquirer and a node that closes without successor.
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_node_entering_later}]
+\label{decl:CrisisFramework.Definition.exists_node_entering_later}
+There exist $t \in \mathbb{N}$ and $x : \mathtt{NodeSetWitnessNode}$ with $\mathtt{nodeSetWitness.entered}\ t\ x = \mathtt{true}$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_exit_split_by_successor}]
+\label{decl:CrisisFramework.Definition.exists_exit_split_by_successor}
+There exist $t \in \mathbb{N}$ and $x, y, z : \mathtt{NodeSetWitnessNode}$ with
+\[ \mathtt{nodeSetWitness.exitedWithoutSuccessor}\ t\ x = \mathtt{true} \quad\text{and}\quad \mathtt{nodeSetWitness.absorbedInto}\ t\ y\ z = \mathtt{true}. \]
+\end{theorem}
+
+\Cref{decl:CrisisFramework.Definition.exists_node_entering_later} states that a structure that keeps the signature of the type of nodes holds a change of the set of nodes. \Cref{decl:CrisisFramework.Definition.exists_exit_split_by_successor} states that exits divide into exits without successor and absorptions, which a structure with presence alone could not separate. The proofs take the vehicle at time $0$ for the first theorem and the closed node, the absorbed node and the acquirer at time $0$ for the second. The auxiliary lemmas \lean{CrisisFramework.Definition.entered_pins_each_conjunct}, \lean{CrisisFramework.Definition.exited_pins_each_conjunct}, \lean{CrisisFramework.Definition.exitedWithoutSuccessor_pins_each_conjunct} and \lean{CrisisFramework.Definition.absorbedInto_pins_each_conjunct} state, as rule A-8 requires, that each conjunct of these judgments changes their value alone.
+
+\subsection{Links to absent nodes}
+
+Because the type of nodes does not depend on time, the signature of a family of links does not prevent it from linking a node that is absent at that time. The file states this cost as a judgment on links.
+
+\begin{definition}[\lean{CrisisFramework.Definition.TimeVaryingNodeSet.linkRespectsPresence}]
+\label{decl:CrisisFramework.Definition.TimeVaryingNodeSet.linkRespectsPresence}
+For a type \texttt{Node}, a node set \texttt{S : TimeVaryingNodeSet Node}, a family \texttt{F : NetworkMembershipFamily Node}, a time $t \in \mathbb{N}$, a kind $k$ and nodes $a$ and $b$,
+\[ \mathtt{S.linkRespectsPresence}\ F\ t\ k\ a\ b = \lnot\, (F\ t).\mathtt{linked}\ k\ a\ b \mathbin{\|} (\mathtt{S.present}\ t\ a \mathbin{\&\&} \mathtt{S.present}\ t\ b). \]
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_link_to_absent_node}]
+\label{decl:CrisisFramework.Definition.exists_link_to_absent_node}
+There exist a family $F : \mathtt{NetworkMembershipFamily}\ \mathtt{NodeSetWitnessNode}$, a time $t \in \mathbb{N}$, a kind $k : \mathtt{NetworkKind}$ and nodes $a, b : \mathtt{NodeSetWitnessNode}$ with
+\[ (F\ t).\mathtt{linked}\ k\ a\ b = \mathtt{true} \quad\text{and}\quad \mathtt{nodeSetWitness.linkRespectsPresence}\ F\ t\ k\ a\ b = \mathtt{false}. \]
+\end{theorem}
+
+The proof takes the constant family that links every pair in every kind, the time $0$, the kind \texttt{collateralPledge}, the policy authority and the vehicle, which is absent at time $0$. The docstring argues that the theorem is the only statement inside the structure that locates the cost of keeping the signature of the type of nodes, and retirement CF-5257 notes that the other families indexed by time have no such statement yet. The auxiliary lemma \lean{CrisisFramework.Definition.linkRespectsPresence_pins_each_conjunct} separates the conjuncts of the judgment.
+
+\subsection{Disclosure channels for the set of nodes}
+
+The public data that record changes of the set of nodes record transformations of legal entities. The bulk data of the National Information Center separate a table of attributes, a table of relationships and a table of transformations, and the table of transformations gives the predecessor, the successor, the date and the type of each merger, split, sale of assets and failure \parencite{nic-2025-bulk-data-dictionary}. The disclosure channel for the set of nodes therefore keeps the entity level and the node level in separate fields, and it splits the entity level further into succession and founding, because a table whose rows pair a predecessor with a successor has no row for an entity founded without a predecessor.
+
+\begin{definition}[\lean{CrisisFramework.Observation.NodeSetChannel}]
+\label{decl:CrisisFramework.Observation.NodeSetChannel}
+For a type \texttt{Entity}, the structure \texttt{NodeSetChannel Entity} has the fields \texttt{coversEntitySuccession : Entity → Bool}, whether the channel sees, with dates, when the entity exits and which entity takes its place; \texttt{coversEntityFounding : Entity → Bool}, whether the channel sees when the entity first appears without a predecessor; and \texttt{resolvesNodeLevel : Bool}, whether the channel also gives the boundary of decisions that groups entities into nodes, so that it gives presence and succession at the level of nodes.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.transformationTableChannel}]
+\label{decl:CrisisFramework.Observation.transformationTableChannel}
+For every type \texttt{Entity}, the channel \texttt{transformationTableChannel : NodeSetChannel Entity} sets \texttt{coversEntitySuccession} to the constant function \texttt{true}, \texttt{coversEntityFounding} to the constant function \texttt{false} and \texttt{resolvesNodeLevel} to \texttt{false}.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.transformation_table_resolves_entity_succession_only}]
+\label{decl:CrisisFramework.Observation.transformation_table_resolves_entity_succession_only}
+For every type \texttt{Entity} and every $e : \mathtt{Entity}$, the channel $T = \mathtt{transformationTableChannel}$ at the type \texttt{Entity} satisfies $T.\mathtt{coversEntitySuccession}\ e = \mathtt{true}$, $T.\mathtt{coversEntityFounding}\ e = \mathtt{false}$ and $T.\mathtt{resolvesNodeLevel} = \mathtt{false}$.
+\end{theorem}
+
+The docstring states that the theorem records an absence of sources under rule L-14: the definition layer holds the set of nodes and its succession at the level of nodes, and the public data that give its changes stay at the level of legal entities. Its falsification condition argues that the table would need rows for entities founded without a predecessor, or a field that states whether a group of legal entities acts as one decision unit.
+
+\subsection{Excluded cases and rejected alternative definitions}
+
+The docstrings give the following excluded cases and rejected alternative definitions, in our translation.
+
+\begin{itemize}
+\item \texttt{TimeVaryingNodeSet}. The structure excludes the question of which group of legal entities is one node. The relationship records of the Global Legal Entity Identifier Foundation and the bulk data of the National Information Center give consolidation and control with dates, but neither has a field for decision units \parencite{gleif-rr-cdf-2-1,nic-2025-bulk-data-dictionary}. The structure takes the type of nodes as given and states only whether a node is present and who takes its place, so the caller that supplies presence and successors decides how the boundary of a node moves. The docstring rejects a type of nodes that depends on time, because it would change the signatures of every declaration that takes nodes and of the fixed competency questions, and because a merger of nodes would still need a place for succession. It rejects membership given by a family of finite sets, because that type draws in quotient soundness and propositional extensionality and would exceed the axiom baseline of the observation layer. It rejects a successor given by an optional value, because it cannot hold a split. It rejects succession as a Boolean relation on pairs of nodes, because the judgment that no node succeeds would have to scan the whole type of nodes and would not be computable on an arbitrary type.
+\item \texttt{TimeVaryingNodeSet.entered}. The judgment excludes the question of what the entering node received and from whom. The Federal Reserve set up a separate legal entity instead of taking the put directly \parencite{ashcraft-malz-pozsar-2012}; the judgment records only that the entity is present at the next time and leaves where it came from to the successor lists, so a node founded without predecessor and a node created by a split enter alike. The docstring rejects defining entry by presence at the next time alone, because a node already present would count as entering. It rejects defining entry by membership in some successor list, because it would miss nodes founded without predecessor and count a present node that absorbs another as entering.
+\item \texttt{TimeVaryingNodeSet.exited}. The judgment excludes a consolidation that moves the boundary of an accounting unit. A bank bought commercial paper that carried liquidity puts and later consolidated the vehicles that issued it \parencite{citigroup-2008-annual-report}; the judgment reads only presence, so the consolidation does not make the vehicles exit, and whether it moved the boundary of decisions is for the supplier of presence to decide. The docstring rejects defining exit by a nonempty successor list, because a node that hands over part of its place and stays would count as exiting and a node that exits without successor would be missed. It rejects defining exit by absence at the next time alone, because an entity absent at both times would count as exiting.
+\item \texttt{TimeVaryingNodeSet.exitedWithoutSuccessor}. The judgment excludes what happens to the claims that the exiting node issued. On the day on which a state chartering authority closed Signature Bank, the authorities announced that all depositors would be repaid without loss while shareholders and some unsecured creditors would not be protected \parencite{treasury-fed-fdic-2023-joint-statement}, so the claims of one node were treated differently by kind. The judgment records only the exit and whether a successor exists. The docstring rejects leaving the judgment to each caller as the conjunction of exit and an empty successor list, because closure and absorption are different events in the sources and each caller would rebuild their separation. It rejects separating exits by the length of the successor list, because counting the length would bring into the definition layer a number that is not a time index.
+\item \texttt{TimeVaryingNodeSet.absorbedInto}. The judgment excludes the type of the merger. The table of transformations of a supervisor gives, besides the predecessor, the successor and the date, whether the charter of the predecessor disappears or survives \parencite{nic-2025-bulk-data-dictionary}, and the judgment states only who exits and who takes the place. The docstring rejects defining absorption by a successor list that contains the absorbing node, because a split into several nodes would count as an absorption into each. It rejects omitting the presence of the absorbing node at the next time, because a successor list that names an absent node would count that node as receiving the place.
+\item \texttt{NodeSetWitnessNode}. The enumeration excludes a singleton type as the type of the evidence. The source describes a central bank that stays present while a separate legal entity appears \parencite{ashcraft-malz-pozsar-2012}, so the evidence needs a present entity and an absent entity at one time. The docstring rejects natural numbers as the nodes of the evidence, because the definition layer uses natural numbers only as time indices. It rejects reusing \texttt{NetworkWitnessNode}, because its elements cannot separate the judgments of entry and of the kinds of exit.
+\item \texttt{nodeSetWitness}. The evidence excludes reading the set of nodes as the same at every time, because the source describes a policy authority that founds a node and moves the boundary \parencite{ashcraft-malz-pozsar-2012}. The docstring rejects using the witness of non-emptiness as evidence, for the reason given for \texttt{networkMembershipWitness}.
+\item \texttt{TimeVaryingNodeSet.linkRespectsPresence}. The judgment excludes the end of a link while both nodes stay present. The temporary swap lines of an earlier crisis expired after the crisis subsided while both central banks remained \parencite{frb-2020-swap-faq}; the judgment stays \texttt{true} in that case, and the family of links over time holds the end of a link. The docstring rejects a judgment that quantifies over all pairs at a time and a kind, because it would scan the whole type of nodes and would not be computable on an arbitrary type. It rejects a field for presence inside the structure of links, because changing that declaration would move its witness and its ledger markers and every declaration that uses links would have to fill the field.
+\item \texttt{NodeSetChannel}. The structure excludes the periods of the relationships between legal entities. The relationship record of the Global Legal Entity Identifier Foundation separates the period of validity of a relationship, the accounting period that its validation document covers and the period in which that document is filed \parencite{gleif-rr-cdf-2-1}; the fields of the structure look at whether an entity is present and who takes its place, so the period of a consolidation does not fill them. The docstring rejects a structure with one field for the change of the set of nodes, because a source exists at the entity level and none at the node level and one field would let the former cover the latter. It rejects fields that copy presence and succession without separating the entity level from the node level, because succession of legal entities would then read as succession of nodes.
+\item \texttt{transformationTableChannel}. The channel excludes the question of which group of legal entities is one node \parencite{gleif-rr-cdf-2-1,nic-2025-bulk-data-dictionary}, so the succession that it gives is a succession of legal entities and not of nodes. The docstring rejects a channel that sees founding, because the types of transformation are mergers that end a charter, splits, sales of assets, mergers that keep a charter and failures with government assistance, and every row names a predecessor; the extraction record does not state whether the table of attributes of the same data gives the date of founding, so the channel does not include it. It rejects a channel at the level of nodes, because \cref{decl:CrisisFramework.Observation.no_channel_resolves_decision_boundary} already records that no channel gives the boundary of decisions and the table has no field for it.
+\end{itemize}
+
+\section{Events of nodes and their aggregation}
+\label{sec:nodes:events}
+
+This section explains CrisisFramework/Definition/NodeEvent.lean, CrisisFramework/Accounting/NodeEvent.lean and CrisisFramework/Observation/EventAggregationChannel.lean. The decomposition of crises with which the formalization works comes from a model of a single node \parencite{morris-shin-2016}. When the state variable of that model differs between nodes, it is not clear which aggregate of the events of nodes a crisis is. The ledger recorded that question as item H-64, entry CF-217, and noted that the aggregation theorem of \cref{sec:nodes:granularity} requires homogeneous constraints while the state variable differs between nodes. Retirement CF-4127 ended the item with the declarations of this section: the aggregation of events takes neither caps nor equity, so the condition of homogeneous constraints does not arise.
+
+\subsection{Events of a node}
+
+The events of a node separate whether the node failed to repay in a period, whether, if it failed, the condition of solvency held in the world without a run, and whether, if it did not fail, it reduced its balance sheet. The branches of failure are the insolvency component and the illiquidity component of the rollover game of \textcite{morris-shin-2016}. \textcite{rochet-vives-2004} also find, in a model that gives the threshold of a run, a region in which a bank is solvent and fails because of a failure of coordination. The branches without failure come from the foundational thesis (\cref{ch:intro}), which states that the nodes at the top of the hierarchy do not default but adjust, while the rollover game has no branch for adjustment and the works on the cycle of constraints and leverage provide the basis for it.
+
+\begin{definition}[\lean{CrisisFramework.Definition.NodeEvent}]
+\label{decl:CrisisFramework.Definition.NodeEvent}
+The inductive type \texttt{NodeEvent} has the constructors \texttt{unchanged} (no failure to repay and no reduction of the balance sheet), \texttt{adjusted} (no failure to repay and a reduction of the balance sheet), \texttt{failedWhileSolvent} (a failure to repay, where the condition of solvency held in the world without a run) and \texttt{failedWhileInsolvent} (a failure to repay, where the condition of solvency did not hold in the world without a run either).
+\end{definition}
+
+The docstring calls the enumeration an index: the names of its elements come from the decomposition of the source and from the wording of the foundational thesis, so the enumeration does not register an informal concept of its own.
+
+\begin{definition}[\lean{CrisisFramework.Definition.countAtLeast}]
+\label{decl:CrisisFramework.Definition.countAtLeast}
+For a type $\alpha$, a list $\mathit{xs}$ of elements of $\alpha$, a predicate $\mathit{counted} : \alpha \to \mathtt{Bool}$ and a threshold $n \in \mathbb{N}$, $\mathtt{countAtLeast}\ \mathit{xs}\ \mathit{counted}\ n$ is the Boolean decision of $n \le \mathrm{length}(\mathtt{filter}\ \mathit{counted}\ \mathit{xs})$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.EventAggregation}]
+\label{decl:CrisisFramework.Definition.EventAggregation}
+For a type \texttt{Node}, the structure \texttt{EventAggregation Node} has the fields \texttt{nodes : List Node}, the nodes that the aggregation counts; \texttt{counted : NodeEvent → Bool}, the events that it counts; and \texttt{threshold : ℕ}, the number of counted events at which it fires.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.EventAggregation.fires}]
+\label{decl:CrisisFramework.Definition.EventAggregation.fires}
+For an aggregation \texttt{A : EventAggregation Node} and a configuration of events $\mathit{event} : \mathtt{Node} \to \mathtt{NodeEvent}$,
+\[ \mathtt{A.fires}\ \mathit{event} = \mathtt{countAtLeast}\ \mathtt{A.nodes}\ (\lambda n.\ \mathtt{A.counted}\ (\mathit{event}\ n))\ \mathtt{A.threshold}. \]
+\end{definition}
+
+We say that an aggregation fires on a configuration when \texttt{fires} gives \texttt{true}. The aggregation of events and the movement of signals in \cref{ch:claims} use the same count, so the file defines \texttt{countAtLeast} once and both call it (decision CF-4123). The family \lean{CrisisFramework.Definition.EventAggregationFamily} sends each time to an aggregation, and \lean{CrisisFramework.Definition.EventAggregationFamily.constant} gives the constant family. The aggregation takes the counted nodes as a list and not as a finite set, because a finite set brings a decision of distinctness that adds an axiom to the axiom baseline of the definition layer, as the phase \texttt{network-14} found for the sources of signals (rejected candidate CF-4071). The witness \lean{CrisisFramework.Definition.EventAggregation.trivial} counts no event.
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_threshold_splits}]
+\label{decl:CrisisFramework.Definition.exists_threshold_splits}
+There exist aggregations $A, B : \mathtt{EventAggregation}\ \mathtt{Bool}$ and a configuration $\mathit{event} : \mathtt{Bool} \to \mathtt{NodeEvent}$ with $A.\mathtt{nodes} = B.\mathtt{nodes}$, $A.\mathtt{counted} = B.\mathtt{counted}$, $A.\mathtt{threshold} \neq B.\mathtt{threshold}$, $A.\mathtt{fires}\ \mathit{event} = \mathtt{true}$ and $B.\mathtt{fires}\ \mathit{event} = \mathtt{false}$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_counted_splits}]
+\label{decl:CrisisFramework.Definition.exists_counted_splits}
+There exist aggregations $A, B : \mathtt{EventAggregation}\ \mathtt{Bool}$ and a configuration $\mathit{event} : \mathtt{Bool} \to \mathtt{NodeEvent}$ with $A.\mathtt{nodes} = B.\mathtt{nodes}$, $A.\mathtt{threshold} = B.\mathtt{threshold}$, $A.\mathtt{counted}\ \mathtt{failedWhileSolvent} \neq B.\mathtt{counted}\ \mathtt{failedWhileSolvent}$, $A.\mathtt{fires}\ \mathit{event} = \mathtt{true}$ and $B.\mathtt{fires}\ \mathit{event} = \mathtt{false}$.
+\end{theorem}
+
+The theorems state that both the threshold and the choice of counted events change the judgment of the aggregation on one configuration, so the choice of the form of aggregation matters. \Cref{decl:CrisisFramework.Definition.exists_counted_splits} is the only place where the enumeration of events affects the value of an aggregation. The proofs use a configuration in which one node fails while solvent and another node stays unchanged.
+
+\subsection{From accounting values to events}
+
+The definition layer enumerates events but does not say where they come from. Amounts belong to the accounting layer, so CrisisFramework/Accounting/NodeEvent.lean defines the map from accounting values to events. The map takes amounts and one Boolean: the judgment of failure to repay takes the amount due and the amount paid, the judgment of solvency takes total assets and total liabilities, and whether the balance sheet was reduced comes from outside, because the works of the bundle reduce different items when they adjust and the formalization does not merge them into one rule.
+
+\begin{definition}[\lean{CrisisFramework.Accounting.eventOf}]
+\label{decl:CrisisFramework.Accounting.eventOf}
+For $\mathit{due}, \mathit{paid}, \mathit{assets}, \mathit{liabilities} \in \mathbb{Z}$ and $\mathit{reduced} \in \mathtt{Bool}$, the event $\mathtt{eventOf}\ \mathit{due}\ \mathit{paid}\ \mathit{assets}\ \mathit{liabilities}\ \mathit{reduced}$ is
+\begin{itemize}
+\item \texttt{failedWhileSolvent} if $\mathtt{failsRepayment}\ \mathit{due}\ \mathit{paid} = \mathtt{true}$ and $\mathtt{isSolvent}\ \mathit{assets}\ \mathit{liabilities} = \mathtt{true}$;
+\item \texttt{failedWhileInsolvent} if $\mathtt{failsRepayment}\ \mathit{due}\ \mathit{paid} = \mathtt{true}$ and $\mathtt{isSolvent}\ \mathit{assets}\ \mathit{liabilities} = \mathtt{false}$;
+\item \texttt{adjusted} if $\mathtt{failsRepayment}\ \mathit{due}\ \mathit{paid} = \mathtt{false}$ and $\mathit{reduced} = \mathtt{true}$;
+\item \texttt{unchanged} otherwise.
+\end{itemize}
+Here \lean{CrisisFramework.Accounting.failsRepayment} gives the decision of $\mathit{paid} < \mathit{due}$ and \lean{CrisisFramework.Accounting.isSolvent} gives the decision of $\mathit{liabilities} \le \mathit{assets}$ (\cref{ch:hierarchy}).
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.exists_eventOf_all_four}]
+\label{decl:CrisisFramework.Accounting.exists_eventOf_all_four}
+There exist $a, b, c, d \in \mathbb{Z} \times \mathbb{Z} \times \mathbb{Z} \times \mathbb{Z} \times \mathtt{Bool}$ such that \texttt{eventOf}, applied to the components of $a$, $b$, $c$ and $d$ in order, gives \texttt{unchanged}, \texttt{adjusted}, \texttt{failedWhileSolvent} and \texttt{failedWhileInsolvent} respectively.
+\end{theorem}
+
+The theorem states that every event of the enumeration can arise from accounting values; an event that no values reach would have no place in an aggregation. The docstring of \texttt{eventOf} notes that the match between its branches of failure and the components of the rollover game is narrow. The map measures the condition of solvency by the totals of the period, while the rollover game separates the components by the condition in the world without a run. They agree only when the totals carry no damage from a run and give the realized value of the risky assets; in a period that carries such damage, the illiquidity component of the game can count as a failure while insolvent.
+
+\subsection{Links and the aggregate}
+
+The accounting layer of \cref{ch:claims} defines the chain through which losses pass. The loss that the capital of a surviving creditor bears comes from its exposure to a counterparty beyond the collateral that the obligor posted, and that exposure is the link between the pair. The part of the loss that reaches equity reduces the new debt that the leverage cap allows, and the new debt and the cash-like assets bound the payments of the period. By varying only the part that reaches equity in one configuration, the next theorem isolates what the presence of a link does to the aggregate.
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.exists_exposureRaisesAggregate}]
+\label{decl:CrisisFramework.Accounting.exists_exposureRaisesAggregate}
+There exist an aggregation $A : \mathtt{EventAggregation}\ \mathtt{Bool}$, integers $x_0$ (\texttt{exposureFree}), $x_1$ (\texttt{exposureLinked}), $c$ (\texttt{obligorCollateral}), $r$ (\texttt{reachedLoss}) and $\kappa$ (\texttt{cap}), and functions $\mathit{due}, \mathit{cash}, \mathit{liab}, \mathit{eq} : \mathtt{Bool} \to \mathbb{Z}$ such that, with $\beta(x) = \mathtt{lossBorneBy}\ \mathtt{survivorCapital}\ x\ c$ and $h_n(e) = \mathtt{debtCapacityHeadroom}\ \mathit{liab}(n)\ \kappa\ e$ for each node $n$,
+\begin{enumerate}
+\item $\beta(x_0) = 0$;
+\item $0 < r$ and $r \le \beta(x_1)$;
+\item $\mathit{due}(n) \le \mathit{liab}(n)$ for every $n$;
+\item $\mathit{due}(n) \le \mathit{cash}(n) + \mathit{due}(n) + h_n(\mathit{eq}(n))$ for every $n$;
+\item $A.\mathtt{fires}\ (\lambda n.\ \mathtt{eventOf}\ \mathit{due}(n)\ \mathit{due}(n)\ (\mathit{liab}(n) + \mathit{eq}(n))\ \mathit{liab}(n)\ \mathtt{false}) = \mathtt{false}$;
+\item for every $\mathit{paid} : \mathtt{Bool} \to \mathbb{Z}$, if $\mathit{paid}(n) \le \mathit{cash}(n) + \mathit{due}(n) + h_n(\mathit{eq}(n) - r)$ for every $n$, then
+\[ A.\mathtt{fires}\ (\lambda n.\ \mathtt{eventOf}\ \mathit{due}(n)\ \mathit{paid}(n)\ (\mathit{liab}(n) + \mathit{eq}(n) - r)\ \mathit{liab}(n)\ \mathtt{false}) = \mathtt{true}. \]
+\end{enumerate}
+Here \lean{CrisisFramework.Accounting.lossBorneBy} with the bearer \lean{CrisisFramework.Definition.LossBearer.survivorCapital} gives $0$ when the exposure does not exceed the collateral and the excess otherwise (\cref{ch:claims}), and \lean{CrisisFramework.Accounting.debtCapacityHeadroom} gives $\kappa \cdot e - \mathit{liab}(n)$ (\cref{ch:collateral}).
+\end{theorem}
+
+Without a link the surviving creditors bear no loss, and every node can repay its obligation from cash-like assets and new debt within the leverage cap, so the aggregation does not fire. With a link, a positive part of the loss, no larger than the loss that survivor capital bears, reaches equity; for every payment that the reduced limit allows, the aggregation fires. The new-debt limit is the amount that keeps the leverage cap after the obligation is replaced by new debt, that is, the amount due plus the headroom of debt capacity, and the theorem uses the sum of cash-like assets and that limit only as an upper bound on payments, without asserting that funding reaches the bound. In the evidence, the nodes fail while total assets exceed total liabilities, so they fail while solvent.
+
+The docstring explains the existential form. The amount and the timing of the part that reaches equity depend on the accounting regime, on recovery and on protection, and cash-like assets, amounts due and the leverage cap are exogenous for each node, so a universal form would need assumptions on these values. The conclusion holds only in configurations in which the reduction of the limit crosses the amount due. A universal claim that the scale of propagation is proportional to the structure of links is false, and the same layer already holds a configuration in which headroom shrinks without any link (\lean{CrisisFramework.Accounting.exists_headroom_lt_without_link}, \cref{ch:claims}). The file does not state the converse universal claim that links do not matter, because \textcite{adrian-shin-2010} state only that chains of default are not necessary in their model and not that they are irrelevant. The docstring argues that this theorem and the theorem without links, read together, state that links affect the scale of the aggregate while the scale is not proportional to them. Retirement CF-4129 ended the hole CF-3945, which asked whether the structure of links increases the scale of propagation, with an earlier form of this theorem, and decision CF-5111 rewrote it to pass through the chain of loss transmission.
+
+\subsection{Auxiliary claims}
+
+The declarations \texttt{eventOf} and \texttt{exists\_exposureRaisesAggregate} of CrisisFramework/Accounting/NodeEvent.lean carry judgment paragraphs, and ledger entry CF-5111 receives both judgments. \Cref{ch:auxiliary} explains how the project measures auxiliary claims.
+
+\begin{itemize}
+\item \texttt{eventOf}. The auxiliary claim is that the branches of failure that the map separates by total assets and total liabilities of the period coincide with the insolvency and illiquidity components of the rollover game. The paragraph grades the book values of the totals as published measurement, because the Basel Framework requires every bank to disclose each quarter a table that compares the total assets of its published financial statements with the exposure measure of the leverage ratio and each half year the balance sheet within the regulatory scope of consolidation \parencite{bcbs-2026-basel-framework}. It grades as unmeasurable, with no measurement source, whether those total assets give the realized return on risky assets that the condition of solvency of \textcite{morris-shin-2016} uses, and as unmeasurable, with the counterfactual unevaluated, whether the totals carry no damage from a run. The combination is unmeasurable. After a bypass that narrows the claim to periods in which the totals carry no damage from a run and give the realized value of risky assets, the paragraph grades the combination as published measurement.
+\item \texttt{exists\_exposureRaisesAggregate}. The auxiliary claim is that the part of an exposure beyond collateral reaches the equity of the surviving creditor, reduces the new debt that the leverage cap allows, and makes a node that cannot pay from cash-like assets and that new debt count in the aggregate. The paragraph grades the part of a claim in bankruptcy beyond the collateral of the obligor as published measurement, because the proof of claim in a United States bankruptcy case separates the secured and the unsecured part of each claim and the filed forms are open to the public \parencite{official-form-410,frbp-rule-5003}. It grades exposures to other counterparties net of collateral as restricted measurement, because the large exposures framework sends them to supervisors only \parencite{bcbs-2026-basel-framework}. It grades the amount and the timing of the part that reaches equity as unmeasurable, with no measurement source, because the disclosures of credit quality do not name the counterparty from which provisions and write-offs come \parencite{bcbs-2026-basel-framework} and the records of bankruptcy cases do not give the allowed and distributed amounts \parencite{frbp-rule-5003,official-form-410}. It grades the binding leverage cap and the reading of equity as published measurement \parencite{bcbs-2026-basel-framework}. It grades the cash-like assets of the period as a proxy estimate from the total of high-quality liquid assets that banks disclose each quarter \parencite{bcbs-2026-basel-framework}, on the premise that other assets do not turn into cash within the period; the sale of illiquid assets to restore a capital ratio and the fall of their price, which \textcite{cifuentes-ferrucci-shin-2005} describe, lie outside that premise. The combination is unmeasurable. After a bypass that takes the part reaching equity as a value greater than zero and no larger than the loss that survivor capital bears, so that the structure fixes its sign and its range but not its amount or its timing, the paragraph grades the combination as a proxy estimate.
+\end{itemize}
+
+\subsection{Disclosure channels for events and their aggregation}
+
+The observation layer asks the following questions about events: whether a node failed to repay, whether that failure was a failure while insolvent, how many events make the aggregation fire, and which of a pair of entities with the same strength of holdings stands higher in the hierarchy. The file separates the reasons why a question has no answer. The branch of a failure needs a value in the world without a run, so its reason is that the counterfactual is not evaluated (\lean{CrisisFramework.Observation.UndeterminedReason.counterfactualUnevaluated}). The threshold of the aggregation has no publication that gives it, so its reason is that no measurement source exists. Separating a tie in the hierarchy needs an object that the formal layers do not hold, so its reason is that the structure lacks the target (\lean{CrisisFramework.Observation.UndeterminedReason.structureLacksTarget}). The occurrence of a failure has a source. The docstring argues that without this distinction the file would repeat the absence of a source for every question.
+
+\begin{definition}[\lean{CrisisFramework.Observation.EventAggregationChannel}]
+\label{decl:CrisisFramework.Observation.EventAggregationChannel}
+For a type \texttt{Node}, the structure \texttt{EventAggregationChannel Node} has the fields \texttt{publisher : Node}, the publisher of the channel, and the Boolean fields \texttt{showsFailureEvent} (whether the channel gives which node failed to repay), \texttt{showsEventKind} (whether it gives whether the failure was a failure while insolvent), \texttt{showsThreshold} (whether it gives how many events make the judgment fire) and \texttt{showsHierarchyTie} (whether it gives which of a pair of entities with the same strength of holdings stands higher).
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.EventAggregationChannel.answersFailureEvent}, \lean{CrisisFramework.Observation.EventAggregationChannel.answersEventKind}, \lean{CrisisFramework.Observation.EventAggregationChannel.answersThreshold}, \lean{CrisisFramework.Observation.EventAggregationChannel.answersHierarchyTie}]
+\label{decl:CrisisFramework.Observation.EventAggregationChannel.answersFailureEvent}
+\label{decl:CrisisFramework.Observation.EventAggregationChannel.answersEventKind}
+\label{decl:CrisisFramework.Observation.EventAggregationChannel.answersThreshold}
+\label{decl:CrisisFramework.Observation.EventAggregationChannel.answersHierarchyTie}
+For a channel \texttt{C}, the judgments \texttt{C.answersFailureEvent}, \texttt{C.answersEventKind}, \texttt{C.answersThreshold} and \texttt{C.answersHierarchyTie} equal the fields \texttt{C.showsFailureEvent}, \texttt{C.showsEventKind}, \texttt{C.showsThreshold} and \texttt{C.showsHierarchyTie} respectively.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.supervisoryFailureRecord}, \lean{CrisisFramework.Observation.moneyMatrixTable}, \lean{CrisisFramework.Observation.eventAggregationChannels}]
+\label{decl:CrisisFramework.Observation.supervisoryFailureRecord}
+\label{decl:CrisisFramework.Observation.moneyMatrixTable}
+\label{decl:CrisisFramework.Observation.eventAggregationChannels}
+The channel \texttt{supervisoryFailureRecord : EventAggregationChannel Unit} sets \texttt{showsFailureEvent} to \texttt{true} and the other Boolean fields to \texttt{false}. The channel \texttt{moneyMatrixTable : EventAggregationChannel Unit} sets every Boolean field to \texttt{false}. The list \texttt{eventAggregationChannels} is \texttt{[supervisoryFailureRecord, moneyMatrixTable]}.
+\end{definition}
+
+The first channel reads the public records of supervisors on which institutions failed. The second reads the money matrix of \textcite{pozsar-2014}, which lists for each entity what is money to it and orders its quadrants by decreasing par promise strength.
+
+\begin{definition}[\lean{CrisisFramework.Observation.failureEventObserved}, \lean{CrisisFramework.Observation.eventKindObserved}, \lean{CrisisFramework.Observation.aggregationThresholdObserved}, \lean{CrisisFramework.Observation.hierarchyTieObserved}]
+\label{decl:CrisisFramework.Observation.failureEventObserved}
+\label{decl:CrisisFramework.Observation.eventKindObserved}
+\label{decl:CrisisFramework.Observation.aggregationThresholdObserved}
+\label{decl:CrisisFramework.Observation.hierarchyTieObserved}
+For a type \texttt{Node} and a list \texttt{chs} of channels of type \texttt{EventAggregationChannel Node}, each of the following values is \texttt{holds} if some channel of \texttt{chs} answers the corresponding question, and otherwise the value given:
+\begin{itemize}
+\item \texttt{failureEventObserved chs}, for \texttt{answersFailureEvent}: \texttt{undetermined noMeasurementSource};
+\item \texttt{eventKindObserved chs}, for \texttt{answersEventKind}: \texttt{undetermined counterfactualUnevaluated};
+\item \texttt{aggregationThresholdObserved chs}, for \texttt{answersThreshold}: \texttt{undetermined noMeasurementSource};
+\item \texttt{hierarchyTieObserved chs}, for \texttt{answersHierarchyTie}: \texttt{undetermined structureLacksTarget}.
+\end{itemize}
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.failure_event_observed_determined}, \lean{CrisisFramework.Observation.event_kind_observed_counterfactual}, \lean{CrisisFramework.Observation.aggregation_threshold_observed_undetermined}, \lean{CrisisFramework.Observation.hierarchy_tie_observed_structure_lacks}]
+\label{decl:CrisisFramework.Observation.failure_event_observed_determined}
+\label{decl:CrisisFramework.Observation.event_kind_observed_counterfactual}
+\label{decl:CrisisFramework.Observation.aggregation_threshold_observed_undetermined}
+\label{decl:CrisisFramework.Observation.hierarchy_tie_observed_structure_lacks}
+Write $E$ for \texttt{eventAggregationChannels}. Then
+\begin{enumerate}
+\item (\texttt{failure\_event\_observed\_determined}) $\mathtt{failureEventObserved}\ E = \mathtt{holds}$;
+\item (\texttt{event\_kind\_observed\_counterfactual}) $\mathtt{eventKindObserved}\ E = \mathtt{undetermined}\ \mathtt{counterfactualUnevaluated}$;
+\item (\texttt{aggregation\_threshold\_observed\_undetermined}) $\mathtt{aggregationThresholdObserved}\ E = \mathtt{undetermined}\ \mathtt{noMeasurementSource}$;
+\item (\texttt{hierarchy\_tie\_observed\_structure\_lacks}) $\mathtt{hierarchyTieObserved}\ E = \mathtt{undetermined}\ \mathtt{structureLacksTarget}$.
+\end{enumerate}
+\end{theorem}
+
+The first statement is the only place that states that the questions do not share one absence. The second states that failures while solvent and failures while insolvent differ in their measurement only by the reason why the answer is undetermined; that reason decided the ruling of the phase \texttt{network-15} not to register these failures as a partition of repayment failure in the glossary layer (decision CF-4119). The third states that the data cannot fix what the aggregation of \texttt{EventAggregation} separates. The fourth states that the characterization of ties in the hierarchy as lying outside the granularity of the holding map, which \cref{ch:hierarchy} establishes in the formal layers, also holds where measurement is concerned. The auxiliary lemma \lean{CrisisFramework.Observation.event_channel_answers_pin_each_field} states that each judgment reads its own field, as rule A-8 requires. The witness \lean{CrisisFramework.Observation.EventAggregationChannel.noSource} answers no question.
+
+\subsection{Excluded cases and rejected alternative definitions}
+
+The docstrings give the following excluded cases and rejected alternative definitions, in our translation.
+
+\begin{itemize}
+\item \texttt{NodeEvent}. The enumeration excludes a failure through fire sales that remains as the variance of the state variable goes to zero. \textcite{morris-shin-2016} write that just above the threshold of solvency, the impairment of the balance sheet alone is enough for a bank to fail; the enumeration separates the branches of failure only by the condition of solvency in the world without a run, puts that failure among failures while solvent and does not record whether it came through losses on sales or through withdrawals beyond cash. The docstring rejects a single branch without failure, because the foundational thesis separates adjustment at the top from failure at the bottom and the accounting layer already holds the theorem on that configuration (\lean{CrisisFramework.Accounting.exists_upperAdjustsLowerFails}, \cref{ch:hierarchy}); one branch would fold the states that this clause separates. It rejects more branches of failure, because the definition of repayment failure already rejected that split on the ground that the branches have no different measurement, and adding branches would undo that rejection.
+\item \texttt{countAtLeast}. The function excludes measuring the payoff of rollover by a proportion. The model of \textcite{morris-shin-2016} sets the probability that withdrawals are met as that proportion and places the threshold of a run where it equals the outside option, so its threshold is a proportion, while this function counts. The docstring rejects a threshold given as a ratio, because a ratio requires division, which the dimensionless definition layer has no place for, and because a ratio is undefined when no node is counted.
+\item \texttt{EventAggregation}. The structure excludes reading a crisis as the probability of failure of one node. \textcite{morris-shin-2016} define the risk of insolvency, the total credit risk and the risk of illiquidity as probabilities for one bank, and the extraction record notes that the aggregate over nodes whose state variables differ does not follow from that work. The docstring rejects counted nodes given as a finite set, because the decision of distinctness adds an axiom to the axiom baseline of the definition layer while the aggregation measures only counts. It rejects separate constructors for a form that fires on a single counted event and a form that needs several, because they are the same count with different thresholds, and separate places for the same count could diverge.
+\item \texttt{EventAggregation.fires}. The judgment excludes weighting failed nodes by the size of their assets. \textcite{morris-shin-2016} define the risk of illiquidity as the probability that a bank that would have survived without a run fails because of the run, which does not involve size, and the aggregation of amounts belongs to the credit supply of the accounting layer, so weighting would bring amounts into the definition layer. The docstring rejects a judgment that returns the count instead of a truth value, because the caller would have to supply the threshold again although the threshold belongs to the aggregation.
+\item \texttt{eventOf}. The map excludes the failure through fire sales of \textcite{morris-shin-2016} for the same reason as \texttt{NodeEvent}: it reads only the values of the period and not whether the failure came through losses on sales. The docstring rejects computing the reduction of the balance sheet from total assets at different times, because the works of the bundle differ in what an adjustment reduces and one of them holds equity and deposits fixed and moves only non-core liabilities, so an asset-side computation would count that adjustment as no change. It rejects calling the judgment of solvency inside the judgment of failure to repay, because the judgments read different values and neither implies the other.
+\item \texttt{EventAggregationChannel}. The structure excludes reading the threshold of the rollover game as a channel. \textcite{morris-shin-2016} define the risk of illiquidity as a probability within the model, so its value is an output of the model and not a published figure, and listing it would mix outputs of models with disclosures. The docstring rejects a structure that holds only the names of channels, because the absence of a source would then not say which question it concerns.
+\item The judgments \texttt{answersFailureEvent}, \texttt{answersEventKind}, \texttt{answersThreshold} and \texttt{answersHierarchyTie}. They exclude, in order, the reading that the occurrence of failures has no source either, because \textcite{adrian-shin-2010} reinterpret the runs on named institutions as the result of each creditor reducing its exposure under its own constraint, so the failures are a premise of that reinterpretation; the reading that data accumulated after the event separate the branches of failure, because \textcite{morris-shin-2016} find the distinction hard even after the event, as the extraction record notes, and the extraction record treats the block as counterfactual; the reading that the probability of a single node gives the threshold \parencite{morris-shin-2016}; and the reading that the money matrix separates ties, because entities in one quadrant are not separated by it \parencite{pozsar-2014}. The docstrings reject, in order, a disjunction of the fields, under which a channel that answers another question would answer this one; a single field for occurrence and branch, under which the existing source would hide the missing one; a single field for branch and threshold, under which a block that procurement cannot resolve, because the target is unrealized, would fold into a block that procurement can resolve; and a single field for threshold and tie, under which a block that procurement can resolve would fold into a block that only an added structure can resolve.
+\item \texttt{supervisoryFailureRecord}. The channel excludes reading the failure record as giving the branch of a failure, for the reason of \texttt{answersEventKind} \parencite{morris-shin-2016}. The docstring rejects setting the field of the branch to \texttt{true}, because the failure record would then give a judgment on a counterfactual that no failure record can give. It rejects removing the channel, because the failure record gives the occurrence and without it every question would fold into an absence.
+\item \texttt{moneyMatrixTable}. The channel excludes reading the table as separating ties: the dealer's government desk and the government-only money fund stand in one quadrant, so the values of the table do not separate them \parencite{pozsar-2014}. The docstring rejects setting the field of the tie to \texttt{true}, because the separation would need the issuer, which the holding map does not give, and the absence of structure would read as resolved. It rejects removing the channel, because a channel whose fields are all \texttt{false} is the only form that records that no place answers the question.
+\item \texttt{eventAggregationChannels}. The list excludes the decomposition of the model of one node, because the aggregate does not follow from that model \parencite{morris-shin-2016} and including it would mix outputs of models with disclosures. The docstring rejects a separate list for each question, because one channel would stand in several lists and each phase that adds a channel would have to choose the lists.
+\item The values \texttt{failureEventObserved}, \texttt{eventKindObserved}, \texttt{aggregationThresholdObserved} and \texttt{hierarchyTieObserved}. They exclude, in order, judging the whole list by one channel \parencite{adrian-shin-2010}, the reading that later data resolve the branch \parencite{morris-shin-2016}, the reading that the probability of one node gives the threshold \parencite{morris-shin-2016} and the reading that the money matrix separates ties \parencite{pozsar-2014}. The docstrings reject, in order, a truth value instead of an answer, because the judgments of one file should share one form; the reason \texttt{noMeasurementSource} for the branch, because the target is a value of an unrealized world and a block that later data could resolve would fold into one that they cannot; the reason \texttt{structureLacksTarget} for the threshold, because the definition layer holds the threshold since the phase \texttt{network-15}; and the reason \texttt{noMeasurementSource} for the tie, because adding sources would not separate the tie without a place for the issuer in the holding map.
+\end{itemize}
+
+\section{Several claims on one network and the preservation of net assets}
+\label{sec:nodes:composition}
+
+This section explains CrisisFramework/Accounting/NetworkComposition.lean, CrisisFramework/Accounting/NetAssetPreservation.lean and CrisisFramework/Observation/NetAssetsChannel.lean. Both files of the accounting layer build on the net position of a party in a currency (\lean{CrisisFramework.Accounting.netPosition}, \cref{ch:claims}): the sum, over a set of claims in that currency, of the amount of each claim for which the party is the holder minus the amount of each claim for which it is the obligor.
+
+\subsection{Composition of claims through an issuing bank}
+
+The formalization splits a letter of credit into several claims (\cref{ch:tradefinance}): the conditional obligation of the issuing bank to the seller and the obligation of the applicant to reimburse the issuing bank. The legs then stand separately. When their endpoints, currencies and amounts match, they do on the axis of net positions what one claim for the price of the goods does. The issuer that honors a presentation is entitled to reimbursement by the applicant no later than the date of honor \parencite{ali-ulc-ucc,texas-bcc-chapter-5}, so both legs depend on one event, the honor of the issuing bank, and the file counts them under one judgment of the letter of credit, while the judgment under the law that governs the underlying contract counts the claim for the price. When the judgments agree, the composition holds, and when they diverge, there are configurations in both directions in which it fails.
+
+The file does not bring the law into the structure. The Uniform Commercial Code suspends the obligation to pay when a letter of credit is delivered and lets the seller demand payment directly from the buyer after notice if the credit is dishonored, while the English judgments treat a letter of credit as conditional payment and separate the cases by the fault of the seller and the passing of property \parencite{ali-ulc-ucc,moeve-v-mael-2026,wj-alan-v-el-nasr-1972}. Taking either rule as the judgment would resolve the divergence by the rule of one jurisdiction, so the file records the divergence in its text. It adds no specification to the observation layer: the channel for the authorities that judge letters of credit already records that no disclosure gives the judgment under the law of the underlying contract (\lean{CrisisFramework.Observation.contract_law_verdict_observed_undetermined}, \cref{ch:tradefinance}), and the channels for trade finance treat the amounts and currencies of letters of credit.
+
+We call the amount that one claim adds to the net position of a party in a currency the \emph{net-position term} of the claim.
+
+\begin{definition}[\lean{CrisisFramework.Accounting.claimContribution}]
+\label{decl:CrisisFramework.Accounting.claimContribution}
+For types \texttt{Party} and \texttt{Currency} with decidable equality, types \texttt{Obs}, \texttt{Ext} and \texttt{Lvl}, an evaluation environment $e : \mathtt{Env}\ \mathbb{Z}\ \mathtt{Obs}\ \mathtt{Ext}\ \mathtt{Lvl}$, a currency $c$, a party $p$ and a claim $x : \mathtt{Claim}\ \mathtt{Party}\ \mathbb{Z}\ \mathtt{Obs}\ \mathtt{Ext}\ \mathtt{Lvl}\ \mathtt{Currency}$, the net-position term $\mathtt{claimContribution}\ e\ c\ p\ x$ is $0$ if $x.\mathtt{currency} \neq c$, and otherwise $a - b$, where $a$ is $\mathtt{evalTerm}\ e\ x.\mathtt{amount}$ if $x.\mathtt{holder} = p$ and $0$ if not, and $b$ is $\mathtt{evalTerm}\ e\ x.\mathtt{amount}$ if $x.\mathtt{obligor} = p$ and $0$ if not. The types \lean{CrisisFramework.Definition.Claim} and \lean{CrisisFramework.Definition.Env} and the evaluation \lean{CrisisFramework.Definition.evalTerm} of the amount of a claim are those of \cref{ch:claims}.
+\end{definition}
+
+The auxiliary lemma \lean{CrisisFramework.Accounting.netPosition_eq_sum_claimContribution} records that the net position is the sum of the net-position terms over the set of claims, which joins the theorems below to the axis of net positions.
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.claimContribution_compose_through_issuer}]
+\label{decl:CrisisFramework.Accounting.claimContribution_compose_through_issuer}
+Let \texttt{Party} and \texttt{Currency} be types with decidable equality, let \texttt{Obs}, \texttt{Ext} and \texttt{Lvl} be types, and let $e : \mathtt{Env}\ \mathbb{Z}\ \mathtt{Obs}\ \mathtt{Ext}\ \mathtt{Lvl}$, $c : \mathtt{Currency}$ and $p : \mathtt{Party}$. Let \texttt{price}, \texttt{undertaking} and \texttt{reimbursement} be claims of type $\mathtt{Claim}\ \mathtt{Party}\ \mathbb{Z}\ \mathtt{Obs}\ \mathtt{Ext}\ \mathtt{Lvl}\ \mathtt{Currency}$ such that
+\begin{enumerate}
+\item $\mathtt{undertaking.holder} = \mathtt{price.holder}$, $\mathtt{reimbursement.obligor} = \mathtt{price.obligor}$ and $\mathtt{undertaking.obligor} = \mathtt{reimbursement.holder}$;
+\item $\mathtt{undertaking.currency} = \mathtt{price.currency}$ and $\mathtt{reimbursement.currency} = \mathtt{price.currency}$;
+\item $\mathtt{evalTerm}\ e\ \mathtt{undertaking.amount} = \mathtt{evalTerm}\ e\ \mathtt{price.amount}$ and $\mathtt{evalTerm}\ e\ \mathtt{reimbursement.amount} = \mathtt{evalTerm}\ e\ \mathtt{price.amount}$.
+\end{enumerate}
+Then
+\[ \mathtt{claimContribution}\ e\ c\ p\ \mathtt{undertaking} + \mathtt{claimContribution}\ e\ c\ p\ \mathtt{reimbursement} = \mathtt{claimContribution}\ e\ c\ p\ \mathtt{price}. \]
+\end{theorem}
+
+The holder of the undertaking is the seller, the obligor of the reimbursement is the buyer, and the obligor of the undertaking, the issuing bank, is the holder of the reimbursement, so what the issuing bank receives and what it owes cancel. The equality of amounts concerns evaluated values, so the terms of the legs need not coincide as expressions. The hypotheses exclude a configuration in which a party other than the applicant reimburses the issuing bank: the obligor of the reimbursement then differs from the buyer and the position of the buyer does not move. Such a configuration can occur, because the party that reimburses is fixed by agreements outside the letter of credit \parencite{byrne-2007}.
+
+The judgment that counts a claim enters through the following definition.
+
+\begin{definition}[\lean{CrisisFramework.Accounting.dueContribution}]
+\label{decl:CrisisFramework.Accounting.dueContribution}
+With the types and arguments of \cref{decl:CrisisFramework.Accounting.claimContribution} and a judgment $\mathit{owed} \in \mathtt{Bool}$, the counted net-position term is
+\[ \mathtt{dueContribution}\ e\ c\ p\ \mathit{owed}\ x = \begin{cases} \mathtt{claimContribution}\ e\ c\ p\ x & \text{if } \mathit{owed} = \mathtt{true},\\ 0 & \text{if } \mathit{owed} = \mathtt{false}. \end{cases} \]
+\end{definition}
+
+The definition takes the judgment as an argument and does not compute it, because the judgment passes through the examination of documents, the law of the forum and the interpretation of the contract; \cref{ch:tradefinance} explains the structure that resolves the judgment of the letter of credit.
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.dueContribution_compose_of_agree}]
+\label{decl:CrisisFramework.Accounting.dueContribution_compose_of_agree}
+With the types, arguments and hypotheses of \cref{decl:CrisisFramework.Accounting.claimContribution_compose_through_issuer}, and judgments $\mathit{creditOwed}, \mathit{contractOwed} \in \mathtt{Bool}$ with $\mathit{creditOwed} = \mathit{contractOwed}$,
+\[ \mathtt{dueContribution}\ e\ c\ p\ \mathit{creditOwed}\ \mathtt{undertaking} + \mathtt{dueContribution}\ e\ c\ p\ \mathit{creditOwed}\ \mathtt{reimbursement} = \mathtt{dueContribution}\ e\ c\ p\ \mathit{contractOwed}\ \mathtt{price}. \]
+\end{theorem}
+
+The theorem states that the composition depends on the agreement of the judgments, and it covers the case in which both judgments are false.
+
+\begin{definition}[\lean{CrisisFramework.Accounting.CompositionWitnessParty}]
+\label{decl:CrisisFramework.Accounting.CompositionWitnessParty}
+The inductive type \texttt{CompositionWitnessParty} has the constructors \texttt{buyer} (the applicant of the letter of credit and the obligor of the claim for the price), \texttt{seller} (the beneficiary and the holder of the claim for the price) and \texttt{issuer} (the issuing bank, obligor of the undertaking and holder of the reimbursement).
+\end{definition}
+
+The existence theorems below use the structure \lean{CrisisFramework.Definition.AuthorityVerdict} of \cref{ch:tradefinance}, which gives for each layer of authority over a letter of credit whether the layer governs an event and what it decides, its resolution \lean{CrisisFramework.Definition.AuthorityVerdict.resolve}, which takes the decision of the first governing layer, and the judgment \lean{CrisisFramework.Definition.verdictsDiverge}, which is \texttt{true} when the resolved judgment of the letter of credit differs from the judgment under the law of the contract. In the statements, (M) abbreviates the equations of the hypotheses (1) to (3) of \cref{decl:CrisisFramework.Accounting.claimContribution_compose_through_issuer} for the claims \texttt{price}, \texttt{undertaking} and \texttt{reimbursement} and the evaluation environment $e$.
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.exists_composition_blocked_credit_unpaid}]
+\label{decl:CrisisFramework.Accounting.exists_composition_blocked_credit_unpaid}
+There exist an evaluation environment $e : \mathtt{Env}\ \mathbb{Z}\ \mathtt{Unit}\ \mathtt{Unit}\ \mathtt{Unit}$, a verdict $V : \mathtt{AuthorityVerdict}\ \mathtt{Unit}$, a judgment $\mathit{contractLaw} : \mathtt{Unit} \to \mathtt{Bool}$ and claims \texttt{price}, \texttt{undertaking} and \texttt{reimbursement} of type $\mathtt{Claim}\ \mathtt{CompositionWitnessParty}\ \mathbb{Z}\ \mathtt{Unit}\ \mathtt{Unit}\ \mathtt{Unit}\ \mathtt{Unit}$ such that (M) holds, $V.\mathtt{resolve}\ () = \mathtt{false}$, $\mathit{contractLaw}\ () = \mathtt{true}$, $\mathtt{verdictsDiverge}\ V\ \mathit{contractLaw}\ () = \mathtt{true}$ and
+\[ \mathtt{dueContribution}\ e\ ()\ \mathtt{seller}\ (V.\mathtt{resolve}\ ())\ \mathtt{undertaking} + \mathtt{dueContribution}\ e\ ()\ \mathtt{seller}\ (V.\mathtt{resolve}\ ())\ \mathtt{reimbursement} \neq \mathtt{dueContribution}\ e\ ()\ \mathtt{seller}\ (\mathit{contractLaw}\ ())\ \mathtt{price}. \]
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.exists_composition_blocked_contract_unowed}]
+\label{decl:CrisisFramework.Accounting.exists_composition_blocked_contract_unowed}
+There exist $e$, $V$, $\mathit{contractLaw}$, \texttt{price}, \texttt{undertaking} and \texttt{reimbursement} of the types of \cref{decl:CrisisFramework.Accounting.exists_composition_blocked_credit_unpaid} such that (M) holds, $V.\mathtt{resolve}\ () = \mathtt{true}$, $\mathit{contractLaw}\ () = \mathtt{false}$, $\mathtt{verdictsDiverge}\ V\ \mathit{contractLaw}\ () = \mathtt{true}$ and
+\[ \mathtt{dueContribution}\ e\ ()\ \mathtt{buyer}\ (V.\mathtt{resolve}\ ())\ \mathtt{undertaking} + \mathtt{dueContribution}\ e\ ()\ \mathtt{buyer}\ (V.\mathtt{resolve}\ ())\ \mathtt{reimbursement} \neq \mathtt{dueContribution}\ e\ ()\ \mathtt{buyer}\ (\mathit{contractLaw}\ ())\ \mathtt{price}. \]
+\end{theorem}
+
+In both proofs the buyer owes the claim for the price to the seller, the issuing bank owes the undertaking to the seller and the buyer owes the reimbursement to the issuing bank, all in one currency and with one amount. In the first proof no layer governs, the bottom layer decides \texttt{false}, the letter of credit counts neither leg and the law of the contract counts the price, so the sides of the inequality differ for the seller. In the second proof every layer governs and decides \texttt{true}, the letter of credit counts both legs and the law of the contract does not count the price, so the sides of the inequality differ for the buyer. The docstrings argue that both directions are needed to locate the failure in the independence of the judgments and not in a defect of one of them. The English judgment that the first configuration follows holds that a seller who presented non-conforming documents, so that the bank did not pay, may still claim the price from the buyer under section 49(1) of the Sale of Goods Act 1979 if the buyer accepted the goods and property passed \parencite{moeve-v-mael-2026}. The second configuration follows from the independence of the credit from the contract: the international standard banking practice treats a shipment that is a complying presentation on one side and a breach of contract on the other as a result that the system creates by separating the credit from the contract \parencite{isbp821}.
+
+\subsection{Net assets and their preservation}
+
+The file on net positions (\cref{ch:claims}) proves that after aggregation the net position of a node equals the sum of the net positions of the parties in its fiber (\lean{CrisisFramework.Accounting.netPosition_mapParty_eq_sum_fiber}) and that the net positions of all parties sum to zero (\lean{CrisisFramework.Accounting.sum_netPosition_eq_zero}). Here the \emph{fiber} of a node $n$ under a map $f$ from parties to nodes is the set of parties $p$ with $f(p) = n$. Because assets also include items that are not claims, the zero sum states that opposite values cancel on the axis of claims and not that net assets are preserved. The System of National Accounts defines net worth as assets minus all liabilities, including equity and other contributions, and shows the net worth of the whole economy as the sum of non-financial assets and net foreign financial claims \parencite{sna-2025}.
+
+The glossary layer defines an external asset as a terminal asset that has no counterpart on the balance sheet of another node (\lean{CrisisFramework.Glossary.Concept.externalAsset}). CrisisFramework/Accounting/NetAssetPreservation.lean takes the booked value of the external assets of each party in each currency as a function and does not take the valuation that sets it, because the decision that sets booked values lies outside the accounting layer, which takes the values that the decision produced. Net assets are defined for each currency without conversion. Aggregation does not consolidate: it moves parties to nodes and does not delete the claims between parties of one node, which cancel between the holder side and the obligor side, while the booked values of external assets add up over the fiber.
+
+\begin{definition}[\lean{CrisisFramework.Accounting.netAssets}]
+\label{decl:CrisisFramework.Accounting.netAssets}
+For types $\iota$, \texttt{Party}, \texttt{Obs}, \texttt{Ext}, \texttt{Lvl} and \texttt{Currency}, where \texttt{Party} and \texttt{Currency} have decidable equality, an evaluation environment $e : \mathtt{Env}\ \mathbb{Z}\ \mathtt{Obs}\ \mathtt{Ext}\ \mathtt{Lvl}$, a currency $c$, a function $\mathit{ext} : \mathtt{Party} \to \mathtt{Currency} \to \mathbb{Z}$, a party $p$ and a set of claims $S : \mathtt{ClaimSet}\ \iota\ \mathtt{Party}\ \mathbb{Z}\ \mathtt{Obs}\ \mathtt{Ext}\ \mathtt{Lvl}\ \mathtt{Currency}$,
+\[ \mathtt{netAssets}\ e\ c\ \mathit{ext}\ p\ S = \mathit{ext}\ p\ c + \mathtt{netPosition}\ e\ c\ p\ S. \]
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.externalAlong}]
+\label{decl:CrisisFramework.Accounting.externalAlong}
+For a finite type \texttt{Party}, a type \texttt{Node} with decidable equality, a type \texttt{Currency}, a map $f : \mathtt{Party} \to \mathtt{Node}$ and a function $\mathit{ext} : \mathtt{Party} \to \mathtt{Currency} \to \mathbb{Z}$, the booked value of the external assets of a node $n$ in a currency $c$ is
+\[ \mathtt{externalAlong}\ f\ \mathit{ext}\ n\ c = \sum_{p \,:\, f(p) = n} \mathit{ext}\ p\ c. \]
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.netAssets_mapParty_eq_sum_fiber}]
+\label{decl:CrisisFramework.Accounting.netAssets_mapParty_eq_sum_fiber}
+Let $\iota$, \texttt{Party}, \texttt{Node}, \texttt{Obs}, \texttt{Ext}, \texttt{Lvl} and \texttt{Currency} be types, where \texttt{Party} is finite with decidable equality and \texttt{Node} and \texttt{Currency} have decidable equality. For every evaluation environment $e : \mathtt{Env}\ \mathbb{Z}\ \mathtt{Obs}\ \mathtt{Ext}\ \mathtt{Lvl}$, currency $c$, function $\mathit{ext} : \mathtt{Party} \to \mathtt{Currency} \to \mathbb{Z}$, map $f : \mathtt{Party} \to \mathtt{Node}$, node $n$ and set of claims $S$,
+\[ \mathtt{netAssets}\ e\ c\ (\mathtt{externalAlong}\ f\ \mathit{ext})\ n\ (S.\mathtt{mapParty}\ f) = \sum_{p \,:\, f(p) = n} \mathtt{netAssets}\ e\ c\ \mathit{ext}\ p\ S, \]
+where \lean{CrisisFramework.Definition.ClaimSet.mapParty} moves the parties of every claim along $f$ (\cref{ch:claims}).
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.sum_netAssets_eq_sum_external}]
+\label{decl:CrisisFramework.Accounting.sum_netAssets_eq_sum_external}
+Let $\iota$, \texttt{Party}, \texttt{Obs}, \texttt{Ext}, \texttt{Lvl} and \texttt{Currency} be types, where \texttt{Party} is finite with decidable equality and \texttt{Currency} has decidable equality. For every evaluation environment $e$, currency $c$, function $\mathit{ext} : \mathtt{Party} \to \mathtt{Currency} \to \mathbb{Z}$ and set of claims $S$,
+\[ \sum_{p} \mathtt{netAssets}\ e\ c\ \mathit{ext}\ p\ S = \sum_{p} \mathit{ext}\ p\ c, \]
+where both sums run over all parties.
+\end{theorem}
+
+\Cref{decl:CrisisFramework.Accounting.netAssets_mapParty_eq_sum_fiber} states that aggregation preserves net assets including the external assets, and it joins the sum over the fiber of the net positions with the sum over the fiber of the booked values in one equation. The extraction record of \textcite{bruno-kim-shin-2018} already notes the part on claims: when nodes merge, the claims between them leave assets and liabilities by the same amount and net worth stays. The quantity follows the principle of the System of National Accounts that flows between the units of a sector are in principle not consolidated and that consolidation would not change balancing items such as net worth \parencite{sna-2025}. Consolidated financial statements diverge from this sum, because the consolidation procedures of the international standards eliminate the profits and losses of transactions within the group that are recognized in assets such as inventories \parencite{ifrs10-consolidation-procedures}; the docstring argues that this divergence is a property of the disclosure and not a defect of the equation.
+
+\Cref{decl:CrisisFramework.Accounting.sum_netAssets_eq_sum_external} states what remains when the net positions of all parties sum to zero: the booked values of the external assets. It is the formal counterpart of the net worth of the whole economy in the System of National Accounts, which equals the sum of non-financial assets and net foreign financial claims \parencite{sna-2025}: when all parties form one economy, no counterparty lies outside it and no foreign claims arise. The docstring names the premises of the equation. It rests on the principle that a financial asset and its counterpart liability are booked at the same amount by the creditor and the debtor \parencite{sna-2025}, whose failure for nonperforming loans the definition of net assets excludes. It takes booked values at one time, so it does not hold the divergence between the values of a buyer and a seller that the costs of transferring a non-financial asset create \parencite{sna-2025}.
+
+\subsection{Disclosure channels for net assets}
+
+For the preservation of net assets to be measured, the booked values of external assets and the grouping of parties into nodes must both be read. The disclosure channel for net positions (\cref{ch:claims}) already covers the part on claims.
+
+\begin{definition}[\lean{CrisisFramework.Observation.NetAssetsChannel}]
+\label{decl:CrisisFramework.Observation.NetAssetsChannel}
+The structure \texttt{NetAssetsChannel} has the Boolean fields \texttt{readsExternalAssetValue} (whether the channel gives the booked value of assets that are not claims), \texttt{readsDecisionFiber} (whether it gives which party is grouped into which node; a grouping of legal entities or of sectors does not fill this field) and \texttt{eliminatesIntraGroup} (whether it gives values from which the claims and the profits and losses of transactions within a group are eliminated).
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.nationalBalanceSheetNetAssets}, \lean{CrisisFramework.Observation.entityStatementNetAssets}, \lean{CrisisFramework.Observation.consolidatedStatementNetAssets}]
+\label{decl:CrisisFramework.Observation.nationalBalanceSheetNetAssets}
+\label{decl:CrisisFramework.Observation.entityStatementNetAssets}
+\label{decl:CrisisFramework.Observation.consolidatedStatementNetAssets}
+The channels \texttt{nationalBalanceSheetNetAssets} and \texttt{entityStatementNetAssets} set \texttt{readsExternalAssetValue} to \texttt{true} and the other fields to \texttt{false}. The channel \texttt{consolidatedStatementNetAssets} sets \texttt{readsExternalAssetValue} and \texttt{eliminatesIntraGroup} to \texttt{true} and \texttt{readsDecisionFiber} to \texttt{false}.
+\end{definition}
+
+The first channel reads the balance sheets of the national accounts, which show the net worth of institutional units and sectors and, for the whole economy, the sum of non-financial assets and net foreign financial claims; they assign each resident institutional unit to one sector, so their grouping is the sector \parencite{sna-2025}. The second reads the financial statements of single entities, whose carrying amounts are the material that consolidation adds line by line \parencite{ifrs10-consolidation-procedures}. The third reads consolidated financial statements, which present a parent and its subsidiaries as one economic entity and eliminate the items within the group \parencite{ifrs10-consolidation-procedures}.
+
+\begin{theorem}[\lean{CrisisFramework.Observation.net_assets_channels_lack_decision_fiber}]
+\label{decl:CrisisFramework.Observation.net_assets_channels_lack_decision_fiber}
+Write $B$, $F$ and $K$ for \texttt{nationalBalanceSheetNetAssets}, \texttt{entityStatementNetAssets} and \texttt{consolidatedStatementNetAssets}. Then $B$, $F$ and $K$ each have $\mathtt{readsExternalAssetValue} = \mathtt{true}$ and $\mathtt{readsDecisionFiber} = \mathtt{false}$, $B$ and $F$ have $\mathtt{eliminatesIntraGroup} = \mathtt{false}$, and $K$ has $\mathtt{eliminatesIntraGroup} = \mathtt{true}$.
+\end{theorem}
+
+The docstring states that the theorem records an absence of sources under rule L-14: the accounting layer holds the equation of \cref{decl:CrisisFramework.Accounting.netAssets_mapParty_eq_sum_fiber}, and no disclosure channel gives the fiber of that equation. It adds that this absence is the absence of the fiber that the channel for net positions already records. The theorem separates the reading of booked values of external assets, which every channel gives, from the reading of net assets at the level of nodes, which none gives.
+
+\subsection{Excluded cases and rejected alternative definitions}
+
+The docstrings give the following excluded cases and rejected alternative definitions, in our translation.
+
+\begin{itemize}
+\item \texttt{claimContribution}. The definition excludes reading the legs of a letter of credit as paying the price separately. The undertaking of the issuing bank alone moves what the seller receives and what the issuing bank owes but does not move the buyer; the reimbursement by the applicant must stand as well, and the issuer that honored is reimbursed by the applicant no later than the date of honor \parencite{ali-ulc-ucc,texas-bcc-chapter-5}. The definition therefore takes the legs one by one, and the theorem on composition pairs them. The docstring rejects keeping the term only as the summand of the net position, because no declaration would then state what one claim does and the comparison of the legs with the claim for the price would need equations between whole net positions over newly built sets of claims. It rejects separate functions for the holder side and the obligor side, because the part of the issuing bank cancels between the legs through the addition and subtraction of one value and separate functions would have to rebuild that cancellation.
+\item \texttt{dueContribution}. The definition excludes a single rule for how the obligation to pay the price depends on the events of the letter of credit, because the Uniform Commercial Code and the English judgments answer that question differently \parencite{ali-ulc-ucc,moeve-v-mael-2026,wj-alan-v-el-nasr-1972}; the definition takes the judgment as an argument and does not choose the rule. The docstring rejects a judgment that the delivery of the letter suspends the obligation, that honor discharges it and that dishonor revives it, because that rule differs between jurisdictions and the requirement to record differences between works instead of removing them applies to differences between institutions. It rejects states of the claim for the price, such as open, suspended and discharged, that the events of the letter of credit move, because the ledger already rejected the state of a relation as an axis of the type of claims (rejected candidate CF-637).
+\item \texttt{CompositionWitnessParty}. The enumeration excludes a confirming bank. A confirmed credit carries the direct obligation of an institution that does business in the financial market of the seller \parencite{ali-ulc-ucc}; the enumeration has no such institution, and the failure of composition appears with the issuing bank alone. The docstring rejects parties given by natural numbers, because the assignment of numbers to parties would stand outside the theorems, and parties given by \texttt{Bool}, because the values of \texttt{Bool} cannot stand for the buyer, the seller and the issuing bank at once, which the cancellation of the part of the issuing bank between the legs needs. It rejects a constructor for a confirming bank, because no existence theorem would use it.
+\item \texttt{netAssets}. The definition excludes a claim that its holder and its obligor book at different values. The System of National Accounts notes that the micro data from which national accounts are compiled do not always satisfy its consistency requirement and names nonperforming loans, which creditors and debtors may value on different bases \parencite{sna-2025}; the definition evaluates each claim once, adds the value on the holder side and subtracts it on the obligor side, so that asymmetry has no place. The docstring rejects net assets defined as the net position of claims alone, because assets without a counterpart liability are not in the set of claims, their part would be lost and the net worth of the whole economy would vanish. It rejects a set of holdings of external assets with an index and an assignment that gives each item a holder, a currency and a booked value, because the identity of items matters only for the consolidation that eliminates profits within a group, which the file does not perform, and because the exchange and the folding of sums would have to be rebuilt at the length of the file on net positions. It rejects multiplying the shares of external assets of the definition layer by a booked value, because that value takes no currency, records of holding and of pledging overlap on one asset and the shares are scaled integers, so net assets by currency would need a new map of currencies and new rules on what to count and on units. The docstring adds that the set of claims decides which claims count as liabilities: the System of National Accounts counts equity as a liability, so the net worth of a corporation is net of what belongs to its shareholders, and the definition follows that form when equity claims are in the set \parencite{sna-2025}.
+\item \texttt{externalAlong}. The definition excludes the value of external assets in consolidated financial statements. The consolidation procedures of the international standards eliminate the profits and losses that arise within the group and are recognized in inventories or property, plant and equipment, so a consolidated value differs from the sum of the carrying amounts when inventory sold within the group at a profit has not left the group \parencite{ifrs10-consolidation-procedures}; the definition gives the sum over the fiber and does not eliminate. The docstring rejects a separate input for the booked value of a node, because the preservation of net assets would then be an assumption on inputs and not a theorem. It rejects values net of profits within the group, because that elimination needs the history of external assets passed between parties while the file takes only booked values by party and currency, and because consolidation in the System of National Accounts does not change balancing items \parencite{sna-2025}.
+\item \texttt{NetAssetsChannel}. The structure excludes reading the values of consolidated statements as sums over the fiber, because the consolidation procedures eliminate the assets, liabilities, equity, income, expenses and cash flows of transactions between entities of the group, including the profits recognized in inventories and property, plant and equipment \parencite{ifrs10-consolidation-procedures}; the structure therefore holds elimination in its own field. The docstring rejects reusing the channel for net positions, because its fields take balances of claims by party, the grouping and the presentation of net amounts but not the booked values of assets that are not claims. It rejects omitting the field for elimination, because the failure of a consolidated statement to answer would then not separate a statement that gives no grouping from one that gives eliminated values.
+\item \texttt{nationalBalanceSheetNetAssets}. The channel excludes reading sectors as groups of decision units. The System of National Accounts separates corporations, non-profit institutions, government units and households by their economic objectives, functions and behavior \parencite{sna-2025}, so its groups do not follow the boundary of decisions, and the channel gives booked values but not the fiber. The docstring rejects a channel that gives sums over the fiber, because the sum of sectors measures the net worth of the economy while its units are not grouped into decision units. It rejects a channel that eliminates items within groups, because the System of National Accounts does not consolidate as a rule and states that consolidation does not change balancing items \parencite{sna-2025}.
+\item \texttt{entityStatementNetAssets}. The channel excludes the question of which group of legal entities is one node, because no public data on relationships between legal entities has a field for decision units \parencite{gleif-rr-cdf-2-1,nic-2025-bulk-data-dictionary}; the channel gives the values of legal entities and not the fiber. The docstring rejects a channel that gives no booked values of external assets, because consolidation adds the carrying amounts of each entity line by line \parencite{ifrs10-consolidation-procedures}, so that setting would be false and would move the place of the absence from the fiber to the booked values.
+\item \texttt{consolidatedStatementNetAssets}. The channel excludes reading the consolidated value as the sum of the values of the grouped entities, because the consolidation procedures eliminate the profits and losses within the group that are recognized in assets such as inventories \parencite{ifrs10-consolidation-procedures}. The docstring rejects a channel that gives the fiber, because a group is presented as one economic entity while no public data states whether a group of legal entities acts as one decision unit \parencite{gleif-rr-cdf-2-1,nic-2025-bulk-data-dictionary}. It rejects a channel that does not eliminate, because the reason why a consolidated value diverges from the sum over the fiber would then disappear from the specification.
+\end{itemize}
+
+\section{Definitional holes}
+\label{sec:nodes:holes}
+
+This section names the holes of the assigned files, as \cref{sec:framework:holes} defines the holes of a file. No docstring of the files of this chapter names a deferred item, so every hole below reaches the files through the field \texttt{related}. The table lists the holes with the layer and the phase that the ledger records for each, the marker through which it reaches the files, the retirement whose field \texttt{target} names it, and the field \texttt{replaced\_by} of that retirement.
+
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllll@{}}
+\toprule
+hole & layer & phase & marker and file & retirement & replaced by\\
+\midrule
+CF-3701 & definition & \texttt{network-3} & CF-3695, NodeGranularity.lean & CF-4354 & CF-4352\\
+CF-4408 & observation & \texttt{sanction-5} & CF-4404, NetworkIndexChannel.lean & CF-4723 & CF-4717\\
+CF-4717 & observation & \texttt{housekeeper1-3} & CF-4404, NetworkIndexChannel.lean & CF-4789 & none\\
+CF-4780 & definition & \texttt{housekeeper1-6} & CF-3695, NodeGranularity.lean & CF-4935 & CF-4924\\
+CF-5103 & accounting & \texttt{bypass2-16} & CF-4123, Definition/NodeEvent.lean & CF-5201 & CF-5180\\
+CF-5110 & observation & \texttt{bypass2-17} & CF-4111, Definition/NodeEvent.lean; CF-4118, EventAggregationChannel.lean & CF-5196 & CF-5166\\
+CF-5180 & definition & \texttt{bypass2-22} & CF-4123, Definition/NodeEvent.lean & CF-5283 & CF-5276\\
+CF-5220 & accounting & \texttt{structure1-2} & CF-130, Accounting/Aggregation.lean & CF-5305 & CF-5299\\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+A retirement names each hole of the files, so no reopen trigger of these holes remains open. The statements of the holes and the reasons of the retirements below are our translations of the ledger entries.
+
+\subsection{The assignment of parties to nodes over time}
+
+\begin{itemize}
+\item CF-3701. The missing definition is an assignment from parties to nodes that varies with time: the hole states that whether that assignment depends on time is not established. Retirement CF-4354 ended it because its reopen trigger was empty, so nothing could wake it, and a retirement is the only disposition of an item whose trigger cannot be written. The round could recover from the header of the declaration that holds the assignment which input the item needs, so it issued the same deficiency again with a trigger of the kind \texttt{extraction} that points to the text that would give that input. The retirement states that this is not a complete resolution and that the deficiency remains. Its replacement CF-4352 was itself retired by CF-4786 when the extraction record of the relationship data found that relations between legal entities carry dates but are not assignments, and CF-4786 handed the deficiency to CF-4780.
+\item CF-4780. The missing definition is a design that derives the assignment from parties to nodes at each time from the relations of consolidation and control between legal entities. Retirement CF-4935 ended it and issued no new hole, by an argument that the question lies outside the competency questions and that the design can be omitted. The assembly of the answer to the question on holdings by decision unit takes the decision unit as its index, gives no measurement source everywhere and does not use the assignment of node granularity or its existence statements; it rejects indexing by legal entity because a cash pool manages the cash of several legal entities through one decision maker. The public data on relations between legal entities give consolidation and control with periods but no field for decision units, and consolidation and control follow accounting standards and supervisory statutes respectively \parencite{gleif-rr-cdf-2-1,nic-2025-bulk-data-dictionary}, so a rule that derived an assignment from those relations would select units bound by legal relations, which decision J-1 treats as projections of the decision unit and not as the unit that the item asks for. The definition layer already holds both the merging and the splitting direction through the parameter for the type of parties, and an assignment at each time is a family indexed by time. An argument that the boundary could be an exogenous input fails because no disclosure gives the boundary of decisions. The replacement CF-4924 is the decision that rewrote the header of NodeGranularity.lean and the docstring of \texttt{DecisionUnit} to state that the answer by decision unit does not use the assignment and that no disclosure channel gives the boundary of decisions (\cref{decl:CrisisFramework.Observation.no_channel_resolves_decision_boundary}).
+\end{itemize}
+
+\subsection{Connections to the financial messaging system}
+
+\begin{itemize}
+\item CF-4408. The missing input is a publication that gives, as pairs, which entities are connected to the financial messaging system; the hole states that no such publication is available in the procured scope. Retirement CF-4723 ended it because the definition layer builds connection as a judgment on an entity and a system and folds links by whether the entities of a pair connect to a common system, so reading the edges does not need a publication of pairs; the extraction record of \textcite{garratt-koo-wilkens-shin-2024} also states that connection to the system holds entity by entity and that a messaging edge arises between entities that connect to the same system. The retirement narrowed the awaited input to a publication of connections entity by entity and handed it to CF-4717.
+\item CF-4717. The missing input is a publication that lists the connected entities entity by entity, and the hole issued that deficiency with a trigger of the kind \texttt{extraction}. Retirement CF-4789 ended it without replacement. Reading the material for that trigger produced the extraction record of the directory of business identifier codes, which found that the connection of each entity appears only in reference data available by subscription and that the public convention for reading connection was withdrawn \parencite{swift-2014-iso9362-white-paper}. Because the observation layer registers absences by channel, listing the public directory as a channel (\cref{decl:CrisisFramework.Observation.bicDirectoryPublication_reads_kind_without_pairs}) fixed the registration and closed the deficiency, and the assignment from codes to nodes passed to the deferred item that awaited the design of node assignments, CF-4780 above.
+\end{itemize}
+
+\subsection{Cross default and the counting of signals}
+
+\begin{itemize}
+\item CF-5103. The missing definition is a judgment of the movement of signals that takes amounts. A reason of cross default depends on whether the amount of the defaulted specified obligation reaches a threshold amount, while the judgment of the movement of signals, which shares \texttt{countAtLeast} with the aggregation of events, counts the number of triggered claims; the hole asks for a judgment that takes that amount, the threshold amount, the providers of credit support and the specified entities. Retirement CF-5201 ended it because its reopen trigger pointed to its own arc and could not be corrected, and because a judgment that takes amounts needs the amounts of the accounting layer, the guard on currencies and the scope of the specified obligations, a new structure outside the discriminator of that arc. It issued the same deficiency again as CF-5180, pointing to the following arc.
+\item CF-5180. The missing definition is the judgment that CF-5103 asked for, now assigned to the arc \texttt{structure1}. Retirement CF-5283 ended it without a new hole because that judgment now stands in the accounting layer, separate from the judgment of the definition layer, and takes the scope of the specified obligations and the entities to which the reason applies as predicates; \cref{ch:claims} explains it. The retirement examined the remaining points and found no missing definition: a value that only a conversion between currencies can decide is an absence of source in the observation layer, for one edition of the master agreement the judgment takes both readings of the text and the caller chooses, for another edition the judgment fixes a single count and its rejected alternative records the other reading, and the conversion that a calculation agent fixes stays outside the judgment, which takes no conversion. The replacement CF-5276 is the decision that defines that judgment.
+\end{itemize}
+
+\subsection{The outcome of repayment and the branches of failure}
+
+\begin{itemize}
+\item CF-5110. The missing definition is a disposition that matches the readings of failure in the question on the outcome of repayment, whose path of measurement answers the condition of solvency with published totals and yields illiquidity, and the judgment of \cref{sec:nodes:events} that separates the branches of failure by solvency in the world without a run. Retirement CF-5196 ended it without a new hole because the assembly of that answer received a judgment paragraph that states the divergence as an auxiliary claim and narrows the claim to periods in which the totals carry no damage from a run and give the realized value of risky assets, so no deficiency remains; the answer of the question does not change, and the trigger of the hole pointed to its own arc. The replacement CF-5166 is that decision.
+\end{itemize}
+
+\subsection{The accounting framework of debt capacity}
+
+\begin{itemize}
+\item CF-5220. The missing definition is the accounting framework of debt capacity of \textcite{aramonte-schrimpf-shin-2023}, with the matrix of holdings between investors, the solution of its linear system and the monotonicity of the solution. The hole reaches this chapter through decision J-9, entry CF-130, which the marker of the aggregation theorem names. Retirement CF-5305 ended it without a new hole because a file of the accounting layer now builds the recursion over $\mathbb{Z}$ and proves, without solving the system, that a vector of liabilities that satisfies the system cannot exceed any vector that satisfies the reverse inequality, with the condition on row sums of the original paper as a hypothesis; the number system is $\mathbb{Z}$, the form of the solution is that comparison and monotonicity in the exogenous terms and coefficients follows from it. The holding of coefficients and margins is not readable together from publications, which is an absence of source in the observation layer. The replacement CF-5299 is the decision that set up that file, which \cref{ch:collateral} explains.
+\end{itemize}
+
+\subsection{Deferred items outside the definition}
+
+Further deferred items concern the files of this chapter without being holes of them in the sense above. Item CF-4170 stated that holding a set of nodes that changes over time would require a type of nodes that depends on time and would change the signature of every declaration that takes nodes; its reopen trigger named the file TimeVaryingNodeSet.lean, and retirement CF-5257 ended it when that file kept the signature and held presence and succession separately, with decision CF-5242 as its replacement. Item CF-3945 stated that whether the structure of links increases the scale of propagation was not established; retirement CF-4129 ended it with an earlier form of \cref{decl:CrisisFramework.Accounting.exists_exposureRaisesAggregate} and named no replacement. Items K-8 (CF-151) and H-64 (CF-217), which \cref{sec:nodes:networks,sec:nodes:events} mention, lie in the layer \texttt{meta}. \Cref{ch:holes} explains the method of holes and the registers of the ledger.

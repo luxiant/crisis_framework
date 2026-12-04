@@ -6,3 +6,1677 @@
 
 \chapter{Definitional holes}
 \label{ch:holes}
+
+% Paths and ledger IDs do not hyphenate, so the chapter lets TeX stretch interword space more than
+% usual. The command \fussy at the end of the file restores the default for the following chapters.
+\sloppy
+
+% The opening paragraphs state the question of the chapter, the items of CQ-fin that it reports
+% on and the order of its sections.
+
+The rule P-1 of the project sets the main purpose of the formalization in CrisisFramework/: to
+expose definitional holes. A definitional hole is a point where formalization stops because a
+needed definition does not exist. This chapter answers two questions. The first question asks how
+the ledger in docs/decisions/ records a hole, passes it from one unit of work to the next and
+ends it. The second question asks which holes the formalization exposed, which arcs took them up,
+and how the ledger ended each of them.
+
+No file is assigned to this chapter, so the chapter defines and answers no item of CQ-fin itself.
+It reports instead, for each item of CQ-fin, whether the item has a definition of what it stands on
+or stays in the definition gap. That report decides whether the formalization reached the end
+that the ledger sets for it.
+
+The ledger, docs/arcs.json and docs/decisions/SPEC.md, which defines the schema of the ledger, are
+written in Korean. Where this chapter reports what a ledger entry, a field of docs/arcs.json or a
+passage of docs/decisions/SPEC.md states, the English text is our translation. Each count in this
+chapter is the output of a command run on the repository at the commit e5e15d9, and
+\cref{ch:repro} lists the commands.
+
+\Cref{sec:holes:method} explains the method, the four registers of the ledger, the fields of a
+deferred item and of a retirement, and the field \texttt{holes} through which an arc of
+docs/arcs.json attaches holes. \Cref{sec:holes:counts} counts the deferred items by layer, by
+reopen trigger, by arc and by the way in which their retirements ended them.
+\Cref{sec:holes:reached} gives, for each of chapters 2 to 10, the number of holes that its
+assigned files reach. \Cref{sec:holes:unreached} explains in full each hole that no assigned file
+reaches. \Cref{sec:holes:meta} reports the deferred items of the layer \texttt{meta}, which defer
+work on the rules, the ledger and the verification facility rather than a definition of the
+formal layers. \Cref{sec:holes:cqfin} reports the disposition of each item of CQ-fin.
+
+\section{The method and the ledger}
+\label{sec:holes:method}
+
+\subsection*{Exposing definitional holes}
+
+The ledger entry CF-24 holds the rule P-1, and its statement reads, in our translation, ``The main
+purpose is to expose definitional holes.'' A Lean statement about a crisis needs objects such as a
+claim, a constraint or a holder sector, and each object needs a definition in one of the formal
+layers. When a definition that a statement needs does not exist, the formalization does not
+change the statement until a proof goes through. The decision session records the missing
+definition as a hole in the ledger, and a statement that cannot be proved becomes an output of the
+formalization together with the hole that blocks it.
+
+The ledger entry CF-117 sets the end of the formalization. In our translation it states: ``The end
+condition of the project is that all of CQ-fin leaves the definition gap. An item that remains in
+the definition gap at the end is recorded as a hole, and it too counts as an output.'' The items of
+CQ-fin are the competency questions that CrisisFramework/Observation/CompetencyQuestion.lean states
+as declarations of the observation layer, and \cref{ch:framework} explains them. An item is in the
+definition gap while the quantity or the truth that it asks for has no definition in the formal
+layers. The ledger entry CF-1347 adds that an item whose answer splits by an argument
+leaves the definition gap only when it leaves the gap for every value of that argument.
+
+\subsection*{The four registers}
+
+The ledger consists of four registers. Each register is a JSON file in docs/decisions/ that holds
+one array of entries, and docs/decisions/SPEC.md defines the fields of each register together with
+the checks of the ledger verifier that read them.
+\begin{description}
+\item[decisions.json] holds the decisions: the clauses of the rules of the project, the settled
+decisions, and the findings of readings. Besides the common fields, a
+decision carries a tier, a layer and the rule IDs that it establishes, and it may carry the field
+\texttt{cq\_disposition}, which records how the entry disposed of an item of CQ-fin.
+\item[deferred.json] holds the definitional holes and the open questions of the research. An entry of this register is a deferred item, as \cref{ch:intro} defines the term. Besides the common fields, a deferred item
+carries the fields \texttt{layer} and \texttt{reopen\_when}, which the next subsection explains.
+\item[rejected.json] holds the rejected candidates: definitions that were considered and not
+adopted, each with the wording of the candidate, the reason for rejecting it and the concept that
+it was meant to define. The docstring of a Lean definition states the rejected alternative
+definitions in brief, and the register holds the reasons.
+\item[retirements.json] holds the retirements, which the subsection after next explains.
+\end{description}
+The register decisions.json holds 3745 entries, deferred.json holds 292, rejected.json holds 961
+and retirements.json holds 405.
+
+Every entry carries the same common fields. The field \texttt{id} holds an identifier of the form
+CF-$n$, and one sequence of identifiers runs across the four registers, so that the register and
+not the identifier tells the kind of an entry. The field \texttt{origin} of a ledger entry names
+the arc and the phase in which the entry was written, the kind of work that wrote it and the
+date. The field \texttt{statement} states in one sentence what the entry settles, the field
+\texttt{basis} states what produced it, and the field \texttt{related} lists other entries that it
+refers to.
+
+The ledger is append-only. Once an entry is written, no field of it changes. The decision session
+withdraws an entry only by writing a retirement that names the entry, and the withdrawn entry stays
+in its register. An entry is live, in the sense of \cref{ch:framework}, when no retirement names it as its target. The
+ledger stores no field that says whether an entry is live, and a reader derives that property
+from the register retirements.json. When a hole is resolved, the decision session therefore writes
+a new decision and a retirement that names the hole; the hole stays in deferred.json, and it moves
+to no other register.
+
+\subsection*{The fields of a deferred item}
+
+The field \texttt{layer} names the layer to which a deferred item belongs. It takes one of the
+values \texttt{glossary}, \texttt{definition}, \texttt{accounting}, \texttt{dynamics},
+\texttt{observation} and \texttt{meta}. The values other than \texttt{meta} name formal layers,
+and the value \texttt{meta} marks an item that no layer confines, such as a coverage gap of a check or an open
+question about the rules. The formal layers that have directories in CrisisFramework/ are the
+glossary layer in Glossary/, the definition layer in Definition/, the accounting layer in
+Accounting/ and the observation layer in Observation/. The value \texttt{dynamics} names the dynamics layer, which \cref{ch:framework} defines, and
+CrisisFramework/ has no directory for that layer.
+
+The field \texttt{reopen\_when} holds the reopen trigger of a deferred item, which states the
+condition under which the item is taken up again. The trigger is either the value \texttt{null}
+or an object with the fields \texttt{kind}, \texttt{ref} and \texttt{what}, where \texttt{what}
+describes in prose the place that the condition concerns. We say that a reopen trigger
+\textbf{fires} when its condition holds. The field \texttt{kind} takes one of the values below, and each
+value fixes what the field \texttt{ref} holds.
+\begin{description}
+\item[\texttt{artifact}] The field \texttt{ref} holds a path in the repository, and the trigger
+fires when that file exists. The ledger verifier checks only the form of the path. In the
+reasoning of docs/decisions/SPEC.md, a requirement that the file exist would admit only triggers
+whose condition already holds.
+\item[\texttt{extraction}] The field \texttt{ref} holds the number of an extraction record or names
+a work, and the trigger fires when docs/extractions/ holds an extraction record of that work.
+\item[\texttt{arc\_phase}] The field \texttt{ref} holds the name of an arc, and the trigger fires
+when that arc opens. The arc may be reserved in docs/arcs.json before it opens, so that holes
+outside the scope of the current work wait for it and fire together when it opens.
+\item[\texttt{blocking}] The field \texttt{ref} holds the name of the arc that will write the
+statement that needs the definition. In our translation of docs/decisions/SPEC.md, a blocking
+trigger ``sleeps while work proceeds without the definition, and wakes when a statement that
+requires it is actually blocked.'' The signal is a \texttt{sorry} in that place, a failed build or
+a report of the block, and docs/decisions/SPEC.md notes that the formalization and not a person
+decides whether the trigger fires, as under P-1.
+\end{description}
+A deferred item may carry \texttt{null} as its reopen trigger, and the ledger verifier then reports
+the item in a count. docs/decisions/SPEC.md treats the fact that no condition can be written as a
+possible finding of the kind that P-1 seeks.
+
+\subsection*{The fields of a retirement}
+
+A retirement carries the common fields and fields of its own. The field \texttt{target} names
+the entry that the retirement withdraws. The field \texttt{original} holds the wording of that
+entry. The field \texttt{reason} states, in our translation of docs/decisions/SPEC.md, ``what failure the
+entry was set up to catch and why that frame broke''; for a deferred item, the reason states why
+the hole ends. The field \texttt{replaced\_by} names the entry that replaces the target, or it holds
+\texttt{null} when no entry replaces it. A target has at most one retirement. When the reason of a
+retirement turns out to be wrong, the decision session writes a further retirement whose target is
+the wrong retirement, and the original target stays withdrawn.
+
+The field \texttt{replaced\_by} of a retirement whose target is a deferred item names a decision, a
+deferred item or a rejected candidate, or it names no entry. A decision as replacement states the
+definition or the answer that ends the hole. A deferred item as replacement states a hole that remains after the retirement.
+A rejected candidate as replacement records that the definition which the hole asked for was
+considered and rejected. A retirement without replacement ends the hole and states its grounds in
+the field \texttt{reason} alone. We call a sequence of deferred items in which the retirement of
+each item names the next item as its replacement a \textbf{replacement chain}.
+
+\subsection*{Arcs and the field \texttt{holes}}
+
+docs/arcs.json divides the work into arcs and each arc into phases. Each arc carries a
+discriminator, which is the single question that bounds the arc, a list of phases, a status
+(\texttt{open}, \texttt{closed}, \texttt{reserved} or \texttt{out\_of\_scope}), the field
+\texttt{holes} and the field \texttt{cq}. The field \texttt{holes} of an arc lists the deferred
+items that the arc attaches. In our translation of docs/decisions/SPEC.md, these are ``not the holes that
+the arc produced but the holes that the arc must resolve.'' While an arc is open, each of its phases
+carries a field \texttt{holes} as well, and the ledger verifier requires that the holes of the
+phases together equal the holes of the arc and that no two phases share a hole. The field
+\texttt{cq} of an arc lists the items of CQ-fin that the arc sets out to answer, and when the arc
+closes, the ledger verifier requires an entry written in that arc with a disposition of each such
+item.
+
+When an arc closes, check 20 of the ledger verifier requires each hole that the arc attaches to be
+retired or to carry over. We say that a hole \textbf{carries over} when its reopen trigger is of
+the kind \texttt{arc\_phase} or \texttt{blocking} and names an arc other than the closing one.
+Check 21 makes the same requirement for each deferred item with a blocking trigger that the arc
+attaches or that names the arc. No entry of the ledger can change, so a hole whose trigger names
+the closing arc, or whose trigger is of the kind \texttt{artifact} or \texttt{extraction} or is
+\texttt{null}, can pass the closure of the arc only through a retirement. When such a hole ends
+while its definition is still missing, the retirement names a new deferred item as its
+replacement, and the reopen trigger of the new item names a later arc. The ledger entry CF-1114
+records this consequence for triggers of the kind \texttt{artifact}. The retirement CF-1602 in the phase \texttt{propagation-3} states the ground for a hole whose trigger of the kind
+\texttt{arc\_phase} names the closing arc, in our translation: ``The
+deficiency remains, but the trigger points to this arc, so the hole does not carry over, and the
+ledger cannot be modified, so writing a retirement and writing a new hole together is the only
+way.'' The replacement chains of \cref{sec:holes:counts} arise in this way or because a phase
+ended part of a hole and stated the rest as a new hole.
+
+The discriminators of the arcs read as follows in our translation. The arc \texttt{primary} covers
+all work done before the project used arcs, and docs/arcs.json declares it after the fact.
+\begin{description}
+\item[\texttt{charter}] By what rules is this research governed, and in what units does it
+proceed?
+\item[\texttt{claim}] What does a claim demand, from whom and when?
+\item[\texttt{collateral}] What does collateral support, how much, and how many times?
+\item[\texttt{propagation}] Into which coefficient of the balance-sheet constraint does the position
+in the hierarchy enter?
+\item[\texttt{network}] How are graphs over the nodes composed?
+\item[\texttt{currency}] What determines that constraints differ from currency to currency?
+\item[\texttt{hierarchy}] Who stands above whom in the hierarchy, and what does that position
+separate?
+\item[\texttt{holder}] Into what does one split the claims on a country, counted from the side of
+the holders?
+\item[\texttt{sanction}] What do sanctions cut, when, and in which layer?
+\item[\texttt{funding}] How does a currency mismatch arise in funding?
+\item[\texttt{harness}] Where does the boundary of invocation of the verification facility lie?
+\item[\texttt{orchestration}] In what units and in which places does the code of the verification
+facility live?
+\item[\texttt{housekeeper1}, \texttt{housekeeper2}] Which items end through a judgment, a small fix
+or a reading of procured wording, without the design of a new structure?
+\item[\texttt{bypass1}] Which items can be resolved without building the structure that the hole
+requires, either by ending the place that the hole blocked through another argument or by showing
+that the place is not needed?
+\item[\texttt{bypass2}] For each auxiliary claim with which the formal layers connect works, by what
+does one check whether the claim agrees with the world?
+\item[\texttt{structure1}] Among the requirements that the rules and the ledger left, how does one
+build or dispose of the checks and structures that the repository does not yet hold?
+\item[\texttt{grounding1}] Where the formal layers and their grounds do not meet, in the logical
+combinations of the judgment functions and in the extraction records of the bundle, how does one
+cross-check them or dispose of them?
+\item[\texttt{contingency}] By what does one index the promises and the debt capacity that depend on
+states that are not realized?
+\item[\texttt{charter2}] Do the session instructions, their appendix and CLAUDE.md hold the rules for
+the work on the English paper?
+\item[\texttt{paper}] Does each claim of the paper rest on a Lean declaration at a stated commit,
+on an opened work or on a command output?
+\end{description}
+
+\section{Counts of deferred items}
+\label{sec:holes:counts}
+
+The register deferred.json holds 292 deferred items. Each of them is the target of a retirement,
+so no deferred item is live at the commit e5e15d9. Of the 405 retirements, 292 withdraw deferred
+items, 69 withdraw decisions and 44 withdraw rejected candidates. This section counts the deferred
+items by layer, by reopen trigger, by arc and by the way in which their retirements ended them.
+
+\subsection*{Layers and reopen triggers}
+
+\Cref{tab:holes:layers} counts the deferred items by the field \texttt{layer}. The 203 items whose
+layer is not \texttt{meta} are the holes of the formal layers, and the definition layer holds the
+largest number of them. No deferred item belongs to the dynamics layer. The last column counts the
+items that the field \texttt{holes} of no arc lists, which the subsection on arcs below discusses.
+
+\begin{table}[ht]
+\centering
+\caption{Deferred items by the field \texttt{layer}, with the number of them that no arc of
+docs/arcs.json attaches. Source: docs/decisions/deferred.json and docs/arcs.json at the commit
+e5e15d9.}
+\label{tab:holes:layers}
+\begin{tabular}{lrr}
+\toprule
+Layer & Deferred items & Attached by no arc \\
+\midrule
+\texttt{glossary} & 9 & 1 \\
+\texttt{definition} & 94 & 10 \\
+\texttt{accounting} & 53 & 6 \\
+\texttt{dynamics} & 0 & 0 \\
+\texttt{observation} & 47 & 2 \\
+\texttt{meta} & 89 & 10 \\
+\midrule
+All layers & 292 & 29 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:holes:triggers} counts the deferred items by the kind of their reopen trigger. The holes
+of the formal layers mostly wait for an arc, either through a trigger of the kind
+\texttt{arc\_phase} or through a blocking trigger, or wait for the reading of a work. The items of
+the layer \texttt{meta} more often carry \texttt{null}, and the triggers of the kind
+\texttt{artifact} among them all belong to items that the phase \texttt{charter-6} wrote. That
+phase wrote the first entries of the ledger, and \cref{sec:holes:meta} discusses both groups.
+
+\begin{table}[ht]
+\centering
+\caption{Deferred items by the field \texttt{kind} of their reopen trigger, for the layer
+\texttt{meta} and for the other layers. Source: docs/decisions/deferred.json at the commit
+e5e15d9.}
+\label{tab:holes:triggers}
+\begin{tabular}{lrrr}
+\toprule
+Kind of trigger & Layer \texttt{meta} & Other layers & All \\
+\midrule
+\texttt{artifact} & 19 & 4 & 23 \\
+\texttt{extraction} & 4 & 37 & 41 \\
+\texttt{arc\_phase} & 18 & 69 & 87 \\
+\texttt{blocking} & 1 & 60 & 61 \\
+\texttt{null} & 47 & 33 & 80 \\
+\midrule
+All kinds & 89 & 203 & 292 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Arcs}
+
+\Cref{tab:holes:arcs} gives, for each arc of docs/arcs.json, the number of deferred items that
+phases of the arc wrote, the number of deferred items that its field \texttt{holes} attaches, and
+the number of deferred items whose retirements phases of the arc wrote. The fields \texttt{holes}
+of the arcs list 263 identifiers, no deferred item appears in the field of two arcs, and each listed
+identifier names an entry of deferred.json. Of the 263 attached items, 79 belong to the layer
+\texttt{meta}. Every arc except \texttt{paper} is closed.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Deferred items by arc: the items that phases of the arc wrote, the items that the field
+\texttt{holes} of the arc attaches, and the items whose retirements phases of the arc wrote, each
+with the number that belongs to the layer \texttt{meta}. Source: docs/decisions/deferred.json,
+docs/decisions/retirements.json and docs/arcs.json at the commit e5e15d9.}
+\label{tab:holes:arcs}
+\begin{tabular}{llrrrrr}
+\toprule
+& & \multicolumn{2}{c}{Written} & \multicolumn{2}{c}{Attached} & Retired \\
+Arc & Status & All & \texttt{meta} & All & \texttt{meta} & All \\
+\midrule
+\texttt{primary} & closed & 0 & 0 & 0 & 0 & 0 \\
+\texttt{charter} & closed & 33 & 33 & 0 & 0 & 1 \\
+\texttt{claim} & closed & 14 & 2 & 2 & 1 & 4 \\
+\texttt{collateral} & closed & 15 & 1 & 10 & 3 & 11 \\
+\texttt{propagation} & closed & 44 & 11 & 27 & 7 & 38 \\
+\texttt{network} & closed & 34 & 1 & 49 & 10 & 52 \\
+\texttt{currency} & closed & 15 & 6 & 12 & 1 & 12 \\
+\texttt{hierarchy} & closed & 33 & 6 & 6 & 6 & 15 \\
+\texttt{holder} & closed & 12 & 4 & 14 & 0 & 14 \\
+\texttt{sanction} & closed & 15 & 7 & 3 & 0 & 4 \\
+\texttt{funding} & closed & 16 & 0 & 16 & 0 & 17 \\
+\texttt{harness} & closed & 12 & 12 & 0 & 0 & 0 \\
+\texttt{orchestration} & closed & 3 & 3 & 4 & 4 & 4 \\
+\texttt{housekeeper1} & closed & 16 & 1 & 63 & 39 & 63 \\
+\texttt{housekeeper2} & closed & 5 & 1 & 4 & 1 & 4 \\
+\texttt{bypass1} & closed & 3 & 0 & 24 & 6 & 24 \\
+\texttt{bypass2} & closed & 17 & 1 & 14 & 1 & 14 \\
+\texttt{structure1} & closed & 1 & 0 & 11 & 0 & 11 \\
+\texttt{grounding1} & closed & 4 & 0 & 3 & 0 & 3 \\
+\texttt{contingency} & closed & 0 & 0 & 1 & 0 & 1 \\
+\texttt{charter2} & closed & 0 & 0 & 0 & 0 & 0 \\
+\texttt{paper} & open & 0 & 0 & 0 & 0 & 0 \\
+\midrule
+All arcs & & 292 & 89 & 263 & 79 & 292 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The table separates two kinds of arcs. The arcs \texttt{claim} to \texttt{funding} have a domain
+discriminator, and they wrote most of the holes of the formal layers as their phases met missing
+definitions. The arcs \texttt{housekeeper1}, \texttt{bypass1} and \texttt{structure1} attach many more
+deferred items than their phases wrote, because their discriminators select items that other arcs
+left. The arc \texttt{housekeeper1} attaches 63 items, 39 of them of the layer \texttt{meta}. The
+arc \texttt{charter} wrote 33 items, all of them in the phase \texttt{charter-6}, and attaches
+none.
+
+The fields \texttt{holes} attach 263 of the 292 deferred items, so 29 deferred items are attached
+by no arc. Of these 29 items, 8 were written in the arc \texttt{propagation}, 8 in the arc
+\texttt{charter}, 6 in the arc \texttt{hierarchy}, 3 in the arc \texttt{network}, 2 in the arc
+\texttt{claim}, 1 in the arc \texttt{sanction} and 1 in the arc \texttt{currency}. For 19 of them a
+phase of the arc that wrote the item also wrote its retirement, and for the other 10 a phase of
+another arc wrote it. Each of the 29 has a retirement, so none of them is left without an arc that
+ended it.
+
+\subsection*{How the retirements ended the deferred items}
+
+\Cref{tab:holes:endings} counts the deferred items by the register of the entry that the field
+\texttt{replaced\_by} of their retirement names. Of the 113 retirements without replacement, 108
+hold the value \texttt{null} and 5 do not carry the field: CF-1398, CF-1399 and CF-1400, which the
+phase \texttt{hierarchy-6} wrote, and CF-3904 and CF-3905, which the phase \texttt{network-9}
+wrote. The field \texttt{reason} of each of these five states, like the reasons of the 108, why no
+entry replaces the target.
+
+\begin{table}[ht]
+\centering
+\caption{Deferred items by the register of the entry that the field \texttt{replaced\_by} of their
+retirement names, for the layer \texttt{meta} and for the other layers. ``None'' counts the
+retirements whose field holds \texttt{null} or is absent. Source: docs/decisions/ at the commit
+e5e15d9.}
+\label{tab:holes:endings}
+\begin{tabular}{lrrr}
+\toprule
+Replacement & Layer \texttt{meta} & Other layers & All \\
+\midrule
+A decision & 22 & 66 & 88 \\
+A deferred item & 15 & 75 & 90 \\
+A rejected candidate & 0 & 1 & 1 \\
+None & 52 & 61 & 113 \\
+\midrule
+All & 89 & 203 & 292 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A retirement whose replacement is a deferred item does not end the definitional problem; it
+passes the remainder to a new item. Following each replacement chain to its last item gives the
+way in which the ledger finally ended each deferred item. For 140 deferred items, the replacement
+chain that runs from the item ends in a decision; for 1 it ends in a rejected candidate; and for the
+other 151 it ends in a retirement without replacement. The longest
+chain runs through 7 replacements: CF-1844, CF-1954, CF-3964, CF-4166, CF-4598, CF-4751, CF-4819
+and CF-4854, whose retirement names the decision CF-4896. Of the 90 replacements by a deferred
+item, 26 move the remainder to another layer.
+
+The field \texttt{reason} states in prose why each hole ended. We render one example of each kind
+here, and \cref{sec:holes:unreached} gives the reason for each hole that no assigned file reaches.
+\begin{description}
+\item[A decision as replacement.] The retirement CF-1008 in the phase \texttt{collateral-7} ends
+the hole CF-730, which states that the definition layer holds no definition of an equity claim. In
+our translation, the reason states that ``the statement that the hole required was written and was
+not blocked'': when the amount of an equity claim is built as the product of a constant share and a
+signal of the equity of the issuer, the structure \lean{CrisisFramework.Definition.Claim}, which
+\cref{ch:claims} explains, holds the equity claim without being widened. The replacement CF-957 is the decision to hold the equity claim in that way.
+\item[A deferred item as replacement.] The retirement CF-2314 in the phase \texttt{holder-3} ends
+the hole CF-2099, which states that no map from sectors to entities exists. The reason states that
+the phase built the assignment from entities to sectors, which resolves the hole in part, but that
+the codomain of that assignment lacks sectors that the international manual cited by the hole has,
+so where those sectors go is not settled. The replacement CF-2312
+states that remainder as a new hole.
+\item[A rejected candidate as replacement.] The retirement CF-4904 in the phase
+\texttt{bypass1-3} ends the hole CF-1274, which asks whether the paths of failure are separate
+concepts. The reason states that repayment failure is measured on each path by the same amounts,
+the amount owed and the amount paid, so the rule not to separate two things whose
+measurement correspondences do not differ blocks the split. The replacement CF-4899 is the rejected candidate of that split.
+\item[No replacement.] The reasons of the retirements without replacement fall into several
+groups. In some, a phase built the missing structure, as in CF-3813, where the phase
+\texttt{network-7} built the transfer of ownership by sale as a separate structure. In some, what
+remains after a phase built the structure is a lack of published data rather than of a
+definition. The ledger calls that state a data gap, which \cref{ch:hierarchy} defines, and the retirement
+CF-4613 states it for the amount of the shares of a rights offering that nobody subscribed. In some, the reading of an extraction record answered the
+question, as in CF-4735, which rests on E-74 and E-75. In some, the procedure that the item
+concerned was withdrawn, as in CF-4679, which ends an item about counts in the prose of annexes
+after the decision session stopped producing annexes. In others, the item duplicated another item,
+as in CF-4791.
+\end{description}
+
+\section{Holes that the assigned files reach}
+\label{sec:holes:reached}
+
+\Cref{sec:framework:holes} defines the holes of an assigned file of chapters 2 to 10, through the
+docstrings of the file and through the ledger markers that the field \texttt{related} of a deferred
+item names. The last section of each of those chapters names the holes of
+its assigned files, states the missing definition of each and states how the ledger ended it, so
+this chapter does not explain those holes again.
+
+The chapters 2 to 10 name 146 Lean files in their assignment lines. No docstring of these files
+names a deferred item, so every hole that an assigned file reaches does so through the field
+\texttt{related} and a marker. \Cref{tab:holes:reached} gives, for each chapter, the number of holes
+that its assigned files reach. Some holes are reached by the files of more than one chapter, because
+the field \texttt{related} of a hole names decisions that markers in files of several chapters
+name, and 9 holes are reached in this way. The assigned files therefore reach 101 of the 203 holes
+of the formal layers, and the other 102 holes are reached by no assigned file.
+
+\begin{table}[ht]
+\centering
+\caption{Holes of the formal layers that the assigned files of each of chapters 2 to 10 reach, as
+\cref{sec:framework:holes} defines them. A hole that files of two chapters reach counts in both rows. Source:
+the assignment lines of papers/chapters/, the Lean files that they name and
+docs/decisions/deferred.json at the commit e5e15d9.}
+\label{tab:holes:reached}
+\begin{tabular}{lr}
+\toprule
+Chapter & Holes reached \\
+\midrule
+\cref{ch:framework} & 5 \\
+\cref{ch:nodes} & 8 \\
+\cref{ch:claims} & 10 \\
+\cref{ch:collateral} & 18 \\
+\cref{ch:hierarchy} & 16 \\
+\cref{ch:currency} & 19 \\
+\cref{ch:holders} & 4 \\
+\cref{ch:tradefinance} & 14 \\
+\cref{ch:sanctions} & 17 \\
+\midrule
+Chapters 2 to 10, each hole counted once & 101 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A hole that no assigned file reaches has a retirement, as every deferred item has. The definition
+of \cref{sec:framework:holes} follows the field \texttt{related} of a hole and not the field
+\texttt{replaced\_by} of its retirement, so a hole whose replacement an assigned file reaches is
+itself unreached. For 22 of the 102 holes that no assigned file reaches, the replacement chain that runs from
+the hole leads to a hole that an assigned file reaches, and the chapter of that file explains how
+the chain ended. \Cref{sec:holes:unreached} explains each of the 102 holes.
+
+\section{Holes that no assigned file reaches}
+\label{sec:holes:unreached}
+
+This section explains each of the 102 holes of the formal layers that no assigned file of chapters
+2 to 10 reaches: 43 of the definition layer, 29 of the accounting layer, 22 of the observation layer
+and 8 of the glossary layer. The subsections group the holes by the arc whose phase wrote them, in
+the order of the arcs in docs/arcs.json. Each item gives the ledger ID of the hole, its layer and the
+phase that wrote it, and its statement, which names the missing definition, in our translation. It
+then states how the ledger ended the hole: the retirement, the phase that wrote it, the grounds that
+its field \texttt{reason} gives, in our translation and in brief, and the entry that its field
+\texttt{replaced\_by} names. When the replacement is another hole of this section, the item says so,
+and the item of that hole continues the account. When the replacement is a hole that an assigned
+file reaches, the item names the chapter that explains how the replacement ended.
+
+\subsection*{Holes written in the arc \texttt{claim}}
+
+\begin{description}
+\item[CF-634] Definition layer, \texttt{claim-4}. ``There is no place to express a trigger whose
+firing depends on the procedural history of the examiner: with the same signal, the outcome reverses
+when the examiner misses a deadline.'' The retirement CF-3995 in \texttt{network-12} states that the
+phase built a structure that takes that history, the computation of preclusion, which
+\cref{ch:tradefinance} defines, and the disjunction
+that yields the payment obligation, and stated as an existence theorem that a configuration exists in which the obligation arises
+without a complying presentation, so the place that the hole asked for stands. No
+accounting identity links the amounts of such obligations, so the retirement calls the resolution
+half, and its replacement CF-3993 asks for that identity. \Cref{ch:tradefinance} names CF-3993 and
+how it ended.
+
+\item[CF-636] Accounting layer, \texttt{claim-4}. ``It is not settled what aggregation does to the net
+positions of claims. The identity of the gross total stands, but the side of net assets is not
+stated.'' The retirement CF-3902 in \texttt{network-9} states that the phase defined the net position
+of each party, together with the identity that the value of a node after aggregation equals the sum
+over the parties that the aggregation maps to that node and the identity that the sum over all
+parties is zero. Net assets also contain assets other than claims, such as inventories and cash, so
+the resolution is half, and the replacement CF-3899 asks for that part. \Cref{ch:claims} names
+CF-3899 and how it ended.
+
+\item[CF-665] Definition layer, \texttt{claim-5}. ``Linked claims judge the same event differently
+under different standards of judgment. A letter of credit is judged under the rules that it
+incorporates and the law of the forum, and the underlying contract of sale under its governing law,
+so the same shipment can be a complying presentation on one side and a breach of contract on the
+other.'' The retirement CF-4033 in \texttt{network-13} states that the phase built a place for that
+divergence and an existence theorem that the divergence occurs, and that the banking practice states
+the independence of the credit from the underlying contract as a principle, so the divergence is a
+design of the institution and not a deficiency. The statement that composes several claims in one
+network belongs to a later phase, so the resolution is half, and the replacement CF-4028 asks for
+it. \Cref{ch:tradefinance} names CF-4028 and how it ended.
+\end{description}
+
+\subsection*{Holes written in the arc \texttt{collateral}}
+
+\begin{description}
+\item[CF-730] Definition layer, \texttt{collateral-2}. ``The definition layer has no definition that
+holds an equity claim.'' The retirement CF-1008 in \texttt{collateral-7}, which
+\cref{sec:holes:counts} renders, ends the hole with the decision CF-957 as replacement. It writes no
+new hole for the remaining features of an equity claim, voting rights and the rank in the
+distribution of residual assets, because no item of CQ-fin asks for them.
+
+\item[CF-734] Definition layer, \texttt{collateral-2}. ``A claim denominated in a basket, whose amount
+is a weighted sum over several currencies, cannot be held.'' The retirement CF-2695 in
+\texttt{currency-2} states that the phase located the block in the ban on currency conversion in the
+accounting layer but did not build a map that avoids conversion, so the deficiency remains, and the
+replacement CF-2694, a narrower hole, follows below.
+
+\item[CF-738] Observation layer, \texttt{collateral-2}. ``The unit in which source collateral is
+measured differs from the unit of the parties of the structure.'' The retirement CF-855 in
+\texttt{collateral-5} states that a reading gave the written ground of that divergence: the
+denominator is assets under management times an estimate of leverage, together with an aggregate of
+an industry association that is kept per custodian, so the projection cannot be inverted. A
+confirmation cannot resolve that place, and the replacement CF-834, a narrower hole, follows below.
+
+\item[CF-788] Glossary layer, \texttt{collateral-3}. ``The cells of the partition of collateral have
+no measurement correspondence, so the judgment under V-5 is suspended.'' The retirement CF-839
+in \texttt{collateral-5} states that a correspondence now stands on one side: collateral that is a
+claim is measured in the note on collateral in financial statements, and collateral that is not a
+claim does not enter that note, so the correspondences differ and V-5 does not block the partition.
+The replacement CF-837 is the decision to attach that note as the measurement correspondence of
+collateral that is a claim only.
+
+\item[CF-824] Definition layer, \texttt{collateral-4}. ``The ownership book has no place for the
+ownership of external assets, so several questions are blocked at the same place.'' The retirement
+CF-1009 in \texttt{collateral-7} states that the place stands: holding the share of an external asset,
+split into the part held and the part pledged, establishes ownership without holding possession. The
+questions end differently. The judgment of duplication stands as a comparison of two sums of
+shares; the physical total that CQ-fin-10 asks for is a value whose determination lies in the
+dynamics layer, so it leaves the definition gap for a boundary of scope; and the unused capacity that
+CQ-fin-4 asks for stands as to its existence but not as to its size. The replacement CF-958 is the
+decision to hold the ownership of external assets as shares split by kind, and the retirement writes
+a new hole for the size.
+
+\item[CF-833] Accounting layer, \texttt{collateral-5}. ``A place remains for reconstructing the gross
+amount of FX swaps from published figures.'' The retirement CF-4175 in \texttt{network-16} states
+that the reading queue lists a work on the method of reconstruction as waiting for the network arc,
+but the bundle inventory does not hold it, and a rule forbids the use of properties of an unread work
+as grounds. The trigger names the closing arc, so the ledger retires the hole and writes it again as
+CF-4165, which follows below and waits for the work through a trigger of the kind
+\texttt{extraction}.
+
+\item[CF-834] Observation layer, \texttt{collateral-5}, the replacement of CF-738. ``The sources that
+measure source collateral are estimates and industry aggregates, so they cannot be split by
+principal.'' The retirement CF-1609 in \texttt{propagation-3} states that the observation layer
+already records the absence of a source in the disclosure channel of pledges, a structure of the
+observation layer of the kind that \cref{ch:framework} defines, and that this place is
+a data gap that the procurement of data would end, which is not an axis that this project resolves.
+The replacement CF-1593 is the decision that states this.
+
+\item[CF-835] Definition layer, \texttt{collateral-5}. ``The structure does not hold outright delivery,
+so the collateral chain is shorter than the chain of the author.'' The retirement CF-3813 in
+\texttt{network-7} states that the phase built the transfer by sale as a separate structure and
+derived the continuation of the chain again as a relation over pledges and transfers together. Of the
+turns of collateral that the extraction record of the dynamic chain lists, the delivery in settlement
+of a trade was not counted as a link by the earlier predicate and is counted by the new relation, so
+the chain of the structure has the length of the chain of the author. No entry replaces the hole.
+\Cref{ch:collateral} explains outright delivery.
+
+\item[CF-1006] Definition layer, \texttt{collateral-7}. ``The structure has no path by which the right
+of the secured party is cut off by a disposition of a third party.'' The retirement CF-1607 in
+\texttt{propagation-3} states that the deficiency remains but the trigger names the closing arc, and
+that a disposition by a third party is a property of an edge, so the reserved arc of graph
+composition takes it. The replacement CF-1597 follows below.
+\end{description}
+
+\subsection*{Holes written in the arc \texttt{hierarchy}}
+
+\begin{description}
+\item[CF-1124] Definition layer, \texttt{hierarchy-1}. ``The structure has no edge through which the
+currency mismatch of a nonfinancial entity is transmitted to a factor of the constraint of a
+financial entity, and that deficiency was not recorded as a hole.'' The retirement CF-2935 in
+\texttt{currency-4} states that the phase built in the definition layer the first link of that chain,
+an edge by which the currency mismatch of a nonfinancial entity raises the possibility of its
+repayment failure. No work gives the second link, by which that failure moves to a factor of the
+constraint of the holder, so the phase did not build it, and the replacement CF-2934 follows below.
+
+\item[CF-1182] Definition layer, \texttt{hierarchy-3}. ``The structure does not hold that the par
+promise strength moves at the discretion of regulators; it takes the strength as given.'' The
+retirement CF-4266 in \texttt{sanction-2} states that the ground of the hole required an object that
+measures the discretion, and that the phase built such an object in the definition layer and placed
+the strength in it, so the second clause of the hole became false. The map that yields the order of
+the hierarchy still does not take the strength after discretion, so the retirement writes a new
+deferred item for that part. The replacement CF-4251 is the decision to hold a cell for the place
+that the statute fixes and a cell for the place that the authority sets, with the first standing
+when the second is empty; \cref{ch:sanctions} explains the file that carries its marker.
+
+\item[CF-1188] Definition layer, \texttt{hierarchy-3}. ``The difference between economic capital and
+equity is a choice variable, and the structure does not hold it.'' The retirement CF-2214 in
+\texttt{holder-2} states that the phase built in the definition layer a structure that ties equity
+and economic capital as separate fields, and that the accounting layer yields their difference as a
+solvency buffer that may be negative. The fields are independent arguments, so the choice of the
+institution follows from the structure. No deficiency remains, and the replacement CF-2187 is the
+decision to build that structure without changing the structure of node states.
+\Cref{ch:holders} explains the structure.
+
+\item[CF-1189] Definition layer, \texttt{hierarchy-3}. ``The node has no field for the clock of its
+decisions, which is an axis different from the maturity mismatch between funding and assets.'' The
+retirement CF-1605 in \texttt{propagation-3} states that the deficiency remains, but that the
+discriminator of the propagation arc concerns the coefficients of the constraint and the clock of
+decisions is a property of the node. The replacement CF-1595 follows below.
+
+\item[CF-1190] Definition layer, \texttt{hierarchy-3}. ``No edge type holds the exchange of currencies
+between central banks; it seems expressible by composition, but that is not confirmed.'' The
+retirement CF-3003 in \texttt{currency-5} states that the phase resolved both parts. It built the
+agreement between central banks in the definition layer, and it confirmed by compilation that an
+individual transaction is a composition of claims and a pledge while the standing agreement is
+not. No reservation remains, so no entry replaces the hole. \Cref{ch:currency} explains the swap
+line.
+
+\item[CF-1274] Accounting layer, \texttt{hierarchy-5}. ``It is not settled whether to separate the
+paths of failure as distinct concepts: each is judged by whether the same conditions hold, so their
+measurement correspondences do not differ.'' The retirement CF-4904 in
+\texttt{bypass1-3}, which \cref{sec:holes:counts} renders, names the rejected candidate CF-4899, the
+split of repayment failure by path, as its replacement. It adds that the parts of such a
+split that recorded values do not give are values of a world that was not realized, which no data
+contain.
+
+\item[CF-1293] Observation layer, \texttt{hierarchy-6}. ``No means reads the total of short-term
+liabilities from disclosures. The supervisory standard separates liabilities inside and outside its
+short horizon by the right of withdrawal and not by maturity, and one withdrawal without penalty
+reclassifies the whole category as payable on demand, so a total built from residual maturity does
+not match that horizon.'' The retirement CF-1849 in \texttt{propagation-5} states that a means exists
+that matches the index of the total of the accounting layer, so the deficiency moved to the position
+of the observer. Of the matters that remain, the observation layer records the position
+of the observer, a decision already rules on the absence of an axis of behavior, and a separate hole
+holds the dependence on jurisdiction, so no deficiency of a definition remains. The replacement
+CF-1746 is the decision to separate the cells of a disclosure channel by whether their sources
+differ.
+
+\item[CF-1294] Observation layer, \texttt{hierarchy-6}. ``No index separates the backing of the central
+bank by node: disclosures of eligible collateral classify securities and do not say which entities
+reach that backing.'' The retirement CF-1689 in \texttt{propagation-4} states, in our translation,
+that ``an absence of a source recorded in the observation layer is a main output of the framework'',
+so recording that absence channel by channel disposes of the hole. A disclosure channel with cells
+for that backing stands, together with a theorem that disclosures of eligible collateral yield none
+of its cells. The replacement CF-1622 is the decision to build that channel, which
+\cref{ch:hierarchy} explains.
+
+\item[CF-1295] Observation layer, \texttt{hierarchy-6}. ``No criterion separates whether collateral
+contains assets that the provider itself originated. Central bank policy lowers the grade in that
+case and ties the judgment to the structure of the issue, which the formal layers lack.'' The
+retirement CF-1608 in \texttt{propagation-3} states that the deficiency remains and that the identity
+of the issuer is a property of an edge, so the reserved arc of graph composition takes it. The
+replacement CF-1598 follows below.
+
+\item[CF-1296] Definition layer, \texttt{hierarchy-6}. ``No structure expresses, by weights and limits
+for each category, the composition of the money assets of an entity that holds money assets of
+different strengths.'' The retirement CF-2446 in \texttt{holder-4} states that the phase built an
+enumeration of liquidity tiers, a structure of amounts for each tier, adjustment amounts and
+judgments of limits, so the requirement stands. The choice to keep limits as predicates left no
+place that collects which limit applies to which category, and the replacement CF-2443, which
+follows below, states that place.
+
+\item[CF-1297] Accounting layer, \texttt{hierarchy-6}. ``The structure has no link by which the
+position in the hierarchy acts on the balance-sheet constraint. The position and the totals are
+independent, and the universal statement that the top survives by adjusting needs a link between
+them.'' The retirement CF-1962 in \texttt{propagation-6} states that the link stands. The hierarchy
+enters through a judgment that divides the total of liabilities into those whose holder stands below
+the obligor in the hierarchy and the others, so the two are no longer independent. The universal
+statement stands in that phase: with equity and the total held by lower holders fixed, a rise of the
+upper bound of the constraint increases the other total. The replacement CF-1884 is the decision
+that the hierarchy enters through that judgment, and \cref{ch:hierarchy} explains the file that
+carries its marker. The remaining deficiency stands as the new hole CF-1950, which follows below.
+
+\item[CF-1298] Observation layer, \texttt{hierarchy-6}. ``It is not settled whether the cells of a
+disclosure channel differ by the kind of node, and it is not confirmed whether the granularity of
+disclosures by type of issuer separates the values of those cells.'' The retirement CF-1960 in
+\texttt{propagation-6} states that the structure answers the question: when the cells of the
+repayment channel take an entity, their values can differ by entity, and granularity by type
+becomes a special case of indexing by entity. The exemption of domestic branches of foreign banks
+from a cap on the ratio of loans to deposits is the real case behind it. The replacement CF-1896 is
+the decision to index the cells of the repayment channel by entity instead of building a new channel.
+
+\item[CF-1404] Observation layer, \texttt{hierarchy-7}. ``The assembly that builds the answer to
+CQ-fin-9 does not stand, because the cell of the answer type that asks for adjustment remains in the
+definition gap.'' The retirement CF-2112 in \texttt{propagation-7} states that the phase built the
+assembly and the axis of adjustment, so both parts disappear, and that no deficiency remains because
+the absence of a source for that item is a data gap, which is not an axis that this project
+resolves. The replacement CF-2008 is the decision on the form of the assembly, which
+\cref{ch:hierarchy} explains.
+\end{description}
+
+\subsection*{Holes written in the arc \texttt{propagation}}
+
+\begin{description}
+\item[CF-1594] Definition layer, \texttt{propagation-3}. ``There is no place for the relative position
+of two instruments in the same category, and the tags of measurement sources are coarser than the
+categories, so no judgment of a split attaches.'' The hole replaced an earlier hole on the ranking
+within the categories, which the retirement CF-1602 quoted in \cref{sec:holes:method} ended. The
+retirement CF-4938 in \texttt{bypass1-5} states that the definition layer holds a theorem that equal
+holding strength makes the judgment true in both directions and conversely (CF-4122), and that the
+assembly of the item on the order of the hierarchy reports such pairs with the reason that the
+structure does not hold the object. That the structure cannot separate two entities whose money
+assets are instruments of the same category is therefore a property that a theorem states and a reason of the
+observation layer, and a settled decision states that what separates equal ranks lies outside the
+order of the monetary hierarchy. A finer ranking would have to take as structure either the ranking
+within categories in a footnote of the original work or an axis that another work indexes by asset,
+and the rule to record the differences between works rather than reconcile them already covers that
+place. No entry replaces the hole.
+
+\item[CF-1595] Definition layer, \texttt{propagation-3}, the replacement of CF-1189, with the same
+statement. The retirement CF-2313 in \texttt{holder-3} states that the deficiency is resolved: the
+phase built an enumeration of the fit of the decision horizon and built the decision unit from a
+mandate and that fit, so the field stands, and the excluded cases of the enumeration state, through their different sources, that the axis differs from maturity mismatch. No entry replaces the hole.
+\Cref{ch:nodes} explains the decision unit.
+
+\item[CF-1596] Definition layer, \texttt{propagation-3}. ``The structure does not say how much of the
+asset each pledge requires.'' The retirement CF-3851 in \texttt{network-8} states that the phase built
+in the accounting layer a judgment for each pledge and the derivation of the unused capacity, so
+neither statement that the trigger named is blocked. The judgment compares, by cross-multiplication
+with the numerator and the denominator of the valuation rate, the required amount with the adjusted
+value of the collateral, and the capacity is not stored but derived as the difference between the
+share that the rate allows and the share already used. That the rates cannot be reconstructed from
+disclosures is a deficiency of observation, which the specification of the disclosure channel
+records. No entry replaces the hole. \Cref{ch:collateral} explains the collateral share.
+
+\item[CF-1597] Definition layer, \texttt{propagation-3}, the replacement of CF-1006, with the same
+statement. The retirement CF-3814 in \texttt{network-7} states that the phase built the disposition
+as a predicate over the set of pledges and the set of transfers, namely the conjunction of
+conditions that the structure computes and an exogenous signal of confirmation. The legal judgment
+enters as that signal, and the observation layer records that the signal has no source, so the part
+that cannot be computed is a deficiency of observation and not of the structure. Whether a pledge
+that is cut off leaves the chain is stated by an existence theorem and not universally. The bundle
+gives no ground to extend the predicate to security interests in general; that is a gap of
+procurement and not of definition, so the retirement records it in a separate deferred item and
+names no replacement. \Cref{ch:collateral} explains the cutoff of a pledge.
+
+\item[CF-1598] Observation layer, \texttt{propagation-3}, the replacement of CF-1295, with the same
+statement. The retirement CF-3852 in \texttt{network-8} states that the phase built the identity of
+the issuer in the definition layer, so the case in which the provider issued the collateral itself
+is not blocked. The policy asks for the originator of the assets that the collateral contains and
+not for the issuer of the collateral, so that part remains, and the replacement CF-3846 takes it.
+\Cref{ch:collateral} names CF-3846 and how it ended.
+
+\item[CF-1681] Definition layer, \texttt{propagation-4}. The ledger recorded as a hole that the map of
+access for each tier of emergency funding takes no time. The retirement CF-1963 in
+\texttt{propagation-6} states that whether the correspondence between tiers and puts depends on time
+lies off the discriminator of the propagation arc, so that arc does not write the statement and the
+trigger does not fire. The deficiency remains, and the replacement CF-1953, which follows below,
+names the reserved arc of graph composition.
+
+\item[CF-1682] Observation layer, \texttt{propagation-4}. The ledger recorded the absence of a source
+for the cell of the public put channel by channel, rather than as the statement that no channel
+yields that cell, and it made the reading of the terms of eligibility for central bank facilities a
+hole. The retirement CF-4754 in \texttt{housekeeper1-5} states that the ledger read the terms of
+participation in the Sterling Monetary Framework, which the extraction record E-78 records
+\parencite{boe-smf-participation-terms}: eligibility
+rests on the type of entity and on the judgment of the Bank of England, participation and access to
+each facility are confidential, and the general disclosures of the bank name no participant. A
+channel that reads those terms yields no cell either, but they are the terms of one central bank, so
+the universal statement still does not stand. The record channel by channel stands, the reading ends
+the hole, and no entry replaces it.
+
+\item[CF-1683] Accounting layer, \texttt{propagation-4}. ``That access to the lender of last resort
+depends on capital is a place where it becomes a factor of the constraint, so it belongs to the
+accounting layer.'' The retirement CF-2113 in \texttt{propagation-7} states that a map that derives
+the limit from the tier of emergency funding would fix an increment of the limit for each tier, for
+which no original work gives grounds. A field of the constraint structure is blocked by a partition
+registered in the glossary layer, and a map would bring in a choice whose grounds are needed again.
+The phase therefore states that place as a universal assumption, and the replacement CF-2098, which
+follows below, states that the assumption does not follow from the structure.
+
+\item[CF-1684] Glossary layer, \texttt{propagation-4}. The ledger did not link the two puts to the par
+promise strength and recorded their relation as a hole. The retirement CF-1966 in
+\texttt{propagation-6} states that the deficiency lies in the expressive power of the relations that
+V-2 allows, off the discriminator of the arc. The deficiency remains, but its resolution is a
+revision of the rules and not the work of an arc, so no reserved arc takes it, and the replacement
+CF-1956, which follows below, carries no reopen trigger.
+
+\item[CF-1685] Definition layer, \texttt{propagation-4}. The ledger passed the remaining cell of
+CQ-fin-8, the separation of entities of equal rank, to this hole. The retirement CF-4131 in
+\texttt{network-15} states that the hole set as its output the settlement of the character of that
+cell, from ``not yet built'' to ``what separates equal ranks lies outside the granularity of the
+holding map''. It states that the phase built theorems stating that equal holding strength makes the judgment true
+in both directions and that truth in both directions implies equal strength, so equal rank is
+exactly characterized by the value of that map, and that the observation layer takes the question of separating
+equal ranks with the reason that the structure does not hold the object. A map to issuers would
+derive the order one level further, but the structure has no such map and the table of the original
+work gives no values for it, so adding it would mean inventing them. No entry replaces the hole.
+\Cref{ch:hierarchy} explains the order, and \cref{sec:holes:cqfin} reports the disposition of
+CQ-fin-8.
+
+\item[CF-1839] Glossary layer, \texttt{propagation-5}. ``The relation between the claim of the
+ultimate creditor and the equivalence to retail outflow is not expressed by the relations of the
+glossary layer.'' The retirement CF-3686 in \texttt{network-2} states that the manual was procured
+and read, which settled that the household sector and natural persons do not denote the same set.
+The relation is therefore an overlap in which neither contains the other, the ledger decided not to
+add a word for overlap to the relations, and the list of registrations of the glossary layer states
+the fact in its documentation. No entry replaces the hole. \Cref{ch:framework} explains the glossary
+layer.
+
+\item[CF-1840] Definition layer, \texttt{propagation-5}. ``No layer has a predicate that separates
+whether the currency of denomination is the domestic currency of the node.'' The retirement CF-2696 in
+\texttt{currency-2} states that the phase built the predicate on pairs of node and currency as a
+structure that also carries the criterion of jurisdiction, as a family indexed by time, so the
+deficiency is resolved. No entry replaces the hole. \Cref{ch:currency} explains the domestic
+currency.
+
+\item[CF-1841] Definition layer, \texttt{propagation-5}. ``No grounds support the assignment of the
+cells of the table of the original work that name no holder.'' The retirement CF-4755 in
+\texttt{housekeeper1-5} rests on the money statistics and the flow of funds of the Bank of Korea
+as the extraction record E-81 records them
+\parencite{bok-2026-money-and-liquidity,bok-2026q2-flow-of-funds-summary,bok-ecos-flow-of-funds-detail}.
+The flow of funds crosses sectors with instruments and shows that households and nonprofit
+institutions, nonfinancial corporations and general government hold repurchase agreements and
+asset-backed securities in every quarter, and short-term deposits in foreign currency are part of
+broad money, so domestic holders stand on the short-term foreign currency liabilities of banks. The
+original work therefore assigns those cells to the noncore column because of the instrument and not
+because of the holder, except for call loans and call money, whose domestic holders are financial
+corporations only. The ultimacy of the creditor, which \cref{ch:hierarchy} defines, takes holder
+sectors only, so
+nothing new stands in the structure, and no entry replaces the hole.
+
+\item[CF-1842] Observation layer, \texttt{propagation-5}. ``The measurement correspondence of the
+split into maturity buckets differs by jurisdiction, and no data measure the difference.'' The
+retirement CF-4736 in \texttt{housekeeper1-4} rests on a comparison of the maturity ladder of the
+European Banking Authority with the instructions of the liquidity monitoring report of the Federal
+Reserve in the extraction record E-76 \parencite{eba-2021-maturity-ladder,frb-fr2052a-instructions}.
+The buckets differ in
+number and in bounds, so no bucket maps onto one bucket of the other form, and the European form
+places demand deposits in the overnight bucket while the American form has a separate bucket for
+them, so short-term totals of the same name do not count the same thing. The channel of the total of
+short-term liabilities holds no values and already states this among its excluded cases, and no
+item reads that channel, so the difference is measured, the hole ends, and no entry replaces it.
+
+\item[CF-1843] Accounting layer, \texttt{propagation-5}. ``The accounting layer does not hold an
+adjustment that changes only the composition of liabilities while the total of assets stays fixed.''
+The retirement CF-1957 in \texttt{propagation-6} states that this place is exactly the leveraging mode
+with fixed assets, in which equity is exchanged for debt, so the enumeration of modes and a judgment
+that yields the mode remove the deficiency. The replacement CF-1890 is the decision to build the
+enumeration of modes in the definition layer and the judgment of which component is fixed in the
+accounting layer. \Cref{ch:hierarchy} explains the leverage adjustment.
+
+\item[CF-1844] Definition layer, \texttt{propagation-5}. ``The formal layers have no index that
+separates the two forms of funding failure,'' the failure to replace existing liabilities and the
+failure of a planned sale to proceed. The retirement CF-1964 in \texttt{propagation-6} states that the
+index is the stage of the act of funding, off the discriminator of the arc, and that the deficiency
+remains. The replacement CF-1954 follows below; the longest replacement chain of
+\cref{sec:holes:counts} starts at this hole.
+
+\item[CF-1845] Accounting layer, \texttt{propagation-5}. ``Capital is measured under several regimes,
+and the choice of regime changes leverage, but the formal layers do not hold that choice.'' The
+retirement CF-1959 in \texttt{propagation-6} states that the enumeration of regimes stands in the
+definition layer and that an existence theorem of the accounting layer states that the choice
+reverses the direction of change between two dates, so the deficiency is gone. The replacement
+CF-1893 is the decision that states this, and \cref{ch:hierarchy} explains the file that carries its
+marker. Whether the regulatory measures belong to the same chain as the accounting measures remains,
+and the new hole CF-1952, which follows below, states it.
+
+\item[CF-1846] Definition layer, \texttt{propagation-5}. ``There is no means to read from disclosures
+whether a holder has access to market funding.'' The retirement CF-1965 in \texttt{propagation-6}
+states that the deficiency concerns the granularity with which holders are split, off the
+discriminator of the arc. The replacement CF-1955 follows below.
+
+\item[CF-1950] Definition layer, \texttt{propagation-6}. ``The ultimacy of the creditor and the order
+derived from the hierarchy have different indices, so they cannot be compared.'' The retirement
+CF-2117 in \texttt{propagation-7} states that the phase did not build the map, so the deficiency
+remains, and that setting that granularity matches the discriminator of the reserved holder arc.
+The replacement CF-2099 follows below.
+
+\item[CF-1951] Accounting layer, \texttt{propagation-6}. ``The formal layers hold neither an adjustment
+in which assets, liabilities and equity all move nor one in which only the composition of assets
+changes.'' The retirement CF-2118 in \texttt{propagation-7} states that the first is held, because the
+axis of the phase yields a value whenever assets fall and, unlike the enumeration of modes, does not
+presuppose how many components are fixed. The second lies outside the domain of the axis because the
+total of assets is unchanged, and it needs a structure that separates the composition of assets. The
+retirement calls the resolution half; its replacement CF-2006 is the decision to build that
+enumeration and judgment, which \cref{ch:hierarchy} explains, and the hole CF-2100, written in the
+same phase and following below, states the other half.
+
+\item[CF-1952] Accounting layer, \texttt{propagation-6}. ``The regimes for measuring capital split
+again outside the accounting measures, and where the regulatory measures sit in that chain is not
+settled.'' The retirement CF-2119 in \texttt{propagation-7} states that the denominator of those ratios
+is risk-weighted assets, which the formal layers do not hold, so building the chain requires that
+object first. Two ratios with the same numerator and different denominators in one chain would leave
+open whether the chain means inclusion or size, so the phase does not build it, and the replacement
+CF-2101, which follows below, states the absence of the object.
+
+\item[CF-1953] Definition layer, \texttt{propagation-6}, the replacement of CF-1681. ``The map of access
+to liquidity puts for each stage of credit intermediation takes no time, so the structure does not
+hold the places where public measures changed that access.'' The retirement CF-3965 in
+\texttt{network-11} states that the object is the correspondence between the tiers of the hierarchy
+of liquidity puts and the puts, and not the stages of the chain of credit intermediation. It states that the
+phase built over that correspondence a family indexed by time and stated as an existence theorem a configuration in which its value changes over time; the inputs that set its values were not procured
+and go to the observation layer as an absence of a source. What the public measures did was to
+create new nodes rather than to change access, so that axis remains, and the replacement CF-3963 asks
+for a set of nodes that varies over time. \Cref{ch:currency} names CF-3963 and how it ended.
+
+\item[CF-1954] Definition layer, \texttt{propagation-6}, the replacement of CF-1844, with the same
+statement. The retirement CF-3966 in \texttt{network-11} states that the phase took as the index
+whether the funding already stands as a liability, built an enumeration and judgments in the
+definition layer, and stated as theorems that the index separates the two forms and that increasing assets is the
+negation of that index. That the two forms reach different sides of the balance sheet stands only as
+a judgment of the definition layer, and no accounting identity links that direction to amounts, so
+the resolution is half, and the replacement CF-3964 asks for the identity. \Cref{ch:currency} names
+CF-3964, and its retirement passes the chain to CF-4166, which follows below.
+
+\item[CF-1955] Definition layer, \texttt{propagation-6}, the replacement of CF-1846, with the same
+statement. The retirement CF-2524 in \texttt{holder-5} states that this predicate is the reason why
+the middle value of the ultimacy of the creditor stands, and that the phase built the predicate in the
+definition layer and recorded the channel of the observation layer that reads it as having no
+source, so the requirement stands. No entry replaces the hole. \Cref{ch:holders} explains the
+channel of market funding.
+
+\item[CF-1956] Glossary layer, \texttt{propagation-6}, the replacement of CF-1684. ``The functional
+relation that links the two puts to the par promise strength is not expressed by the relations of the
+glossary layer.'' The retirement CF-3685 in \texttt{network-2} states that the function is a property,
+and V-1 limits the glossary layer to the existence of concepts and their relations, so its absence
+there follows from the layer. The proposal to build the function as a structure in another layer was
+already rejected: the docstring of the par promise strength states that its categories are a
+function of the kind of supported asset and of the mode of backing of the two puts, and its rejected
+alternative definition refuses to derive the categories from a pair of enumerations, because their
+product would admit cells that the original work lacks. The categories are a proper subset of that
+product, which is a limit of the original work, so no layer has a place for the function as a
+structure. No entry replaces the hole.
+
+\item[CF-2097] Observation layer, \texttt{propagation-7}. ``No disclosure separates the recorded values
+of assets by eligibility, so the amount version of collateral capacity is not observed.'' The
+retirement CF-2525 in \texttt{holder-5} states that the phase added a cell of eligibility to the
+disclosure channel of ownership, widening the conjunction of its judgment, and built a further
+channel that reads lists of eligible securities, so the map stands. No entry replaces the hole.
+\Cref{ch:collateral} explains the channel of ownership.
+
+\item[CF-2098] Accounting layer, \texttt{propagation-7}, the replacement of CF-1683. ``No link in the
+structure lets the position in the hierarchy separate the liability-side limit and the asset-side
+eligibility of the constraint.'' The retirement CF-3099 in \texttt{currency-6} states that both
+assumptions now follow from the preservation of access to the public put. The increments of the
+limit and the extensions of eligibility that the hole named as blocks are not needed in that form,
+and the block on fields of the constraint does not apply either, because the link stands outside the
+constraint. The replacement CF-3097, which follows below, states what remains.
+
+\item[CF-2099] Definition layer, \texttt{propagation-7}, the replacement of CF-1950. ``The formal
+layers have no map from sectors to entities, so the ultimacy of the creditor and the order derived
+from the hierarchy cannot be compared.'' The retirement CF-2314 in \texttt{holder-3}, which
+\cref{sec:holes:counts} renders, resolves the hole in part, and the replacement CF-2312 follows
+below.
+
+\item[CF-2100] Accounting layer, \texttt{propagation-7}. ``The formal layers have no structure that
+separates an adjustment in which only the composition of assets changes while their total stays
+unchanged.'' The retirement CF-2447 in \texttt{holder-4} states that the phase built an enumeration of
+the kinds of change in composition, a judgment function that takes two configurations and yields the
+kind, and an existence statement of a configuration in which only the composition changed while the
+total stayed, so the requirement stands in full. No entry replaces the hole. \Cref{ch:holders}
+explains the asset composition.
+
+\item[CF-2101] Accounting layer, \texttt{propagation-7}, the replacement of CF-1952. ``Risk-weighted
+assets do not stand as an object of the formal layers, so the regulatory ratios cannot be placed in
+the chain of the accounting measures.'' The retirement CF-2215 in \texttt{holder-2} states that the
+phase built in the accounting layer a function that takes weights and amounts as a list of pairs and
+returns their weighted sum, so risk-weighted assets stand as an object, and that a theorem states, through a configuration with different sums of amounts and equal weighted sums that this
+denominator differs from total assets. Whether the ratios sit in the chain of the accounting measures
+does not stand: their numerator, regulatory capital, is built from book capital through deductions
+and additions, so it is not related to the other measures by inclusion and has no place in the nested
+chain. The replacement CF-2211 follows below.
+
+\item[CF-2161] Accounting layer, \texttt{propagation-8}. ``The constraint of the solvency axis, which
+fixes the sign of equity, does not stand in the formal layers, so that assumption does not follow from
+the structure.'' The retirement CF-2216 in \texttt{holder-2} states that the phase built the axes of the
+constraint, solvency and liquidity, as an enumeration in the definition layer and a function in the
+accounting layer that measures the constraint of the solvency axis by the sign of equity. The file
+of debt capacity in the accounting layer assumes that sign in its theorem on monotonicity at the top
+of the hierarchy, and the sign now stands as a judgment of the axis; an existence statement that
+neither axis implies the other was stated as well. The replacement CF-2190 is the decision to measure
+the solvency constraint by the sign of equity rather than by economic capital or a buffer, and
+\cref{ch:holders} explains it.
+
+\item[CF-2162] Observation layer, \texttt{propagation-8}. ``No channel of the observation layer has
+cells for the arguments of the judgment that the liability-side upper bound binds, of the headroom of
+debt capacity and of the effective funding limit, so the measurement map of those declarations does
+not stand.'' The retirement CF-2523 in \texttt{holder-5} states that the phase built in the observation
+layer a channel structure with cells for equity, the total of liabilities and the upper bound of the
+constraint, and stated as a theorem that no channel yields them together, so the requirement stands. No entry
+replaces the hole. \Cref{ch:framework} explains the channel of the inputs of the constraint.
+\end{description}
+
+\subsection*{Holes written in the arc \texttt{holder}}
+
+\begin{description}
+\item[CF-2211] Accounting layer, \texttt{holder-2}, the replacement of CF-2101. ``It is not settled
+whether regulatory capital belongs to the chain of capital of the accounting measures, so it has no
+place in the nested chain of common book equity, equity, and book capital that includes
+subordinated debt.'' The retirement CF-2610 in \texttt{holder-6} states that the phase built the items,
+the directions and the regimes of capital adjustment in the definition layer and the map of the
+adjustment in the accounting layer, which links the two kinds of capital, so the deficiency is filled
+without a statement that places regulatory capital in the chain. No entry replaces the hole.
+\Cref{ch:holders} explains the capital adjustment.
+
+\item[CF-2212] Definition layer, \texttt{holder-2}. ``Capital regulation applies to banks only, so the
+structure does not hold the place where the economic equivalence by which the author groups several
+classes of institutions breaks.'' The retirement CF-3728 in \texttt{network-4} states that the phase
+built the type of regulation as an axis independent of the mandate of the holder and stated a pair of
+entities with the same mandate that the type separates, so the break is held. The place where the
+break affects the error of aggregation requires those classes to be nodes, and the replacement
+CF-3727 takes it. \Cref{ch:holders} names CF-3727 and how it ended.
+
+\item[CF-2311] Definition layer, \texttt{holder-3}. ``The assignment from entities to holder sectors
+takes no time, so the structure does not hold the place where the central bank becomes a holder in a
+crisis.'' The retirement CF-3729 in \texttt{network-4} states that the phase made the assignment a
+family indexed by time and stated the existence of an assignment whose sector changes over time.
+Which sector the central bank takes in a crisis is not what the hole asks, and the map that yields
+the choice already holds it, so no entry replaces the hole. \Cref{ch:nodes} explains the sector
+assignment.
+
+\item[CF-2312] Definition layer, \texttt{holder-3}, the replacement of CF-2099. ``The enumeration of
+holder sectors lacks general government and nonprofit institutions serving households, which the
+international manual has, and where those sectors go is not settled.'' The retirement CF-3708 in
+\texttt{network-3} states that the codomain stays the current enumeration and that the question of
+where the sectors go is answered: the map that connects the two enumerations yields a choice and
+cannot yield a value. The codomain does not take the sectors of the manual, because the manual
+divides all resident institutional units and places the rest of the world outside them, while the
+enumeration of the formal layers has the rest of the world as a constructor. Widening the
+enumeration would widen the domain of the ultimacy of the creditor and require inputs that the
+original work lacks. The phase built the sectors of the manual as an enumeration and stated by
+existence statements that the map is neither surjective nor injective. What remains is the ultimacy
+of the claims that those sectors hold, and the replacement CF-3702 follows below.
+
+\item[CF-2443] Accounting layer, \texttt{holder-4}, the replacement of CF-1296. ``No place collects
+which limit applies to which category, so no statement can list all limits that apply to one
+entity.'' The retirement CF-2611 in \texttt{holder-6} states that the phase built in the definition
+layer the application of a limit as a pair of direction and object, let a schedule indexed by
+jurisdiction yield a threshold for each application, and put in the accounting layer a function
+that takes the list of applications and judges all of them, so the material for that statement
+stands. No entry replaces the hole. \Cref{ch:holders} explains the portfolio limit.
+\end{description}
+
+\subsection*{Holes written in the arc \texttt{currency}}
+
+\begin{description}
+\item[CF-2694] Definition layer, \texttt{currency-2}, the replacement of CF-734. ``It is not confirmed
+whether a map that holds a claim denominated in a basket, whose amount is a weighted sum over several
+currencies, stands without currency conversion.'' The retirement CF-3135 in \texttt{currency-7} states
+that the phase was the last substantive phase of the currency arc, so no later phase of that arc
+could take the rest. The new hole holds what remains: no relation binds the claims of a basket into
+one obligation, and splitting the amount by currency needs weights that disclosures do not give. The
+first is a relation between claims, on the axis of the reserved network arc. The replacement
+CF-3131 is a deferred item of the layer \texttt{meta} that names that arc, and the retirement CF-3780
+in \texttt{network-6} ended it without replacement when that phase built the relation and the
+observation layer recorded the weights as having no source. \Cref{ch:claims} explains the basket
+obligation.
+
+\item[CF-2789] Observation layer, \texttt{currency-3}. ``An item of CQ-fin stands that no arc sets out
+to answer, and nothing in the repository says why or who will take it up.'' The retirement CF-4173 in
+\texttt{network-16} states that a cross-check of docs/arcs.json against the CQFIN block of
+docs/baseline.md in both directions identified the item as the question whether the currency of the
+liabilities and the currency of the assets coexist, and that the phase reserved an arc on how a
+currency mismatch arises in funding and placed the item in the field \texttt{cq} of that arc, so a
+recipient stands. The item is CQ-fin-13
+(\cref{decl:CrisisFramework.Observation.CQ.DebtAssetCurrencyPairing}), and the arc is
+\texttt{funding}. No entry replaces the hole.
+
+\item[CF-2934] Accounting layer, \texttt{currency-4}, the replacement of CF-1124. ``No link in the
+structure moves the repayment failure of a nonfinancial entity to a factor of the constraint of a
+financial entity that holds claims on it.'' The retirement CF-3947 in \texttt{network-10} states that
+the phase built that link as a chain through equity: with separate loss bearers, only what remains
+after collateral absorbs the loss reduces equity, the reduction lowers the headroom of debt capacity,
+and where that headroom binds, the effective funding limit falls, and theorems join these steps. The
+constraint itself does not read realized losses and the liability-side limit remains an exogenous
+function, so the earlier link, by which measured risk sets that limit, remains. The resolution is
+half, and the replacement CF-3944 asks for that link. \Cref{ch:claims} names CF-3944 and how it
+ended.
+
+\item[CF-2977] Glossary layer, \texttt{currency-5}. ``The distinction between the standing agreement
+of a central bank swap line and an individual transaction is not expressed by the relations of the
+glossary layer.'' The retirement CF-3100 in \texttt{currency-6} states that the answer to the question
+of expressibility is negative and that the reason for the negative answer is a consequence of the
+layer. The link that the phase builds does not need the distinction, so the trigger did not fire,
+but the absence of firing is not a disposition, so the retirement rests on the judgment of
+expressibility. The replacement CF-3098 follows below.
+
+\item[CF-2978] Observation layer, \texttt{currency-5}. ``The form of the template for reserves data lies
+outside the bundle, so the specification that takes its sections as cells rests only on guesses.''
+The retirement CF-3854 in \texttt{network-8} states that the trigger named an extraction record by
+number and the phase wrote the record of that number, so the trigger fired, but that record concerns
+the survival of a security interest after a disposition and does not answer the question. The arc
+that wrote the hole was closed, so the fired hole could enter the field \texttt{holes} of no arc, and
+the ledger cannot change it. The replacement CF-3850, which follows below, asks the same question in
+an open arc.
+
+\item[CF-2979] Accounting layer, \texttt{currency-5}. ``The structure does not say into the constraint of
+which node the asymmetry in the attribution of exchange rate risk in a currency swap between central
+banks enters.'' The retirement CF-3136 in \texttt{currency-7} states that the attribution stands as a
+type of options in the definition layer, that its absence on the supplying side holds whatever the
+clauses say, and that the link from the attribution to the mismatch stands in existential form, so
+each place stands in the structure. The replacement CF-3132 is a deferred item of the layer
+\texttt{meta} that states the part that remains, the attribution in agreements whose reverse leg uses
+another exchange rate. Its replacement chain runs through further holes and ends in the decision
+CF-4945 in \texttt{bypass1-6}, which narrows the attribution to the one that the clause on the exchange
+rate of the reverse leg fixes in agreements without a separate clause on risk. \Cref{ch:currency}
+explains the swap line.
+
+\item[CF-3007] Observation layer, \texttt{currency-6}. ``Two objects of the definition layer have no
+specification in the observation layer, so the requirement that the observation layer run in
+parallel with the definition layer is violated.'' The retirement CF-3138 in \texttt{currency-7} states
+that part remains, and that the new hole names the arc of graph composition, because the index of the
+network is the container of that composition. Whether to change the container of the index or to
+raise the axiom baseline of the observation layer together with a classification belongs to that
+arc. The replacement CF-3133 is a deferred item of the layer \texttt{meta}, and the retirement CF-3746
+in \texttt{network-5} ended it without replacement: a predicate that does not use the index, built on
+top of it, lets the observation layer take it without touching the accounting layer.
+
+\item[CF-3097] Accounting layer, \texttt{currency-6}, the replacement of CF-2098. The ledger recorded as
+a hole, without a reopen trigger, that the enforcer remains outside the domain of the link from the
+position in the hierarchy to the public put. The retirement CF-3903 in \texttt{network-9} states that
+the phase stated that divergence as an existence theorem of the accounting layer, a configuration in
+which the party with access receives the widening and the enforcer does not. What remains is to
+change that branch so that it takes the enforcer, which lies on the axis of the closed propagation
+arc, so no trigger has an arc to name; the replacement CF-3900 restates the remainder without a
+trigger. \Cref{ch:collateral} names CF-3900 and how it ended.
+
+\item[CF-3098] Glossary layer, \texttt{currency-6}, the replacement of CF-2977. The ledger recorded as a
+hole that the formal layers lack the inequality between the limit of the standing agreement and the
+total outstanding principal of the individual transactions. The retirement CF-3137 in
+\texttt{currency-7} states that the left side stands as a guarded sum over the existing set of
+claims, the comparison with the maximum as a Boolean judgment, and the bound of that sum by the total
+liabilities of the recipient as well, so each place of the statement stands. A sum across
+agreements, which might look like a remainder, is a result that the ban on currency conversion
+requires and not a deficiency. No entry replaces the hole. \Cref{ch:currency} explains the swap
+line.
+\end{description}
+
+\subsection*{Holes written in the arc \texttt{network}}
+
+\begin{description}
+\item[CF-3688] Definition layer, \texttt{network-2}. ``It is not decided whether the declaration of the
+definition layer that builds the constraint takes one more argument of risk measurement.'' The hole
+replaced a deferred item of the layer \texttt{meta} written in \texttt{charter-6}. The retirement
+CF-4644 in \texttt{funding-8} states that the phase judged that the declaration takes neither that
+argument nor its variation over time, and that the decision by which those arguments set the limit
+belongs to the map from measured risk to the limit. A live deferred item with a trigger of the kind
+\texttt{artifact}, CF-4169 below, already held that map, so no entry replaces the hole.
+\Cref{ch:framework} explains the constraint.
+
+\item[CF-3702] Definition layer, \texttt{network-3}, the replacement of CF-2312. ``The ultimacy of the
+claims that general government and nonprofit institutions serving households hold does not stand.''
+The retirement CF-4757 in \texttt{housekeeper1-5} states that the money statistics and the flow of
+funds of the Bank of Korea arrived (E-81) and the trigger fired, but those data group nonprofit
+institutions serving households with households and split general government differently in the two
+statistics, so they give no single value. The reason of the deficiency moved from the absence of
+data to an undecided design, and the replacement CF-4749 follows below.
+
+\item[CF-3849] Definition layer, \texttt{network-8}. ``The scope of the provisions on the survival of a
+security interest after a disposition lies in the official comments, which the consulted editions
+lack.'' The retirement CF-4760 in \texttt{housekeeper1-5} states that the extraction record E-66
+obtained the official comments to sections 9-315 and 9-320 of the Uniform Commercial Code
+\parencite{ali-ulc-ucc} from a bill of a state legislature, which settles the scope of the rule of
+survival and of the cutoff for a buyer in ordinary course of business. That bill amends only Article
+9, so the comments to sections 1-201 and 2-403 did not become available. The retirement withdraws the
+resolved part, and the replacement CF-4750 follows below.
+
+\item[CF-3850] Observation layer, \texttt{network-8}, the replacement of CF-2978, with the same
+statement. The retirement CF-4758 in \texttt{housekeeper1-5} rests on the sample form of the guidelines
+for the template of reserves data, which the extraction record E-79 records
+\parencite{imf-reserves-data-template}. Undrawn unconditional credit lines stand in cells that split
+the counterparties only by class, reciprocal currency arrangements are recorded on the side of the
+party that received the currency, drawn arrangements stand as loans, and conditional lines and lines
+that require collateral in foreign currency fall outside the cells. The cells of the channel derived
+from the form therefore cover the receiving side and not the supplying side, yield drawings but not
+limits or availability, and give aggregate values, which agrees with the form, so the cells rest on
+the form and not on guesses. No entry replaces the hole. \Cref{ch:currency} explains the channel of
+the swap line.
+
+\item[CF-4164] Observation layer, \texttt{network-16}. ``No channel reads which entity the wording of
+the sanctions in force at a date cuts off from which network.'' The retirement CF-4444 in
+\texttt{sanction-6} states that the trigger fired when the first phase of the sanction arc procured
+the wording, that the extraction record of the provisions gives the channel as the triple of entity,
+date and kind of network, and that the phase built that channel in the observation layer, so the
+statement of the hole became false. No channel yields the triple in one place, so matching them
+remains for the reader, and the replacement CF-4442 asks for it. \Cref{ch:sanctions} names CF-4442
+and how it ended.
+
+\item[CF-4165] Accounting layer, \texttt{network-16}, the replacement of CF-833. ``A place remains for
+reconstructing the gross amount of FX swaps from published figures, and the bundle lacks the work
+that gives the method of reconstruction.'' The retirement CF-4502 in \texttt{funding-1} states that the
+reading of the funding arc made the second clause false. The first clause remains, because the
+method of \textcite{borio-mccauley-mcguire-2017} passes through several assumptions and its value
+understates the gross liability position, and the replacement CF-4498 follows below.
+
+\item[CF-4166] Accounting layer, \texttt{network-16}, which replaced CF-3964 in the longest replacement
+chain. ``No accounting identity links the amounts of the two forms of funding failure, and the bundle
+lacks a publication that gives the amount of planned issuance that returned to the books of the
+issuer.'' The retirement CF-4601 in \texttt{funding-6} states that the amounts of the form that reaches
+the liability side and of the form that reaches the asset side stand as identities over the same
+operation of realization, so the first clause became false. The second clause remains, and the
+replacement CF-4598 takes it. \Cref{ch:currency} names CF-4598, and the chain ends in the decision
+CF-4896.
+
+\item[CF-4167] Accounting layer, \texttt{network-16}. ``No accounting identity links the amount of a
+payment obligation that arose by preclusion, and the bundle lacks a publication that gives that
+amount.'' The retirement CF-4722 in \texttt{housekeeper1-3} states that such an identity needs no
+amount specific to preclusion. The rules that the extraction record E-21 records define a credit as
+an irrevocable undertaking of the issuing bank to honor a complying presentation, and they provide
+that a bank that misses the deadline for notice or does not state the defects is precluded from
+claiming that the presentation does not comply \parencite{ucp600}. An obligation that arose by
+preclusion is therefore the same payment as an obligation for a complying presentation, and its
+amount is the amount of the presentation whatever the ground. The payment obligation of the
+definition layer is a disjunction of compliance and preclusion with no place for an amount that
+depends on the disjunct, and the observation layer already records that no channel yields whether
+preclusion occurred. No entry replaces the hole. \Cref{ch:tradefinance} explains preclusion.
+
+\item[CF-4168] Accounting layer, \texttt{network-16}. ``The accounting layer has no place for the part
+of the preservation of net assets that assets other than claims contribute.'' The hole restated
+CF-3899, which \cref{ch:claims} names, with a trigger that names the file
+CrisisFramework/Accounting/NetAssetPreservation.lean. The retirement CF-5273 in \texttt{structure1-6}
+states that this file came to define net assets and to state their preservation, and that the
+remaining places lie outside the premise of the statement or outside the accounting layer. The
+replacement is the decision CF-5258, and \cref{ch:nodes} explains the file.
+
+\item[CF-4169] Accounting layer, \texttt{network-16}. ``The accounting layer has no map by which
+measured risk sets the liability-side limit.'' The hole restated CF-3944, which \cref{ch:claims}
+names, with a trigger that names the file CrisisFramework/Accounting/MeasuredRiskLimit.lean. The
+retirement CF-5304 in \texttt{structure1-8} states that this file built the risk budget and the
+liability-side limit that measured risk sets, that the quantiles and supervisory formulas that set
+unit risks belong to the dynamics layer, and that the absence of disclosed unit risks is an absence
+of a source. The replacement is the decision CF-5298, and \cref{ch:collateral} explains the file.
+
+\item[CF-4170] Definition layer, \texttt{network-16}. ``To hold a set of nodes that changes over time,
+the type of nodes would have to depend on time, and that change would alter the signature of every
+declaration that takes nodes.'' The retirement CF-5257 in \texttt{structure1-5} states that a structure
+that keeps the signatures and states the members at each date and the succession separately stands
+in CrisisFramework/Definition/TimeVaryingNodeSet.lean, the file that the trigger names, so the premise
+of the hole does not hold. Of the remaining places, the families at each date do not treat
+non-members, the absence of measurement at the level of nodes is an absence of a source, and the
+first dates of the new entities were not procured, which is a matter of data. The replacement
+CF-5242 is the decision to build node sets at each date as a structure with a Boolean function of
+membership and a function of succession, with judgments of entry, exit and absorption on top of it.
+\Cref{ch:nodes} explains the file.
+
+\item[CF-4171] Accounting layer, \texttt{network-16}. ``The statement that composes several claims in
+one network does not stand, so the place where that statement is blocked by divergent standards of
+judgment cannot be held.'' The retirement CF-5274 in \texttt{structure1-6} states that the file that the
+trigger names, CrisisFramework/Accounting/NetworkComposition.lean, holds a theorem of composition, a
+theorem for the case in which the two judgments agree, and blocks in both directions. The link
+between the legs that splitting a letter of credit into several claims was said to lose is stated by
+the theorem of composition as conditions on endpoints, currency and amount, and the correlation of
+firing by the count of both legs under one judgment. The divergence of law across jurisdictions is
+recorded in the docstrings, as the rule to record rather than reconcile requires, and is not a
+deficiency of definition. The replacement CF-5260 is the decision to state the composition as that
+theorem, and \cref{ch:nodes} explains the file.
+\end{description}
+
+\subsection*{Holes written in the arc \texttt{sanction}}
+
+\begin{description}
+\item[CF-4351] Definition layer, \texttt{sanction-4}. ``It is not decided whether the criterion of
+aggregation that arose for bids in public procurement extends to the reach of a designated entity.''
+The hole replaced an earlier hole of the same arc on the text that would give that criterion. The
+retirement CF-4785 in \texttt{housekeeper1-6} states that the ledger read the guidance on due diligence
+and the judgments on freezing that the extraction record E-85 records
+\parencite{ec-2023-circumvention-guidance,cjeu-2011-afrasiabi,cjeu-2026-em-system}, but the criterion
+did not appear. The trigger fired because the awaited works were read, and the question remains,
+but a judgment establishes that chains of ownership are covered, so the question narrowed to the
+method of counting, and the replacement CF-4779 takes it. \Cref{ch:sanctions} names CF-4779 and how
+it ended.
+\end{description}
+
+\subsection*{Holes written in the arc \texttt{funding}}
+
+\begin{description}
+\item[CF-4495] Observation layer, \texttt{funding-1}. ``Net recording creates an apparent currency
+mismatch and gross recording removes it, so whether the measurement correspondences of the net
+exposure type and of the funding type are independent is unsettled.'' The retirement CF-4521 in
+\texttt{funding-3} states that the phase built that instability as a judgment derived from cells, so
+the place stands in the specification, and what remains is which channel reads which method of
+recording, a value that falls into a data gap. No entry replaces the hole. \Cref{ch:currency}
+explains the channel of currency mismatch.
+
+\item[CF-4496] Definition layer, \texttt{funding-1}. ``A failure of funding that does not yet stand as
+a liability splits by whether an underwriting commitment exists, and the enumeration has no index for
+that.'' The retirement CF-4550 in \texttt{funding-5} states that the phase built that index as a
+judgment of the subforms, so the statement is resolved. The ground of the hole said that without a
+commitment the issue returns to the books of the issuer, but in funding that issues new claims of
+the funded entity itself that amount does not stand on the books, so that part remains, and the
+replacement CF-4548 follows below.
+
+\item[CF-4497] Accounting layer, \texttt{funding-1}. ``In the form with an underwriting commitment, the
+amount of a funding failure falls on another entity, so the identity that links that amount does not
+close within one node.'' The retirement CF-4600 in \texttt{funding-6} states that identities whose two
+sides refer to different nodes and a theorem of preservation that sums across nodes now stand in the
+accounting layer. No entry replaces the hole. \Cref{ch:currency} explains the funding shortfall.
+
+\item[CF-4498] Accounting layer, \texttt{funding-1}, the replacement of CF-4165. ``The chain that
+reconstructs the gross amount of funding across currencies from published figures takes an assumption
+at each step, and the structure does not hold those assumptions, so what the reconstructed value
+yields is not measured.'' The retirement CF-4508 in \texttt{funding-2} states that the phase holds the
+assumptions as fields of a structure, so the structure measures what the value yields. The judgment
+section of the extraction record of the work states that once the map takes the assumptions as
+arguments, the item leaves the definition gap and what remains, the values of the assumptions, is a
+data gap. No entry replaces the hole. \Cref{ch:currency} explains the channel of funding size.
+
+\item[CF-4499] Observation layer, \texttt{funding-1}. ``No publication separates speculation from
+hedging in the outstanding amounts of instruments of funding across currencies, so those amounts do
+not measure the size of hedging.'' The retirement CF-4522 in \texttt{funding-3} states that the phase
+built that limitation as cells and a theorem, so the item leaves the definition gap, and what remains
+is the absence of a publication that gives the distinction, a data gap. No entry replaces the hole.
+
+\item[CF-4500] Observation layer, \texttt{funding-1}. ``The disclosure form has no cell for the amount
+of the shares of a rights offering that nobody subscribed, and the value stands only as the quantity
+times the issue price, so that product is a calculation of the observer and not a publication.'' The
+retirement CF-4613 in \texttt{funding-6}, which \cref{sec:holes:counts} renders, ends the hole without
+replacement and leaves a data gap.
+
+\item[CF-4501] Observation layer, \texttt{funding-1}. ``The sections of the disclosure form on
+unsubscribed shares are filled only when the event occurs, so an empty section does not tell the
+absence of the event from an omission in the report.'' The retirement CF-4614 in \texttt{funding-6}
+states that judgments that read the empty section stand for each form, and that what remains is the
+absence of a publication of the absence of events, a data gap. No entry replaces the hole.
+
+\item[CF-4504] Accounting layer, \texttt{funding-2}. The ledger recorded as a hole that the sizes of
+currency mismatches of the funding type have no total order, so the place for choosing targets of
+surveillance is empty, and assigned it to the phase that answers CQ-fin-13. The retirement CF-4541 in
+\texttt{funding-4} states that the hole relied on a sentence of the docstring of that item, which says
+that the item serves the choice of targets of surveillance, but that sentence explains why the item
+asks for amounts rather than truths, and its answer is a pair of outstanding amounts, so it needs no
+total order. The replacement CF-4536 is the decision that an order that combines the components of
+that size needs an exchange rate, which lies outside the scope of the project, while a comparison
+component by component within one pair of currencies needs no conversion.
+
+\item[CF-4516] Observation layer, \texttt{funding-3}. The ledger recorded as a hole that the
+specification does not hold the direction of a known bias. The retirement CF-4540 in
+\texttt{funding-4} states that once the judgment of that phase stands, a series that carries a bias
+of known direction drops out of the sources of the answer, so the bias has no place. How far such a
+series is biased is a question for those who handle the actual data, as the specification of the
+channel of payment methods already rules, and the docstring of the series already states the bias
+and its direction. No entry replaces the hole.
+
+\item[CF-4548] Definition layer, \texttt{funding-5}, the replacement of CF-4496. ``The enumeration has no
+cell for the form in which, without a commitment, an issue whose placement is blocked does not become
+an asset of the issuer, so the judgment whether assets increase gives no value for that form.'' The
+retirement CF-4596 in \texttt{funding-6} states that the phase built that form as a subform of
+pipeline failure, for which the judgment whether assets increase yields false and the judgment
+whether funding shrinks yields true. No entry replaces the hole. \Cref{ch:currency} explains funding
+failure.
+
+\item[CF-4549] Definition layer, \texttt{funding-5}. ``A rollover failure splits into the form in which a
+contractual credit line takes up the part not renewed and the form in which none does, and the
+enumeration has no index of the commitment, so the direction of a rollover failure, that liabilities
+shrink when renewal is blocked, does not hold in the first form.'' The retirement CF-4595 in
+\texttt{funding-6} states that the phase built that index as a judgment of the subforms of rollover
+failure, so the direction that liabilities shrink applies to outflows of liabilities only. The case in
+which another node takes up the part without a commitment is not what the hole asked, and the
+deferred item CF-4582 holds it. No entry replaces the hole.
+\end{description}
+
+\subsection*{Holes written in the arc \texttt{housekeeper1}}
+
+\begin{description}
+\item[CF-4749] Definition layer, \texttt{housekeeper1-5}, the replacement of CF-3702. The ledger
+recorded as a deferred item without a trigger that no design settles the ultimacy of the claims that
+general government and nonprofit institutions serving households hold. The retirement CF-4936 in
+\texttt{bypass1-5} states that no assembly of an answer to a competency question uses the ultimacy of
+holder sectors or the assignments that lead to it, that they are used only inside files of the
+definition layer, and that no competency question asks for the ultimate domestic creditor. An
+equivalence, that the assignment has no value exactly for general government and nonprofit
+institutions serving households, locates the deficiency exactly. The Korean statistics of E-81 do not
+give a single value, and that value would be a choice of classification rather than data, with no
+place that uses it. The replacement CF-4925 is the decision to state that equivalence in the
+definition layer, and \cref{ch:hierarchy} explains the ultimacy of the creditor.
+
+\item[CF-4750] Glossary layer, \texttt{housekeeper1-5}, the replacement of CF-3849. The ledger recorded
+as a deferred item of the kind \texttt{extraction} that the official comments to the provisions that
+define a buyer in ordinary course of business and entrusting are missing from the consulted
+editions, so the relation between possession and the right to recover goods from the seller is not
+settled. The retirement CF-4829 in \texttt{housekeeper1-7} rests on the official comments to Article 1,
+two bills of the state of Maine, the code of the District of Columbia, the commentary of the
+Permanent Editorial Board and a column on it, which the extraction record E-91 records
+\parencite{ali-nccusl-article-1-comments,maine-2009-ld-1403,maine-ld-2245,dc-code-title-28,peb-2025-commentary-32,goodstein-wolk-2025}.
+An official comment reads the requirement as a right to possession against the seller, and the
+commentary reads possession as direct possession, excludes the case in which the seller holds the
+goods for the buyer, and treats the right of recovery as a separate branch that applies where the
+buyer has no direct possession. Neither refines the other, and they do not hold together for the same
+goods at the same time. The glossary layer does not register the right, so no relation is
+registered, and a paragraph of documentation states the judgment. No entry replaces the hole.
+
+\item[CF-4819] Accounting layer, \texttt{housekeeper1-7}, a link of the longest replacement chain. The
+ledger recorded as a deferred item of the kind \texttt{extraction} that, within the procured works, no
+publication gives node by node the amount of unsold tranches separated into warehouse inventory and
+intended holdings. The retirement CF-4860 in \texttt{housekeeper2-3} rests on the announcements,
+earnings releases and quarterly reports of two banks and a report of a congressional investigation,
+which the extraction record E-95 records
+\parencite{citigroup-2007-subprime-exposure,merrill-2007-q3-earnings,merrill-2007-q3-10q,psi-2011-wall-street}.
+The publications of the banks put that amount on one line with warehouse inventory and holdings, and
+only the congressional investigation separates it from intended holdings, for transactions chosen
+from internal records. The trigger fired, but the publication still does not exist, and taking that
+fact into the observation layer needs a new cell of a channel, so the reason of the deficiency moved
+from the absence of procurement to an undecided design. The replacement CF-4854 takes it;
+\cref{ch:currency} names CF-4854, and its retirement names the decision CF-4896.
+
+\item[CF-4820] Definition layer, \texttt{housekeeper1-7}. The ledger recorded as a deferred item of the
+kind \texttt{extraction} that, within the procured works, no text says whether, in freezing a
+designated entity, the shares along a chain of ownership are multiplied and whether several paths are
+added. The retirement CF-4852 in \texttt{housekeeper2-2} rests on the works of the Office of Foreign
+Assets Control, the Bureau of Industry and Security and the United Kingdom that the extraction record
+E-94 records
+\parencite{ofac-2014-50-percent-guidance,ofac-50-percent-faqs,bis-commerce-2025-affiliates-rule,bis-commerce-2025-affiliates-suspension,bis-commerce-2026-affiliates-extension,uk-si-2019-855,ofsi-2026-general-guidance}.
+The United States and the United Kingdom do not multiply shares; they pass on the whole holding of an
+intermediate entity that is caught and add the paths. The question is answered, but that method
+diverges from the product and the single path of the judgment of the definition layer, so the reason
+of the deficiency moved from the absence of text to an undecided design, and the replacement CF-4846
+takes it. \Cref{ch:sanctions} names CF-4846 and how it ended.
+\end{description}
+
+\subsection*{Holes written in the arc \texttt{grounding1}}
+
+\begin{description}
+\item[CF-5351] Definition layer, \texttt{grounding1-1}. ``Among the candidates for new holes that E-48
+lists, the structure in which the pledgeable share at the date of contract and liquidity at the date
+of a shock differ, and their divergence sets the condition for continuing, was never recorded as a
+hole and was not cross-checked against the collateral structures of the formal layers.'' The
+retirement CF-5364 in \texttt{grounding1-4} states that the ledger reopened both versions of the work
+of E-48 \parencite{di-iasio-pozsar-2015,di-iasio-pozsar-2017}. The version of 2017 places the two values
+at the date of contract and at the date of the shock and requires the later value to cover the
+reinvestment need, and the version of 2015 splits them into a crisis state and a noncrisis state at
+the same date. The ledger also read the original model and a work on collateral constraints as E-133
+and E-134. The two dated values on the realized path are already held by the family of margins over
+time and by the effective funding limit, and a new file of the accounting layer built the judgment of
+continuation and an existence theorem that links the dated limits to it (CF-5360). The formal layers
+have no index for two states at the same date, so the ledger recorded that deficiency as the new hole
+CF-5363 and reserved the arc \texttt{contingency}. \Cref{ch:collateral} names CF-5363 and how it
+ended.
+
+\item[CF-5352] Accounting layer, \texttt{grounding1-1}. ``Among the candidates that E-48 lists, the
+structure in which leverage, which enlarges the scale of investment, and insurance, which enlarges the
+scale of continuation, compete for the same pledgeable income was never recorded as a hole and was
+not cross-checked against the framework of debt capacity.'' The retirement CF-5365 in
+\texttt{grounding1-4} states that in the original model the competition arises from one break-even
+constraint of the investor, and the lender imposes a leverage ratio and a liquidity ratio together,
+as the extraction record E-133 records \parencite{holmstrom-tirole-1998,holmstrom-tirole-2010,tirole-2006}.
+The judgment of the debt ceiling in the accounting layer holds the side of leverage, and a new file
+of the accounting layer built the constraint on the side of liquidity, the budget at the initial date
+and a theorem that the two share the same resources. The optimization that chooses the thresholds
+belongs to the dynamics layer, outside the scope of the project. The replacement CF-5360 is the
+decision that builds that file, and \cref{ch:collateral} explains it.
+
+\item[CF-5353] Glossary layer, \texttt{grounding1-1}. ``E-59 and a finding of the ledger state that
+regulatory capital in the glossary layer denotes both the quantity counted as the numerator of a
+ratio and the minimum amount that the ratio must reach, so the requirement of a split applies; the
+split was neither carried out nor recorded as a hole, and the glossary layer keeps one concept.'' The
+retirement CF-5366 in \texttt{grounding1-4} states that the ledger reopened the chapter on the
+definition of capital of the consolidated Basel Framework \parencite{bcbs-2026-basel-framework}, which
+uses the name regulatory capital for the numerator and states the minimum as a requirement that
+compares risk-weighted assets times a ratio with that capital, without calling the minimum capital.
+The use of the name for the minimum is a usage that the academic work of E-59 sets for itself
+\parencite{economic-versus-regulatory-capital}. Regulatory capital in the glossary layer denotes the
+numerator only, and the judgment of the risk budget in the accounting layer already builds the
+requirement of the minimum, so the ledger does not split the concept and records no new hole. The
+replacement is the decision CF-5298, which \cref{ch:collateral} explains.
+\end{description}
+
+\section{Deferred items of the layer \texttt{meta}}
+\label{sec:holes:meta}
+
+The register deferred.json holds 89 deferred items whose field \texttt{layer} is \texttt{meta}. They
+defer work that no formal layer confines: open questions of the research that predate the formal
+layers, coverage gaps of the checks and of the verification facility, revisions of the rules and of
+the schema of the ledger, and the bookkeeping of arcs and holes. This section does not explain them
+one by one. \Cref{tab:holes:meta} counts them by the arc whose phase wrote them and by the kind of
+their reopen trigger, and the fields \texttt{holes} of the arcs attach 79 of them, as
+\cref{tab:holes:arcs} shows.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Deferred items of the layer \texttt{meta} by the arc whose phase wrote them and by the
+field \texttt{kind} of their reopen trigger. Arcs that wrote no such item are omitted. Source:
+docs/decisions/deferred.json at the commit e5e15d9.}
+\label{tab:holes:meta}
+\begin{tabular}{lrrrrrr}
+\toprule
+Arc & \texttt{artifact} & \texttt{extraction} & \texttt{arc\_phase} & \texttt{blocking} &
+\texttt{null} & All \\
+\midrule
+\texttt{charter} & 19 & 3 & 6 & 0 & 5 & 33 \\
+\texttt{claim} & 0 & 0 & 1 & 1 & 0 & 2 \\
+\texttt{collateral} & 0 & 0 & 0 & 0 & 1 & 1 \\
+\texttt{propagation} & 0 & 0 & 2 & 0 & 9 & 11 \\
+\texttt{network} & 0 & 0 & 1 & 0 & 0 & 1 \\
+\texttt{currency} & 0 & 1 & 2 & 0 & 3 & 6 \\
+\texttt{hierarchy} & 0 & 0 & 5 & 0 & 1 & 6 \\
+\texttt{holder} & 0 & 0 & 0 & 0 & 4 & 4 \\
+\texttt{sanction} & 0 & 0 & 0 & 0 & 7 & 7 \\
+\texttt{harness} & 0 & 0 & 0 & 0 & 12 & 12 \\
+\texttt{orchestration} & 0 & 0 & 0 & 0 & 3 & 3 \\
+\texttt{housekeeper1} & 0 & 0 & 0 & 0 & 1 & 1 \\
+\texttt{housekeeper2} & 0 & 0 & 0 & 0 & 1 & 1 \\
+\texttt{bypass2} & 0 & 0 & 1 & 0 & 0 & 1 \\
+\midrule
+All arcs & 19 & 4 & 18 & 1 & 47 & 89 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The 33 items of the arc \texttt{charter} are the open questions that the phase \texttt{charter-6}
+carried into the ledger when it wrote its first entries. They concern concepts and the reading of
+works rather than a missing definition of a formal layer: whether the assumption of riskless debt
+makes the monetary hierarchy flat, whether two definitions of shadow banking denote the same set,
+whether two types of runs are one concept, whether the scale of propagation is proportional to the
+structure of connections, and which measurement corresponds to the actual risk in the works of
+\textcite{danielsson-shin-zigrand-2004,danielsson-shin-zigrand-2012}. Most of their reopen triggers
+name a path in the repository, a work to be read or an arc. Several of them were later restated as holes of the formal layers;
+the holes CF-1188, CF-1189 and CF-1190 of \cref{sec:holes:unreached}, for example, replaced items of
+this group whose triggers named files that the project did not plan to build.
+
+The items written after \texttt{charter-6} defer work of several kinds. Some record coverage
+gaps of checks, such as a negative control whose injection into the ledger verifier detects nothing,
+an exemption of the check of pointers that lets the name of a missing extraction record pass, or a
+mutation check that counts the absence of the build tool as a rejected mutation. Some record
+changes of structure of the verification facility that the phase that found them did not take up, such as moving a measuring
+script into the repository or rewriting the orchestration of the verification steps in one place.
+Some defer revisions of the rules and of the schema of the ledger, such as the time zone
+of the dates in the field \texttt{origin} of a ledger entry, the way to correct a retirement whose
+reason is wrong, and the places where a count is written. Some keep the books of arcs and holes,
+such as the remainders of holes that the arc \texttt{currency} passed to the arc \texttt{network}
+and an item of CQ-fin that no arc listed in its field \texttt{cq}. A few carry questions about
+concepts that the ledger did not assign to one layer, such as the correspondence between decision
+units and accounting units in CF-631.
+
+Of the 89 items, 47 carry \texttt{null} as their reopen trigger; the ledger calls such an item a
+deferred item whose trigger cannot be written. The ledger entry CF-4200
+of the phase \texttt{sanction-1} sets how such items are taken up: when an arc opens, it selects by
+its discriminator the live items that no trigger selects. The ledger entry CF-4665 records that the
+arc \texttt{housekeeper1} selected its holes in that way from all live deferred items, and that arc
+attaches 63 deferred items, 39 of them of the layer \texttt{meta}. As \cref{tab:holes:endings} shows, the
+retirements of the items of the layer \texttt{meta} end 52 of them without replacement, 22 with a
+decision and 15 with another deferred item.
+
+\section{CQ-fin and the definition gap}
+\label{sec:holes:cqfin}
+
+The CQFIN block of docs/baseline.md fixes 13 items of CQ-fin, and \cref{ch:framework} states each of
+them as a declaration of the observation layer. A decision records its disposition of an item in the
+field \texttt{cq\_disposition}, with the kind \texttt{cleared} when the item leaves the definition gap
+and the kind \texttt{hole} when it stays there and becomes a hole. The ledger entry CF-597 limits the
+kinds to these two, because the end condition of the project admits only those two outcomes.
+
+An item may carry several dispositions, written in different phases. A later disposition does not
+retire an earlier one when the earlier one was true at its time: the ledger entry CF-4438 states, in
+our translation, that the earlier entry ``is a record that the arc did not bring the question out of
+the definition gap and passed it on as a hole, and that record is true for its time.'' We therefore take
+the latest live disposition of an item as the disposition that holds for it. \Cref{tab:holes:cqfin} lists
+the dispositions of each item and the latest live one.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Dispositions of the items of CQ-fin in the field \texttt{cq\_disposition} of
+docs/decisions/decisions.json, in the order in which they were written, with the phase of each. A
+dagger marks a disposition that a retirement withdrew. The last column gives the latest live
+disposition. Source: docs/decisions/ and the CQFIN block of docs/baseline.md at the commit
+e5e15d9.}
+\label{tab:holes:cqfin}
+\begin{tabular}{lp{6.2cm}l}
+\toprule
+Item & Dispositions & Latest live \\
+\midrule
+CQ-fin-1 & CF-690 \texttt{cleared} (\texttt{claim-6}) & \texttt{cleared} \\
+CQ-fin-2 & CF-696 \texttt{cleared} (\texttt{claim-6}) & \texttt{cleared} \\
+CQ-fin-3 & CF-4193 \texttt{hole} (\texttt{network-17}); CF-4438 \texttt{cleared}
+(\texttt{sanction-6}) & \texttt{cleared} \\
+CQ-fin-4 & CF-937 \texttt{cleared} (\texttt{collateral-6}) & \texttt{cleared} \\
+CQ-fin-5 & CF-2585 \texttt{cleared} (\texttt{holder-6}) & \texttt{cleared} \\
+CQ-fin-6 & CF-3270 \texttt{cleared} (\texttt{currency-8}) & \texttt{cleared} \\
+CQ-fin-7 & CF-2586 \texttt{cleared} (\texttt{holder-6}) & \texttt{cleared} \\
+CQ-fin-8 & CF-1222 \texttt{cleared}$^\dagger$, CF-1223 \texttt{hole}$^\dagger$
+(\texttt{hierarchy-4}); CF-1638 \texttt{hole}$^\dagger$ (\texttt{propagation-4}); CF-4922
+\texttt{cleared} (\texttt{bypass1-5}); CF-4971 \texttt{cleared} (\texttt{bypass2-3}) &
+\texttt{cleared} \\
+CQ-fin-9 & CF-1314 \texttt{cleared}, CF-1315 \texttt{hole}$^\dagger$ (\texttt{hierarchy-6});
+CF-2011 \texttt{cleared} (\texttt{propagation-7}) & \texttt{cleared} \\
+CQ-fin-10 & CF-852 \texttt{hole} (\texttt{collateral-5}); CF-982 \texttt{cleared}
+(\texttt{collateral-7}) & \texttt{cleared} \\
+CQ-fin-11 & CF-3285 \texttt{cleared} (\texttt{currency-9}) & \texttt{cleared} \\
+CQ-fin-12 & CF-853 \texttt{cleared} (\texttt{collateral-5}) & \texttt{cleared} \\
+CQ-fin-13 & CF-4537 \texttt{cleared} (\texttt{funding-4}) & \texttt{cleared} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For each of the 13 items, the latest live disposition has the kind \texttt{cleared}. Each item
+therefore has, by the record of the ledger, a definition of what it stands on, and no item stays in
+the definition gap. Where a disposition states what remains after an item leaves the gap, the
+remainder is a matter of data or of scope and not of definition.
+\begin{description}
+\item[CQ-fin-1] (\cref{decl:CrisisFramework.Observation.CQ.TradePaymentComposition}). The decision
+CF-690 states that the item left the definition gap after the phase \texttt{claim-5} built the
+enumeration of payment methods, the judgment of shares and the specification of the disclosure
+channel.
+\item[CQ-fin-2] (\cref{decl:CrisisFramework.Observation.CQ.TradeFinanceCurrency}). The decision
+CF-696 states that the item left the definition gap.
+\item[CQ-fin-3] (\cref{decl:CrisisFramework.Observation.CQ.SanctionTextCut}). The decision CF-4193
+passed the item on as a hole, because the bundle then held no wording of sanctions. The decision
+CF-4438 states that the phase \texttt{sanction-6} built a channel that takes an entity, a date and a
+kind of network and yields whether the entity was cut off, so the item left the definition gap and
+entered a data gap: no publication gives the three together, which procurement of data would end.
+\item[CQ-fin-4] (\cref{decl:CrisisFramework.Observation.CQ.DebtCapacityCollateralDependence}). The
+decision CF-937 states that the item left the definition gap and entered a data gap.
+\item[CQ-fin-5] (\cref{decl:CrisisFramework.Observation.CQ.ClaimsByHolderConstraintKind}). The
+decision CF-2585 states that the item left the definition gap and that what remains is a lack of
+measurement sources, which procurement would end.
+\item[CQ-fin-6] (\cref{decl:CrisisFramework.Observation.CQ.SwapLineReach}). The decision CF-3270
+transcribes a ruling of the phase \texttt{currency-7} that the item left the definition gap and that
+what remains is a lack of measurement sources, and it rests on the finding that the observation layer
+assembles the answer to the item.
+\item[CQ-fin-7] (\cref{decl:CrisisFramework.Observation.CQ.ClaimsByDecisionUnit}). The decision
+CF-2586 states the same as CF-2585 for the amounts of claims by decision unit.
+\item[CQ-fin-8] (\cref{decl:CrisisFramework.Observation.CQ.MonetaryHierarchyOrder}). The answer splits
+by whether the two entities have equal rank, so under CF-1347 the item leaves the gap only when both
+kinds of pairs leave it. The decision CF-4922 states that the pairs of equal rank left the gap,
+because equal rank is exactly equal holding strength, and what separates equal ranks lies outside
+this order and is a boundary of the structure rather than a hole; the hole CF-1685 of
+\cref{sec:holes:unreached} records the same settlement. The decision CF-4971 states that the pairs of
+unequal rank left the gap and that their remainder is an absence of a source, because the collateral framework of the
+Bank of England reserves the right to apply further haircuts at its discretion and keeps the implicit part of its
+backing outside its disclosures.
+\item[CQ-fin-9] (\cref{decl:CrisisFramework.Observation.CQ.RepaymentAndAdjustment}). The answer has a
+part for repayment failure and a part for adjustment. The decision CF-1314 states that the part of
+repayment failure left the gap and entered a data gap, and the decision CF-2011 states that the part
+of adjustment left the gap once the phase \texttt{propagation-7} built the axis that separates the
+reasons for adjustment, which removed the ground of the disposition CF-1315.
+\item[CQ-fin-10] (\cref{decl:CrisisFramework.Observation.CQ.PledgedClaimsAndStock}). The decision
+CF-852 states that the first value of the answer is one that the structure yields and disclosures do
+not give, a data gap, and that the second value has no place in the structure, the definition gap. The decision CF-982 states that the
+reason for the second value changed from a deficiency of the structure to a boundary of scope: the
+definition layer now yields the share of an external asset, but the value of the physical stock needs
+a price, whose determination lies in the dynamics layer, outside the scope of the project. In our
+translation, CF-982 states that ``the change of the reason is the leaving of the definition gap.''
+\item[CQ-fin-11] (\cref{decl:CrisisFramework.Observation.CQ.ClaimsOnMismatchedDebtors}). The decision
+CF-3285 states that the item left the definition gap and that what remains is a lack of measurement
+sources.
+\item[CQ-fin-12] (\cref{decl:CrisisFramework.Observation.CQ.ClaimPledgeMultiple}). The decision CF-853
+states that the item stands outside the definition gap and in a data gap.
+\item[CQ-fin-13] (\cref{decl:CrisisFramework.Observation.CQ.DebtAssetCurrencyPairing}). The decision
+CF-4537 states that the item left the definition gap and that what remains is a lack of measurement
+sources, which procurement would end.
+\end{description}
+
+The end condition of CF-117 is that all of CQ-fin leaves the definition gap. By the dispositions in
+the ledger at the commit e5e15d9, each item has left it, and every deferred item of the ledger has a
+retirement, so no hole of the formal layers is live. We conclude from these dispositions that the
+formalization meets the end condition of CF-117 at that commit. The holes that the formalization
+exposed on the way are its outputs, and \cref{sec:holes:reached,sec:holes:unreached} account for
+each of them.
+
+\fussy
