@@ -443,7 +443,8 @@ The judgment of exercise excludes the time at which the holder actually exercise
 observer has no source for that time; the design that holds it is the automaton of
 \textcite{flood-goodenough}, which the formalization rejected, and taking that one axis from it
 would defeat the reason for the rejection. Article 16(f) of UCP 600 requires that axis
-\parencite{ucp600}, and its absence is the kind of gap that the formalization seeks (rule P-1).
+\parencite{ucp600}, and the fact that the structure cannot express it is the kind of block that the formalization
+seeks (rule P-1).
 Well-formedness excludes force majeure under article 36 of UCP 600: a credit that expires while the
 business of the bank is interrupted is not honored, but the predicate checks only that the times
 in the wording are consistent, so wording that is consistent may still be impossible to perform.
@@ -1889,8 +1890,9 @@ of the list answers it, and as \texttt{undetermined noMeasurementSource} otherwi
 \begin{theorem}[\lean{CrisisFramework.Observation.loss_transmission_answer_pins_each_conjunct}]
 \label{decl:CrisisFramework.Observation.loss_transmission_answer_pins_each_conjunct}
 There exist channels $c_1$, $c_2$, $c_3$ and $c_4$ of type \texttt{LossTransmissionChannel Unit}
-such that $c_1$ answers the attribution, $c_2$, $c_3$ and $c_4$ do not, $c_2$ reads the loss of
-the survivor, $c_3$ reads the failure of the obligor, and $c_4$ reads neither.
+such that $c_1$ answers the attribution, $c_2$, $c_3$ and $c_4$ do not answer it,
+$c_2.\mathtt{readsSurvivorLoss}$ is true, $c_3.\mathtt{readsObligorFailure}$ is true, and both
+$c_4.\mathtt{readsSurvivorLoss}$ and $c_4.\mathtt{readsObligorFailure}$ are false.
 \end{theorem}
 
 \begin{theorem}[\lean{CrisisFramework.Observation.loss_transmission_observed_undetermined}]
