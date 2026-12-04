@@ -638,3 +638,202 @@ decl:CrisisFramework.Observation.designation_ground_observed_holds} state that t
 does not extend to all questions, and
 \cref{decl:CrisisFramework.Observation.designation_channel_answers_pin_each_field} states that each
 answer reads its own field. Each docstring classifies its theorem as a contribution.
+
+\section{Identification by names and by addresses}
+\label{sec:sanctions:identity}
+
+A designation names an entity, and a reader who applies a prohibition must find that entity in
+other data. The glossary layer defines alternative identification as the other names and the
+addresses that a published list attaches to the unique identifier of an entity; in our translation
+of the docstring of \lean{CrisisFramework.Glossary.Concept.alternativeIdentification}, both the
+axis of names and the axis of addresses give several values for one entity, so the attribution is
+not unique. The data specification of the list of the Office of Foreign Assets Control keeps a
+table of alternative identities, in which each row gives another name and the type of that name
+for a unique identifier, and a separate table of addresses keyed by the same identifier
+(E-69~\S2-3 and \S2-4; \cite{ofac-sdn-data-specification}).
+
+The file CrisisFramework/Definition/AltIdentity.lean keeps the two tables apart. In our
+translation of its head, a structure that folded them would put a row with a name and no address and
+a row with an address and no name into one type, and the value would lose the table from which a
+row came. The file models identification as an indexed set of rows rather than as a function,
+because both tables give several rows for one entity. It takes the type of names as a parameter,
+because the extraction record states that the names are divided into types without naming the
+types, so an enumeration would invent its constructors. The file does not hold a map from names to
+identifiers: the judgment of reach in \cref{sec:sanctions:reach} takes unique identifiers and not
+names, so that map stands outside the structure, and the observation layer holds the specification
+of the path.
+
+\begin{definition}[\lean{CrisisFramework.Definition.AltNameRow}]
+\label{decl:CrisisFramework.Definition.AltNameRow}
+For types \texttt{Entity}, \texttt{NameKind} and \texttt{Name}, a row
+\texttt{AltNameRow Entity NameKind Name} has the fields \texttt{subject : Entity}, the unique
+identifier of the entity to which the name is attached, \texttt{name : Name}, another name of that
+entity, and \texttt{kind : NameKind}, the type of that name.
+\end{definition}
+
+In our translation, the docstring excludes the reading that keeps the name as a field of the entity,
+because the table gives other names with their types for one unique identifier, and a field of the
+entity would fold several names into one value (E-69~\S2-3; \cite{ofac-sdn-data-specification}).
+It rejects an enumeration of the types, because the extraction record does not name them and a rule
+of the formalization requires that excluded cases come only from real texts; and it rejects folding
+the name and its type into one field, because the table gives them in separate fields and the type
+decides how a name is treated.
+
+\begin{definition}[\lean{CrisisFramework.Definition.AltNameTable}]
+\label{decl:CrisisFramework.Definition.AltNameTable}
+For types \texttt{NIdx}, \texttt{Entity}, \texttt{NameKind} and \texttt{Name}, a table
+\texttt{AltNameTable NIdx Entity NameKind Name} has the fields \texttt{index : Finset NIdx} and
+\texttt{assign : NIdx → AltNameRow Entity NameKind Name}.
+\end{definition}
+
+In our translation, the docstring states as its excluded case that the index separates rows that
+attach the same name to the same entity under different types, so the structure does not say whether
+such rows merge; the table divides names into types and does not forbid the same name under more than
+one type, so the rule of merging is not carried (E-69~\S2-3; \cite{ofac-sdn-data-specification}).
+It rejects a finite set of rows, because the claim sets, the provision sets and the share sets of
+the same directory use an index, and it rejects a function from an entity to a list of names, under
+which non-uniqueness would stand only as the length of a list, a judgment could not ask that two
+indices differ, and an entity without rows would equal an entity with an empty list. The family
+\lean{CrisisFramework.Definition.AltNameFamily} indexes such tables by time.
+
+\begin{definition}[\lean{CrisisFramework.Definition.AltNameTable.hasMultipleNames}]
+\label{decl:CrisisFramework.Definition.AltNameTable.hasMultipleNames}
+Let \texttt{NIdx} and \texttt{Entity} have decidable equality. For a table \texttt{T} and an entity
+\texttt{e}, \texttt{T.hasMultipleNames e} is true exactly when there exist indices \texttt{i} and
+\texttt{j} in \texttt{T.index} with \texttt{i ≠ j} such that the subjects of the rows
+\texttt{T.assign i} and \texttt{T.assign j} both equal \texttt{e}.
+\end{definition}
+
+In our translation, the docstring states that a true value is not a misidentification: a lawful
+configuration in which an abbreviation and a former name are attached to one entity also makes the
+predicate true, so the predicate says only that the path by name is not single. Conversely, a false
+value does not separate an entity with one name from an entity absent from the table
+(E-69~\S2-4; \cite{ofac-sdn-data-specification}). The docstring rejects counting the rows of an
+entity, because the count would be a natural number outside the time index, which this layer does
+not use, and the count belongs to the accounting layer; and it rejects also asking that the types of
+the names differ, because two names of the same type also give several paths.
+
+\begin{definition}[\lean{CrisisFramework.Definition.AddressRow}]
+\label{decl:CrisisFramework.Definition.AddressRow}
+For types \texttt{Entity} and \texttt{Addr}, a row \texttt{AddressRow Entity Addr} has the fields
+\texttt{subject : Entity}, the unique identifier of the entity, and \texttt{address : Addr}, an
+address of that entity.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.AddressTable}]
+\label{decl:CrisisFramework.Definition.AddressTable}
+For types \texttt{AIdx}, \texttt{Entity} and \texttt{Addr}, a table
+\texttt{AddressTable AIdx Entity Addr} has the fields \texttt{index : Finset AIdx} and
+\texttt{assign : AIdx → AddressRow Entity Addr}.
+\end{definition}
+
+In our translation, the docstring of the row excludes the address as a field of the entity, because
+one entity may have several addresses (E-69~\S2-4; \cite{ofac-sdn-data-specification}); it rejects
+adding the address as a field of the row of alternative identification, because the tables stand
+apart and a row may carry an address without a name, and it rejects splitting the address into
+country, city and street, because the fields differ between forms of publication and this layer does
+not count them. The docstring of the table states that the structure does not say whether rows that
+attach the same address to the same entity merge, since the table does not forbid duplicates
+(E-69~\S2-4; \cite{ofac-sdn-data-specification}); it rejects a finite set of rows, for consistency
+with the table of names in the same file, and one index for both tables, because the tables differ in
+their rows and an entity may have only names or only addresses. The family
+\lean{CrisisFramework.Definition.AddressTableFamily} indexes address tables by time, because a
+form of publication records additions, deletions and corrections of addresses as differences
+between versions.
+
+\begin{definition}[\lean{CrisisFramework.Definition.AddressTable.hasMultipleAddresses}]
+\label{decl:CrisisFramework.Definition.AddressTable.hasMultipleAddresses}
+Let \texttt{AIdx} and \texttt{Entity} have decidable equality. For a table \texttt{T} and an entity
+\texttt{e}, \texttt{T.hasMultipleAddresses e} is true exactly when there exist indices \texttt{i}
+and \texttt{j} in \texttt{T.index} with \texttt{i ≠ j} such that the subjects of the rows
+\texttt{T.assign i} and \texttt{T.assign j} both equal \texttt{e}.
+\end{definition}
+
+In our translation, the docstring states that a true value does not mean a different entity, since an
+entity whose head office and branch are both published also makes it true, and that a false value
+does not separate an entity with one address from an entity absent from the table; the provenance
+line states that both axes give several values for one entity, so a declaration that identifies an
+issuer must accept that non-uniqueness (E-69~\S4-4; \cite{ofac-sdn-data-specification}). The
+docstring rejects counting rows, for the reason given for names, and also asking that the addresses
+differ, because one address entered in two rows also gives several paths.
+
+The theorems rest on a witness. In our translation, the docstrings of its index types exclude
+constructors named after real entities, which would be stale when fixed and would extract empirical
+results; they exclude indexing rows by the pair of an entity and a name, which could not carry the
+same name under two types; and they exclude attaching real names to the types of names, which the
+extraction record does not give (E-69~\S2-3; \cite{ofac-sdn-data-specification}). They reject a
+witness over \texttt{Unit}, a witness with fewer rows, and a type of names over \texttt{Unit}; the
+last would remove from the witness the division of names into types, which the docstring calls the
+only numeric value that the extraction record gives.
+
+\begin{definition}[\lean{CrisisFramework.Definition.AltIdentityWitnessEntity}]
+\label{decl:CrisisFramework.Definition.AltIdentityWitnessEntity}
+The inductive type \lean{CrisisFramework.Definition.AltIdentityWitnessEntity} has the constructors
+\texttt{twoRows}, \texttt{oneRow} and \texttt{noRow}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.AltIdentityWitnessIdx}]
+\label{decl:CrisisFramework.Definition.AltIdentityWitnessIdx}
+The inductive type \lean{CrisisFramework.Definition.AltIdentityWitnessIdx} has the constructors
+\texttt{firstOfTwo}, \texttt{secondOfTwo} and \texttt{onlyOne}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.AltIdentityWitnessKind}]
+\label{decl:CrisisFramework.Definition.AltIdentityWitnessKind}
+The inductive type \lean{CrisisFramework.Definition.AltIdentityWitnessKind} has the constructors
+\texttt{firstKind}, \texttt{secondKind} and \texttt{thirdKind}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.altNameWitness}]
+\label{decl:CrisisFramework.Definition.altNameWitness}
+The table \texttt{altNameWitness}, of type \texttt{AltNameTable AltIdentityWitnessIdx
+AltIdentityWitnessEntity AltIdentityWitnessKind AltIdentityWitnessIdx}, has the index
+\texttt{\{firstOfTwo, secondOfTwo, onlyOne\}} and assigns to \texttt{firstOfTwo} the row with subject
+\texttt{twoRows}, name \texttt{firstOfTwo} and kind \texttt{firstKind}; to \texttt{secondOfTwo} the
+row with subject \texttt{twoRows}, name \texttt{secondOfTwo} and kind \texttt{secondKind}; and to
+\texttt{onlyOne} the row with subject \texttt{oneRow}, name \texttt{onlyOne} and kind
+\texttt{thirdKind}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.addressWitness}]
+\label{decl:CrisisFramework.Definition.addressWitness}
+The table \texttt{addressWitness}, of type \texttt{AddressTable AltIdentityWitnessIdx
+AltIdentityWitnessEntity AltIdentityWitnessIdx}, has the index \texttt{\{firstOfTwo, secondOfTwo,
+onlyOne\}} and assigns to \texttt{firstOfTwo} and \texttt{secondOfTwo} rows with subject
+\texttt{twoRows} and with the addresses \texttt{firstOfTwo} and \texttt{secondOfTwo}, and to
+\texttt{onlyOne} the row with subject \texttt{oneRow} and address \texttt{onlyOne}.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_identity_nonunique_on_both_axes}]
+\label{decl:CrisisFramework.Definition.exists_identity_nonunique_on_both_axes}
+\texttt{altNameWitness.hasMultipleNames twoRows} and
+\texttt{addressWitness.hasMultipleAddresses twoRows} are true, and
+\texttt{altNameWitness.hasMultipleNames noRow} and
+\texttt{addressWitness.hasMultipleAddresses noRow} are false.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.hasMultiple_pins_each_conjunct}]
+\label{decl:CrisisFramework.Definition.hasMultiple_pins_each_conjunct}
+\texttt{altNameWitness.hasMultipleNames oneRow} and
+\texttt{addressWitness.hasMultipleAddresses oneRow} are false; the rows of \texttt{onlyOne} in
+\texttt{altNameWitness} and in \texttt{addressWitness} have the subject \texttt{oneRow}; and the
+rows of \texttt{firstOfTwo} in \texttt{altNameWitness} and in \texttt{addressWitness} have the
+subject \texttt{twoRows}.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.altName_kinds_differ_within_subject}]
+\label{decl:CrisisFramework.Definition.altName_kinds_differ_within_subject}
+In \texttt{altNameWitness}, the row of \texttt{firstOfTwo} has the kind \texttt{firstKind}, the
+row of \texttt{secondOfTwo} has the kind \texttt{secondKind}, and the two rows have the same subject.
+\end{theorem}
+
+\Cref{decl:CrisisFramework.Definition.exists_identity_nonunique_on_both_axes} states that names and
+addresses are both non-unique for one entity, which, in our translation of its docstring, is the
+only place that states the two judgments together for the same entity.
+\Cref{decl:CrisisFramework.Definition.hasMultiple_pins_each_conjunct} states that an entity with one
+row is not counted as having several, so the difference of indices and the equality of subjects each
+decide the judgment, and \cref{decl:CrisisFramework.Definition.altName_kinds_differ_within_subject}
+states that the field of types separates values within one entity. The observation layer records
+that the attribution on both axes is not unique even where data exist
+(\cref{decl:CrisisFramework.Observation.identity_axes_attribution_not_unique} in
+\cref{sec:sanctions:reach}).
