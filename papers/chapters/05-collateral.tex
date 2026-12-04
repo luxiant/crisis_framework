@@ -41,6 +41,11 @@
 \chapter{Collateral and debt capacity}
 \label{ch:collateral}
 
+% The full names of Lean declarations are long and do not hyphenate, so the chapter lets TeX
+% stretch interword space more than usual. The command \fussy at the end of the file restores
+% the default for the following chapters.
+\sloppy
+
 % The opening paragraphs state the question of the chapter, the items of CQ-fin that its files
 % answer and the order of its sections.
 
@@ -267,14 +272,16 @@ not exceed the pledged total.
 
 \begin{theorem}[\lean{CrisisFramework.Accounting.exists_pledgedTotal_pos_and_sourceTotal_eq_zero}]
 \label{decl:CrisisFramework.Accounting.exists_pledgedTotal_pos_and_sourceTotal_eq_zero}
-There exist an environment, a claim set over \texttt{Bool} parties and a pledge set such that the
-pledged total is positive and the source total is zero.
+There exist an environment, a claim set over \texttt{Bool} parties with currencies of type
+\texttt{Unit} and a pledge set such that, in the single currency, the pledged total is positive and
+the source total is zero.
 \end{theorem}
 
 \begin{theorem}[\lean{CrisisFramework.Accounting.exists_claimCoverageTotal_gt_amount}]
 \label{decl:CrisisFramework.Accounting.exists_claimCoverageTotal_gt_amount}
-There exist an environment, a claim set, a pledge set and a claim index $j$ such that the
-evaluated amount of the claim $j$ is less than the claim coverage total of $j$.
+There exist an environment, a claim set with currencies of type \texttt{Unit}, a pledge set and a
+claim index $j$ such that the evaluated amount of the claim $j$ is less than the claim coverage
+total of $j$ in the single currency.
 \end{theorem}
 
 \begin{theorem}[\lean{CrisisFramework.Accounting.pledgedTotal_le_claimSetTotal}]
@@ -631,8 +638,8 @@ measurement source.
 The theorem records in a type that the observation layer lists no measurement source for both
 inputs of the accounting decision of the share, and its T-3 classification calls it a
 contribution. The auxiliary lemma
-\lean{CrisisFramework.Observation.collateral_share_answer_pins_each_conjunct} shows on updated
-copies of the grid channel that each input alone decides the answer. The excluded cases all come
+\lean{CrisisFramework.Observation.collateral_share_answer_pins_each_conjunct} states, on updated
+copies of the grid channel, that each input alone decides the answer. The excluded cases all come
 from the haircut document of the Bank of England \parencite{boe-2026-haircuts}. The channel
 excludes the reading that a published grid yields the applied rate, because the bank reserves the
 right to apply an additional haircut to any security at any time, including the collateral of
@@ -757,8 +764,8 @@ security issuer and covers every receiver.
 
 \begin{definition}[\lean{CrisisFramework.Observation.collateralEligibilityPolicy}]
 \label{decl:CrisisFramework.Observation.collateralEligibilityPolicy}
-The channel of the published collateral eligibility policy states the grade step and neither reads
-the provider nor the issuer nor covers every receiver; it goes to the public reader and has the
+The channel of the published collateral eligibility policy states the grade step, reads neither
+the provider nor the issuer, and does not cover every receiver; it goes to the public reader and has the
 provenance of an official report.
 \end{definition}
 
@@ -1505,6 +1512,12 @@ A disclosure channel of shares over \texttt{Asset} consists of Booleans \texttt{
 \texttt{reportsCarryingAmount} and \texttt{reportsEligibility}.
 \end{definition}
 
+\begin{definition}[\lean{CrisisFramework.Observation.ShareChannel.noSource}]
+\label{decl:CrisisFramework.Observation.ShareChannel.noSource}
+The no-source channel of shares sets every Boolean field to false and resolves no asset. It is the
+witness that the structure is inhabited and the default value of a missing source.
+\end{definition}
+
 \begin{definition}[\lean{CrisisFramework.Observation.exchangeWarehouseChannel}]
 \label{decl:CrisisFramework.Observation.exchangeWarehouseChannel}
 For a predicate \texttt{resolves} on assets, the channel of the warehouse publication of an
@@ -1718,8 +1731,8 @@ collateral capacity amount of $p$ under $k_1$ does not exceed that under $k_2$.
 
 The first theorem is the first place where the second clause of the thesis stands in the formal
 layers at the level of upper bounds: where the collateral side is the smaller bound, a wider
-eligibility raises the limit by the third theorem, so a change in collateral availability passes to
-a change in debt capacity. Whether actual funding reaches the limit is not claimed. The auxiliary
+eligibility does not lower the collateral amount by the third theorem, so a change in collateral
+availability passes to a change in debt capacity. Whether actual funding reaches the limit is not claimed. The auxiliary
 lemmas \lean{CrisisFramework.Accounting.effectiveFundingLimit_le_headroom} and
 \lean{CrisisFramework.Accounting.effectiveFundingLimit_le_collateralAmount} state that the limit
 does not exceed either bound.
@@ -1751,9 +1764,10 @@ in the index of $H$; that $m$ is above or equal to $n$ in $M$ and $n$ is not abo
 that whenever $x$ is above or equal to $y$ and $y$ is not above or equal to $x$, the liability cap
 of $k\ y$ in $c$ does not exceed that of $k\ x$; and that under the same condition every asset that
 $k\ y$ deems eligible is deemed eligible by $k\ x$. Then the effective funding limit of the headroom
-under the liability cap of $k\ n$ in $c$ and of the collateral capacity amount of $p$ under $k\ n$
-does not exceed the effective funding limit of the headroom under the liability cap of $k\ m$ in $c$
-and of the collateral capacity amount of $p$ under $k\ m$.
+of \texttt{liabilityTotal} under the liability cap of $k\ n$ in $c$ and \texttt{equity} and of the
+collateral capacity amount of $p$ under $k\ n$ does not exceed the effective funding limit of the
+headroom of \texttt{liabilityTotal} under the liability cap of $k\ m$ in $c$ and \texttt{equity} and
+of the collateral capacity amount of $p$ under $k\ m$.
 \end{theorem}
 
 This theorem restates the fourth clause of the thesis at the level of upper bounds: the limit does
@@ -1878,6 +1892,13 @@ A disclosure channel of collateralized borrowing over \texttt{Entity} and \textt
 consists of a predicate \texttt{coversEntity} on entities, a predicate \texttt{coversLegalForm} on
 legal forms, a Boolean \texttt{reportsPledgedAmount}, a predicate \texttt{resolvesCommodity} on
 commodities and a Boolean \texttt{pointInTime}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.CollateralizedBorrowingChannel.noSource}]
+\label{decl:CrisisFramework.Observation.CollateralizedBorrowingChannel.noSource}
+The no-source channel of collateralized borrowing covers no entity and no legal form, does not
+report the pledged amount, resolves no commodity and does not report point-in-time values. It is the
+witness that the structure is inhabited and the default value of a missing source.
 \end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Observation.CollateralizedBorrowingChannel.answersDependence}]
@@ -2207,7 +2228,7 @@ and has no public recipient.
 The T-3 classifications call both theorems contributions, and both record the absence of a
 measurement source. The two sides of the budget appear each quarter as totals by type of risk
 \parencite{bcbs-2026-basel-framework}, so the budget judgment can be read from disclosure, while
-the unit risks by position, whose change drives the monotonicity theorem, and the values by
+the unit risks by position, whose change is the premise of the monotonicity theorem, and the values by
 currency, on which the accounting layer stands, appear in no channel. The coefficients of the
 system are products of held amounts and margins, and no channel gives both to the public: holdings
 appear in full only where a money market fund is the holder, and margins appear only in reports to
@@ -2381,7 +2402,8 @@ in $s_2$.
 
 \begin{theorem}[\lean{CrisisFramework.Accounting.exists_unrealized_stateSlack_decides_continuation}]
 \label{decl:CrisisFramework.Accounting.exists_unrealized_stateSlack_decides_continuation}
-There exist a share set $H$, a constraint $k$, carrying value maps $\mathit{carrying}_1$ and
+Over \texttt{Unit} parties, assets and currencies and the constant carrying currency map, there
+exist a share set $H$, a constraint $k$, carrying value maps $\mathit{carrying}_1$ and
 $\mathit{carrying}_2$ over \texttt{Bool} states, operations, a state reading family $R$, a claim set
 $C$, a state branch family $B$, a time index $t$, a state $s$ and an integer \texttt{need} such that
 $\mathit{carrying}_1$ and $\mathit{carrying}_2$ agree on the realized state of $B\ t$, $s$ belongs to
@@ -2454,8 +2476,8 @@ insurance share the same resources: with fixed resources, a larger investment le
 reinvestment need covered, the trade-off that \textcite{holmstrom-tirole-1998} derive from the
 break-even constraint of investors. The second states that when the limit at the time of contract
 covers the need and the limit at the time of the shock does not, liquid assets restore continuation,
-which links the two values that one collateral has at two times, as the table of
-\textcite{di-iasio-pozsar-2017} shows. The continuation judgment excludes a liquidity facility
+which links the two values that one collateral has at two times; \textcite{di-iasio-pozsar-2017}
+report those values in a table. The continuation judgment excludes a liquidity facility
 structured as a repo, under which the entity must deliver high-quality liquid assets to draw;
 counting those assets in the liquid assets or the shock capacity as well would count them twice
 \parencite{bcbs-2026-basel-framework}. The initial budget excludes the cost at the first date of a
@@ -2651,7 +2673,7 @@ CrisisFramework/Observation/PledgeDefeatChannel.lean reaches it through CF-3809.
 CF-3905 in \texttt{network-9} ended it without replacement, because the settlor judgment and the
 defeat by a path of \cref{sec:collateral:delivery} stand and no gap remains.
 
-\item[CF-3848] Definition layer, \texttt{network-8}. ``Possession acts as an axis of defeat in two
+\item[CF-3848] Definition layer, \texttt{network-8}. ``Possession is an axis of defeat in two
 directions, but the formal layers have no place for possession.''
 CrisisFramework/Observation/PledgeDefeatChannel.lean reaches it through CF-3809. The retirement
 CF-3906 in \texttt{network-9} states that the possession state and the judgments of possession by the
@@ -2720,3 +2742,5 @@ state of \cref{sec:collateral:states} stand; the absence of disclosures of unrea
 missing measurement source in the observation layer, and the probabilities and prices of states
 remain in the dynamics layer. Its replacement is the decision CF-5387, and no new hole was issued.
 \end{description}
+
+\fussy
