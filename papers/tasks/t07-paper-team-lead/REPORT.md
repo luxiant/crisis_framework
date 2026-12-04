@@ -49,7 +49,7 @@ Review 1 found no failing item. The chapter holds 201 LaTeX environments, 142 of
 Remarks that are not failing items:
 
 - The sentence on the first proposition of the cited work on debt capacity across investors ends with "so leverage begets leverage", and "begets" is a figurative verb (rule 1.4 (5)).
-- The chapter writes "the author" for the author of a cited work in five places, in the paragraphs on the source total via delivery and in the entries of the holes CF-741 and CF-835. Rule 1.6 (7) uses "the author" for the author of the paper, so a reader can mistake the referent.
+- The chapter writes "the author" for the author of a cited work in five places, in the paragraph on the source total via delivery and in the entries of the holes CF-823 and CF-3811. Rule 1.6 (7) uses "the author" for the author of the paper, so a reader can mistake the referent.
 - The names `\lean{CrisisFramework.Definition.Term}` and `\lean{CrisisFramework.Definition.Ops}` stand without a `\cref{ch:claims}` in the same sentence. A reference to that chapter stands earlier in the same section in both cases.
 - Six sentences say that a docstring cites a work that has no entry in papers/references.bib. The teammate lists those works in section 5 of its report.
 - The chapter writes "environment" for the structure `CrisisFramework.Definition.Env` without a qualifier after its first use, and the VOCAB block asks for a qualifier.
