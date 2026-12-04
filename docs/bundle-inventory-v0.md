@@ -1289,6 +1289,10 @@ BUNDLEFILE=47 유동성 수요와 담보 제약 아래의 조달과 위험 관�
 BUNDLEFILE=47 유동성 수요와 담보 제약 아래의 조달과 위험 관리를 세운 모형/Inside and Outside Liquidity.pdf|1585394|d2fd674f6609|유동성 수요와 담보 제약 아래의 조달과 위험 관리를 세운 모형|Inside and Outside Liquidity
 BUNDLEFILE=47 유동성 수요와 담보 제약 아래의 조달과 위험 관리를 세운 모형/Private and Public Supply of Liquidity.pdf|363815|8c1e8dc4f0e1|유동성 수요와 담보 제약 아래의 조달과 위험 관리를 세운 모형|Private and Public Supply of Liquidity
 BUNDLEFILE=47 유동성 수요와 담보 제약 아래의 조달과 위험 관리를 세운 모형/The Theory of Corporate Finance.pdf|3968977|95755d653435|유동성 수요와 담보 제약 아래의 조달과 위험 관리를 세운 모형|The Theory of Corporate Finance
+BUNDLEFILE=48 유로시스템 담보 틀의 확대와 완화를 알린 보도자료/ECB announces measures to support bank lending and money market activity.pdf|7280427|c0db08233230|유로시스템 담보 틀의 확대와 완화를 알린 보도자료|ECB announces measures to support bank lending and money market activity
+BUNDLEFILE=48 유로시스템 담보 틀의 확대와 완화를 알린 보도자료/ECB announces package of temporary collateral easing measures.pdf|7229440|b92f6aeaa6f6|유로시스템 담보 틀의 확대와 완화를 알린 보도자료|ECB announces package of temporary collateral easing measures
+BUNDLEFILE=48 유로시스템 담보 틀의 확대와 완화를 알린 보도자료/ECB takes steps to mitigate impact of possible rating downgrades on collateral availability.pdf|7211116|13c40a2d0cc6|유로시스템 담보 틀의 확대와 완화를 알린 보도자료|ECB takes steps to mitigate impact of possible rating downgrades on collateral availability
+BUNDLEFILE=48 유로시스템 담보 틀의 확대와 완화를 알린 보도자료/Measures to further expand the collateral framework and enhance the provision of liquidity.pdf|7258223|c3ef9ce2b36f|유로시스템 담보 틀의 확대와 완화를 알린 보도자료|Measures to further expand the collateral framework and enhance the provision of liquidity
 ```
 <!-- BUNDLEFILES:END -->
 
@@ -1701,6 +1705,28 @@ BUNDLEFILE=47 유동성 수요와 담보 제약 아래의 조달과 위험 관�
 | Inside and Outside Liquidity | Holmström · Tirole 의 2010년 8월 30일 자 원고이며, 표지가 MIT Press 의 편집본이 나올 예정이라고 적는다. 285쪽 | E-133 |
 | The Theory of Corporate Finance | Tirole 의 Princeton University Press 2006년 판 교과서 전체다. 630쪽 | E-133 |
 | Collateral, Risk Management, and the Distribution of Debt Capacity | Rampini · Viswanathan 의 *Journal of Finance* 65권 6호 게재본이다. 30쪽 | E-134 |
+
+**구성원 합계를 드는 절은 이 조작이 고치지 않으며, 그 값이 앞 판의 셈이고 그 셈법의 정본이 검사 61 이다.**
+압축 대조 문단도 고치지 않으며, 이 판의 압축과의 대조는 압축의 파일 목록 절이 든다.
+
+---
+
+## 유로시스템 담보 틀의 확대와 완화를 알린 보도자료 (4편)
+
+`paper-1` 의 담보 과제가 유럽중앙은행이 적격 담보의 범위를 넓히거나 완화한 날짜와 그때 새로 적격이 된 범주를 그 은행의
+문면에서 받으려고 조달을 청한 편들이며, 전량 뭉치 밖에서 들어와 이 목록에 올랐으므로 구성원이다. 2008년 10월의 담보 틀
+확대와 2011년 12월의 자산유동화증권 문턱 하향과 추가 신용 청구권과 2020년 4월의 한시 담보 완화를 알린 보도자료 셋이 청한
+편이고, 2020년 4월에 등급 하락 자산의 적격을 유지한 결정을 알린 보도자료는 고르는 것으로 두었던 편이다. 사용자가 그 은행의
+웹 면을 브라우저로 인쇄한 PDF 를 먼저 따로 올렸고, 뒤에 뭉치의 압축에 이 무리의 디렉터리를 두어 같은 파일을 넣었다. 파일
+하나가 편 하나이며, 그 페이즈가 네 편을 다 열어 추출 기록 E-135 를 세웠다. **이 파일들은 압축의 파일 목록 블록이 이 무리의
+디렉터리로 든다.** 올라온 이름을 그대로 쓴다.
+
+| 편 | 발행 주체와 판 | 기록 |
+|---|---|---|
+| Measures to further expand the collateral framework and enhance the provision of liquidity | 유럽중앙은행. 2008년 10월 15일의 보도자료를 웹 면에서 인쇄한 것이다. 5쪽 | E-135 |
+| ECB announces measures to support bank lending and money market activity | 유럽중앙은행. 2011년 12월 8일의 보도자료를 웹 면에서 인쇄한 것이다. 4쪽 | E-135 |
+| ECB announces package of temporary collateral easing measures | 유럽중앙은행. 2020년 4월 7일의 보도자료를 웹 면에서 인쇄한 것이다. 3쪽 | E-135 |
+| ECB takes steps to mitigate impact of possible rating downgrades on collateral availability | 유럽중앙은행. 2020년 4월 22일의 보도자료를 웹 면에서 인쇄한 것이다. 3쪽 | E-135 |
 
 **구성원 합계를 드는 절은 이 조작이 고치지 않으며, 그 값이 앞 판의 셈이고 그 셈법의 정본이 검사 61 이다.**
 압축 대조 문단도 고치지 않으며, 이 판의 압축과의 대조는 압축의 파일 목록 절이 든다.

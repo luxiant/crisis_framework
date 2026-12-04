@@ -96,6 +96,7 @@ O-1 ★ 구간 종료 시점에 보류된 논문 목록. 뭉치 전체는 `bundl
 | **유동성 수요 모형의 원 논문과 단행본 원고와 교과서** (Holmström · Tirole 1998, *Private and Public Supply of Liquidity* 와 같은 저자들의 2010년 8월 30일 자 원고 *Inside and Outside Liquidity* 와 Tirole 2006, *The Theory of Corporate Finance*. `grounding1-4` 가 조달을 청했고 사용자가 원문 파일을 올렸다) | `grounding1-4` 의 지속 조건과 레버리지와 보험의 다툼 판정 · `CF-5360` · E-133 · **소진** | 지속의 조건이 새로 끌어올 담보 가능 몫과 미리 마련한 준비금의 합으로 서는지와, 유동성과 규모의 교환이 무엇을 나눠 쓰는지. `grounding1-4` 가 세 편을 열어 E-133 을 세웠다 |
 | **담보 제약 아래에서 조달과 위험 관리가 다투는 모형** (Rampini · Viswanathan 2010, *Collateral, Risk Management, and the Distribution of Debt Capacity*. `grounding1-4` 가 조달을 청했고 사용자가 원문 파일을 올렸다) | `grounding1-4` 의 같은 판정 · `CF-5360` · `CF-5387` · E-134 · **소진** | 같은 자산의 부채수용력이 상태마다 갈리는지와, 남긴 부채수용력이 준비금의 꼴인지. `grounding1-4` 가 열어 E-134 를 세웠다 |
 | **유동성 수요 모형의 앞뒤 논문과 담보 제약의 후속 논문과 위기의 증거금을 다룬 편** (Holmström · Tirole 1997 과 같은 저자들의 2000년 *Liquidity and Risk Management* 와 Rampini · Viswanathan 2013 과 Brunnermeier · Pedersen 2009 와 Geanakoplos 2010 과 CGFS Papers No 36. 같은 압축에 들어 왔으나 열지 않아 출처로 쓰지 않았으므로 뭉치에 들이지 않았다) | `grounding1-4` 의 같은 판정 · **대기** | 담보 가능 몫을 낳는 도덕적 해이의 설정과, 위험 관리와 유동성의 교환의 확장과, 위기에 증거금이 오르는 구조. 다시 읽으려면 조달이 선행한다 |
+| **유로시스템의 적격 담보를 넓히거나 완화한 날짜와 범주를 알린 유럽중앙은행의 보도자료** (2008년 10월 15일과 2011년 12월 8일과 2020년 4월 7일과 2020년 4월 22일의 넷. `paper-1` 이 조달을 청했고 사용자가 그 은행의 웹 면을 인쇄한 PDF 를 올렸다) | `paper-1` 의 담보 과제 · E-135 · **소진** | 넓힘마다의 공표 날짜와 효력 날짜와 새로 적격이 된 범주. `paper-1` 이 네 편을 열어 E-135 를 세웠고, 범주를 넓힌 조치의 효력 날짜는 정기 예금을 빼면 이 편들에 서지 않는다 |
 
 ---
 
