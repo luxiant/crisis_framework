@@ -3424,3 +3424,141 @@ original eligibility, and the actual limit lies between the narrowed and the ori
 limit strictly, so the monotonicity is not an equality in every configuration; in our translation, its
 docstring calls it the only statement that separates this structure from one in which a legal cut changes
 nothing.
+
+\section{Definitional holes of the sanction files}
+\label{sec:sanctions:holes}
+
+The holes of the files of this chapter are the deferred items of the ledger outside the layer
+\texttt{meta} that a docstring of the files names or whose field \texttt{related} names a ledger entry
+that a marker \texttt{-- DD:<ID>} of the files names. No docstring of the files names a deferred item; the
+IDs that the docstrings name, CF-4266, CF-5117, CF-5133, CF-5134 and CF-5170, are retirements and
+decisions. The markers of the files reach the holes below through the field \texttt{related}. The ledger
+has retired each of them, so none waits for a reopen trigger. For each hole we state, in our translation
+of its entry, which definition was missing, and, in our translation of its retirement, how the ledger
+ended it and which entry replaced it. The arc \texttt{sanction} took up the holes CF-4164, CF-1182 and
+CF-3701 of earlier arcs, whose retirements CF-4444, CF-4266 and CF-4354 name CF-4442, the decision
+CF-4251 and CF-4352 as replacements; \cref{ch:holes} counts the holes across the arcs.
+
+\paragraph{Discretion and the order of the hierarchy.} CF-4265, of the definition layer, issued in the
+phase \texttt{sanction-2}, stated that the map that gives the order of the monetary hierarchy does not take
+the par promise strength after authority discretion. The retirement CF-4939 of the phase
+\texttt{bypass1-5} ended it with the decision CF-4927 as replacement: the field of the money asset and the
+resolved standing of a discretionary standing have the same type, so
+\cref{decl:CrisisFramework.Definition.MoneyAsset.ofStanding} builds the money asset after discretion
+without changing a signature, and
+\cref{decl:CrisisFramework.Definition.aboveOrEqual_ofStanding_eq_statutory,%
+decl:CrisisFramework.Definition.exists_determination_reverses_order} state what discretion does to the
+order. The retirement states that the determination is an input that the structure receives, that it is
+found after the fact for the selected institutions, and that the disposal does not change the present
+answer of the question on the hierarchy.
+
+\paragraph{Aggregation and counting of ownership.} CF-4309, of the definition layer, issued in the phase
+\texttt{sanction-3}, stated that the procured text gives no rule for adding the shares of several paths of
+ownership to one entity. The retirement CF-4355 of the phase \texttt{sanction-4} ended it because the
+extraction record planted in that phase carries such a rule, which made the statement false; the rule
+stands in an article that does not concern designated entities, so the retirement named the narrower hole
+CF-4351 as replacement, which the retirement CF-4785 later replaced by CF-4779. CF-4779, of the definition
+layer, issued in the phase \texttt{housekeeper1-6}, stated that no procured text says how indirect shares
+through chains and paths count in the freezing of designated entities. The retirement CF-4831 of the phase
+\texttt{housekeeper1-7} ended it after the opinions of the Commission were read: control spreads by
+presumption, but no counting of shares appears, so the question narrowed to the product of shares and the
+sum of paths, and the hole CF-4820 replaced it; the retirement CF-4852 later replaced CF-4820 by CF-4846.
+CF-4846, of the definition layer, issued in the phase \texttt{housekeeper2-2}, stated that no design lets
+the ownership path carry, for each regime, the counting that passes the holdings of blocked intermediates
+whole and adds the shares of paths and holders. The retirement CF-4918 of the phase \texttt{bypass1-4}
+ended it with the hole CF-4912 as replacement, because the gap remained: the arc had found that, under the
+law that a product above the threshold has both factors above it, the existing ownership path lies below
+the US and UK judgments, and the user decided to try a design that takes the counting as a parameter in
+the next arc and to close the gap by that characterization if the design failed. CF-4912, of the
+definition layer, issued in the phase \texttt{bypass1-4}, carried the same gap to the arc
+\texttt{bypass2}. The retirement CF-5132 of the phase \texttt{bypass2-18} ended it with the decision
+CF-5117 as replacement, because the design stood: \cref{decl:CrisisFramework.Definition.OwnershipCounting}
+and \cref{decl:CrisisFramework.Definition.StakeNet.reachedByCounting}, together with
+\cref{decl:CrisisFramework.Definition.exists_pooledValid_of_chainQualifies,%
+decl:CrisisFramework.Definition.exists_reachedByPerson_of_chainQualifies}. The retirement adds that the
+shares and chains that the countings read are restricted data and that the regimes do not publish the
+entities that they block through ownership.
+
+\paragraph{The presumption of control.} CF-4811, of the definition layer, issued in the phase
+\texttt{housekeeper1-6}, stated that the judgment of reach has no path for the rebuttable presumption of
+control that a stake of one half creates within the asset freeze. The retirement CF-4917 of the phase
+\texttt{bypass1-4} ended it with the decision CF-4909 as replacement: the presumption rests on shares and
+is measured with the same data as ownership, so it belongs to the ownership path; the inclusive threshold
+enters as the value just below; the rebuttal is the determined field of a discretionary standing; and
+\cref{decl:CrisisFramework.Definition.inclusive_threshold_reaches_half_and_rebuttal_overrides} states the
+configuration.
+
+\paragraph{Control parallel to ownership.} CF-5140, of the definition layer, issued in the phase
+\texttt{bypass2-19}, stated that the UK regulations and the asset freeze set control beside ownership
+while the judgment of reach has no path for control. The retirement CF-5202 of the phase
+\texttt{bypass2-22} ended it with the decision CF-5170 as replacement: a path for control would change no
+answer to CQ-fin-3, and the claim of the judgment paragraph of
+\cref{decl:CrisisFramework.Definition.cutsEdgeAt} narrowed to a lower bound of the actual cut in regimes
+that spread by agency or control.
+
+\paragraph{Blocked property.} CF-4847, of the definition layer, issued in the phase
+\texttt{housekeeper2-2}, stated that the cut derived from the state at a time cannot carry property that
+remains blocked after the ownership of an entity falls below the threshold. The retirement CF-4915 of the
+phase \texttt{bypass1-4} ended it with the decision CF-4910 as replacement: the answer to CQ-fin-3 takes an
+entity, a time and a network kind and has no argument for property; property that remains blocked does
+not change whether the entity is cut in a network, because new dealings with the entity at that time are
+not prohibited; and no procured data give the blocking and its history.
+
+\paragraph{Nodes over time.} CF-4352, of the definition layer, issued in the phase \texttt{sanction-4},
+stated that it is not established whether the assignment from entities to nodes changes over time. The
+retirement CF-4786 of the phase \texttt{housekeeper1-6} ended it with the hole CF-4780 as replacement:
+extraction record E-86 found relations between legal entities with dates, which are not an assignment, so
+the reason moved from absent data to an undecided design. The retirement CF-4935 later replaced CF-4780 by
+the decision CF-4924.
+
+\paragraph{The chain of amendments.} CF-4353, of the definition layer, issued in the phase
+\texttt{sanction-4}, stated that the structure cannot carry which text the chain of amendments changed,
+because the identity of texts is not established. The retirement CF-4787 of the phase
+\texttt{housekeeper1-6} ended it with the hole CF-4781 as replacement, because the identity appeared in
+extraction record E-87 and only the design remained. CF-4781, of the definition layer, issued in the phase
+\texttt{housekeeper1-6}, stated that no design carries the chain of amendments on the identity of articles
+at the level of the work. The retirement CF-4916 of the phase \texttt{bypass1-4} ended it with the decision
+CF-4908 as replacement: CQ-fin-3 asks for the cut under the text in force at a time, so it uses the reading
+of each time and not the chain of amendments; the text of the version in force and the identity of measures
+across versions are published; and the family of readings of each time closes the gap, with
+\cref{decl:CrisisFramework.Definition.ProhibitionTiming.cutAt_of_between,%
+decl:CrisisFramework.Definition.exists_family_cut_lapses_and_resumes}.
+
+\paragraph{Entity, time and deal kind in one place.} CF-4442, of the observation layer, issued in the
+phase \texttt{sanction-6}, stated that no publication gives the entity, the time and the prohibited deal
+kind in one place. The retirement CF-4783 of the phase \texttt{housekeeper1-6} ended it without
+replacement: extraction record E-84 read the UK list and the advanced data of the Office, both of which give
+the name of a measure where the deal kind would stand, so neither is such a publication; the observation
+layer records the gap per channel, and the list \texttt{sanctionCutChannels} took the new channel.
+
+\paragraph{Circumvention.} CF-4443, of the observation layer, issued in the phase \texttt{sanction-6},
+stated that no channel measures what the article against circumvention cuts. The retirement CF-4784 of the
+phase \texttt{housekeeper1-6} ended it without replacement: extraction record E-85 reports that courts
+decide awareness and intent case by case and that no channel publishes them per entity, so the record of
+an absent source stands, and the definition layer already treats the article as cutting no network.
+
+\paragraph{Access to messaging systems.} CF-4717, of the observation layer, issued in the phase
+\texttt{housekeeper1-3}, stated that no procured publication lists, entity by entity, the entities that
+access a financial messaging system. The retirement CF-4789 of the phase \texttt{housekeeper1-6} ended it
+without replacement: extraction record E-88 found that access per entity appears only in reference data
+received by subscription and that the public convention was withdrawn, so the record of the gap stands;
+the assignment of codes to nodes went to a new deferred item.
+
+\paragraph{Propagated entities in the assembly.} CF-4913, of the observation layer, issued in the phase
+\texttt{bypass1-4}, stated that the assembly of CQ-fin-3 did not separate listed entities from entities
+caught by ownership and gave a true or false answer for the latter without a channel that reads them. The
+retirement CF-5148 of the phase \texttt{bypass2-19} ended it with the decision CF-5135 as replacement,
+which gave \cref{decl:CrisisFramework.Observation.sanctionCutVia} its present form and gave
+\cref{decl:CrisisFramework.Observation.SanctionCutChannel} the field for propagated entities. CF-5139, of
+the observation layer, issued in the phase \texttt{bypass2-19}, stated that the assembly does not read
+published ownership data that can bound from below the cut of propagated entities. The retirement CF-5197
+of the phase \texttt{bypass2-22} ended it with the hole CF-5179 as replacement, because the structures that
+the gap needs lay outside the discriminator of that arc. CF-5179, of the observation layer, issued in the
+phase \texttt{bypass2-22}, stated the same gap and named the structures: channels of ownership data, the
+lower-bound counting along chains, and a rule that combines the channels. The retirement CF-5347 of the
+phase \texttt{structure1-11} ended it with the decision CF-5338 as replacement, because
+\cref{decl:CrisisFramework.Observation.OwnershipDataChannel},
+\cref{decl:CrisisFramework.Observation.sanctionCutViaOwnership} and the theorems of
+\cref{sec:sanctions:lowerbound} stand. The retirement states that no procured channel supports any
+counting and that this is a missing publication of a value whose measurement the fields fix, not a gap of
+definition.
