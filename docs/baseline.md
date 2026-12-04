@@ -802,7 +802,7 @@ ubuntu-26.04 의 20261116.202.1 판이고 전량 재빌드는 38.0초였으며, 
 수를 옮긴다. 처음 값은 이 블록이 설 때 그 설비의 처음 심기 모드가 그때의 네 파일에서 심었다.
 
 <!-- LEDGERFIX:BEGIN -->
-LEDGERFIX=decisions|3744|4432447|8ef61754056e
+LEDGERFIX=decisions|3745|4434277|2e3a6e3365e2
 LEDGERFIX=deferred|292|391433|0ef239568e01
 LEDGERFIX=retirements|405|622467|19cfe8561ecc
 LEDGERFIX=rejected|961|1154978|d33aaac6e3e6
@@ -1075,11 +1075,11 @@ WRITINGHASH_SHA256=d116a1128ba584519517d671242815c4565e20bedd4a12edf8547ea40199c
 | 뭉치 | bundle | n. | the works listed in the bundle inventory | corpus | docs/bundle-inventory-v0.md |
 | 추출 기록 | extraction record | n. | the record of what was extracted from one work | | docs/extractions/ |
 | 읽기 대기열 | reading queue | n. | the list of works to open and the time to open each | | docs/reading-queue-v0.md |
-| 판정 문단 | judgment paragraph | n. | the paragraph of a Lean docstring, headed 보조 논증 판정, that grades each factor of an auxiliary claim under T-7 and names the ledger entry that receives the judgment | verdict | new; the minutes of paper-1 and the notebook of t02 used it first |
+| 판정 문단 | judgment paragraph | n. | the paragraph of a Lean docstring, headed 보조 논증 판정, that grades each factor of an auxiliary claim under T-7 and names the ledger entry that receives the judgment | verdict | new; the notebook of t02 used it first |
 | 배치 분기 | configuration quarter | n. | in the notebook of t01, a quarter in which the proxy of failure of the lower position holds and the Z.1 sector of the upper position reduced its total financial assets | | new; 배치 is the word of the docstring of exists_upperAdjustsLowerFails |
-| 압박의 달 / 압박의 창 / 압박의 분기 | stress month / stress window / stress quarter | n. | in the notebook of t03, a month in which the spread of a currency lies above the quantile STRESS_QUANTILE of its own distribution / a run of consecutive stress months of one currency / a calendar quarter that contains at least one stress month of a currency | crisis period, episode | new; the minutes of paper-1 use 압박의 창 |
-| 달러 가산 / 유로 가산 | dollar spread / euro spread | n. | in the notebook of t03, the monthly mean of the 90-day AA financial commercial paper rate minus the 3-month Treasury bill rate / the monthly average of the 3-month Euribor minus the monthly mean of the 3-month AAA spot rate | | new; the minutes of paper-1 use 달러 쪽 가산 and 유로 쪽 가산 |
-| 외국 은행 계열의 기업어음 | foreign bank commercial paper | n. | in the notebook of t03, the commercial paper outstanding of financial issuers whose parent is a foreign bank plus that of foreign banks and bank holding companies | | new; the minutes of paper-1 use 외국 은행 계열의 기업어음 잔액 |
+| 압박의 달 / 압박의 창 / 압박의 분기 | stress month / stress window / stress quarter | n. | in the notebook of t03, a month in which the spread of a currency lies above the quantile STRESS_QUANTILE of its own distribution / a run of consecutive stress months of one currency / a calendar quarter that contains at least one stress month of a currency | crisis period, episode | new; the notebook of t03 defines each term |
+| 달러 가산 / 유로 가산 | dollar spread / euro spread | n. | in the notebook of t03, the monthly mean of the 90-day AA financial commercial paper rate minus the 3-month Treasury bill rate / the monthly average of the 3-month Euribor minus the monthly mean of the 3-month AAA spot rate | | new; the notebook of t03 defines each term |
+| 외국 은행 계열의 기업어음 | foreign bank commercial paper | n. | in the notebook of t03, the commercial paper outstanding of financial issuers whose parent is a foreign bank plus that of foreign banks and bank holding companies | | new; the notebook of t03 defines it |
 | 재대출 | onlending | n. | the lending of a currency by a central bank that receives the currency through a central bank swap line to institutions in its jurisdiction | relending | the structure OnlendingEligibility in CrisisFramework/Definition/CentralBankSwapLine.lean, whose docstring calls it 재대출 적격성 |
 | 긴급 조달 단계 | emergency funding tier | n. | the tier of an entity in the hierarchy of liquidity puts, from money funds through dealers and banks to the sovereign | level | the inductive type EmergencyFundingTier in CrisisFramework/Definition/EmergencyFunding.lean |
 | 달러·일 | dollar-days | n. | in the notebook of t04, the amount of each swap times the days for which it is outstanding, added over swaps | | new |

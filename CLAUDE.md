@@ -16,7 +16,7 @@ The rules that govern this repository are the session instructions of the decisi
 | docs/extractions/ | extraction records |
 | docs/reading-queue-v0.md, docs/bundle-inventory-v0.md | reference lists |
 | papers/ | LaTeX sources of the paper |
-| notebooks/ | one directory per econometric task, holding its instructions in TASK.md, its notebooks and its outputs; notebooks/requirements.txt pins the packages |
+| notebooks/ | one directory per econometric task, holding its notebooks and the files that they write; notebooks/requirements.txt pins the packages |
 | data/manifest.json | the data manifest; the raw files in data/raw/ are not tracked |
 | scripts/ | the verification facility and the facilities of the decision session |
 | Scratch/ | code for checks and exploration, outside the build target |
@@ -28,7 +28,7 @@ bash scripts/verify.sh is the entry point of full verification, and CI runs the 
 
 ## Standing constraints for agents
 
-An agent works on one task under the instructions in notebooks/<task-id>/TASK.md at the commit that the decision session names. These constraints bind every task, and the instructions add the constraints specific to a task.
+An agent works on one task under the instructions TASK.md that the decision session commits to the repository, at the path and the commit that the decision session names. These constraints bind every task, and the instructions add the constraints specific to a task.
 
 (1) An agent MUST push only to the branch agent/<task-id>, which it creates from main at the commit that its instructions name.
 
