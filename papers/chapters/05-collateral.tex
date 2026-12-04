@@ -225,7 +225,7 @@ object.
 \subsection*{The collateral book}
 
 The accounting layer instantiates the number system with $\mathbb{Z}$ and evaluates the amount
-terms of claims in an environment \lean{CrisisFramework.Definition.Env} with
+terms of claims in an evaluation environment \lean{CrisisFramework.Definition.Env} with
 \lean{CrisisFramework.Definition.evalTerm} (\cref{ch:claims}). The coverage total sums over the
 secured claim, which is indexed by its currency, and the pledged and source totals sum over the
 return claim, which is indexed by the kind of collateral; the book keeps the two indices apart and
@@ -233,7 +233,7 @@ does not convert between them.
 
 \begin{definition}[\lean{CrisisFramework.Accounting.coverageTotal}]
 \label{decl:CrisisFramework.Accounting.coverageTotal}
-For an environment $e$, a claim set $S$ over $\mathbb{Z}$, a pledge set $P$, an asset $k$ and a
+For an evaluation environment $e$, a claim set $S$ over $\mathbb{Z}$, a pledge set $P$, an asset $k$ and a
 currency $c$, the coverage total is the sum over $i$ in the index of $P$ of the evaluated amount
 of the claim that the pledge at $i$ secures, where the term is counted only when the pledged asset
 equals $k$ and the secured claim has currency $c$, and is zero otherwise.
@@ -263,28 +263,28 @@ $c$.
 
 \begin{theorem}[\lean{CrisisFramework.Accounting.sourceTotal_le_pledgedTotal}]
 \label{decl:CrisisFramework.Accounting.sourceTotal_le_pledgedTotal}
-For every environment $e$, claim set $S$, pledge set $P$ and currency $g$, if the evaluated amount
+For every evaluation environment $e$, claim set $S$, pledge set $P$ and currency $g$, if the evaluated amount
 of the return claim of every pledge in the index of $P$ is nonnegative, then the source total does
 not exceed the pledged total.
 \end{theorem}
 
 \begin{theorem}[\lean{CrisisFramework.Accounting.exists_pledgedTotal_pos_and_sourceTotal_eq_zero}]
 \label{decl:CrisisFramework.Accounting.exists_pledgedTotal_pos_and_sourceTotal_eq_zero}
-There exist an environment, a claim set over \texttt{Bool} parties with currencies of type
+There exist an evaluation environment, a claim set over \texttt{Bool} parties with currencies of type
 \texttt{Unit} and a pledge set such that, in the single currency, the pledged total is positive and
 the source total is zero.
 \end{theorem}
 
 \begin{theorem}[\lean{CrisisFramework.Accounting.exists_claimCoverageTotal_gt_amount}]
 \label{decl:CrisisFramework.Accounting.exists_claimCoverageTotal_gt_amount}
-There exist an environment, a claim set with currencies of type \texttt{Unit}, a pledge set and a
+There exist an evaluation environment, a claim set with currencies of type \texttt{Unit}, a pledge set and a
 claim index $j$ such that the evaluated amount of the claim $j$ is less than the claim coverage
 total of $j$ in the single currency.
 \end{theorem}
 
 \begin{theorem}[\lean{CrisisFramework.Accounting.pledgedTotal_le_claimSetTotal}]
 \label{decl:CrisisFramework.Accounting.pledgedTotal_le_claimSetTotal}
-For every environment $e$, claim set $S$, pledge set $P$ and currency $g$, assume that two pledges
+For every evaluation environment $e$, claim set $S$, pledge set $P$ and currency $g$, assume that two pledges
 in the index of $P$ with the same return claim index are the same pledge, that the return claim
 index of every pledge in the index of $P$ belongs to the index of $S$, and that the evaluated
 amount of every claim in the index of $S$ is nonnegative. Then the pledged total does not exceed
@@ -513,7 +513,7 @@ denominator \texttt{den}.
 
 \begin{definition}[\lean{CrisisFramework.Accounting.pledgeDemandValue}]
 \label{decl:CrisisFramework.Accounting.pledgeDemandValue}
-For an environment $e$, a claim set $S$ over $\mathbb{Z}$ and a pledge $p$, the demand of $p$ is
+For an evaluation environment $e$, a claim set $S$ over $\mathbb{Z}$ and a pledge $p$, the demand of $p$ is
 the evaluated amount of the claim that $p$ secures.
 \end{definition}
 
@@ -942,7 +942,7 @@ head as the denominator of the velocity and orders the two denominators in the a
 
 \begin{definition}[\lean{CrisisFramework.Accounting.sourceTotalVia}]
 \label{decl:CrisisFramework.Accounting.sourceTotalVia}
-For an environment $e$, a claim set $S$ over $\mathbb{Z}$, a delivery set $D$, a pledge set $P$ and
+For an evaluation environment $e$, a claim set $S$ over $\mathbb{Z}$, a delivery set $D$, a pledge set $P$ and
 a currency $g$, the source total via delivery is the sum over $i$ in the index of $P$ of the
 evaluated amount of the return claim of the pledge at $i$, counted only when the pledge carries the
 right of rehypothecation, is a chain head via delivery and has a return claim of currency $g$.
@@ -1683,7 +1683,7 @@ reveal to different degrees.
 
 The accounting file takes the carrying value of each asset as an argument. The value is a recorded
 integer whose determination lies in the dynamics layer, in the same way as the totals of
-\cref{sec:collateral:pledge} take an environment. The leverage cap of the constraint enters through
+\cref{sec:collateral:pledge} take an evaluation environment. The leverage cap of the constraint enters through
 the credit supply \lean{CrisisFramework.Accounting.creditSupply} of \cref{ch:nodes}, the product of
 the cap and the equity.
 
@@ -1797,7 +1797,7 @@ restricted measurement. \Cref{ch:auxiliary} reports its measurement.
 
 \begin{theorem}[\lean{CrisisFramework.Accounting.failsRepayment_eq_false_of_shortTerm_le_effectiveFundingLimit}]
 \label{decl:CrisisFramework.Accounting.failsRepayment_eq_false_of_shortTerm_le_effectiveFundingLimit}
-For an environment $e$, a claim set $S$, a share set $H$, a constraint $k$, a carrying value map, a
+For an evaluation environment $e$, a claim set $S$, a share set $H$, a constraint $k$, a carrying value map, a
 party $p$, a currency $c$, time indices $t$ and \texttt{horizon} and an integer \texttt{equity}, let
 $L$ be the effective funding limit of the headroom of the liability total of $p$ in $c$ under the
 liability cap of $k$ in $c$ and \texttt{equity}, and of the collateral capacity amount of $p$ under
@@ -2302,14 +2302,14 @@ each time index $t$ the reading $R\ t$ of the realized state of $B\ t$.
 For a claim $c$, operations \texttt{ops} (\lean{CrisisFramework.Definition.Ops}), a state reading
 family $R$, a time index $t$ and a state $s$, the promise of $c$ in $s$ at $t$ is the pair of
 whether the trigger of $c$ at $t$ fires and the evaluated amount of $c$, both computed in the
-environment that combines \texttt{ops} with the reading $R\ t\ s$.
+evaluation environment that combines \texttt{ops} with the reading $R\ t\ s$.
 \end{definition}
 
 \begin{theorem}[\lean{CrisisFramework.Definition.Claim.promiseIn_realized}]
 \label{decl:CrisisFramework.Definition.Claim.promiseIn_realized}
 For every claim $c$, operations \texttt{ops}, state reading family $R$, state branch family $B$ and
 time index $t$, the promise of $c$ in the realized state of $B\ t$ equals the pair of whether the
-trigger of $c$ at $t$ fires and the evaluated amount of $c$, computed in the environment that
+trigger of $c$ at $t$ fires and the evaluated amount of $c$, computed in the evaluation environment that
 combines \texttt{ops} with the realized reading of $R$ on $B$ at $t$.
 \end{theorem}
 
