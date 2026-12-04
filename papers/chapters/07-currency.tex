@@ -742,3 +742,270 @@ For a type \texttt{Node} and entities $\mathit{src}$ and $\mathit{holder}$, let 
 \end{theorem}
 
 The docstring classifies \cref{decl:CrisisFramework.Observation.answersAllAxes_each_axis_decides} as a contribution because it meets rule A-8: every channel of the list fails the judgment, so a theorem over the list alone would not detect a mutation of a conjunct.
+
+\section{Central bank swap lines}
+\label{sec:currency:swapline}
+
+\subsection{The concept and its sources}
+
+The guidance of the International Monetary Fund on the recording of central bank FX liquidity lines separates the framework agreement between two central banks from the individual transactions drawn under it, writes that the total outstanding principal cannot exceed the maximum of the agreement, and records only activated funds in macroeconomic statistics \parencite{imf-fx-liquidity-lines}. The European Central Bank lists its counterparties with the maximum amount, the expiry and the reciprocity of each line and enumerates the criteria by which it decides on a line \parencite{ecb-swap-lines}. The Federal Reserve describes the conversion of temporary lines into standing ones as an arrangement that stays in place until further notice \parencite{frb-2013-standing-swaps}, lists its standing counterparties without a cap \parencite{frb-2023-liquidity-swaps}, and states in its answers to frequent questions that the receiving central bank sets and publishes the terms on which it lends the dollars on to institutions in its jurisdiction \parencite{frb-2020-swap-faq}. The file \texttt{CrisisFramework/Definition/CentralBankSwapLine.lean} defines the framework agreement as an edge between central banks. Its module comment states, in our translation, that an individual transaction already stands as a composition of claims and collateral, so the file defines the layer of the framework agreement; that the term, the cap and the reciprocity enter as independent fields because the issuer's disclosure states them in separate paragraphs; and that the reach of a line passes through two links that come from different places, the recipient field of the line and the onlending eligibility of the recipient.
+
+\subsection{The agreement, its reach and its attribution of exchange rate risk}
+
+\begin{definition}[\lean{CrisisFramework.Definition.AdmissionLocus}]
+\label{decl:CrisisFramework.Definition.AdmissionLocus}
+The inductive type \texttt{AdmissionLocus} has the constructors \texttt{recipientAttribute}, a criterion that attaches to a property of the recipient, and \texttt{pairRelation}, a criterion that attaches to the relation between the two parties.
+\end{definition}
+
+The docstring excludes, in our translation, the reading of the conditions for a line as properties of the recipient alone: the European Central Bank names as its last criterion its own need to obtain the counterparty's currency, which is a relation between the parties \parencite{ecb-swap-lines}. It rejects a single predicate on the recipient, which would lose that criterion.
+
+\begin{definition}[\lean{CrisisFramework.Definition.AdmissionCriteria}, \lean{CrisisFramework.Definition.AdmissionCriteriaFamily}]
+\label{decl:CrisisFramework.Definition.AdmissionCriteria}
+\label{decl:CrisisFramework.Definition.AdmissionCriteriaFamily}
+For a type \texttt{Node}, a structure \texttt{AdmissionCriteria Node} has one field \texttt{usesLocus : Node → AdmissionLocus → Bool}, whether the issuer uses a criterion at the locus. \texttt{AdmissionCriteriaFamily Node} abbreviates $\mathbb{N} \to \mathtt{AdmissionCriteria\ Node}$.
+\end{definition}
+
+The docstring of the structure excludes, in our translation, a structure that holds the values of the criteria: \textcite{tresor-231} cite studies that reconstruct the criteria of two issuers by estimation rather than from disclosures, so held values would come from estimates. The docstring of the family excludes a locus without time, because the same source writes that the decision to conclude a bilateral swap and its terms lie in the discretion of the central bank and that the details are not published. It rejects time as a field, following the precedent of the network family.
+
+\begin{definition}[\lean{CrisisFramework.Definition.CentralBankSwapLine}]
+\label{decl:CrisisFramework.Definition.CentralBankSwapLine}
+For types \texttt{Node}, \texttt{Currency}, \texttt{Num} and \texttt{Obs}, a structure \texttt{CentralBankSwapLine Node Currency Num Obs} has the fields \texttt{supplier : Node}, \texttt{recipient : Node}, \texttt{suppliedCurrency : Currency}, \texttt{scheduledEnd : Option ℕ}, where no value means a standing line that ends only by notice, \texttt{cap : Option (Term Num Obs)}, where no value means no cap, \texttt{reciprocal : Bool} and \texttt{reversalAtInitialRate : Bool}, whether the reversing transaction uses the initial exchange rate.
+\end{definition}
+
+The type \lean{CrisisFramework.Definition.Term} of amounts belongs to \cref{ch:claims}. The supplied currency is a separate field because some lines supply a currency that is not the supplier's own \parencite{perks-rao-shin-tokuoka-2021}. The docstring excludes, in our translation, a single layer for the agreement and the individual transactions, because the guidance of the Fund treats the term of the agreement and the maturity of a transaction as different axes and lets the latter exceed the former \parencite{imf-fx-liquidity-lines}. It rejects one type for both layers with an activation field, because an undrawn amount lies outside the boundary of financial assets and liabilities, so no claim stands before activation.
+
+\begin{definition}[\lean{CrisisFramework.Definition.CentralBankSwapLine.isStanding}, \lean{CrisisFramework.Definition.CentralBankSwapLine.isUncapped}]
+\label{decl:CrisisFramework.Definition.CentralBankSwapLine.isStanding}
+\label{decl:CrisisFramework.Definition.CentralBankSwapLine.isUncapped}
+For a line $s$, $s.\mathtt{isStanding}$ is $s.\mathtt{scheduledEnd}.\mathtt{isNone}$ and $s.\mathtt{isUncapped}$ is $s.\mathtt{cap}.\mathtt{isNone}$.
+\end{definition}
+
+The docstring of \texttt{isStanding} excludes, in our translation, a standing status stored as a state, because the press release of the Federal Reserve explains the standing status as the absence of a notice of termination and not as permanence \parencite{frb-2013-standing-swaps}. The docstring of \texttt{isUncapped} excludes the absence of a cap held as the amount zero, because the policy tools page of the Federal Reserve states neither an amount nor the word unlimited \parencite{frb-2023-liquidity-swaps}, and zero would make an uncapped line equal to a line with a cap of zero. The rejected alternatives store the status apart from the date, or hold the absence of a cap as zero.
+
+\begin{definition}[\lean{CrisisFramework.Definition.OnlendingEligibility}]
+\label{decl:CrisisFramework.Definition.OnlendingEligibility}
+For types \texttt{Node} and \texttt{Currency}, a structure \texttt{OnlendingEligibility Node Currency} has one field \texttt{eligible : Node → Currency → Node → Bool}, whether the recipient central bank treats an institution as eligible for onlending of the currency.
+\end{definition}
+
+The docstring excludes, in our translation, the reading that the supplying central bank sets the conditions of onlending: the answers of the Federal Reserve separate the layer of supply from the layer of onlending and state that the recipient both sets and publishes those conditions \parencite{frb-2020-swap-faq}. It rejects eligibility as a field of each line, because a recipient with lines from several suppliers would hold copies that could diverge.
+
+\begin{definition}[\lean{CrisisFramework.Definition.CentralBankSwapLine.reaches}]
+\label{decl:CrisisFramework.Definition.CentralBankSwapLine.reaches}
+For a type \texttt{Node} with decidable equality, a line $s$, an onlending eligibility $E$ and a node $n$, $s.\mathtt{reaches}\ E\ n$ is the Boolean disjunction of the decision of $n = s.\mathtt{recipient}$ and of $E.\mathtt{eligible}\ s.\mathtt{recipient}\ s.\mathtt{suppliedCurrency}\ n$.
+\end{definition}
+
+The docstring states, in our translation, that the reach answers the question of CQ-fin-6, whose rejected alternative takes the structural reach to be reachability in a finite graph. It excludes a reach closed at the recipient central bank, because the answers of the Federal Reserve imply that one edge carries two layers with different parties setting the conditions, so institutions in the recipient's jurisdiction would fall outside \parencite{frb-2020-swap-faq}. It rejects a recursion on the number of steps carried over from the collateral chain, which would erase the difference between the two links and make the structural reach depend on that number. The auxiliary lemma \lean{CrisisFramework.Definition.CentralBankSwapLine.reaches_recipient} states that the recipient lies within the reach.
+
+\begin{theorem}[\lean{CrisisFramework.Definition.CentralBankSwapLine.reaches_eq_of_no_onlending}]
+\label{decl:CrisisFramework.Definition.CentralBankSwapLine.reaches_eq_of_no_onlending}
+For a type \texttt{Node} with decidable equality, a line $s$ and an onlending eligibility $E$, if $E.\mathtt{eligible}\ s.\mathtt{recipient}\ s.\mathtt{suppliedCurrency}\ m = \mathtt{false}$ for every $m$, then for every node $n$, $s.\mathtt{reaches}\ E\ n$ equals the decision of $n = s.\mathtt{recipient}$.
+\end{theorem}
+
+\begin{definition}[\lean{CrisisFramework.Definition.SwapLineNetwork}, \lean{CrisisFramework.Definition.SwapLineNetworkFamily}]
+\label{decl:CrisisFramework.Definition.SwapLineNetwork}
+\label{decl:CrisisFramework.Definition.SwapLineNetworkFamily}
+For types $\iota$, \texttt{Node}, \texttt{Currency}, \texttt{Num} and \texttt{Obs}, a structure \texttt{SwapLineNetwork ι Node Currency Num Obs} has the fields \texttt{index : Finset ι} and \texttt{assign : ι → CentralBankSwapLine Node Currency Num Obs}. \texttt{SwapLineNetworkFamily ι Node Currency Num Obs} abbreviates $\mathbb{N} \to \mathtt{SwapLineNetwork}\ \iota\ \mathtt{Node\ Currency\ Num\ Obs}$.
+\end{definition}
+
+The docstrings exclude, in our translation, a set of lines independent of time, because the answers of the Federal Reserve state that the temporary lines established in an earlier crisis were allowed to expire after it subsided, so the set of counterparties changes in both directions over time \parencite{frb-2020-swap-faq}. They reject a family attached to a single line, since the question of CQ-fin-6 takes one line, and a time index as a field of a line.
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_standing_differing_on_cap}]
+\label{decl:CrisisFramework.Definition.exists_standing_differing_on_cap}
+There exist lines $a$ and $b$ of type \texttt{CentralBankSwapLine Unit Unit Unit Unit} such that $a.\mathtt{isStanding} = \mathtt{true}$, $b.\mathtt{isStanding} = \mathtt{true}$, $a.\mathtt{isUncapped} = \mathtt{false}$ and $b.\mathtt{isUncapped} = \mathtt{true}$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_issuer_using_both_loci}]
+\label{decl:CrisisFramework.Definition.exists_issuer_using_both_loci}
+There exists $A$ of type \texttt{AdmissionCriteria Unit} such that $A.\mathtt{usesLocus}\ ()\ \mathtt{recipientAttribute} = \mathtt{true}$ and $A.\mathtt{usesLocus}\ ()\ \mathtt{pairRelation} = \mathtt{true}$.
+\end{theorem}
+
+The docstrings classify \cref{decl:CrisisFramework.Definition.CentralBankSwapLine.reaches_eq_of_no_onlending,decl:CrisisFramework.Definition.exists_standing_differing_on_cap,decl:CrisisFramework.Definition.exists_issuer_using_both_loci} as contributions, in our translation. The first shows that the two links of the reach are independent by emptying one of them. The second shows that the product of the term and the cap takes both combinations, and the third that the loci are independent axes and not a partition.
+
+\begin{definition}[\lean{CrisisFramework.Definition.CentralBankSwapLine.fxRiskBearer}]
+\label{decl:CrisisFramework.Definition.CentralBankSwapLine.fxRiskBearer}
+For a line $s$, $s.\mathtt{fxRiskBearer} : \mathtt{Option\ Node}$ is $\mathtt{some}\ s.\mathtt{recipient}$ if $s.\mathtt{reversalAtInitialRate} = \mathtt{true}$ and \texttt{none} otherwise. The value \texttt{none} means that the clause does not decide the bearer, not that nobody bears the risk.
+\end{definition}
+
+The docstring states, in our translation, that the definition covers the attribution that the clause on the reversal rate decides in agreements without a separate risk clause. It excludes an attribution held as a Boolean: the answers of the Federal Reserve state that the reversing transaction uses the initial rate so the Federal Reserve is not exposed to exchange rate movements \parencite{frb-2020-swap-faq}, and \textcite{tresor-231} write that the borrowing central bank bears the whole exchange rate risk; the two statements are two sides of one transaction, and a Boolean would merge an undecided clause with a risk that nobody bears. It rejects an enumeration of supplier and recipient without the option type, which would force one of the two into an undecided place, a merging that rule B-7 forbids. The docstring adds a paragraph on the history of the clauses. In the swap network of the Federal Reserve before the forward rate was adjusted for the interest differential, a risk sharing clause split the gains and losses on the drawings that the Federal Reserve made for intervention equally with the counterparty, and the clause did not apply to drawings by foreign central banks; after the clause was removed, the reversing leg was set in advance at a rate that differed from the initial one, and each party bore the exchange rate risk of its own drawings \parencite{fomc-1990-reciprocal-currency,bordo-humpage-schwartz-2014}. The attribution then followed the kind of risk clause, the drawing party and the purpose of the drawing rather than the reversal rate, so those agreements lie outside the scope of the definition, and the falsification conditions of the theorems that unfold it are read as observations on agreements within the scope.
+
+The auxiliary lemmas \lean{CrisisFramework.Definition.CentralBankSwapLine.fxRiskBearer_eq_recipient} and \lean{CrisisFramework.Definition.CentralBankSwapLine.fxRiskBearer_eq_none} state the two branches of the definition.
+
+\begin{theorem}[\lean{CrisisFramework.Definition.CentralBankSwapLine.fxRiskBearer_eq_none_iff_not_reversalAtInitialRate}]
+\label{decl:CrisisFramework.Definition.CentralBankSwapLine.fxRiskBearer_eq_none_iff_not_reversalAtInitialRate}
+For a line $s$, $s.\mathtt{fxRiskBearer} = \mathtt{none}$ if and only if $s.\mathtt{reversalAtInitialRate} = \mathtt{false}$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.CentralBankSwapLine.fxRiskBearer_ne_supplier}]
+\label{decl:CrisisFramework.Definition.CentralBankSwapLine.fxRiskBearer_ne_supplier}
+For a line $s$ with $s.\mathtt{supplier} \ne s.\mathtt{recipient}$, $s.\mathtt{fxRiskBearer} \ne \mathtt{some}\ s.\mathtt{supplier}$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_mismatch_on_bearer_not_supplier}]
+\label{decl:CrisisFramework.Definition.exists_mismatch_on_bearer_not_supplier}
+There exist lines $a$ and $b$ of type \texttt{CentralBankSwapLine Unit Unit Unit Unit} such that $a.\mathtt{fxRiskBearer} = \mathtt{some}\ a.\mathtt{recipient}$ and $b.\mathtt{fxRiskBearer} = \mathtt{none}$.
+\end{theorem}
+
+The docstrings classify the three theorems as contributions, in our translation. \Cref{decl:CrisisFramework.Definition.CentralBankSwapLine.fxRiskBearer_eq_none_iff_not_reversalAtInitialRate} shows in both directions that the absence of an attribution is the absence of the clause, so the observation layer can reduce the source of that gap to the clause. \Cref{decl:CrisisFramework.Definition.CentralBankSwapLine.fxRiskBearer_ne_supplier} shows that the supplier's statement follows from the type, so both statements are held without merging them. \Cref{decl:CrisisFramework.Definition.exists_mismatch_on_bearer_not_supplier} shows that the option type takes both values.
+
+\subsection{Drawings and the cap}
+
+The file \texttt{CrisisFramework/Accounting/CentralBankSwapLine.lean} states how individual transactions are bound to the cap of their framework agreement. It filters the claims that belong to a line from a claim set, without a separate type for transactions, and it joins the absence of a cap and the respect of a cap in one judgment.
+
+\begin{definition}[\lean{CrisisFramework.Accounting.drawnTotalUnder}]
+\label{decl:CrisisFramework.Accounting.drawnTotalUnder}
+For an environment $e$, a claim set $S$ over the integers and a line $s$ whose amounts are terms over the integers, $\mathtt{drawnTotalUnder}\ e\ S\ s$ is the sum, over the indices $i$ of $S$, of the evaluated amount of $S.\mathtt{assign}\ i$ when its obligor is $s.\mathtt{recipient}$, its holder is $s.\mathtt{supplier}$ and its currency is $s.\mathtt{suppliedCurrency}$, and of zero otherwise.
+\end{definition}
+
+The docstring excludes, in our translation, the maximum of the agreement read as the recorded total, because the guidance of the Fund records only activated funds in macroeconomic statistics and not the maximum of the agreement \parencite{imf-fx-liquidity-lines}. It rejects a separate type for individual transactions, which would give the same object two indices that could diverge.
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.drawnTotalUnder_le_liabilityTotalOf}]
+\label{decl:CrisisFramework.Accounting.drawnTotalUnder_le_liabilityTotalOf}
+For an environment $e$, a claim set $S$ and a line $s$, if the evaluated amount of $S.\mathtt{assign}\ i$ is nonnegative for every index $i$ of $S$, then $\mathtt{drawnTotalUnder}\ e\ S\ s \le \mathtt{liabilityTotalOf}\ e\ S\ s.\mathtt{recipient}\ s.\mathtt{suppliedCurrency}$.
+\end{theorem}
+
+\begin{definition}[\lean{CrisisFramework.Accounting.withinCap}]
+\label{decl:CrisisFramework.Accounting.withinCap}
+For an environment $e$, a claim set $S$ and a line $s$, $\mathtt{withinCap}\ e\ S\ s$ is \texttt{true} if $s.\mathtt{cap}$ is \texttt{none}, and is the decision of $\mathtt{drawnTotalUnder}\ e\ S\ s \le \mathtt{evalTerm}\ e\ t$ if $s.\mathtt{cap}$ is $\mathtt{some}\ t$.
+\end{definition}
+
+The docstring excludes, in our translation, a cap read from some book, because the record of the guidance of the Fund finds that the total of an agreement stands in no book and only optionally in an off-balance-sheet memorandum \parencite{imf-fx-liquidity-lines}; the cap comes from the clause of the agreement. It rejects an undetermined value for a line without a cap, because such a line satisfies the judgment for every drawn total. The auxiliary lemma \lean{CrisisFramework.Accounting.withinCap_of_isUncapped} states that the judgment is true for an uncapped line.
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.exists_not_withinCap}]
+\label{decl:CrisisFramework.Accounting.exists_not_withinCap}
+There exist an environment $e$ of type \texttt{Env ℤ Unit Unit Unit}, a claim set $S$ of type \texttt{ClaimSet Unit Bool ℤ Unit Unit Unit Unit} and a line $s$ of type \texttt{CentralBankSwapLine Bool Unit ℤ Unit} such that $\mathtt{withinCap}\ e\ S\ s = \mathtt{false}$.
+\end{theorem}
+
+The docstrings classify \cref{decl:CrisisFramework.Accounting.drawnTotalUnder_le_liabilityTotalOf,decl:CrisisFramework.Accounting.exists_not_withinCap} as contributions, in our translation: the first states that the conditions of a transaction under a line strengthen the conditions of the liability total, and the second that both branches of the cap judgment occur.
+
+\subsection{How the observation layer reads a swap line and the answer of CQ-fin-6}
+
+The file \texttt{CrisisFramework/Observation/SwapLineChannel.lean} records which disclosure gives each field of a line, and it assembles the answer of CQ-fin-6. Its module comment states, in our translation, that the output of the file is the absence of any public channel that gives the notice of termination, and that the answer of CQ-fin-6 depends on the issuer: the same question yields a truth value for an issuer whose disclosures cover both links of the reach and the absence of a measurement source for an issuer that covers only one.
+
+\begin{definition}[\lean{CrisisFramework.Observation.SwapLineGranularity}]
+\label{decl:CrisisFramework.Observation.SwapLineGranularity}
+The inductive type \texttt{SwapLineGranularity} has the constructors \texttt{pairLevel}, \texttt{recipientLevel} and \texttt{aggregateLevel}.
+\end{definition}
+
+The docstring excludes, in our translation, a single unit of disclosure, because the guidance of the Fund records only activated funds of the requesting central bank, so aggregated figures do not resolve into pairs \parencite{imf-fx-liquidity-lines}. It rejects a Boolean for the pair level, which would merge a recipient-level disclosure with an aggregate.
+
+\begin{definition}[\lean{CrisisFramework.Observation.MeasurementProvenance}]
+\label{decl:CrisisFramework.Observation.MeasurementProvenance}
+The inductive type \texttt{MeasurementProvenance} has the constructors \texttt{officialReport}, official data that an authority provides; \texttt{staffEstimate}, an estimate that the reader derives from published data; and \texttt{mixedSeries}, a series in which reported measurements and synthetic values are joined.
+\end{definition}
+
+The docstring excludes, in our translation, the reading of every published value as official data, because the guidance of the Fund requires staff to state that assumptions about activation, liabilities and use are staff estimates and not official data \parencite{imf-fx-liquidity-lines}. It rejects a provenance attached to each axis, because the guidance attaches provenance to the source of the data.
+
+\begin{definition}[\lean{CrisisFramework.Observation.SwapLineChannel}, \lean{CrisisFramework.Observation.SwapLineChannel.readsAnyFact}]
+\label{decl:CrisisFramework.Observation.SwapLineChannel}
+\label{decl:CrisisFramework.Observation.SwapLineChannel.readsAnyFact}
+For a type \texttt{Node}, a structure \texttt{SwapLineChannel Node} has the fields \texttt{coversSupplier} and \texttt{coversRecipient} of type \texttt{Node → Bool}; the Boolean reading fields \texttt{readsSuppliedCurrency}, \texttt{readsScheduledEnd}, \texttt{readsCap}, \texttt{readsReciprocity}, \texttt{readsAdmissionLocus}, \texttt{readsOnlendingEligibility}, \texttt{readsActivation}, \texttt{readsDrawdownAvailability}, \texttt{readsTermination}, \texttt{readsSupplierFxExposure} and \texttt{readsRecipientFxExposure}; \texttt{granularity : Option SwapLineGranularity}; \texttt{recipient : DisclosureRecipient}; and \texttt{provenance : MeasurementProvenance}. For a channel $c$, $c.\mathtt{readsAnyFact}$ is the Boolean disjunction of the reading fields in the order listed.
+\end{definition}
+
+The docstring of the structure excludes, in our translation, the reading that another document of the same issuer fills a field that one disclosure lacks, because the record of the Federal Reserve's disclosures finds that the gap is not filled by its other documents \parencite{frb-2023-liquidity-swaps}. It rejects a structure for each issuer without fields for axes, and a set of axes drawn from an enumeration that would have to track the fields of the definition layer. The docstring of \texttt{readsAnyFact} excludes the removal of empty channels from the list, and rejects the presence of a granularity as a substitute for the disjunction.
+
+\begin{definition}[\lean{CrisisFramework.Observation.supplierCounterpartyTable}, \lean{CrisisFramework.Observation.supplierQuestionsAndAnswers}, \lean{CrisisFramework.Observation.recipientOnlendingTerms}, \lean{CrisisFramework.Observation.macroStatisticsActivated}, \lean{CrisisFramework.Observation.reserveTemplateDerived}, \lean{CrisisFramework.Observation.recipientAnnualAccounts}, \lean{CrisisFramework.Observation.confidentialBilateral}, \lean{CrisisFramework.Observation.publicChannels}]
+\label{decl:CrisisFramework.Observation.supplierCounterpartyTable}
+\label{decl:CrisisFramework.Observation.supplierQuestionsAndAnswers}
+\label{decl:CrisisFramework.Observation.recipientOnlendingTerms}
+\label{decl:CrisisFramework.Observation.macroStatisticsActivated}
+\label{decl:CrisisFramework.Observation.reserveTemplateDerived}
+\label{decl:CrisisFramework.Observation.recipientAnnualAccounts}
+\label{decl:CrisisFramework.Observation.confidentialBilateral}
+\label{decl:CrisisFramework.Observation.publicChannels}
+Each channel has type \texttt{SwapLineChannel Unit}. In each, the reading fields not named below are \texttt{false}.
+\begin{itemize}
+\item \texttt{supplierCounterpartyTable} covers suppliers and recipients and reads the supplied currency, the scheduled end, the cap, the reciprocity and the admission locus, with granularity \texttt{pairLevel}, recipient \texttt{publicReader} and provenance \texttt{officialReport}.
+\item \texttt{supplierQuestionsAndAnswers} covers suppliers and recipients and reads the supplied currency and the supplier's exchange rate exposure, with granularity \texttt{pairLevel}, recipient \texttt{publicReader} and provenance \texttt{officialReport}.
+\item \texttt{recipientOnlendingTerms} covers recipients only and reads the supplied currency and the onlending eligibility, with granularity \texttt{recipientLevel}, recipient \texttt{publicReader} and provenance \texttt{officialReport}.
+\item \texttt{macroStatisticsActivated} covers recipients only and reads the supplied currency and the activation, with granularity \texttt{aggregateLevel}, recipient \texttt{publicReader} and provenance \texttt{officialReport}.
+\item \texttt{reserveTemplateDerived} covers recipients only and reads the activation, with granularity \texttt{aggregateLevel}, recipient \texttt{publicReader} and provenance \texttt{staffEstimate}.
+\item \texttt{recipientAnnualAccounts} covers recipients only and reads the supplied currency, the activation and the drawdown availability, with granularity \texttt{recipientLevel}, recipient \texttt{publicReader} and provenance \texttt{officialReport}.
+\item \texttt{confidentialBilateral} covers suppliers and recipients and reads every field except the supplier's exchange rate exposure, with granularity \texttt{pairLevel}, recipient \texttt{supervisor} and provenance \texttt{officialReport}.
+\end{itemize}
+The list \texttt{publicChannels} consists of the first six channels in the order listed.
+\end{definition}
+
+The docstrings exclude, in our translation, the following readings. The counterparty table of the European Central Bank does not give every axis: its columns give the cap, the expiry and the reciprocity, while onlending, activation and availability have no column \parencite{ecb-swap-lines}. The answers of the Federal Reserve give the supplier's exposure and not the recipient's \parencite{frb-2020-swap-faq}. Onlending terms are not read from the supplier, because the answers state that the foreign central bank publishes them in all cases. Macroeconomic statistics do not give the cap, because they record only activated transactions \parencite{imf-fx-liquidity-lines}. Values derived from the reserves data template are not official data, because the template has no separate entry for swaps and records undrawn and drawn amounts together with other instruments \parencite{imf-reserves-data-template}. The conditions of use are a real category whose locus is the annual accounts of the recipient, and a bilateral provision of data by authorities is not a public channel \parencite{imf-fx-liquidity-lines}. The public list excludes the confidential channel, because the record of the Fund's guidance finds that the activation status and the repayment terms of individual drawings are not published. The rejected alternatives are a channel for each axis of the counterparty table, one channel for all disclosures of the supplier, the absorption of the recipient's disclosures, the reserves template or the annual accounts into another channel, the omission of the confidential channel, and a public status kept only in the recipient field.
+
+\begin{theorem}[\lean{CrisisFramework.Observation.no_public_channel_reads_termination}, \lean{CrisisFramework.Observation.termination_read_only_by_nonpublic}, \lean{CrisisFramework.Observation.cap_splits_public_channels}, \lean{CrisisFramework.Observation.activation_read_by_both_provenances}, \lean{CrisisFramework.Observation.every_public_channel_reads_something}]
+\label{decl:CrisisFramework.Observation.no_public_channel_reads_termination}
+\label{decl:CrisisFramework.Observation.termination_read_only_by_nonpublic}
+\label{decl:CrisisFramework.Observation.cap_splits_public_channels}
+\label{decl:CrisisFramework.Observation.activation_read_by_both_provenances}
+\label{decl:CrisisFramework.Observation.every_public_channel_reads_something}
+The following hold. Every channel $c$ in \texttt{publicChannels} has $c.\mathtt{readsTermination} = \mathtt{false}$, stated as $\mathtt{publicChannels.all}\ (\lambda c.\ \lnot c.\mathtt{readsTermination}) = \mathtt{true}$. $\mathtt{confidentialBilateral.readsTermination} = \mathtt{true}$ and the decision of $\mathtt{confidentialBilateral.recipient} = \mathtt{publicReader}$ is \texttt{false}. Some channel in \texttt{publicChannels} has \texttt{readsCap} true and some has \texttt{readsCap} false. $\mathtt{macroStatisticsActivated.readsActivation} = \mathtt{true}$, $\mathtt{reserveTemplateDerived.readsActivation} = \mathtt{true}$, and the decision of the equality of their provenances is \texttt{false}. Every channel in \texttt{publicChannels} has \texttt{readsAnyFact} true.
+\end{theorem}
+
+The docstrings classify each of these statements as a contribution, in our translation. The absence of a public channel for termination is the output of the file; a channel for termination exists but is not public, so the gap follows from the boundary of publication and not from the absence of the axis; whether the cap can be measured depends on the channel and not on the variable; the provenance field does not follow from the other fields; and the absence of a source appears as a false axis and not as an empty channel.
+
+\begin{definition}[\lean{CrisisFramework.Observation.coversPair}, \lean{CrisisFramework.Observation.readsOnlending}]
+\label{decl:CrisisFramework.Observation.coversPair}
+\label{decl:CrisisFramework.Observation.readsOnlending}
+For a list $\mathit{chs}$ of channels over \texttt{Node} and a line $s$, $\mathtt{coversPair}\ \mathit{chs}\ s$ returns whether some channel $c$ in $\mathit{chs}$ has $c.\mathtt{coversSupplier}\ s.\mathtt{supplier} \mathbin{\&\&} c.\mathtt{coversRecipient}\ s.\mathtt{recipient}$, and $\mathtt{readsOnlending}\ \mathit{chs}\ s$ returns whether some channel $c$ in $\mathit{chs}$ has $c.\mathtt{readsOnlendingEligibility} \mathbin{\&\&} c.\mathtt{coversRecipient}\ s.\mathtt{recipient}$.
+\end{definition}
+
+The docstrings exclude, in our translation, a pair counted as covered when one channel covers the supplier and another covers the recipient, because the record of the disclosures of the European Central Bank finds that the reach of a pair does not follow from one document \parencite{ecb-swap-lines}, and eligibility read from the supplier's disclosures \parencite{frb-2020-swap-faq}. They reject a product of two disjunctions over the list and a judgment of eligibility that ignores whether the channel covers the recipient.
+
+\begin{definition}[\lean{CrisisFramework.Observation.swapLineReachVia}]
+\label{decl:CrisisFramework.Observation.swapLineReachVia}
+For types \texttt{Time}, \texttt{Node} (with decidable equality), \texttt{Currency}, \texttt{Num} and \texttt{Obs}, a list $\mathit{chs}$ of channels over \texttt{Node} and a family $E : \mathtt{Time} \to \mathtt{OnlendingEligibility\ Node\ Currency}$, $\mathtt{swapLineReachVia}\ \mathit{chs}\ E$ is the answer of \lean{CrisisFramework.Observation.CQ.SwapLineReach} that maps a node $n$, a line $s$ and a time $t$ to \texttt{holds} or \texttt{fails} according to $s.\mathtt{reaches}\ (E\ t)\ n$ if $\mathtt{coversPair}\ \mathit{chs}\ s \mathbin{\&\&} \mathtt{readsOnlending}\ \mathit{chs}\ s$ is true, and to $\mathtt{undetermined}\ \mathtt{noMeasurementSource}$ otherwise.
+\end{definition}
+
+The docstring excludes, in our translation, the reading that the measurability of the question attaches to the variable, because the record of the Fund's guidance finds that the measurability of the same variable depends on the issuer \parencite{imf-fx-liquidity-lines}. It rejects a partial answer when only one link has a source, because the reach is the union of the two links and a partial value read as a truth value would turn a gap into an answer.
+
+\begin{definition}[\lean{CrisisFramework.Observation.SwapLineChannel.trivial}, \lean{CrisisFramework.Observation.transparentChannels}, \lean{CrisisFramework.Observation.opaqueChannels}, \lean{CrisisFramework.Observation.onlyPairChannels}, \lean{CrisisFramework.Observation.onlyOnlendingChannels}, \lean{CrisisFramework.Observation.sampleLine}, \lean{CrisisFramework.Observation.noOnlending}]
+\label{decl:CrisisFramework.Observation.SwapLineChannel.trivial}
+\label{decl:CrisisFramework.Observation.transparentChannels}
+\label{decl:CrisisFramework.Observation.opaqueChannels}
+\label{decl:CrisisFramework.Observation.onlyPairChannels}
+\label{decl:CrisisFramework.Observation.onlyOnlendingChannels}
+\label{decl:CrisisFramework.Observation.sampleLine}
+\label{decl:CrisisFramework.Observation.noOnlending}
+\texttt{SwapLineChannel.trivial} covers nothing, reads nothing, has granularity \texttt{none}, recipient \texttt{publicReader} and provenance \texttt{officialReport}. The lists are $\mathtt{transparentChannels} = [\mathtt{supplierCounterpartyTable}, \mathtt{recipientOnlendingTerms}]$, $\mathtt{opaqueChannels} = [\mathtt{macroStatisticsActivated}]$, $\mathtt{onlyPairChannels} = [\mathtt{supplierCounterpartyTable}]$ and $\mathtt{onlyOnlendingChannels} = [\mathtt{recipientOnlendingTerms}]$. The line \texttt{sampleLine} of type \texttt{CentralBankSwapLine Unit Unit Unit Unit} has no scheduled end, no cap, \texttt{reciprocal} true and \texttt{reversalAtInitialRate} true. The family \texttt{noOnlending} maps the unit time to the onlending eligibility that treats no institution as eligible.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.answer_holds_when_transparent}, \lean{CrisisFramework.Observation.answer_undetermined_when_opaque}, \lean{CrisisFramework.Observation.answer_splits_on_channels}, \lean{CrisisFramework.Observation.answer_undetermined_when_only_pair_covered}, \lean{CrisisFramework.Observation.answer_undetermined_when_only_onlending_read}]
+\label{decl:CrisisFramework.Observation.answer_holds_when_transparent}
+\label{decl:CrisisFramework.Observation.answer_undetermined_when_opaque}
+\label{decl:CrisisFramework.Observation.answer_splits_on_channels}
+\label{decl:CrisisFramework.Observation.answer_undetermined_when_only_pair_covered}
+\label{decl:CrisisFramework.Observation.answer_undetermined_when_only_onlending_read}
+Write $\alpha(L)$ for the answer of $\mathtt{swapLineReachVia}\ L\ \mathtt{noOnlending}$ at the node $\mathtt{sampleLine.recipient}$, the line \texttt{sampleLine} and the time $()$. Then $\alpha(\mathtt{transparentChannels}) = \mathtt{holds}$; $\alpha(\mathtt{opaqueChannels})$, $\alpha(\mathtt{onlyPairChannels})$ and $\alpha(\mathtt{onlyOnlendingChannels})$ each equal $\mathtt{undetermined}\ \mathtt{noMeasurementSource}$; and the decision of $\alpha(\mathtt{transparentChannels}) = \alpha(\mathtt{opaqueChannels})$ is \texttt{false}.
+\end{theorem}
+
+The docstrings classify these statements as contributions, in our translation. The first two together support the claim that CQ-fin-6 has left the definition gap: the answer holds where both links have a source, and the absence of a source stands as a constructor of the answer type where only activated totals are published. The third states in one proposition that measurability attaches to the issuer and not to the variable. The last two show that the links enter as a product and do not replace each other.
+
+\begin{definition}[\lean{CrisisFramework.Observation.SwapLineChannel.readsBothFxSides}]
+\label{decl:CrisisFramework.Observation.SwapLineChannel.readsBothFxSides}
+For a channel $c$, $c.\mathtt{readsBothFxSides}$ is $c.\mathtt{readsSupplierFxExposure} \mathbin{\&\&} c.\mathtt{readsRecipientFxExposure}$.
+\end{definition}
+
+The docstring excludes, in our translation, the two sides folded into the presence of a disclosure on exchange rate risk, because the supplier's answers and the statement of \textcite{tresor-231} describe different sides, and it rejects a disjunction, because an attribution needs both sides.
+
+\begin{theorem}[\lean{CrisisFramework.Observation.no_public_channel_reads_recipientFxExposure}, \lean{CrisisFramework.Observation.no_public_channel_reads_both_fx_sides}, \lean{CrisisFramework.Observation.supplierFxExposure_read_by_some_public_channel}, \lean{CrisisFramework.Observation.fx_sides_split_across_channels}, \lean{CrisisFramework.Observation.readsBothFxSides_pins_each_conjunct}, \lean{CrisisFramework.Observation.readsAnyFact_pins_fx_disjuncts}]
+\label{decl:CrisisFramework.Observation.no_public_channel_reads_recipientFxExposure}
+\label{decl:CrisisFramework.Observation.no_public_channel_reads_both_fx_sides}
+\label{decl:CrisisFramework.Observation.supplierFxExposure_read_by_some_public_channel}
+\label{decl:CrisisFramework.Observation.fx_sides_split_across_channels}
+\label{decl:CrisisFramework.Observation.readsBothFxSides_pins_each_conjunct}
+\label{decl:CrisisFramework.Observation.readsAnyFact_pins_fx_disjuncts}
+The following hold. No channel in \texttt{publicChannels} has \texttt{readsRecipientFxExposure} true, and none has \texttt{readsBothFxSides} true. Some channel in \texttt{publicChannels} has \texttt{readsSupplierFxExposure} true. $\mathtt{confidentialBilateral.readsRecipientFxExposure} = \mathtt{true}$ and the decision of $\mathtt{confidentialBilateral.recipient} = \mathtt{publicReader}$ is \texttt{false}. $\mathtt{supplierQuestionsAndAnswers.readsSupplierFxExposure} = \mathtt{true}$, $\mathtt{supplierQuestionsAndAnswers.readsBothFxSides} = \mathtt{false}$, $\mathtt{confidentialBilateral.readsRecipientFxExposure} = \mathtt{true}$ and $\mathtt{confidentialBilateral.readsBothFxSides} = \mathtt{false}$. The channel \texttt{SwapLineChannel.trivial} with \texttt{readsSupplierFxExposure} set to true has \texttt{readsAnyFact} true, the same channel with \texttt{readsRecipientFxExposure} set to true has \texttt{readsAnyFact} true, and $\mathtt{SwapLineChannel.trivial.readsAnyFact} = \mathtt{false}$.
+\end{theorem}
+
+The docstrings classify each statement as a contribution, in our translation. The recipient side of the attribution has no public source, so the attribution itself has none; the supplier side has one, so the gap is asymmetric between the sides; the recipient side is read by a channel whose recipient is not the public, so the gap follows from the division of recipients. The last two statements meet rule A-8 for \texttt{readsBothFxSides} and for the exchange rate disjuncts of \texttt{readsAnyFact}. The auxiliary lemma \lean{CrisisFramework.Observation.SwapLineChannel.readsAnyFact_pins_each_disjunct} states the same for every disjunct of \texttt{readsAnyFact}.
+
+\begin{definition}[\lean{CrisisFramework.Observation.readsAdmission}, \lean{CrisisFramework.Observation.admissionCriteriaVia}]
+\label{decl:CrisisFramework.Observation.readsAdmission}
+\label{decl:CrisisFramework.Observation.admissionCriteriaVia}
+For a list $\mathit{chs}$ of channels over \texttt{Node} and a node $n$, $\mathtt{readsAdmission}\ \mathit{chs}\ n$ returns whether some channel $c$ in $\mathit{chs}$ has $c.\mathtt{readsAdmissionLocus} \mathbin{\&\&} (c.\mathtt{coversSupplier}\ n \mathbin{||} c.\mathtt{coversRecipient}\ n)$. For admission criteria $A$ and a locus $l$, $\mathtt{admissionCriteriaVia}\ \mathit{chs}\ A\ n\ l$ is $\mathtt{some}\ (A.\mathtt{usesLocus}\ n\ l)$ if $\mathtt{readsAdmission}\ \mathit{chs}\ n$ is true and \texttt{none} otherwise.
+\end{definition}
+
+The docstrings exclude, in our translation, the reading of a locus from a channel that does not cover the issuer, citing the estimated criteria of \textcite{tresor-231}, and the fold of an unreadable locus into false, citing the gap that the record of the Fund's guidance finds to differ by issuer \parencite{imf-fx-liquidity-lines}. They reject coverage closed at the supplier, because the last criterion attaches to the relation of the parties, and a map that returns the criteria structure, which cannot hold an unreadable place. The auxiliary lemma \lean{CrisisFramework.Observation.admissionCriteriaVia_undetermined_of_trivial} states that the trivial channel alone gives \texttt{none}.
+
+\begin{theorem}[\lean{CrisisFramework.Observation.readsAdmission_publicChannels}, \lean{CrisisFramework.Observation.readsAdmission_pins_each_conjunct}]
+\label{decl:CrisisFramework.Observation.readsAdmission_publicChannels}
+\label{decl:CrisisFramework.Observation.readsAdmission_pins_each_conjunct}
+$\mathtt{readsAdmission}\ \mathtt{publicChannels}\ () = \mathtt{true}$. Moreover $\mathtt{readsAdmission}\ [\mathtt{recipientOnlendingTerms}]\ () = \mathtt{false}$, and $\mathtt{readsAdmission}\ [c]\ () = \mathtt{true}$ for the channel $c$ obtained from \texttt{supplierCounterpartyTable} by setting \texttt{coversRecipient} to the constant function \texttt{false}.
+\end{theorem}
+
+The docstrings classify both statements as contributions, in our translation: the admission locus has a public source while the recipient side of the exchange rate risk has none, so the gap is not uniform across axes, and the second statement meets rule A-8 for \texttt{readsAdmission}.
