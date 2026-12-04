@@ -2214,3 +2214,161 @@ specification must be indexed by form.
 \Cref{decl:CrisisFramework.Observation.contract_conclusion_has_no_measurement_source} states that one
 of the axes of the grace has no measurement source; in our translation, its docstring calls this gap
 the result of the phase \texttt{sanction-4}.
+
+\section{Financial messaging access}
+\label{sec:sanctions:messaging}
+
+A sanction can cut an entity from a financial messaging system. The glossary layer defines a financial
+messaging system as the infrastructure on which entities exchange instructions and confirmations of
+payment, which the sanction text both names as a target of the prohibition and uses as a criterion of
+designation, and financial messaging access as the participation of an entity in such a system; in our
+translation of the docstrings of \lean{CrisisFramework.Glossary.Concept.financialMessagingSystem} and
+\lean{CrisisFramework.Glossary.Concept.financialMessagingAccess}, a messaging link stands between two
+entities only when both access the same system. \Textcite{garratt-koo-wilkens-shin-2024} describe a
+cross-border payment as a chain of bilateral relationships from the sending firm through banks to the
+receiving firm, and they describe a messaging platform as the infrastructure on which that chain runs
+and not as a link of the chain; they also report aggregates of correspondent banking that count a bank
+once in each corridor, so the aggregates do not give the pairs that are linked (E-71~\S2-1, \S2-5 and
+\S3-2).
+
+The file CrisisFramework/Definition/MessagingNetwork.lean builds the structure of this network. In our
+translation of its head, the phase \texttt{network-5} built a place in which several graphs stand on
+one set of nodes, \lean{CrisisFramework.Definition.NetworkKind} and
+\lean{CrisisFramework.Definition.NetworkMembership} of \cref{ch:nodes}
+(\cref{decl:CrisisFramework.Definition.NetworkKind,decl:CrisisFramework.Definition.NetworkMembership}),
+whose enumeration of kinds named collateral, ownership, swap lines between central banks, the
+transmission of currency mismatch and the links of trade finance, but not the network of financial
+messages, which is the network that a sanction cuts. The file keeps a system apart from the nodes,
+because the central bank that built a system is already a node, and it derives from access the pairs
+between which a messaging link can stand. Such a pair is a necessary condition of a link and not a
+sufficient one, because the edges of the network are bilateral relationships and no published path
+gives the relationships as pairs; the file therefore proves that the derived link is an upper bound of
+the actual link. The file takes systems as a type parameter, because the targets of the cut widen over
+time to every system with a messaging function that a legal person of the country built, so a named
+enumeration would become false at the later time.
+
+\begin{definition}[\lean{CrisisFramework.Definition.MessagingSystemAccess}]
+\label{decl:CrisisFramework.Definition.MessagingSystemAccess}
+For types \texttt{System} and \texttt{Node}, an access \texttt{MessagingSystemAccess System Node} has
+the field \texttt{connected : System → Node → Bool}, which states whether an entity accesses a system.
+\end{definition}
+
+In our translation, the docstring excludes treating the system as a link of the chain: the paper
+lists the places of a payment chain and treats the messaging system as the infrastructure on which its
+edges run, so a system as a node would make the central bank that built it appear twice
+(E-71~\S2-5; \cite{garratt-koo-wilkens-shin-2024}). It rejects adding the system as a constructor of
+the enumeration of network kinds, because that enumeration indexes graphs on the set of nodes and a
+system is the infrastructure of a graph, and it rejects a field of access on the entity, because an
+entity accesses several systems and a field per system would fix the enumeration of systems in the
+type. The family \lean{CrisisFramework.Definition.MessagingSystemAccessFamily} indexes access by time,
+because the same paragraph of the regulation names different systems at the earlier and the later
+date (E-68~\S2-8; \cite{eu-833-2014}).
+
+\begin{definition}[\lean{CrisisFramework.Definition.MessagingSystemAccess.sharedBy}]
+\label{decl:CrisisFramework.Definition.MessagingSystemAccess.sharedBy}
+For an access \texttt{A}, a system \texttt{s} and entities \texttt{a} and \texttt{b},
+\texttt{A.sharedBy s a b} is the conjunction of \texttt{A.connected s a} and \texttt{A.connected s b}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.MessagingSystemAccess.linkedVia}]
+\label{decl:CrisisFramework.Definition.MessagingSystemAccess.linkedVia}
+For an access \texttt{A}, a list \texttt{ss : List System} and entities \texttt{a} and \texttt{b},
+\texttt{A.linkedVia ss a b} is true exactly when \texttt{A.sharedBy s a b} is true for some
+\texttt{s} in \texttt{ss}.
+\end{definition}
+
+In our translation, the docstring of \texttt{sharedBy} excludes deciding by the access of one side,
+because the edges of the network stand between two entities and not between one entity and the whole,
+so a sender with access would form an edge with a receiver that is cut off
+(E-71~\S2-1; \cite{garratt-koo-wilkens-shin-2024}); it rejects the disjunction of the two accesses,
+which would link a cut pair, and attaching access to pairs directly, which would lose the system that
+remains when another is cut. The docstring of \texttt{linkedVia} excludes deciding with a single system,
+because the regulation widens its targets from one system to every system of the central bank, so a
+configuration in which another system remains must be expressible
+(E-68~\S2-8; \cite{eu-833-2014}). It rejects an existential statement over the type of systems, which
+would be a proposition without a decision procedure, and a fold over the list that is true on the empty
+list, which would link every pair when there is no system.
+
+The docstring of \texttt{linkedVia} carries a judgment paragraph. In our translation, its auxiliary
+claim is that a messaging link stands between two entities when they share a system. The paragraph
+grades the access of each entity to each system as a restricted measurement, because the state of
+connection appears in the reference data service that the operator recommends to its users and not in
+the public directory of the standard, and the published codes are not all the connected codes
+(E-88~\S2-2, \S3-2, \S5-1 and \S5-3; \cite{swift-2017-bic-policy, swift-2021-bic-registration,
+swift-2014-iso9362-white-paper}). It grades the bilateral relationship between two entities as
+unmeasurable for lack of a measurement source (\texttt{noMeasurementSource}), because the publications
+of the network are aggregates that do not return pairs (E-71~\S3-2 and \S4-3;
+\cite{garratt-koo-wilkens-shin-2024}). The combination is unmeasurable; the paragraph bypasses the
+second factor by characterization, through
+\cref{decl:CrisisFramework.Definition.linkedVia_of_relationship_link,%
+decl:CrisisFramework.Definition.exists_linkedVia_without_relationship_link}, which state that the
+judgment is an upper bound of the actual link, and it grades the combination after the bypass as a
+restricted measurement. The ledger entry CF-5133 receives the judgment. We therefore read
+\texttt{linkedVia} as the pairs between which a link can stand, and \cref{ch:auxiliary} reports how
+auxiliary claims are measured.
+
+The auxiliary lemma \lean{CrisisFramework.Definition.linked_via_nil_false} states that no pair is
+linked through the empty list, and the auxiliary lemma
+\lean{CrisisFramework.Definition.shared_pins_each_conjunct} gives the configurations in which each
+side of \texttt{sharedBy} decides alone.
+
+\begin{theorem}[\lean{CrisisFramework.Definition.link_survives_system_loss}]
+\label{decl:CrisisFramework.Definition.link_survives_system_loss}
+There exist an access \texttt{A : MessagingSystemAccess Bool Unit}, a list \texttt{ss : List Bool} and
+a system \texttt{s} such that \texttt{A.linkedVia ss () ()} and \texttt{A.linkedVia (ss.erase s) ()
+()} are both true.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.linkedVia_of_relationship_link}]
+\label{decl:CrisisFramework.Definition.linkedVia_of_relationship_link}
+For an access \texttt{A}, a list \texttt{ss}, a relation \texttt{rel : System → Node → Node → Bool} and
+entities \texttt{a} and \texttt{b}, if some \texttt{s} in \texttt{ss} makes both
+\texttt{A.sharedBy s a b} and \texttt{rel s a b} true, then \texttt{A.linkedVia ss a b} is true.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_linkedVia_without_relationship_link}]
+\label{decl:CrisisFramework.Definition.exists_linkedVia_without_relationship_link}
+There exist an access \texttt{A : MessagingSystemAccess Unit Unit}, a list \texttt{ss : List Unit} and
+a relation \texttt{rel : Unit → Unit → Unit → Bool} such that \texttt{A.linkedVia ss () ()} is true
+and no \texttt{s} in \texttt{ss} makes both \texttt{A.sharedBy s () ()} and \texttt{rel s () ()}
+true.
+\end{theorem}
+
+\Cref{decl:CrisisFramework.Definition.link_survives_system_loss} states that a pair can remain linked
+when one system is removed from the list, so a cut that selects systems differs from a cut of the
+whole network. \Cref{decl:CrisisFramework.Definition.linkedVia_of_relationship_link} states that a link
+that also requires the bilateral relationship lies below the derived link, and
+\cref{decl:CrisisFramework.Definition.exists_linkedVia_without_relationship_link} states that the
+bound is not reached in some configuration. In our translation, the docstring of the second theorem
+states that its proof closes by unfolding the fold, but that it is a characterization of what the
+derived link separates where the relationship is not found.
+
+\begin{definition}[\lean{CrisisFramework.Definition.MessagingSystemAccess.asMembership}]
+\label{decl:CrisisFramework.Definition.MessagingSystemAccess.asMembership}
+For an access \texttt{A} and a list \texttt{ss}, \texttt{A.asMembership ss} is the network membership
+whose relation \texttt{linked k a b} is \texttt{A.linkedVia ss a b} when \texttt{k} is
+\texttt{financialMessaging}, and false when \texttt{k} is \texttt{collateralPledge},
+\texttt{ownershipShare}, \texttt{centralBankSwap}, \texttt{currencyMismatchTransmission} or
+\texttt{tradeFinanceLink}.
+\end{definition}
+
+In our translation, the docstring excludes a link that does not depend on the kind: the paper places
+the bands of screening, messaging and account updating on the same payment chain, so a link without
+kind would fold the bands into one graph and make a cut message equal to a cut account
+(E-71~\S2-2; \cite{garratt-koo-wilkens-shin-2024}). It rejects putting the messaging link also under
+other kinds, which would make those links false, and a link without kind, which could not fill the
+structure that \cref{ch:nodes} built.
+
+\begin{theorem}[\lean{CrisisFramework.Definition.membership_confined_to_messaging}]
+\label{decl:CrisisFramework.Definition.membership_confined_to_messaging}
+For an access \texttt{A}, a list \texttt{ss} and entities \texttt{a} and \texttt{b},
+\texttt{(A.asMembership ss).linked financialMessaging a b} equals \texttt{A.linkedVia ss a b}, and
+\texttt{(A.asMembership ss).linked k a b} is false for \texttt{k} equal to
+\texttt{collateralPledge}, \texttt{ownershipShare}, \texttt{centralBankSwap},
+\texttt{currencyMismatchTransmission} and \texttt{tradeFinanceLink}.
+\end{theorem}
+
+\Cref{decl:CrisisFramework.Definition.membership_confined_to_messaging} states that the bridge to the
+network kinds gives values only under the kind of financial messaging. In our translation, its
+docstring states that the statement has one conjunct for each constructor of the enumeration, so an
+arc that adds a constructor must widen the statement.
