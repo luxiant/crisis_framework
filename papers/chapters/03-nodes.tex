@@ -736,3 +736,178 @@ The docstrings give the following excluded cases and rejected alternative defini
 \item \texttt{NodeSetChannel}. The structure excludes the periods of the relationships between legal entities. The relationship record of the Global Legal Entity Identifier Foundation separates the period of validity of a relationship, the accounting period that its validation document covers and the period in which that document is filed \parencite{gleif-rr-cdf-2-1}; the fields of the structure look at whether an entity is present and who takes its place, so the period of a consolidation does not fill them. The docstring rejects a structure with one field for the change of the set of nodes, because a source exists at the entity level and none at the node level and one field would let the former cover the latter. It rejects fields that copy presence and succession without separating the entity level from the node level, because succession of legal entities would then read as succession of nodes.
 \item \texttt{transformationTableChannel}. The channel excludes the question of which group of legal entities is one node \parencite{gleif-rr-cdf-2-1,nic-2025-bulk-data-dictionary}, so the succession that it gives is a succession of legal entities and not of nodes. The docstring rejects a channel that sees founding, because the types of transformation are mergers that end a charter, splits, sales of assets, mergers that keep a charter and failures with government assistance, and every row names a predecessor; the extraction record does not state whether the table of attributes of the same data gives the date of founding, so the channel does not include it. It rejects a channel at the level of nodes, because \cref{decl:CrisisFramework.Observation.no_channel_resolves_decision_boundary} already records that no channel gives the boundary of decisions and the table has no field for it.
 \end{itemize}
+
+\section{Events of nodes and their aggregation}
+\label{sec:nodes:events}
+
+This section explains CrisisFramework/Definition/NodeEvent.lean, CrisisFramework/Accounting/NodeEvent.lean and CrisisFramework/Observation/EventAggregationChannel.lean. The decomposition of crises with which the formalization works comes from a model of a single node \parencite{morris-shin-2016}. When the state variable of that model differs between nodes, it is not clear which aggregate of the events of nodes a crisis is. The ledger recorded that question as item H-64, entry CF-217, and noted that the aggregation theorem of \cref{sec:nodes:granularity} requires homogeneous constraints while the state variable differs between nodes. Retirement CF-4127 ended the item with the declarations of this section: the aggregation of events takes neither caps nor equity, so the condition of homogeneous constraints does not arise.
+
+\subsection{Events of a node}
+
+The events of a node separate whether the node failed to repay in a period, whether, if it failed, the condition of solvency held in the world without a run, and whether, if it did not fail, it reduced its balance sheet. The branches of failure are the insolvency component and the illiquidity component of the rollover game of \textcite{morris-shin-2016}. \textcite{rochet-vives-2004} also find, in a model that gives the threshold of a run, a region in which a bank is solvent and fails because of a failure of coordination. The branches without failure come from the foundational thesis (\cref{ch:intro}), which states that the nodes at the top of the hierarchy do not default but adjust, while the rollover game has no branch for adjustment and the works on the cycle of constraints and leverage provide the basis for it.
+
+\begin{definition}[\lean{CrisisFramework.Definition.NodeEvent}]
+\label{decl:CrisisFramework.Definition.NodeEvent}
+The inductive type \texttt{NodeEvent} has the constructors \texttt{unchanged} (no failure to repay and no reduction of the balance sheet), \texttt{adjusted} (no failure to repay and a reduction of the balance sheet), \texttt{failedWhileSolvent} (a failure to repay, where the condition of solvency held in the world without a run) and \texttt{failedWhileInsolvent} (a failure to repay, where the condition of solvency did not hold in the world without a run either).
+\end{definition}
+
+The docstring calls the enumeration an index: the names of its elements come from the decomposition of the source and from the wording of the foundational thesis, so the enumeration does not register an informal concept of its own.
+
+\begin{definition}[\lean{CrisisFramework.Definition.countAtLeast}]
+\label{decl:CrisisFramework.Definition.countAtLeast}
+For a type $\alpha$, a list $\mathit{xs}$ of elements of $\alpha$, a predicate $\mathit{counted} : \alpha \to \mathtt{Bool}$ and a threshold $n \in \mathbb{N}$, $\mathtt{countAtLeast}\ \mathit{xs}\ \mathit{counted}\ n$ is the Boolean decision of $n \le \mathrm{length}(\mathtt{filter}\ \mathit{counted}\ \mathit{xs})$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.EventAggregation}]
+\label{decl:CrisisFramework.Definition.EventAggregation}
+For a type \texttt{Node}, the structure \texttt{EventAggregation Node} has the fields \texttt{nodes : List Node}, the nodes that the aggregation counts; \texttt{counted : NodeEvent → Bool}, the events that it counts; and \texttt{threshold : ℕ}, the number of counted events at which it fires.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.EventAggregation.fires}]
+\label{decl:CrisisFramework.Definition.EventAggregation.fires}
+For an aggregation \texttt{A : EventAggregation Node} and a configuration of events $\mathit{event} : \mathtt{Node} \to \mathtt{NodeEvent}$,
+\[ \mathtt{A.fires}\ \mathit{event} = \mathtt{countAtLeast}\ \mathtt{A.nodes}\ (\lambda n.\ \mathtt{A.counted}\ (\mathit{event}\ n))\ \mathtt{A.threshold}. \]
+\end{definition}
+
+We say that an aggregation fires on a configuration when \texttt{fires} gives \texttt{true}. The aggregation of events and the movement of signals in \cref{ch:claims} use the same count, so the file defines \texttt{countAtLeast} once and both call it (decision CF-4123). The family \lean{CrisisFramework.Definition.EventAggregationFamily} sends each time to an aggregation, and \lean{CrisisFramework.Definition.EventAggregationFamily.constant} gives the constant family. The aggregation takes the counted nodes as a list and not as a finite set, because a finite set brings a decision of distinctness that adds an axiom to the axiom baseline of the definition layer, as the phase \texttt{network-14} found for the sources of signals (rejected candidate CF-4071). The witness \lean{CrisisFramework.Definition.EventAggregation.trivial} counts no event.
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_threshold_splits}]
+\label{decl:CrisisFramework.Definition.exists_threshold_splits}
+There exist aggregations $A, B : \mathtt{EventAggregation}\ \mathtt{Bool}$ and a configuration $\mathit{event} : \mathtt{Bool} \to \mathtt{NodeEvent}$ with $A.\mathtt{nodes} = B.\mathtt{nodes}$, $A.\mathtt{counted} = B.\mathtt{counted}$, $A.\mathtt{threshold} \neq B.\mathtt{threshold}$, $A.\mathtt{fires}\ \mathit{event} = \mathtt{true}$ and $B.\mathtt{fires}\ \mathit{event} = \mathtt{false}$.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_counted_splits}]
+\label{decl:CrisisFramework.Definition.exists_counted_splits}
+There exist aggregations $A, B : \mathtt{EventAggregation}\ \mathtt{Bool}$ and a configuration $\mathit{event} : \mathtt{Bool} \to \mathtt{NodeEvent}$ with $A.\mathtt{nodes} = B.\mathtt{nodes}$, $A.\mathtt{threshold} = B.\mathtt{threshold}$, $A.\mathtt{counted}\ \mathtt{failedWhileSolvent} \neq B.\mathtt{counted}\ \mathtt{failedWhileSolvent}$, $A.\mathtt{fires}\ \mathit{event} = \mathtt{true}$ and $B.\mathtt{fires}\ \mathit{event} = \mathtt{false}$.
+\end{theorem}
+
+The theorems state that both the threshold and the choice of counted events change the judgment of the aggregation on one configuration, so the choice of the form of aggregation matters. \Cref{decl:CrisisFramework.Definition.exists_counted_splits} is the only place where the enumeration of events affects the value of an aggregation. The proofs use a configuration in which one of two nodes fails while solvent.
+
+\subsection{From accounting values to events}
+
+The definition layer enumerates events but does not say where they come from. Amounts belong to the accounting layer, so CrisisFramework/Accounting/NodeEvent.lean defines the map from accounting values to events. The map takes amounts and one Boolean: the judgment of failure to repay takes the amount due and the amount paid, the judgment of solvency takes total assets and total liabilities, and whether the balance sheet was reduced comes from outside, because the works of the bundle reduce different items when they adjust and the formalization does not reconcile them into one rule.
+
+\begin{definition}[\lean{CrisisFramework.Accounting.eventOf}]
+\label{decl:CrisisFramework.Accounting.eventOf}
+For $\mathit{due}, \mathit{paid}, \mathit{assets}, \mathit{liabilities} \in \mathbb{Z}$ and $\mathit{reduced} \in \mathtt{Bool}$, the event $\mathtt{eventOf}\ \mathit{due}\ \mathit{paid}\ \mathit{assets}\ \mathit{liabilities}\ \mathit{reduced}$ is
+\begin{itemize}
+\item \texttt{failedWhileSolvent} if $\mathtt{failsRepayment}\ \mathit{due}\ \mathit{paid} = \mathtt{true}$ and $\mathtt{isSolvent}\ \mathit{assets}\ \mathit{liabilities} = \mathtt{true}$;
+\item \texttt{failedWhileInsolvent} if $\mathtt{failsRepayment}\ \mathit{due}\ \mathit{paid} = \mathtt{true}$ and $\mathtt{isSolvent}\ \mathit{assets}\ \mathit{liabilities} = \mathtt{false}$;
+\item \texttt{adjusted} if $\mathtt{failsRepayment}\ \mathit{due}\ \mathit{paid} = \mathtt{false}$ and $\mathit{reduced} = \mathtt{true}$;
+\item \texttt{unchanged} otherwise.
+\end{itemize}
+Here \lean{CrisisFramework.Accounting.failsRepayment} gives the decision of $\mathit{paid} < \mathit{due}$ and \lean{CrisisFramework.Accounting.isSolvent} gives the decision of $\mathit{liabilities} \le \mathit{assets}$ (\cref{ch:hierarchy}).
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.exists_eventOf_all_four}]
+\label{decl:CrisisFramework.Accounting.exists_eventOf_all_four}
+There exist $a, b, c, d \in \mathbb{Z} \times \mathbb{Z} \times \mathbb{Z} \times \mathbb{Z} \times \mathtt{Bool}$ such that \texttt{eventOf}, applied to the components of $a$, $b$, $c$ and $d$ in order, gives \texttt{unchanged}, \texttt{adjusted}, \texttt{failedWhileSolvent} and \texttt{failedWhileInsolvent} respectively.
+\end{theorem}
+
+The theorem states that every event of the enumeration can arise from accounting values; an event that no values reach would have no place in an aggregation. The docstring of \texttt{eventOf} notes that the match between its branches of failure and the components of the rollover game is narrow. The map measures the condition of solvency by the totals of the period, while the rollover game separates the components by the condition in the world without a run. The two agree only when the totals carry no damage from a run and give the realized value of the risky assets; in a period that carries such damage, the illiquidity component of the game can count as a failure while insolvent.
+
+\subsection{Links and the aggregate}
+
+The accounting layer of \cref{ch:claims} defines the chain through which losses pass. The loss that the capital of a surviving creditor bears comes from its exposure to a counterparty beyond the collateral that the obligor posted, and that exposure is the link between the pair. The part of the loss that reaches equity reduces the new debt that the leverage cap allows, and the new debt and the cash-like assets bound the payments of the period. By varying only the part that reaches equity in one configuration, the next theorem measures what the presence of a link does to the aggregate.
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.exists_exposureRaisesAggregate}]
+\label{decl:CrisisFramework.Accounting.exists_exposureRaisesAggregate}
+There exist an aggregation $A : \mathtt{EventAggregation}\ \mathtt{Bool}$, integers $x_0$ (\texttt{exposureFree}), $x_1$ (\texttt{exposureLinked}), $c$ (\texttt{obligorCollateral}), $r$ (\texttt{reachedLoss}) and $\kappa$ (\texttt{cap}), and functions $\mathit{due}, \mathit{cash}, \mathit{liab}, \mathit{eq} : \mathtt{Bool} \to \mathbb{Z}$ such that, with $\beta(x) = \mathtt{lossBorneBy}\ \mathtt{survivorCapital}\ x\ c$ and $h_n(e) = \mathtt{debtCapacityHeadroom}\ \mathit{liab}(n)\ \kappa\ e$ for each node $n$,
+\begin{enumerate}
+\item $\beta(x_0) = 0$;
+\item $0 < r$ and $r \le \beta(x_1)$;
+\item $\mathit{due}(n) \le \mathit{liab}(n)$ for every $n$;
+\item $\mathit{due}(n) \le \mathit{cash}(n) + \mathit{due}(n) + h_n(\mathit{eq}(n))$ for every $n$;
+\item $A.\mathtt{fires}\ (\lambda n.\ \mathtt{eventOf}\ \mathit{due}(n)\ \mathit{due}(n)\ (\mathit{liab}(n) + \mathit{eq}(n))\ \mathit{liab}(n)\ \mathtt{false}) = \mathtt{false}$;
+\item for every $\mathit{paid} : \mathtt{Bool} \to \mathbb{Z}$, if $\mathit{paid}(n) \le \mathit{cash}(n) + \mathit{due}(n) + h_n(\mathit{eq}(n) - r)$ for every $n$, then
+\[ A.\mathtt{fires}\ (\lambda n.\ \mathtt{eventOf}\ \mathit{due}(n)\ \mathit{paid}(n)\ (\mathit{liab}(n) + \mathit{eq}(n) - r)\ \mathit{liab}(n)\ \mathtt{false}) = \mathtt{true}. \]
+\end{enumerate}
+Here \lean{CrisisFramework.Accounting.lossBorneBy} with the bearer \lean{CrisisFramework.Definition.LossBearer.survivorCapital} gives $0$ when the exposure does not exceed the collateral and the excess otherwise (\cref{ch:claims}), and \lean{CrisisFramework.Accounting.debtCapacityHeadroom} gives $\kappa \cdot e - \mathit{liab}(n)$ (\cref{ch:collateral}).
+\end{theorem}
+
+Without a link the surviving creditors bear no loss, and every node can repay its obligation from cash-like assets and new debt within the leverage cap, so the aggregation does not fire. With a link, a positive part of the loss, no larger than the loss that survivor capital bears, reaches equity; for every payment that the reduced limit allows, the aggregation fires. The new-debt limit is the amount that keeps the leverage cap after the obligation is replaced by new debt, that is, the amount due plus the headroom of debt capacity, and the theorem uses the sum of cash-like assets and that limit only as an upper bound on payments, without asserting that funding reaches the bound. In the evidence, the nodes fail while total assets exceed total liabilities, so they fail while solvent.
+
+The docstring explains the existential form. The amount and the timing of the part that reaches equity depend on the accounting regime, on recovery and on protection, and cash-like assets, amounts due and the leverage cap are exogenous for each node, so a universal form would need assumptions on these values. The conclusion holds only in configurations in which the reduction of the limit crosses the amount due. A universal claim that the scale of propagation is proportional to the structure of links is false, and the same layer already holds a configuration in which headroom shrinks without any link (\lean{CrisisFramework.Accounting.exists_headroom_lt_without_link}, \cref{ch:claims}). The file does not state the converse universal claim that links do not matter, because \textcite{adrian-shin-2010} state only that chains of default are not necessary in their model and not that they are irrelevant. The docstring argues that the two existence theorems, read together, state that links affect the scale of the aggregate while the scale is not proportional to them. Retirement CF-4129 ended the hole CF-3945, which asked whether the structure of links increases the scale of propagation, with an earlier form of this theorem, and decision CF-5111 rewrote it to pass through the chain of loss transmission.
+
+\subsection{Auxiliary claims}
+
+The declarations \texttt{eventOf} and \texttt{exists\_exposureRaisesAggregate} of CrisisFramework/Accounting/NodeEvent.lean carry judgment paragraphs, and ledger entry CF-5111 receives both judgments. \Cref{ch:auxiliary} explains how the project measures auxiliary claims.
+
+\begin{itemize}
+\item \texttt{eventOf}. The auxiliary claim is that the branches of failure that the map separates by total assets and total liabilities of the period coincide with the insolvency and illiquidity components of the rollover game. The paragraph grades the book values of the totals as published measurement, because the Basel Framework requires every bank to disclose each quarter a table that compares the total assets of its published financial statements with the exposure measure of the leverage ratio and each half year the balance sheet within the regulatory scope of consolidation \parencite{bcbs-2026-basel-framework}. It grades as unmeasurable, with no measurement source, whether those total assets give the realized return on risky assets that the condition of solvency of \textcite{morris-shin-2016} uses, and as unmeasurable, with the counterfactual unevaluated, whether the totals carry no damage from a run. The combination is unmeasurable. After a bypass that narrows the claim to periods in which the totals carry no damage from a run and give the realized value of risky assets, the paragraph grades the combination as published measurement.
+\item \texttt{exists\_exposureRaisesAggregate}. The auxiliary claim is that the part of an exposure beyond collateral reaches the equity of the surviving creditor, reduces the new debt that the leverage cap allows, and makes a node that cannot pay from cash-like assets and that new debt count in the aggregate. The paragraph grades the part of a claim in bankruptcy beyond the collateral of the obligor as published measurement, because the proof of claim in a United States bankruptcy case separates the secured and the unsecured part of each claim and the filed forms are open to the public \parencite{official-form-410,frbp-rule-5003}. It grades exposures to other counterparties net of collateral as restricted measurement, because the large exposures framework sends them to supervisors only \parencite{bcbs-2026-basel-framework}. It grades the amount and the timing of the part that reaches equity as unmeasurable, with no measurement source, because the disclosures of credit quality do not name the counterparty from which provisions and write-offs come \parencite{bcbs-2026-basel-framework} and the records of bankruptcy cases do not give the allowed and distributed amounts \parencite{frbp-rule-5003,official-form-410}. It grades the binding leverage cap and the reading of equity as published measurement \parencite{bcbs-2026-basel-framework}. It grades the cash-like assets of the period as a proxy estimate from the total of high-quality liquid assets that banks disclose each quarter \parencite{bcbs-2026-basel-framework}, on the premise that other assets do not turn into cash within the period; the sale of illiquid assets to restore a capital ratio and the fall of their price, which \textcite{cifuentes-ferrucci-shin-2005} describe, lie outside that premise. The combination is unmeasurable. After a bypass that takes the part reaching equity as a value greater than zero and no larger than the loss that survivor capital bears, so that the structure fixes its sign and its range but not its amount or its timing, the paragraph grades the combination as a proxy estimate.
+\end{itemize}
+
+\subsection{Disclosure channels for events and their aggregation}
+
+The observation layer asks the following questions about events: whether a node failed to repay, whether that failure was a failure while insolvent, how many events make the aggregation fire, and which of two entities with the same strength of holdings stands higher in the hierarchy. The file separates the reasons why a question has no answer. The branch of a failure needs a value in the world without a run, so its reason is that the counterfactual is not evaluated (\lean{CrisisFramework.Observation.UndeterminedReason.counterfactualUnevaluated}). The threshold of the aggregation has no publication that gives it, so its reason is that no measurement source exists. Separating a tie in the hierarchy needs an object that the formal layers do not hold, so its reason is that the structure lacks the target (\lean{CrisisFramework.Observation.UndeterminedReason.structureLacksTarget}). The occurrence of a failure has a source. The docstring argues that without this distinction the file would repeat the absence of a source for every question.
+
+\begin{definition}[\lean{CrisisFramework.Observation.EventAggregationChannel}]
+\label{decl:CrisisFramework.Observation.EventAggregationChannel}
+For a type \texttt{Node}, the structure \texttt{EventAggregationChannel Node} has the fields \texttt{publisher : Node}, the publisher of the channel, and the Boolean fields \texttt{showsFailureEvent} (whether the channel gives which node failed to repay), \texttt{showsEventKind} (whether it gives whether the failure was a failure while insolvent), \texttt{showsThreshold} (whether it gives how many events make the judgment fire) and \texttt{showsHierarchyTie} (whether it gives which of two entities with the same strength of holdings stands higher).
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.EventAggregationChannel.answersFailureEvent}, \lean{CrisisFramework.Observation.EventAggregationChannel.answersEventKind}, \lean{CrisisFramework.Observation.EventAggregationChannel.answersThreshold}, \lean{CrisisFramework.Observation.EventAggregationChannel.answersHierarchyTie}]
+\label{decl:CrisisFramework.Observation.EventAggregationChannel.answersFailureEvent}
+\label{decl:CrisisFramework.Observation.EventAggregationChannel.answersEventKind}
+\label{decl:CrisisFramework.Observation.EventAggregationChannel.answersThreshold}
+\label{decl:CrisisFramework.Observation.EventAggregationChannel.answersHierarchyTie}
+For a channel \texttt{C}, the judgments \texttt{C.answersFailureEvent}, \texttt{C.answersEventKind}, \texttt{C.answersThreshold} and \texttt{C.answersHierarchyTie} equal the fields \texttt{C.showsFailureEvent}, \texttt{C.showsEventKind}, \texttt{C.showsThreshold} and \texttt{C.showsHierarchyTie} respectively.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.supervisoryFailureRecord}, \lean{CrisisFramework.Observation.moneyMatrixTable}, \lean{CrisisFramework.Observation.eventAggregationChannels}]
+\label{decl:CrisisFramework.Observation.supervisoryFailureRecord}
+\label{decl:CrisisFramework.Observation.moneyMatrixTable}
+\label{decl:CrisisFramework.Observation.eventAggregationChannels}
+The channel \texttt{supervisoryFailureRecord : EventAggregationChannel Unit} sets \texttt{showsFailureEvent} to \texttt{true} and the other Boolean fields to \texttt{false}. The channel \texttt{moneyMatrixTable : EventAggregationChannel Unit} sets every Boolean field to \texttt{false}. The list \texttt{eventAggregationChannels} is \texttt{[supervisoryFailureRecord, moneyMatrixTable]}.
+\end{definition}
+
+The first channel reads the public records of supervisors on which institutions failed. The second reads the money matrix of \textcite{pozsar-2014}, which lists for each entity what is money to it and orders its quadrants by decreasing par promise strength.
+
+\begin{definition}[\lean{CrisisFramework.Observation.failureEventObserved}, \lean{CrisisFramework.Observation.eventKindObserved}, \lean{CrisisFramework.Observation.aggregationThresholdObserved}, \lean{CrisisFramework.Observation.hierarchyTieObserved}]
+\label{decl:CrisisFramework.Observation.failureEventObserved}
+\label{decl:CrisisFramework.Observation.eventKindObserved}
+\label{decl:CrisisFramework.Observation.aggregationThresholdObserved}
+\label{decl:CrisisFramework.Observation.hierarchyTieObserved}
+For a type \texttt{Node} and a list \texttt{chs} of channels of type \texttt{EventAggregationChannel Node}, each of the following values is \texttt{holds} if some channel of \texttt{chs} answers the corresponding question, and otherwise the value given:
+\begin{itemize}
+\item \texttt{failureEventObserved chs}, for \texttt{answersFailureEvent}: \texttt{undetermined noMeasurementSource};
+\item \texttt{eventKindObserved chs}, for \texttt{answersEventKind}: \texttt{undetermined counterfactualUnevaluated};
+\item \texttt{aggregationThresholdObserved chs}, for \texttt{answersThreshold}: \texttt{undetermined noMeasurementSource};
+\item \texttt{hierarchyTieObserved chs}, for \texttt{answersHierarchyTie}: \texttt{undetermined structureLacksTarget}.
+\end{itemize}
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.failure_event_observed_determined}, \lean{CrisisFramework.Observation.event_kind_observed_counterfactual}, \lean{CrisisFramework.Observation.aggregation_threshold_observed_undetermined}, \lean{CrisisFramework.Observation.hierarchy_tie_observed_structure_lacks}]
+\label{decl:CrisisFramework.Observation.failure_event_observed_determined}
+\label{decl:CrisisFramework.Observation.event_kind_observed_counterfactual}
+\label{decl:CrisisFramework.Observation.aggregation_threshold_observed_undetermined}
+\label{decl:CrisisFramework.Observation.hierarchy_tie_observed_structure_lacks}
+Write $E$ for \texttt{eventAggregationChannels}. Then
+\begin{enumerate}
+\item (\texttt{failure\_event\_observed\_determined}) $\mathtt{failureEventObserved}\ E = \mathtt{holds}$;
+\item (\texttt{event\_kind\_observed\_counterfactual}) $\mathtt{eventKindObserved}\ E = \mathtt{undetermined}\ \mathtt{counterfactualUnevaluated}$;
+\item (\texttt{aggregation\_threshold\_observed\_undetermined}) $\mathtt{aggregationThresholdObserved}\ E = \mathtt{undetermined}\ \mathtt{noMeasurementSource}$;
+\item (\texttt{hierarchy\_tie\_observed\_structure\_lacks}) $\mathtt{hierarchyTieObserved}\ E = \mathtt{undetermined}\ \mathtt{structureLacksTarget}$.
+\end{enumerate}
+\end{theorem}
+
+The first statement is the only place that shows that the questions do not share one absence. The second shows that failures while solvent and failures while insolvent differ in their measurement only by the reason why the answer is undetermined; that reason decided the ruling of the phase \texttt{network-15} not to register the two failures as a partition of repayment failure in the glossary layer (decision CF-4119). The third shows that the data cannot fix what the aggregation of \texttt{EventAggregation} separates. The fourth shows that the characterization of ties in the hierarchy as lying outside the granularity of the holding map, which \cref{ch:hierarchy} establishes in the formal layers, also holds where measurement is concerned. The auxiliary lemma \lean{CrisisFramework.Observation.event_channel_answers_pin_each_field} shows that each judgment reads its own field, as rule A-8 requires. The witness \lean{CrisisFramework.Observation.EventAggregationChannel.noSource} answers no question.
+
+\subsection{Excluded cases and rejected alternative definitions}
+
+The docstrings give the following excluded cases and rejected alternative definitions, in our translation.
+
+\begin{itemize}
+\item \texttt{NodeEvent}. The enumeration excludes a failure through fire sales that remains as the variance of the state variable goes to zero. \textcite{morris-shin-2016} write that just above the threshold of solvency, the impairment of the balance sheet alone causes failure; the enumeration separates the branches of failure only by the condition of solvency in the world without a run, puts that failure among failures while solvent and does not record whether it came through losses on sales or through withdrawals beyond cash. The docstring rejects a single branch without failure, because the foundational thesis separates adjustment at the top from failure at the bottom and the accounting layer already holds the theorem on that configuration (\lean{CrisisFramework.Accounting.exists_upperAdjustsLowerFails}, \cref{ch:hierarchy}); one branch would fold the states that this clause separates. It rejects more branches of failure, because the definition of repayment failure already rejected that split on the ground that the branches have no different measurement, and adding branches would undo that rejection.
+\item \texttt{countAtLeast}. The function excludes measuring the payoff of rollover by a proportion. The model of \textcite{morris-shin-2016} sets the probability that withdrawals are met as that proportion and places the threshold of a run where it equals the outside option, so its count runs over proportions, while this function takes counts. The docstring rejects a threshold given as a ratio, because a ratio requires division, which the dimensionless definition layer has no place for, and because a ratio is undefined when no node is counted.
+\item \texttt{EventAggregation}. The structure excludes reading a crisis as the probability of failure of one node. \textcite{morris-shin-2016} define the risk of insolvency, the total credit risk and the risk of illiquidity as probabilities for one bank, and the extraction record notes that the aggregate over nodes whose state variables differ does not follow from that work. The docstring rejects counted nodes given as a finite set, because the decision of distinctness adds an axiom to the axiom baseline of the definition layer while the aggregation measures only counts. It rejects separate constructors for the forms ``at least one'' and ``at least two'', because they are the same count with different thresholds, and two places for the same count could diverge.
+\item \texttt{EventAggregation.fires}. The judgment excludes weighting failed nodes by the size of their assets. \textcite{morris-shin-2016} define the risk of illiquidity as the probability that a bank that would have survived without a run fails because of the run, which does not involve size, and the aggregation of amounts belongs to the credit supply of the accounting layer, so weighting would bring amounts into the definition layer. The docstring rejects a judgment that returns the count instead of a truth value, because the caller would have to supply the threshold again although the threshold belongs to the aggregation.
+\item \texttt{eventOf}. The map excludes the failure through fire sales of \textcite{morris-shin-2016} for the same reason as \texttt{NodeEvent}: it reads only the values of the period and not whether the failure came through losses on sales. The docstring rejects computing the reduction of the balance sheet from total assets at two times, because the works of the bundle differ in what an adjustment reduces and one of them holds equity and deposits fixed and moves only non-core liabilities, so an asset-side computation would count that adjustment as no change. It rejects calling the judgment of solvency inside the judgment of failure to repay, because the judgments read different values and neither implies the other.
+\item \texttt{EventAggregationChannel}. The structure excludes reading the threshold of the rollover game as a channel. \textcite{morris-shin-2016} define the risk of illiquidity as a probability within the model, so its value is an output of the model and not a published figure, and listing it would mix outputs of models with disclosures. The docstring rejects a structure that holds only the names of channels, because the absence of a source would then not say which question it concerns.
+\item The judgments \texttt{answersFailureEvent}, \texttt{answersEventKind}, \texttt{answersThreshold} and \texttt{answersHierarchyTie}. They exclude, in order, the reading that the occurrence of failures is not observed either, because \textcite{adrian-shin-2010} reinterpret the runs on named institutions as the result of each creditor reducing its exposure under its own constraint, so the failures are a premise of that reinterpretation; the reading that data accumulated after the event separate the branches of failure, because \textcite{morris-shin-2016} find the distinction hard even after the event, as the extraction record notes, and the record treats the block as counterfactual; the reading that the probability of a single node gives the threshold \parencite{morris-shin-2016}; and the reading that the money matrix separates ties, because two entities in one quadrant are not separated by it \parencite{pozsar-2014}. The docstrings reject, in order, a disjunction of the fields, under which a channel that answers another question would answer this one; a single field for occurrence and branch, under which the existing source would hide the missing one; a single field for branch and threshold, under which a block that procurement cannot resolve, because the target is unrealized, would fold into a block that procurement can resolve; and a single field for threshold and tie, under which a block that procurement can resolve would fold into a block that only an added structure can resolve.
+\item \texttt{supervisoryFailureRecord}. The channel excludes reading the record as giving the branch of a failure, for the reason of \texttt{answersEventKind} \parencite{morris-shin-2016}. The docstring rejects setting the field of the branch to \texttt{true}, because the record would then give a judgment on a counterfactual that no record can give. It rejects removing the channel, because the record gives the occurrence and without it every question would fold into an absence.
+\item \texttt{moneyMatrixTable}. The channel excludes reading the table as separating ties: the dealer's government desk and the government-only money fund stand in one quadrant, so the values of the table do not separate them \parencite{pozsar-2014}. The docstring rejects setting the field of the tie to \texttt{true}, because the separation would need the issuer, which the holding map does not give, and the absence of structure would read as resolved. It rejects removing the channel, because a channel whose fields are all \texttt{false} is the only form that records that no place answers the question.
+\item \texttt{eventAggregationChannels}. The list excludes the decomposition of the model of one node, because the aggregate does not follow from that model \parencite{morris-shin-2016} and including it would mix outputs of models with disclosures. The docstring rejects a separate list for each question, because one channel would stand in several lists and each phase that adds a channel would have to choose the lists.
+\item The values \texttt{failureEventObserved}, \texttt{eventKindObserved}, \texttt{aggregationThresholdObserved} and \texttt{hierarchyTieObserved}. They exclude, in order, judging the whole list by one channel \parencite{adrian-shin-2010}, the reading that later data resolve the branch \parencite{morris-shin-2016}, the reading that the probability of one node gives the threshold \parencite{morris-shin-2016} and the reading that the money matrix separates ties \parencite{pozsar-2014}. The docstrings reject, in order, a truth value instead of an answer, because the judgments of one file should share one form; the reason \texttt{noMeasurementSource} for the branch, because the target is a value of an unrealized world and a block that later data could resolve would fold into one that they cannot; the reason \texttt{structureLacksTarget} for the threshold, because the definition layer holds the threshold since the phase \texttt{network-15}; and the reason \texttt{noMeasurementSource} for the tie, because adding sources would not separate the tie without a place for the issuer in the holding map.
+\end{itemize}
