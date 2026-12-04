@@ -12,11 +12,11 @@ The table lists the eleven chapter tasks in the order in which the lead assigns 
 |---|---|---|---|---|---|
 | 1 | t08-chapter-framework | papers/chapters/02-framework.tex | assigned | 0 |  |
 | 2 | t11-chapter-collateral | papers/chapters/05-collateral.tex | merged | 1 | 7230987e39a9b3a60c6549b0459804bc19a1dd45 |
-| 3 | t13-chapter-currency | papers/chapters/07-currency.tex | assigned | 0 |  |
+| 3 | t13-chapter-currency | papers/chapters/07-currency.tex | merged | 1 | 8247b8f433776238ab7c8241401345b17ca0313a |
 | 4 | t16-chapter-sanctions | papers/chapters/10-sanctions.tex | assigned | 0 |  |
 | 5 | t09-chapter-nodes | papers/chapters/03-nodes.tex | assigned | 0 |  |
 | 6 | t10-chapter-claims | papers/chapters/04-claims.tex | assigned | 0 |  |
-| 7 | t12-chapter-hierarchy | papers/chapters/06-hierarchy.tex | waiting | 0 |  |
+| 7 | t12-chapter-hierarchy | papers/chapters/06-hierarchy.tex | assigned | 0 |  |
 | 8 | t14-chapter-holders | papers/chapters/08-holders.tex | waiting | 0 |  |
 | 9 | t15-chapter-tradefinance | papers/chapters/09-tradefinance.tex | waiting | 0 |  |
 | 10 | t17-chapter-auxiliary | papers/chapters/11-auxiliary.tex | waiting | 0 |  |
@@ -139,4 +139,76 @@ The chapter opens with the question it answers, the three CQ-fin items its files
 ## 7. Labels of other chapters cited with `\cref`
 - `ch:claims`, `ch:framework`, `ch:nodes`, `ch:hierarchy`, `ch:currency`, `ch:holders`, `ch:sanctions`, `ch:auxiliary` and `ch:holes`.
 - No `\cref{decl:...}` points to another chapter. Declarations of other chapters appear as `\lean{}` with a `\cref{ch:...}`.
+````
+
+## Task t13-chapter-currency
+
+The lead merged the branch agent/t13-chapter-currency with the merge commit 8247b8f433776238ab7c8241401345b17ca0313a. The chapter passed review 1 of 1. The merged head of the branch agent/t13-chapter-currency is f0944946864476e7ab80e0e46abec68982e69dfe.
+
+### Review of the lead
+
+Review 1 found no failing item. The chapter holds 176 LaTeX environments, 100 of the kind `definition` and 76 of the kind `theorem`, and 274 labels of declarations. All 106 contributions of the assigned files stand in a LaTeX environment `theorem`, and the last section names all 19 holes of the assigned files. The lead compared the English statement of each of the 274 labeled declarations with its Lean statement and found no divergence. The build ends with exit status 0, and its log reports no undefined citation, no undefined reference and no label that is defined more than once.
+
+Remarks that are not failing items:
+
+- Several LaTeX environments `definition` state more than one declaration of one file, each with its own label. papers/README.md allows one LaTeX environment for several declarations only for theorems that share their hypotheses. The teammate offers in its report to split these environments.
+- Two sentences report from a cited work the "effect of a revaluation on imports" without naming the identification strategy of that work (rule 1.6 (2)).
+- Twelve names of declarations of other chapters stand inside statements without a `\cref{ch:<name>}` in the same paragraph, such as `\lean{CrisisFramework.Accounting.failsRepayment}`. The chapter refers to the chapter of each name at an earlier use.
+- The chapter uses "channel" and "answer assembly" without a definition, as the teammate reports. Many sentences of the form "It rejects ..." open with a pronoun whose noun stands at the head of the previous sentence and not at its end (rule 1.4 (2)).
+- The build log reports 168 overfull boxes, which come from long names in `\lean{...}` and from long formulas. The chapter sets `\sloppy` after its head and `\fussy` at its end.
+
+### Last report of the teammate
+
+The block below quotes the last report of the teammate in full.
+
+````text
+I've finished chapter 7, "Currencies and funding". All the checks listed under "Done when" pass, and the branch on origin holds the last commit (`f094494`). This message is the report the task asks for.
+
+**Files written or changed**
+- `/root/workspace/crisis_framework/.worktrees/t13-chapter-currency/papers/chapters/07-currency.tex` is the only file. `git diff --name-only e5e15d9 agent/t13-chapter-currency` prints only this path.
+- I made 16 commits on `agent/t13-chapter-currency`, one per section plus revision passes, and pushed after each.
+
+**Checks run, with results**
+- `python3 scripts/chapters.py` at the worktree root exits 0.
+- `latexmk -lualatex -outdir=build main.tex` in `papers/` exits 0. The tools are latexmk 4.88, LuaHBTeX 1.17.0 (TeX Live 2023) and biber 2.20. The log reports no undefined citation or reference, and biber reports no warning.
+- I wrote a script that reads every Lean file at commit C:
+  - All 324 distinct `\lean{...}` names in the chapter are full names of declarations that exist at C.
+  - All 274 `decl:` labels are declarations of the assigned files, with no duplicates.
+  - All 106 theorems whose T-3 classification is a contribution (written 기여다 or 보조 보정이 아니다) stand in a `theorem` environment with their label.
+  - Every assigned file has at least one declaration named with `\lean`.
+- The last section names all 19 definitional holes of the assigned files, which I computed from `deferred.json` under the README rule. Every one of them is the target of a retirement, so for each one the section gives the `reason` and `replaced_by` of that retirement.
+- The chapter contains no em dash. The only words from the SPELLING list are inside a cite key, and "Significant" appears only in the title of a template. I removed the watchlist phrases I found ("serves as", "stands as", "significant").
+- I wrote every statement in a `definition` or `theorem` environment directly from the Lean statement and spot-checked them against the source again.
+
+**What was not done, with the reason**
+- I did not run lake or lean, because the lead's instructions forbid it in a linked worktree.
+- 167 overfull boxes remain in the build. They come from long names inside `\lean`, which cannot be broken, and from long formulas. A `\sloppy`/`\fussy` pair inside the chapter file brought the count down from 469. The remaining boxes can only be removed by changing `\lean` in `main.tex`, which is outside the paths this task allows me to write.
+- Some `definition` environments state several declarations of one file and carry one label each. The README allows that explicitly only for theorems that share their hypotheses, and every grouped theorem environment here meets that condition. If you want one declaration per environment, I can split the definitions.
+
+**Terms the chapter defines because the VOCAB block lacks them**
+- **currency standing** (자금조달 통화 등급, after the file `CurrencyStanding.lean`): the assignment of a reach to each currency in each international role.
+- **reach** (도달 범위): the step a currency takes in a role, which is confined to its issue area, broader than its home jurisdiction, or pre-eminent.
+- **cover candidate** (메울 후보): a currency that is at least as broad as the target currency in both debt denomination and official reserve.
+- **jurisdiction basis** (관할권 기준): the choice between the residence basis and the nationality basis.
+- **seeker**, **bearer** and **unfilled amount** (조달을 구한 노드, 약정한 노드, 채워지지 않은 몫): the node that sought the funding, the node that committed to take on the shortfall, and the claims of the planned set that a funding failure leaves unfilled.
+- **landing** (착지): where a backstop commitment lands, either as a claim or as purchased assets.
+- These terms are used without a VOCAB row and without a definition in the chapter: **channel** (공시 경로, from the Lean `*Channel` names) and **answer assembly** (답 조립). "Channel" may collide with the finance sense of the word, as in "transmission channel".
+
+**Works the chapter needed that have no entry in `papers/references.bib`**
+- Claessens, Pozsar, Ratnovski and Singh (2012), *Shadow Banking: Economics and Policy*, IMF SDN/12/12. The docstring of `RolloverFailureKind` cites it, through E-06 §10, for its excluded case. The chapter states that case without citing the work.
+
+**Numbers in the chapter and the commands that give them** (C = `e5e15d9`)
+- "30 September 2026", "1999", "2012" and "2016": `git show C:CrisisFramework/Observation/CurrencyStandingChannel.lean | sed -n 239,243p`
+- "2022" (reference year): `git show C:CrisisFramework/Observation/CurrencyStandingChannel.lean | sed -n 321,325p`
+- "1999" (euro area): `git show C:CrisisFramework/Definition/DomesticCurrency.lean | sed -n 65,68p`
+- The constants inside stated Lean statements:
+  - "= 1" and "= 0": `git show C:CrisisFramework/Accounting/CurrencyMismatch.lean | sed -n 173,178p`
+  - "(0, 0)", the components "1" and "0", and "2 ·": `git show C:CrisisFramework/Accounting/FundingLinkMismatch.lean | sed -n '94,102p;314,352p;377,384p;288,295p'`
+  - "time 0, horizon 1": `git show C:CrisisFramework/Accounting/FundingShortfall.lean | sed -n 513,521p`
+  - "0 ≤" and "0 <" in hypotheses: `git show C:CrisisFramework/Accounting/CurrencyMismatch.lean | sed -n 130p`, `git show C:CrisisFramework/Accounting/CentralBankSwapLine.lean | sed -n 80p`, `git show C:CrisisFramework/Accounting/CurrencyFundingLimit.lean | sed -n '99p;230p;273p;334p'`
+  - The phrase "zero otherwise" renders the `else 0` of the sums in these same files.
+- Words such as "two" and "both" that count the constructors, fields or sides of a pair are read off the stated declarations at C.
+
+**Labels of other chapters cited with `\cref`**
+- `ch:framework`, `ch:claims`, `ch:nodes`, `ch:collateral`, `ch:hierarchy`, `ch:holders`, `ch:auxiliary`, `ch:holes`. The chapter cites no `decl:` label of another chapter.
 ````
