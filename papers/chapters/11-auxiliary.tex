@@ -526,5 +526,64 @@ A time deposit whose remaining maturity exceeds one year at the start of a quart
 
 Factor 2 cannot be tested with this bound. The bound rests on the premise above, it is positive at banks in the quarters before and after the run as well as in 2023:Q1, and the items that the notebook reads do not separate a sale of branches or deposits to another bank from a withdrawal. The judgment paragraph also counts outflows that no contract requires and that a bank lets happen to protect its franchise, and the Call Reports do not separate such outflows. For factor 1, the Call Reports divide time deposits by remaining maturity only at one year and only for deposits, while factor 1 asks for the short-term liability total that adds all liabilities at any horizon, which the confidential report of the United States gives to supervisors. In our translation, the closure document of the phase \texttt{paper-1} states these two reasons: the bound limits early withdrawals from below only under a premise and is positive at banks before and after the run, so the truth of factor 2 is not decided before transfers and errors of reports are removed, and published data at a horizon of one year do not change the grade of factor 1. The grades of the paragraph therefore stay as \cref{sec:auxiliary:paragraphs} states them.
 
+\section{Unmeasurable factors, untested claims and definitional holes}
+\label{sec:auxiliary:holes}
+
+The judgment paragraphs grade the following factors as unmeasurable. For each factor, the list gives the reason that the paragraph names and the form of the bypass, and \cref{sec:auxiliary:paragraphs} gives each factor in full. These factors cannot be tested, and no notebook output tests one of them: the notebooks of \cref{sec:auxiliary:money-hierarchy,sec:auxiliary:leverage-cycle,sec:auxiliary:currency-funding,sec:auxiliary:collateral-eligibility,sec:auxiliary:deposit-withdrawal} test paragraphs with unmeasurable factors, and their sections state why the outputs do not reach those factors.
+
+\begin{itemize}
+\item \lean{CrisisFramework.Definition.DecisionUnit}: factor 1, the boundary of a decision (\texttt{noMeasurementSource}), bypassed as outside the question; factor 4, the holders outside the classes of the source and the holders that move several mandates by one decision (\texttt{attributionNotUnique}), bypassed by characterization.
+\item \lean{CrisisFramework.Accounting.eventOf} and \lean{CrisisFramework.Observation.repaymentAndAdjustmentFrom}: factor 2, whether total assets include the realized return of the risky asset (\texttt{noMeasurementSource}), and factor 3, whether the totals carry no damage from the run (\texttt{counterfactualUnevaluated}), both bypassed by characterization in each paragraph.
+\item \lean{CrisisFramework.Accounting.exists_exposureRaisesAggregate} and \lean{CrisisFramework.Accounting.debtCapacityHeadroom_reached_between_of_le_survivorLoss}: factor 3, the amount and the timing of the part of a claim above the collateral that reaches equity (\texttt{noMeasurementSource}), bypassed by characterization in each paragraph.
+\item \lean{CrisisFramework.Accounting.effectiveFundingLimit}: factor 6, that new funding requires collateral (\texttt{counterfactualUnevaluated}), bypassed by characterization.
+\item \lean{CrisisFramework.Accounting.effectiveFundingLimit_le_of_hierarchy_above}: factor 1, that the liability-side limit of the higher entity is not smaller, and factor 2, that its asset-side eligibility contains that of the lower entity (both \texttt{noMeasurementSource}), bypassed by characterization.
+\item \lean{CrisisFramework.Accounting.collateralCapacityOf_le_of_assetEligible_imp}: factor 1, that the asset eligibility of the constraint of the entity follows the eligible collateral of the central bank (\texttt{noMeasurementSource}), bypassed by characterization.
+\item \lean{CrisisFramework.Accounting.liabilityTotalBelowOf}: factor 1, that the money asset of a nonbank holder is weaker than that of a bank, and factor 2, that the money assets of all banks are equally strong (both \texttt{noMeasurementSource}), bypassed by characterization.
+\item \lean{CrisisFramework.Accounting.liabilityTotalNotBelowOf_lt_of_liabilityCap_lt}: factor 1, that total liabilities equal the cap times equity at both dates, and factor 2, that the total below is equal at both dates (both \texttt{noMeasurementSource}), bypassed by characterization.
+\item \lean{CrisisFramework.Accounting.shortTermLiabilityOf_le_liabilityTotalOf}: factor 2, that the withdrawals of a period do not come from liabilities whose contractual maturity lies beyond the horizon (\texttt{noMeasurementSource}), bypassed by characterization.
+\item \lean{CrisisFramework.Accounting.exists_upperAdjustsLowerFails}: factor 1, the strict order of the two entities in the hierarchy, bypassed by characterization; factor 2, that the lower entity paid less than it owed, factor 3, that the upper entity paid all that it owed, and factor 5, that the upper entity stayed solvent in each currency, bypassed as out of scope (all \texttt{noMeasurementSource}).
+\item \lean{CrisisFramework.Definition.CurrencyStanding.coverCandidate}: factor 2, that the reserve axis separates the blockage apart from the funding axis (\texttt{noMeasurementSource}), bypassed by characterization.
+\item \lean{CrisisFramework.Accounting.fundingLinkMismatchSize}: factor 1, that the liability funded the asset (\texttt{attributionNotUnique}), bypassed as outside the question.
+\item \lean{CrisisFramework.Accounting.failsRepayment_eq_true_of_carryingCurrency_ne}: factor 3, whether the path to the currency through collateral or assets in another currency was open (\texttt{counterfactualUnevaluated}), bypassed by characterization.
+\item \lean{CrisisFramework.Observation.debtAssetCurrencyPairingVia}: factor 3, whether the official channels of the list separate the requested currency (\texttt{structureLacksTarget}), bypassed by characterization and by an assertion at the place of use.
+\item \lean{CrisisFramework.Definition.lcTradesSharingClaim_sameInvoiceCurrency}: factor 3, the currency of a loan not tied to the letter of credit that financed the trade (\texttt{attributionNotUnique}), bypassed by characterization.
+\item \lean{CrisisFramework.Definition.StakeNet.chainValue}: factor 1, the method by which the European Union counts indirect shares (\texttt{legalTextAmbiguous}), bypassed by characterization.
+\item \lean{CrisisFramework.Definition.MessagingSystemAccess.linkedVia}: factor 2, the bilateral relationship between two entities (\texttt{noMeasurementSource}), bypassed by characterization.
+\item \lean{CrisisFramework.Definition.cutsEdgeAt}: factor 4, the method by which the European Union counts indirect shares (\texttt{legalTextAmbiguous}), bypassed by characterization; factor 5, relationships of agency and direction (\texttt{noMeasurementSource}), and factor 6, control beside ownership (\texttt{structureLacksTarget}), bypassed as outside the question.
+\item \lean{CrisisFramework.Definition.NetworkMembership.legallyLinked}: factor 2, which end of a pair falls within the scope of the prohibition (\texttt{noMeasurementSource}), bypassed by characterization.
+\item \lean{CrisisFramework.Accounting.narrowedByCut}: factor 2, whether the receiver can reuse the collateral that it received (\texttt{legalTextAmbiguous}), and factor 4, the source of the collateral that entities other than money market funds receive (\texttt{noMeasurementSource}), bypassed by characterization.
+\end{itemize}
+
+No notebook tests the auxiliary claims of the following declarations.
+
+\begin{itemize}
+\item \lean{CrisisFramework.Definition.DecisionUnit}
+\item \lean{CrisisFramework.Accounting.eventOf}
+\item \lean{CrisisFramework.Accounting.exists_exposureRaisesAggregate}
+\item \lean{CrisisFramework.Accounting.debtCapacityHeadroom_reached_between_of_le_survivorLoss}
+\item \lean{CrisisFramework.Accounting.effectiveFundingLimit_le_of_hierarchy_above}
+\item \lean{CrisisFramework.Accounting.liabilityTotalNotBelowOf_lt_of_liabilityCap_lt}
+\item \lean{CrisisFramework.Accounting.bookCapitalOf}
+\item \lean{CrisisFramework.Accounting.shortTermLiabilityOf}
+\item \lean{CrisisFramework.Observation.repaymentAndAdjustmentFrom}
+\item \lean{CrisisFramework.Definition.PublicPutAccess.ofDomestic}
+\item \lean{CrisisFramework.Accounting.failsRepayment_eq_true_of_carryingCurrency_ne}
+\item \lean{CrisisFramework.Observation.debtAssetCurrencyPairingVia}
+\item \lean{CrisisFramework.Accounting.adjustedCapitalOf}
+\item \lean{CrisisFramework.Definition.HolderMandate.bindsCapitalDenominator}
+\item \lean{CrisisFramework.Definition.HolderMandate.bindsAssetEligibility}
+\item \lean{CrisisFramework.Definition.lcTradesSharingClaim_sameInvoiceCurrency}
+\item \lean{CrisisFramework.Definition.StakeNet.chainValue}
+\item \lean{CrisisFramework.Definition.ProhibitionTimingFamily}
+\item \lean{CrisisFramework.Definition.MessagingSystemAccess.linkedVia}
+\item \lean{CrisisFramework.Definition.cutsEdgeAt}
+\item \lean{CrisisFramework.Definition.NetworkMembership.legallyLinked}
+\item \lean{CrisisFramework.Accounting.narrowedByCut}
+\end{itemize}
+
+The notebook of \cref{sec:auxiliary:swap-onlending} refers to the paragraph of \lean{CrisisFramework.Definition.PublicPutAccess.ofDomestic} where it reads operations without bidders, but its first Markdown cell does not name that declaration. \Cref{sec:auxiliary:rule} gives the reasons with which the ledger entry CF-5401 chose the candidates for notebooks. The grades of the untested claims rest on the sources that their paragraphs cite and that \cref{sec:auxiliary:paragraphs} summarizes.
+
+In the sense that this paper uses, the holes of an assigned file are the deferred items of the ledger outside the layer \texttt{meta} that a docstring of the file names, together with the deferred items whose field \texttt{related} names a ledger entry that a marker \verb|-- DD:<ID>| of the file names. The notebooks and the data manifest carry no docstring and no such marker, so the assigned files of this chapter have no definitional holes. No judgment paragraph of \texttt{CrisisFramework/} issues a new definitional hole either, as \cref{sec:auxiliary:rule} states, and the holes that the declarations of the judgment paragraphs reach belong to the assigned chapters of their files. \Cref{ch:holes} explains the method of definitional holes and the holes that no assigned file reaches.
+
 % End of the chapter: restore the default line breaking.
 \fussy
