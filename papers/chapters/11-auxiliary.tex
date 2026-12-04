@@ -183,5 +183,63 @@ The bibliography of the paper holds one entry of type \texttt{@dataset} for each
 
 The notebooks read 21 of the entries. No notebook reads the other entries: the monthly tables of money market fund holdings by issuer domicile, of all funds and of tax-exempt funds \parencite{fed-mmf-domicile,fed-mmf-total,fed-mmf-tax-exempt}, the data dictionaries of the money market fund tables \parencite{fed-mmf-domicile-dict,fed-mmf-total-dict,fed-mmf-prime-dict,fed-mmf-government-dict,fed-mmf-tax-exempt-dict}, the separate files of commercial paper outstanding \parencite{fed-cp-outstanding-weekly-nsa,fed-cp-outstanding-weekly-sa,fed-cp-outstanding-monthly-nsa,fed-cp-outstanding-monthly-sa,fed-cp-outstanding-monthly-old,fed-cp-outstanding-year-end}, and the historical commercial paper rates from the dealer survey \parencite{fed-cp-rates-dealer-survey}. The notebooks of \cref{sec:auxiliary:currency-funding,sec:auxiliary:swap-onlending} read the commercial paper series that they need from the archive of all data sets of the commercial paper release \parencite{fed-cp-ddp}.
 
+\section{The money hierarchy: assets above and failure below}
+\label{sec:auxiliary:money-hierarchy}
+
+The notebook \texttt{notebooks/\allowbreak{}t01-money-hierarchy/\allowbreak{}money\_hierarchy.ipynb} asks two questions. The definition \lean{CrisisFramework.Definition.moneyMatrixAssetFamily} (\cref{ch:hierarchy}) gives each of five entities, which \textcite{pozsar-2014} lists in a table, the par promise strength of the money asset that the entity holds, and the hierarchy orders the entities by that strength. The central bank holds no such money asset, banks hold reserves, the government desks of dealers and government-only money market funds hold overnight Treasury repo, and prime money market funds hold overnight private repo. The first question asks, if sectors of the Financial Accounts of the United States (Z.1) take these positions, in which quarters the sector in a higher position reduced its total financial assets while a proxy of failure held in a lower position. The second asks how the time and savings deposits that depository institutions owe divide among the sectors that hold them.
+
+The notebook tests two judgment paragraphs of files that \cref{ch:hierarchy} explains. The first belongs to \lean{CrisisFramework.Accounting.exists_upperAdjustsLowerFails}, whose judgment the ledger entry CF-4970 receives. That paragraph grades the fall of the total assets of the upper entity (factor 4) as a published measurement, and the strict order of the two entities, the repayment of each entity and the solvency of the upper entity in each currency (factors 1, 2, 3 and 5) as unmeasurable. The second belongs to \lean{CrisisFramework.Accounting.liabilityTotalBelowOf}, whose judgment the ledger entry CF-4982 receives, and it grades the liabilities of the bank sector divided by holding sector (factor 3) as a published measurement. The notebook reads the Z.1 release \parencite{fed-z1-csv} and its map from the current to the earlier table codes \parencite{fed-z1-table-map}, the failed bank list of the Federal Deposit Insurance Corporation (FDIC) \parencite{fdic-failed-banks}, and the monthly holdings of prime and of government money market funds \parencite{fed-mmf-prime,fed-mmf-government}.
+
+The notebook places Z.1 sectors at the positions of the definition, and this placement is an input of the notebook and not a measurement. The central bank takes the Z.1 sector of the central bank, banks take U.S.-chartered depository institutions, government-only funds take government money market funds and prime funds take prime money market funds, and each position reads the total financial assets of its sector. Z.1 does not divide security brokers and dealers by desk, so the government desk has no series. The first quarter in which the series of government funds and of prime funds are both positive is 2010:Q4. Up to that quarter the notebook reads the open market paper of all money market funds as the series of the prime fund position and gives the government fund position no series, and after it the notebook reads the total financial assets of each kind of fund. A proxy of failure holds for the bank position in a quarter in which the FDIC list holds at least one closure, and for the prime fund position in a quarter in which its series falls by at least 10 log points, a threshold that the notebook chooses. The government fund position has no proxy. We use the term \emph{configuration quarter} of a pair of positions for a quarter in which the proxy of the lower position holds and the Z.1 sector of the upper position reduced its total financial assets. The theorem states its two entities by their par promise strengths and the central bank has no money asset in the definition, so the pairs whose upper position is the central bank follow the order of the definition but lie outside the statement of the theorem.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Pairs of positions in the order of \lean{CrisisFramework.Definition.moneyMatrixAssetFamily}, with the number of quarters in which the Z.1 series of the upper position is measured, the number in which the proxy of failure of the lower position holds, and the number of configuration quarters, 2000:Q4 to 2026:Q2. The unit is quarters. The proxy of the bank position is at least one closure in the FDIC failed bank list, and the proxy of the prime fund position is a fall of at least 10 log points of its series in the quarter. Data: \textcite{fed-z1-csv}, Z.1 release of 2026-09-11 with data through 2026:Q2, and \textcite{fdic-failed-banks}, with the latest closing date 2026-11-27, both downloaded on 2026-12-04. The values come from the output of the code cell with execution count 4 of \texttt{money\_hierarchy.ipynb}, which writes them to \texttt{configurations.csv}.}
+\label{tab:auxiliary:configurations}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrr}
+\toprule
+Upper position & Lower position & Measured & \shortstack[r]{Lower proxy\\holds} & \shortstack[r]{Configuration\\quarters} \\
+\midrule
+\texttt{centralBank} & \texttt{bank} & 103 & 69 & 19 \\
+\texttt{centralBank} & \texttt{primeFund} & 103 & 11 & 5 \\
+\texttt{bank} & \texttt{primeFund} & 103 & 11 & 3 \\
+\texttt{governmentOnlyFund} & \texttt{primeFund} & 62 & 7 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:auxiliary:configurations} gives the counts. For the pair of banks over prime funds, which lies inside the statement of the theorem, the data show a fall of the total financial assets of U.S.-chartered depository institutions in 3 of the 11 quarters in which the prime fund position fell by at least the threshold, namely 2009:Q2, 2010:Q2 and 2024:Q2. For the pair of government funds over prime funds, the data show such a fall of the assets of government money market funds in 1 of 7 quarters, 2020:Q3. These counts measure, at the granularity of Z.1 sectors, the factor that the paragraph grades as a published measurement: a Z.1 sector adds many entities, so the fall of the assets of a sector does not show that any one entity reduced its assets. The other factors of the paragraph cannot be tested with these outputs. The positions are an input of the notebook, a closure of a bank and a fall of the assets of prime funds are proxies that the notebook chooses and that do not separate a repayment failure from other events, and the notebook does not read whether the upper sector repaid its obligations or stayed solvent in each currency. A configuration quarter therefore holds only the published part of a configuration.
+
+The Z.1 series of prime funds start after 2008, so the notebook reads 2008 from the composition of the assets of all money market funds. In the output of its code cell with execution count 6, the open market paper that all money market funds hold is 688.4 billion dollars at the end of 2007:Q4 and 506.0 billion dollars at the end of 2008:Q3, while their Treasury securities are 181.8 billion dollars and 470.4 billion dollars at the same dates. For 2020, the output of the code cell with execution count 7 gives the change of the investment holdings of prime funds in March 2020 as $-12.0$ log points and that of government funds as $27.0$ log points. These outputs bear on the failure of the prime fund position, which the paragraph grades as unmeasurable, so they cannot test it.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Time and savings deposits that private depository institutions owe, by holding sector, in percent of the total at the end of 2007:Q4, 2019:Q4, 2022:Q4 and 2026:Q2; the last row gives the total in billions of dollars. Money market funds are a part of the domestic financial sectors. Data: \textcite{fed-z1-csv}, table F2.3.s (earlier code L.204) of the Z.1 release of 2026-09-11 with data through 2026:Q2, downloaded on 2026-12-04. The values come from the output of the code cell with execution count 8 of \texttt{money\_hierarchy.ipynb}.}
+\label{tab:auxiliary:deposit-holders}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+Holding sector & 2007:Q4 & 2019:Q4 & 2022:Q4 & 2026:Q2 \\
+\midrule
+Households and nonprofit organizations & 75.5 & 76.4 & 74.5 & 68.0 \\
+Nonfinancial business & 11.0 & 10.0 & 12.5 & 16.4 \\
+Federal government & 0.0 & 0.0 & 0.0 & 0.0 \\
+State and local governments & 3.2 & 3.3 & 2.7 & 2.6 \\
+Domestic financial sectors & 6.4 & 5.7 & 5.4 & 7.2 \\
+Rest of the world & 3.9 & 4.7 & 4.9 & 5.9 \\
+\quad Money market funds & 3.9 & 2.3 & 1.4 & 2.3 \\
+\midrule
+Total, billions of dollars & 7742.1 & 12878.9 & 13812.3 & 13385.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the definition \lean{CrisisFramework.Accounting.liabilityTotalBelowOf}, the notebook divides the time and savings deposits that private depository institutions owe by the sector that holds them in the instrument table of Z.1, and \cref{tab:auxiliary:deposit-holders} gives the shares. Under a money asset map that gives nonbank holders a weaker money asset than banks and gives all banks the same strength, these deposits belong, for this instrument, to the total of liabilities to holders below the debtor. The holder rows add up to the liability at each date of the table, with a largest absolute difference of 0. The data show that households and nonprofit organizations, nonfinancial business, the federal government and state and local governments hold 87.0 percent of these deposits at the end of 2026:Q2, and that domestic financial sectors and the rest of the world hold the remainder. \textcite{shin-shin-2010} count as core only the liabilities of banks to final domestic creditors, and the judgment paragraph states that this division and the division by the hierarchy differ at intermediaries such as money market funds, which stand below banks in the hierarchy. The rows of domestic financial sectors and of the rest of the world are therefore the rows at which the two divisions can differ. The share of the other four rows is not the core share of the source, because the source does not count the deposits of every nonfinancial business as core. The notebook does not divide checkable deposits, because the holder rows of that instrument add currency to deposits.
+
+In our translation, the closure document of the phase \texttt{paper-1} states that the notebook measured again, with published data of the same grade, the fall of the assets of the upper entity and the liabilities by holding sector, which the two paragraphs grade as published measurements, and that it does not reach the order, the repayment and the solvency by currency, which they grade as unmeasurable. The grades of both paragraphs therefore stay as \cref{sec:auxiliary:paragraphs} states them.
+
 % End of the chapter: restore the default line breaking.
 \fussy
