@@ -317,7 +317,7 @@ The lead merged the branch agent/t09-chapter-nodes with the merge commit 404d1a0
 
 ### Review of the lead
 
-Review 1 found no failing item. The chapter holds 93 LaTeX environments, 52 of the kind `definition` and 41 of the kind `theorem`, and 130 labels of declarations. All 39 contributions of the assigned files stand in a LaTeX environment `theorem`, and the last section names all 8 holes of the assigned files. The lead compared the English statement of each of the 130 labeled declarations with its Lean statement and found no divergence. The build ends with exit status 0, and its log reports no undefined citation, no undefined reference and no label that is defined more than once.
+Review 1 found no failing item. The chapter holds 93 LaTeX environments, 57 of the kind `definition` and 36 of the kind `theorem`, and 130 labels of declarations. All 39 contributions of the assigned files stand in a LaTeX environment `theorem`, and the last section names all 8 holes of the assigned files. The lead compared the English statement of each of the 130 labeled declarations with its Lean statement and found no divergence. The build ends with exit status 0, and its log reports no undefined citation, no undefined reference and no label that is defined more than once.
 
 Remarks that are not failing items:
 
