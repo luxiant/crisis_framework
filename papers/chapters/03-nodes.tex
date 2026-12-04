@@ -54,7 +54,7 @@ The inductive type \texttt{DecisionHorizonFit} has the constructors \texttt{hori
 A decision unit is an element of the structure \texttt{DecisionUnit}, whose fields are \texttt{mandate}, of type \lean{CrisisFramework.Definition.HolderMandate}, and \texttt{horizonFit}, of type \texttt{DecisionHorizonFit}.
 \end{definition}
 
-The formalization defines the decision unit by these fields rather than by an enumeration of the pairs of a mandate and a horizon fit. The auxiliary lemma \lean{CrisisFramework.Definition.mandate_does_not_determine_horizonFit} records that the fields do not constrain each other, so that a mandate leaves the horizon fit open.
+The formalization defines the decision unit by these fields rather than by an enumeration of the pairs of a mandate and a horizon fit. The auxiliary lemma \lean{CrisisFramework.Definition.mandate_does_not_determine_horizonFit} states that two decision units can have the same mandate and different horizon fits, so that a mandate leaves the horizon fit open.
 
 \subsection{Assignment of parties to holder sectors}
 

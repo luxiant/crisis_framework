@@ -848,13 +848,13 @@ that the attribution on both axes is not unique even where data exist
 
 A prohibition does not stop at the listed entities. The glossary layer defines the prohibition scope
 as the set of entities that stand inside the prohibition at a time, ownership reach as the entry into
-that scope of an entity that a listed entity owns directly or indirectly above a share, and conduct
-reach as the entry of an entity that acts on behalf of or at the direction of an entity inside the
+that scope of an entity in which a listed entity owns, directly or indirectly, a given share, and
+conduct reach as the entry of an entity that acts on behalf of or at the direction of an entity inside the
 prohibition; in our translation of the docstrings of
 \lean{CrisisFramework.Glossary.Concept.ownershipReach} and
-\lean{CrisisFramework.Glossary.Concept.conductReach}, the threshold of the share and the way to count
-the share along a chain differ between regimes, and conduct reach is measured by acts and not by
-stakes. In our translation of extraction record E-68, Article~5h(1) of Council Regulation 833/2014
+\lean{CrisisFramework.Glossary.Concept.conductReach}, whether the share must exceed a threshold or
+need only reach it and how the share is counted along a chain differ between regimes, and conduct
+reach is measured by acts and not by stakes. In our translation of extraction record E-68, Article~5h(1) of Council Regulation 833/2014
 prohibits dealings with the listed entities and with entities established in Russia that a listed
 entity owns directly or indirectly above a share, and Article~5aa(1)(b) sets the same condition of
 ownership for entities established outside the Union, so these articles widen opposite domains;
@@ -1950,7 +1950,7 @@ treating an undetermined verdict as a cut.
 
 \begin{definition}[\lean{CrisisFramework.Definition.GraceWindow}]
 \label{decl:CrisisFramework.Definition.GraceWindow}
-A grace window \texttt{GraceWindow} has the fields \texttt{conclusionCutoff : ℕ}, the time before
+A grace window \texttt{GraceWindow} has the fields \texttt{conclusionCutoff : ℕ}, the time by
 which a contract must be concluded, and \texttt{performanceDeadline : ℕ}, the time by which it must be
 performed.
 \end{definition}
@@ -2544,8 +2544,11 @@ predicates by ground and a single predicate would fold articles that produced di
 (E-68~\S2-6; \cite{eu-833-2014}). It rejects the conjunction over all measures, under which an entity
 caught by one article only would leave the prohibition, and taking a single measure, which would leave
 the choice of that measure to the caller and outside the structure. The auxiliary lemma
-\lean{CrisisFramework.Definition.cut_by_any_measure_nil_false} states that the empty list of measures
-cuts no edge in the witness.
+\lean{CrisisFramework.Definition.cut_by_any_measure_nil_false} states that, on the witnesses of reach
+and of clauses that
+\cref{decl:CrisisFramework.Definition.ReachWitnessEntity,decl:CrisisFramework.Definition.SanctionClauseWitness}
+introduce, the empty list of measures does not cut the edge of the entity \texttt{listed} in the kind
+\texttt{financialMessaging} at time~2.
 
 \begin{definition}[\lean{CrisisFramework.Definition.cutsDealAt}]
 \label{decl:CrisisFramework.Definition.cutsDealAt}
@@ -3058,7 +3061,7 @@ cut. The proofs split the reach into its paths; the paths of listing and conduct
 and carry over, and the path of ownership uses, for each counting, the auxiliary lemmas
 \lean{CrisisFramework.Definition.StakeNet.chainValue_of_lowerBound},
 \lean{CrisisFramework.Definition.StakeNet.pooledValid_of_lowerBound} and
-\lean{CrisisFramework.Definition.StakeNet.reachedByPerson_of_lowerBound}, which rest on
+\lean{CrisisFramework.Definition.StakeNet.reachedByPerson_of_lowerBound}, the last two of which rest on
 \lean{CrisisFramework.Definition.StakeNet.supportSum_le_of_lowerBound},
 \lean{CrisisFramework.Definition.StakeNet.supports_of_lowerBound} and
 \lean{CrisisFramework.Definition.majorityChain_mono}. In our translation, the docstrings state that the
