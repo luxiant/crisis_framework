@@ -1085,6 +1085,17 @@ WRITINGHASH_SHA256=61c4eb70b49e387d2890d278b835fb23b9c41ea10dc652dbe3a5474b0fd67
 | 달러·일 | dollar-days | n. | in the notebook of t04, the amount of each swap times the days for which it is outstanding, added over swaps | | new |
 | 소속 장 | assigned chapter | n. | the one chapter or appendix of the paper whose file names a formal-layer file, a notebook task directory or the data manifest in an assignment line, and which explains it | home chapter | new; "home" is reserved for its senses in finance |
 | 배정 줄 | assignment line | n. | a comment line of the form `% assigned: <path>` at the head of a chapter file of the paper | | new |
+| 역량 질문 | competency question | n. | a question about the world that the observation layer states as a declaration, whose answer is a value or a truth that data give; CQ-fin is the fixed list of them | | the file CrisisFramework/Observation/CompetencyQuestion.lean |
+| 초석 명제 | foundational thesis | n. | the thesis in Korean from which the formalization starts, which papers/README.md quotes | cornerstone proposition | new |
+| 기여 | contribution | n. | a theorem that the T-3 classification of its docstring keeps on the list of contributions, because it does not follow by unfolding definitions | | new; T-3 names the list 기여 목록 |
+| 기각한 대체 정의 | rejected alternative definition | n. | a definition that a docstring names under the heading 기각한 대체 정의 as considered and not adopted (D-2) | rejected candidate | the HEADING block; "rejected candidate" names an entry of the register rejected |
+| 정의층 / 회계층 / 관측층 | definition layer / accounting layer / observation layer | n. | the Lean files under CrisisFramework/Definition/ / under CrisisFramework/Accounting/ / under CrisisFramework/Observation/ | | the directories of CrisisFramework/ |
+| 에이전트 팀 | agent team | n. | a set of Claude Code sessions in which a lead assigns tasks to teammates through a shared task list and the sessions exchange messages | | the term of Claude Code |
+| 리더 | lead | n. | the session of an agent team that creates the team, assigns its tasks and reviews what the teammates return | manager | the term of Claude Code |
+| 팀원 | teammate | n. | a session of an agent team that carries out the task that the lead assigns to it | member, worker | the term of Claude Code |
+| 공유 작업 목록 | shared task list | n. | the list of the tasks of an agent team, which the lead and the teammates read and update | | the term of Claude Code |
+| 에이전트 정의 | agent definition | n. | a file in .claude/agents/ whose head names the model, the effort level and the tools of an agent and whose body holds its standing instructions | | new; the files of .claude/agents/ |
+| 실행 줄 | launch line | n. | the sentence that the user types into a new Claude Code session to start a task, naming its instructions and the commit at which they stand | | new |
 | (domain concepts) | the words of each constructor, such as decision unit, liquidity put, par promise strength, rehypothecation and moneyness | n. | the concept as the glossary layer defines it | | Concept in CrisisFramework/Glossary/Core.lean |
 
 | Word | Reserved for | Written otherwise as |

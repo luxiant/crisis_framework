@@ -15,7 +15,8 @@ The rules that govern this repository are the session instructions of the decisi
 | docs/phases/ | phase closure documents |
 | docs/extractions/ | extraction records |
 | docs/reading-queue-v0.md, docs/bundle-inventory-v0.md | reference lists |
-| papers/ | LaTeX sources of the paper |
+| papers/ | LaTeX sources of the paper, and in papers/tasks/ the instructions of the tasks that write it |
+| .claude/agents/ | the agent definitions from which the lead of an agent team spawns teammates |
 | notebooks/ | one directory per econometric task, holding its notebooks and the files that they write; notebooks/requirements.txt pins the packages |
 | data/manifest.json | the data manifest; the raw files in data/raw/ are not tracked |
 | scripts/ | the verification facility and the facilities of the decision session |

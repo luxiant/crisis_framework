@@ -4,7 +4,7 @@ This directory holds the LaTeX sources of the paper that reports the formalizati
 
 ## Layout
 
-papers/main.tex holds the preamble and includes each chapter file of papers/chapters/ in the order of the paper. Each chapter is a separate file named `<number>-<name>.tex`, and each appendix is a separate file named `<letter>-<name>.tex`. papers/references.bib holds the bibliography.
+papers/main.tex holds the preamble and includes each chapter file of papers/chapters/ in the order of the paper. Each chapter is a separate file named `<number>-<name>.tex`, and each appendix is a separate file named `<letter>-<name>.tex`. papers/references.bib holds the bibliography. papers/tasks/ holds one directory for each task that writes a part of the paper, and that directory holds the instructions TASK.md of the task.
 
 ## Assigned chapters
 
@@ -12,7 +12,54 @@ Each tracked Lean file of CrisisFramework/, each notebook task directory of note
 
 ## Labels
 
-A chapter carries the label `ch:<name>`, where `<name>` is the part of its file name after the hyphen. A section carries `sec:<name>:<section>`. The statement of a Lean declaration carries `decl:<full name of the declaration>`, and only the assigned chapter of the file that holds the declaration defines that label. The command `\lean{<full name>}` typesets the name of a declaration, and the environment `leancode` typesets Lean source.
+A chapter carries the label `ch:<name>`, where `<name>` is the part of its file name after the hyphen. A section carries `sec:<name>:<section>`. The statement of a Lean declaration carries `decl:<full name of the declaration>`, and only the assigned chapter of the file that holds the declaration defines that label. The command `\lean{<full name>}` typesets the name of a declaration, and the LaTeX environment `leancode` typesets Lean source.
+
+## What the paper reports
+
+The paper reports a formalization whose method is to expose definitional holes. A definitional hole is a point where formalization stops because a needed definition does not exist, and the ledger in docs/decisions/ records each hole as a deferred item. A statement that cannot be proved is an output of the formalization and not an error, so the paper reports such a statement together with the hole that blocks it.
+
+The formalization reaches its end when each item of CQ-fin has a definition of what it stands on. CQ-fin is the set of competency questions that CrisisFramework/Observation/CompetencyQuestion.lean states as declarations of the observation layer, and an item that stays in the definition gap is itself a hole.
+
+The formalization starts from a foundational thesis that the project wrote in Korean:
+
+> 위기는 상환 실패 가능성에 대한 평가가 바뀌어 제약이 조일 때 발생한다. 네트워크를 타고 전파되는 것은 손실이 아니라 담보 가용성과 그에 따른 부채수용력이다. 실제 상환 실패는 위계 하단에서 일어나며, 상단의 노드는 디폴트하지 않고 조정한다.
+
+In our translation, the thesis reads: "A crisis occurs when the assessment of the possibility of repayment failure changes and constraints tighten. What propagates through the network is not losses but the availability of collateral and the debt capacity that depends on it. Actual repayment failures occur at the bottom of the hierarchy, and the nodes at the top do not default but adjust." The ledger entries whose statements name the thesis, as 초석 명제, record how the formalization treats each of its clauses.
+
+## Writing a chapter
+
+### Structure
+
+Each of chapters 2 to 12 explains the files of its assignment lines. A chapter opens, before its first section, with paragraphs that state the question that the chapter answers, name the items of CQ-fin that its files define or answer, and give the order of its sections. The sections group the assigned files by concept, so that one section treats a file of the definition layer together with the files of the accounting layer and the observation layer that build on the same concept. A section explains the informal concept and the works that it comes from, states the declarations, reports the excluded cases and the rejected alternative definitions of each stated definition, and describes how the observation layer maps the concept to data. The last section of a chapter names the holes of its assigned files. Chapter 1 introduces the paper, chapter 13 concludes it, and both refer to the other chapters instead of explaining their files. The comment lines at the head of a chapter file, its assignment lines, its `\chapter` title and its label stay as the skeleton set them.
+
+### Material
+
+The Lean declarations of the assigned files and their docstrings are the main material of a chapter. The docstrings are written in Korean, and the HEADING block of docs/baseline.md lists the headings of their paragraphs together with the rule that requires each heading. The marker `-- DD:<ID>` before a declaration names the ledger entry that produced the declaration, and a rule ID such as T-3 belongs to the entry of docs/decisions/decisions.json whose field `names` contains it. A docstring cites an extraction record of docs/extractions/ by its number, as in E-04 §2, and the section number in such a citation belongs to the extraction record and not to the work. The phase closures in docs/phases/ and BUILD_LOG.md describe what each phase did. A chapter names no document outside this repository and no project other than this one.
+
+### Declarations
+
+A chapter states a structure, an inductive type or a definition in the LaTeX environment `definition` and a theorem in the LaTeX environment `theorem`, and the two LaTeX environments share one counter in each chapter. The optional argument of the LaTeX environment names the declaration with `\lean{<full name>}`, and the label `decl:<full name>` follows the opening line:
+
+    \begin{theorem}[\lean{CrisisFramework.Accounting.exists_upperAdjustsLowerFails}]
+    \label{decl:CrisisFramework.Accounting.exists_upperAdjustsLowerFails}
+    ...
+    \end{theorem}
+
+One LaTeX environment may state several theorems of one file that share their hypotheses, and it then carries one label for each declaration. The English statement in a LaTeX environment is written from the Lean statement and not from the docstring. A sentence that renders a Korean docstring or a Korean ledger entry in English says that the rendering is our translation. A chapter may copy a short excerpt of Lean code into the LaTeX environment `leancode`. The command `\leancommit` prints the commit at which CI checked every declaration that the paper names. Chapter 2 states that commit once, and the other chapters do not repeat it.
+
+A chapter states each theorem that the T-3 classification of its docstring calls a contribution (기여) and each structure, inductive type and definition that such a theorem uses. A theorem that the T-3 classification calls an auxiliary lemma appears only by name, where the explanation of another declaration needs it. A chapter states each excluded case that the docstring of a stated definition gives, together with the work that the docstring cites for it, and it reports the rejected alternative definitions of each stated definition in prose. When a docstring carries a judgment paragraph, the chapter names the auxiliary claim and its grade and refers to `\cref{ch:auxiliary}` for its measurement. A chapter states only declarations of its own assigned files. It refers to a declaration of another chapter with `\cref{decl:<full name>}` when the conventions of this section make that chapter state the declaration, and otherwise with `\lean{<full name>}` and a `\cref{ch:<name>}` to that chapter.
+
+### Holes
+
+The holes of an assigned file are the deferred items of docs/decisions/deferred.json whose field `layer` is not `meta` and which a docstring of the file names, together with the deferred items of the same layers whose field `related` names a ledger entry that a marker `-- DD:<ID>` of the file names. The last section of a chapter names each hole of its assigned files by its ledger ID and states which definition is missing. It also states how the ledger ended the hole, as the fields `reason` and `replaced_by` of the retirement in docs/decisions/retirements.json whose field `target` names the hole give it, and it states the reopen trigger of a hole that no retirement names. Chapter 12 explains the method of holes, the registers of the ledger and the counts of holes across the arcs of docs/arcs.json, and it explains in full only the holes that no assigned file reaches.
+
+### Citations, numbers and references
+
+A chapter cites a work with `\textcite{<key>}` or `\parencite{<key>}` and a dataset with the key of its `@dataset` entry. The works that the extraction record E-<n> opened are the entries of papers/references.bib whose field `extraction` contains E-<n>. A chapter cites no work that lacks an entry, and an agent that needs such a work reports it. A number enters a chapter only as a command output: an executed output of a notebook in notebooks/, or the output of a command run on the repository at the commit that the task names. A number in this sense is a count, an amount, a share or another value that the ledger, the formalization or data give, and the year of a work, an identifier such as CQ-fin-3 or E-04, and the number of a chapter, a section or a rule are not numbers in this sense. A number that no output gives yet appears as `[N = ?]`. The report of a task lists each number with the notebook output or the command that gives it, so that appendix B can list the command. A chapter refers to a chapter with `\cref{ch:<name>}`, to a section with `\cref{sec:<name>:<section>}` and to a declaration with `\cref{decl:<full name>}`. A label is defined only in its assigned chapter, so a reference to a declaration of another chapter resolves once that chapter states the declaration.
+
+### Language
+
+A chapter follows mode P of the writing rules in CLAUDE.md and names each concept by the English term of the VOCAB block of docs/baseline.md. The first use of "hole" in each chapter reads "definitional hole". The verb of each claim matches its class of evidence as rule 1.6 (1) of those rules assigns it, so a chapter uses the verb prove only for a Lean theorem and the verb define for a Lean definition, and it writes about an auxiliary claim with the verbs of the grade that its judgment paragraph gives. A chapter defines at its first use each term for a concept that the VOCAB block lacks, and the report of the task lists the term so that the decision session adds a row for it.
 
 ## Bibliography
 

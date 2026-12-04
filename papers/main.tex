@@ -27,6 +27,7 @@
 \usepackage{fancyvrb}
 \usepackage{booktabs}
 \usepackage{graphicx}
+\usepackage{amsthm}
 \usepackage[hidelinks,hypertexnames=false]{hyperref}
 \usepackage{cleveref}
 
@@ -34,6 +35,18 @@
 \newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
 % The environment leancode typesets Lean source copied from CrisisFramework/.
 \DefineVerbatimEnvironment{leancode}{Verbatim}{fontsize=\small}
+% The LaTeX environments definition and theorem state a Lean declaration, and they share one
+% counter in each chapter. papers/README.md states how a chapter uses them.
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[chapter]
+\theoremstyle{plain}
+\newtheorem{theorem}[definition]{Theorem}
+\crefname{definition}{Definition}{Definitions}
+\crefname{theorem}{Theorem}{Theorems}
+% The command \leancommit prints the commit of this repository at which CI checked every Lean
+% declaration that the paper names. The decision session sets its value again before a
+% release.
+\newcommand{\leancommit}{\texttt{edcf2edf84dd}}
 
 \title{A Lean formalization of a framework for interpreting economic crises}
 \author{luxiant}
