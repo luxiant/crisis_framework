@@ -25,3 +25,149 @@
 
 \chapter{Trade finance and letters of credit}
 \label{ch:tradefinance}
+% The names of Lean declarations cannot be hyphenated, so this chapter lets TeX stretch
+% interword spaces instead of letting those names run into the margin. The command \fussy at
+% the end of the file restores the default for the next chapter.
+\sloppy
+
+% Each sentence of this chapter that renders a Korean docstring or a Korean ledger entry says
+% that the rendering is our translation. The Lean statements are rendered from the Lean source
+% at the commit that chapter 2 states.
+
+A trade is paid before shipment, against documents through a bank, or after delivery, and each of these payment methods places the risk of nonpayment and the need for finance on a different party. This chapter asks how the formalization defines the payment methods of trade and the claims that finance trade, how far a formal structure follows the rules that decide whether a bank must pay under a letter of credit, and which of these objects a published source gives. The files of the chapter answer the question in the three formal layers. The definition layer defines payment methods, the link between claims and trades, the presentation of documents, the conduct of the bank that examines them, the governing layers of a letter of credit, the amendment of a credit and the reading of its provisions, all without amounts. The accounting layer states the shares of payment methods over the integers. The observation layer records, for each of these objects, which disclosure channels give it and which object no disclosure channel gives.
+
+The files of the chapter build the answer assemblies of the items CQ-fin-1 and CQ-fin-2 of CQ-fin. CQ-fin-1, stated as \cref{decl:CrisisFramework.Observation.CQ.TradePaymentComposition}, asks whether, in the trade of a commodity from one country to another, the share of each payment method in the value of trade fell between two times. CQ-fin-2, stated as \cref{decl:CrisisFramework.Observation.CQ.TradeFinanceCurrency}, asks for the amount of the claims that financed the trade of a commodity from one country to another, in a currency of denomination and at a time. \Cref{ch:framework} states both questions, and this chapter states the declarations that answer them. The files on presentation, on the examining bank, on the governing layers, on amendments and on the reading of provisions serve no answer assembly. In our translation, the decision CF-5169 of the ledger narrows the claims of their judgments to the requirements that the judgments take and records that no answer path of an item of CQ-fin uses them.
+
+\Cref{sec:tradefinance:payment} defines the payment methods of trade, the shares of payment methods and the answer assembly of CQ-fin-1. \Cref{sec:tradefinance:finance} defines the terms of a trade, the link between claims and trades, the agreement of currencies in the letter of credit cell and the answer assembly of CQ-fin-2. \Cref{sec:tradefinance:adjudicated} defines the conditions that an adjudicating body decides outside the text of a contract and uses them for the presentation of documents, for the procedural limits on the examining bank and for the recovery of goods by a buyer. \Cref{sec:tradefinance:authority} defines the governing layers of a letter of credit, the verdict that their order gives and the acceptance of an amendment. \Cref{sec:tradefinance:conflict} defines which differences between documents count as a conflict, the two standings of a nondocumentary condition and the reading of a provision of the credit through a definition of the incorporated rules. \Cref{sec:tradefinance:holes} names the definitional holes of the assigned files.
+
+The docstrings of the Lean files and the entries of the ledger are written in Korean. Each English rendering of such text in this chapter is our translation, and the sentence or the paragraph that gives a rendering says so. The statement of each Definition and each Theorem of this chapter is written from its Lean statement and not from its docstring. We use four terms of \cref{ch:framework} in the same sense. A \emph{witness} is a declaration that constructs a value of a structure or of an inductive type and so shows that the type is inhabited. A \emph{disclosure channel} is a structure of the observation layer whose Boolean fields record what one disclosure norm or one system of publication gives for a concept, or a value of such a structure. An \emph{answer assembly} of an item of CQ-fin is a declaration of the observation layer that builds a value of the structure of the item. The \emph{falsification condition} of a theorem is the paragraph of its docstring that states what must be observed for the theorem to be false.
+
+\section{Payment methods and their shares}
+\label{sec:tradefinance:payment}
+
+\subsection{The concept and its sources}
+
+The rules for documentary credits define a credit as an irrevocable undertaking of the issuing bank to honor a complying presentation \parencite{ucp600}, and the rules for collections define a collection as the handling of documents by banks on instructions, without an undertaking to pay \parencite{urc522}. The report of the Committee on the Global Financial System on trade finance separates the finance in which a bank takes part, which includes letters of credit, collections and loans tied to trade, from the trade credit between firms, which includes open account and cash in advance, and it lists separately the finance that rests on top of a payment, such as preshipment finance and the discounting of receivables \parencite{cgfs-2014}. The file \texttt{CrisisFramework/\allowbreak{}Definition/\allowbreak{}TradePayment.lean} defines the payment methods from these texts. In our translation, its module comment states that a payment method is the name of a cell and does not change over time, that the value of trade paid by each method changes over time and is read by a disclosure channel that takes the time as a parameter, and that a new payment method that appears at some time is absorbed by the classification rule and not by a new cell.
+
+\subsection{Payment methods}
+
+\begin{definition}[\lean{CrisisFramework.Definition.TradePaymentMethod}]
+\label{decl:CrisisFramework.Definition.TradePaymentMethod}
+The inductive type \texttt{TradePaymentMethod} has the constructors \texttt{cashInAdvance}, \texttt{letterOfCredit}, \texttt{documentaryCollection}, \texttt{openAccount} and \texttt{otherTerms}.
+\end{definition}
+
+In our translation, the docstrings of the constructors state the five cells. Under cash in advance the importer pays before shipment, and no bank takes part in the payment. Under a letter of credit a bank undertakes to honor a complying presentation, as article 2 of the rules for documentary credits states \parencite{ucp600}. Under a documentary collection a bank handles the documents on instructions and does not undertake to pay, as article 2 of the rules for collections states \parencite{urc522}. Under open account the goods are delivered first and the price is paid at the due date. The cell \texttt{otherTerms} receives the terms that fall in none of the other four cells.
+
+The docstring gives the corresponding informal concept, in our translation, as when and through whom the price of one trade is paid against the goods. Whether the claim of the exporter to the price is directed at a bank, whether a bank handles the documents and whether the price arrives before or after shipment separate the four named cells. A term that mixes two or more methods goes to the cell that is safest for the exporter, and the order of the constructors is that order. The finance that rests on top of a payment, such as the purchase or discounting of receivables, working capital loans and credit insurance, is not in the enumeration.
+
+The docstring excludes two cases. The first is the bank payment obligation, which the industry introduced and under which a bank undertakes to pay on the matching of data without documents \parencite{cgfs-2014}. The enumeration places every undertaking of a bank in the letter of credit cell, so it does not separate an undertaking whose condition is a set of documents from one whose condition is a match of data. The second is a term under which half of a shipment is paid in advance and half under a letter of credit \parencite{antras-foley-2015}. The classification rule sends the term to the cell of cash in advance, so the letter of credit that covered half of the shipment does not appear in any cell.
+
+The docstring rejects three alternative definitions. The first divides payments into three cells by the party that finances the trade. Collections and open account then share a cell, although the two methods are measured by different messages and respond to different causes (rule G-1). The second divides payments into three cells by the time of payment. Letters of credit then mix with payment on delivery, and the path of a shock to the supply of letters of credit by banks cannot be separated. The third divides letters of credit into sight and usance credits and collections into documents against payment and documents against acceptance. The codes for payment methods of the Turkish customs declaration measure that distinction separately \parencite{tr-payment-method-codes}, but they also divide letters of credit further and divide cash in advance and open account. A division would need an order of safety for mixed terms and the composition of claims under an accepted draft and under a deferred payment undertaking together, which is more than adding constructors. The docstring states that every code of that table folds into one cell of the enumeration, and that the answer assembly of the item that asks for the composition of payments asks by the cells of the enumeration, so no answer uses the finer distinction. The Turkish declaration writes a mixed term as the one method used for collection, and the table of its disclosure channel records that difference as a property of the input that the channel gives.
+
+In our translation, the docstring states that the partition is complete because the cell \texttt{otherTerms} receives every term that falls in none of the other four cells, so that completeness follows from the definition as a consequence of the complement (rule V-7). The glossary layer registers the partition of the concept \texttt{tradePaymentMethod} into the five concepts of the cells, and \cref{ch:framework} lists it.
+
+\subsection{Shares and their arithmetic}
+
+\begin{definition}[\lean{CrisisFramework.Definition.ShareArith}]
+\label{decl:CrisisFramework.Definition.ShareArith}
+For a type \texttt{Num}, a structure \texttt{ShareArith Num} has the fields \texttt{mul : Num → Num → Num}, \texttt{add : Num → Num → Num}, \texttt{zero : Num}, \texttt{lt : Num → Num → Bool} and \texttt{le : Num → Num → Bool}.
+\end{definition}
+
+The docstring gives the corresponding informal concept, in our translation, as the product, the sum and the zero of amounts together with the comparison of their sizes. The structure holds no division, because a comparison of shares multiplies each side by the denominator of the other side and is written as an inequality of cross products (rule C-10). The docstring excludes the World Bank Enterprise Surveys, which ask for the shares of annual sales that were paid before delivery, on delivery and after delivery \parencite{hoefele-schmidt-eisenlohr-yu-2013}: the structure does not take a ratio as a value, so such data can be used only after they are turned back into amounts and totals. It rejects reusing the arithmetic \lean{CrisisFramework.Definition.Ops} of the trigger grammar of \cref{ch:claims}, which has no zero and carries an order of nominal values, so that widening it would change an interpretation that already stands. It also rejects operations required through a type class, following the earlier ruling that operations over an abstract number system are taken as fields. The witness \lean{CrisisFramework.Definition.ShareArith.trivial} interprets every place by \texttt{Unit}, with \texttt{lt} always \texttt{false} and \texttt{le} always \texttt{true}.
+
+\begin{definition}[\lean{CrisisFramework.Definition.TradePaymentMethod.total}]
+\label{decl:CrisisFramework.Definition.TradePaymentMethod.total}
+For a type \texttt{Num}, an arithmetic \texttt{a : ShareArith Num} and a function \texttt{v : TradePaymentMethod → Num}, the value \texttt{TradePaymentMethod.total a v} is
+\[
+\mathtt{a.add}\ (v\ \mathtt{cashInAdvance})\ (\mathtt{a.add}\ (v\ \mathtt{letterOfCredit})\ (\mathtt{a.add}\ (v\ \mathtt{documentaryCollection})\ (\mathtt{a.add}\ (v\ \mathtt{openAccount})\ (v\ \mathtt{otherTerms})))).
+\]
+\end{definition}
+
+The docstring states, in our translation, that the partition is complete by its definition, so the sum of the five cells is the total value of trade. It excludes the foreign exchange statistics of Korea, which place cash in advance and open account together in a cell of remittances \parencite{cgfs-2014}. On that disclosure channel the value of each cell does not stand, so the sum cannot be formed and the total that the disclosure channel gives has to be taken separately; for that reason the judgment of a share takes the total as an argument. The docstring rejects a sum over a \texttt{Finset}, which would bring an instance of finiteness into the definition layer, because the five cells are fixed and an explicit sum suffices.
+
+\begin{definition}[\lean{CrisisFramework.Definition.shareFell}]
+\label{decl:CrisisFramework.Definition.shareFell}
+For a type \texttt{Num}, an arithmetic \texttt{a : ShareArith Num} and values $\mathit{vm}_0$, $\mathit{vm}_1$, $T_0$, $T_1$ of \texttt{Num}, the Boolean \texttt{shareFell a} $\mathit{vm}_0\ \mathit{vm}_1\ T_0\ T_1$ is $\mathtt{a.lt}\ (\mathtt{a.mul}\ \mathit{vm}_1\ T_0)\ (\mathtt{a.mul}\ \mathit{vm}_0\ T_1)$.
+\end{definition}
+
+The docstring gives the corresponding informal concept, in our translation, as whether the ratio of the value of a method to the total value of trade became smaller from the earlier time to the later time. The judgment does not divide and compares the cross products $\mathit{vm}_1 \cdot T_0 < \mathit{vm}_0 \cdot T_1$, which agrees with the comparison of the ratios when both totals are positive; the answer type separates the case in which a total is zero. The docstring excludes the case that \textcite{antras-foley-2015} report for a U.S. exporter of frozen and refrigerated food: its sales fell sharply from the fourth quarter of 2008 to the second quarter of 2009 while the shares of its payment methods barely moved, because the loss of customers who paid in advance and the entry of new customers who paid in advance offset each other. The judgment compares only the shares at two times and does not separate the flows beneath them. The docstring rejects a comparison of shares computed by division, which brings rounding into a computation over the integers and leaves the form that rule C-10 requires. It also rejects a total computed from the values of the methods, because a disclosure channel that cannot separate some methods still gives the total, and only a judgment that takes the total as an argument answers on such a channel.
+
+The file \texttt{CrisisFramework/\allowbreak{}Accounting/\allowbreak{}PaymentShare.lean} puts the integers into the place of the number system. In our translation, its module comment states that the judgment of a share is an inequality of cross products, so no division enters and rule L-15 does not force $\mathbb{Q}$.
+
+\begin{definition}[\lean{CrisisFramework.Accounting.intShareArith}]
+\label{decl:CrisisFramework.Accounting.intShareArith}
+The value \texttt{intShareArith : ShareArith ℤ} has $\mathtt{mul}\ a\ b = a \cdot b$, $\mathtt{add}\ a\ b = a + b$, $\mathtt{zero} = 0$, $\mathtt{lt}\ a\ b = \mathtt{decide}\ (a < b)$ and $\mathtt{le}\ a\ b = \mathtt{decide}\ (a \le b)$.
+\end{definition}
+
+The docstring gives the corresponding informal concept, in our translation, as the product, the sum and the comparison of amounts written as integer multiples of the smallest unit of money (rule L-15). It excludes the settlement of letters of credit in several currencies: most letters of credit are settled in dollars and the rest in other currencies \parencite{cgfs-2014}, so a sum of values of trade written in several currencies needs a conversion, while the interpretation adds only amounts written in the smallest unit of one currency (rule L-12). It rejects an interpretation over $\mathbb{Q}$, which rule L-15 allows only where it is forced, because the inequality of cross products avoids division.
+
+\begin{theorem}[\lean{CrisisFramework.Accounting.exists_shareFell_eq_false}]
+\label{decl:CrisisFramework.Accounting.exists_shareFell_eq_false}
+For all functions $v_0, v_1 : \mathtt{TradePaymentMethod} \to \mathbb{Z}$, there exists a payment method $m$ such that
+\[
+\mathtt{shareFell}\ \mathtt{intShareArith}\ (v_0\ m)\ (v_1\ m)\ (\mathtt{TradePaymentMethod.total}\ \mathtt{intShareArith}\ v_0)\ (\mathtt{TradePaymentMethod.total}\ \mathtt{intShareArith}\ v_1) = \mathtt{false}.
+\]
+\end{theorem}
+
+\Cref{decl:CrisisFramework.Accounting.exists_shareFell_eq_false} proves that the shares of all payment methods cannot fall together. The proof splits on the five Booleans; if all of them were \texttt{true}, the sum of the five inequalities of cross products would give $T_1 \cdot T_0 < T_0 \cdot T_1$. In our translation, the docstring states that the theorem holds only because the partition is complete by definition, which the cell \texttt{otherTerms} secures. Its falsification condition states that the theorem follows from an identity of the integers, so no observed case can refute it; if data show the shares of all payment methods falling together, the denominator of those data is not the sum of the values of the methods, because unclassified trades entered only the denominator or because the numerator and the denominator came from different channels. The docstring carries no paragraph of T-3 classification.
+
+\subsection{The disclosure channels of payment methods}
+
+The file \texttt{CrisisFramework/\allowbreak{}Observation/\allowbreak{}PaymentMethodChannel.lean} maps the payment methods to data. In our translation, its module comment states that the specification is indexed by disclosure channel and not by observer: an outside observer sees contracts where law forces disclosure, where an intermediary keeps a record of messages and where firms or banks answer a survey, and a survey separates cells but its values can be biased.
+
+\begin{definition}[\lean{CrisisFramework.Observation.PaymentMethodChannel}]
+\label{decl:CrisisFramework.Observation.PaymentMethodChannel}
+For types \texttt{Country} and \texttt{Commodity}, a structure \texttt{PaymentMethodChannel Country Commodity} has the fields \texttt{covers : Country → Country → Commodity → Bool}, whether the disclosure channel sees the trade of a commodity from one country to another, and \texttt{resolves : TradePaymentMethod → Bool}, whether the disclosure channel separates a payment method.
+\end{definition}
+
+In our translation, the docstring names three kinds of place at which an outside observer sees the payment method of a trade: customs declarations, where law forces disclosure; SWIFT messages, where an intermediary keeps a record; and the World Bank Enterprise Surveys, where firms answer a survey \parencite{hoefele-schmidt-eisenlohr-yu-2013}. A survey separates the cells but its values can be biased \parencite{niepmann-schmidt-eisenlohr-2014}. The outside observer belongs neither to the relation between the parties nor to the relation between a party and an arbiter, and confidentiality excludes that observer by the design of contracts, so the specification is indexed by disclosure channel and not by observer \parencite{brammertz-2018}. \Cref{tab:tradefinance:paymentchannels} gives the cells that the known disclosure channels separate, as the docstring lists them.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{p{0.3\textwidth}p{0.62\textwidth}}
+\toprule
+Disclosure channel & Cells that the disclosure channel separates \\
+\midrule
+Chilean customs declaration & cash in advance, letter of credit, open account and other terms; the cell that receives collections is not established \parencite{garcia-marin-justel-schmidt-eisenlohr-2019} \\
+Turkish customs declaration & all five cells; the codes divide letters of credit, cash in advance, collections and open account further, and a mixed term is written as the one method used for collection \parencite{tr-payment-method-codes} \\
+SWIFT MT700 and MT400 & letter of credit and collection; the data have no axis of commodities \\
+U.S. FFIEC 009 & letter of credit; the data give outstanding claims \\
+Korean foreign exchange statistics & letter of credit, collection and other terms; the cell of remittances mixes cash in advance and open account \parencite{cgfs-2014} \\
+World Bank Enterprise Surveys & cash in advance; the data separate neither pairs of countries nor commodities \parencite{hoefele-schmidt-eisenlohr-yu-2013} \\
+\bottomrule
+\end{tabular}
+\caption{The known disclosure channels of payment methods and the cells that each separates, as the docstring of \lean{CrisisFramework.Observation.PaymentMethodChannel} lists them in our translation. The table holds no data; it renders a declaration of the observation layer.}
+\label{tab:tradefinance:paymentchannels}
+\end{table}
+
+The docstring excludes the survey of banks that the IMF and the Bankers' Association for Finance and Trade conducted in 2009, whose share of trade in which a bank takes part was much larger than the share measured from the claims of U.S. banks and from SWIFT data \parencite{niepmann-schmidt-eisenlohr-2014}. The specification declares only which cells a disclosure channel separates, so it does not filter out a disclosure channel that separates the cells correctly but whose values are biased; the docstring assigns the accuracy of values to the later work that handles actual data. It rejects an index by observer, which states only that each observer reaches different records and does not fix what the observer sees: what an observer sees is the sum of the disclosure channels that the observer reaches. It also rejects a disclosure channel that holds values, because the observation layer holds no values (rule L-14).
+
+\begin{definition}[\lean{CrisisFramework.Observation.PaymentMethodChannel.noSource}]
+\label{decl:CrisisFramework.Observation.PaymentMethodChannel.noSource}
+For types \texttt{Country} and \texttt{Commodity}, \texttt{PaymentMethodChannel.noSource} is the disclosure channel whose \texttt{covers} is \texttt{false} for all arguments and whose \texttt{resolves} is \texttt{false} for all payment methods.
+\end{definition}
+
+The docstring calls \cref{decl:CrisisFramework.Observation.PaymentMethodChannel.noSource} a witness and the default of a missing source, and it gives the corresponding informal concept, in our translation, as a trade for which no place discloses the payment method, which holds for most pairs of countries. It excludes the customs data of Chile, Turkey and Colombia, which cover all trade transactions and carry information on payment \parencite{ma-schmidt-eisenlohr-2023}: using the default for a trade that such a disclosure channel sees would record an existing source as missing. It rejects a separate constructor of the answer type for trade without a disclosure channel, because the answer type is fixed and the reason of an undetermined answer already names the missing source.
+
+\begin{definition}[\lean{CrisisFramework.Observation.paymentMethodShareChangeFrom}]
+\label{decl:CrisisFramework.Observation.paymentMethodShareChangeFrom}
+For types \texttt{Time}, \texttt{Country}, \texttt{Commodity} and \texttt{Amount}, a disclosure channel \texttt{ch : PaymentMethodChannel Country Commodity}, an arithmetic \texttt{a : ShareArith Amount}, a function \texttt{value : Country → Country → Commodity → TradePaymentMethod → Time → Amount} and a function \texttt{total : Country → Country → Commodity → Time → Amount}, the function \texttt{paymentMethodShareChangeFrom ch a value total} maps countries $x$ and $y$, a commodity $k$ and times $t_0$ and $t_1$ to a value of \texttt{PaymentMethodShareChange TradePaymentMethod} as follows.
+\begin{enumerate}
+\item If $\mathtt{ch.covers}\ x\ y\ k = \mathtt{false}$, the value is \texttt{undetermined noMeasurementSource}.
+\item Otherwise, if $\mathtt{a.le}\ (\mathtt{total}\ x\ y\ k\ t_0)\ \mathtt{a.zero}$ and $\mathtt{a.le}\ \mathtt{a.zero}\ (\mathtt{total}\ x\ y\ k\ t_0)$ are both \texttt{true}, the value is \texttt{noTradeAtStart}.
+\item Otherwise, if the same two comparisons are both \texttt{true} for $t_1$, the value is \texttt{tradeVanished}.
+\item Otherwise, the value is \texttt{shares} $f$, where for each payment method $m$ the value $f\ m$ is \texttt{undetermined noMeasurementSource} if $\mathtt{ch.resolves}\ m = \mathtt{false}$; and if $\mathtt{ch.resolves}\ m = \mathtt{true}$, it is \texttt{holds} when $\mathtt{shareFell}\ \mathtt{a}\ (\mathtt{value}\ x\ y\ k\ m\ t_0)\ (\mathtt{value}\ x\ y\ k\ m\ t_1)\ (\mathtt{total}\ x\ y\ k\ t_0)\ (\mathtt{total}\ x\ y\ k\ t_1) = \mathtt{true}$ and \texttt{fails} otherwise.
+\end{enumerate}
+\end{definition}
+
+The answer type \lean{CrisisFramework.Observation.PaymentMethodShareChange} is \cref{decl:CrisisFramework.Observation.PaymentMethodShareChange} of \cref{ch:framework}. The docstring of \cref{decl:CrisisFramework.Observation.paymentMethodShareChangeFrom} lists, in our translation, correspondences that help a reader decide how to report an answer, and it states that each correspondence is the direction that holds in the sample or the model of the cited work and that the framework does not claim that it holds in the trade that the assembly reads. A fall of the share of letters of credit is consistent with a shock to the supply of letters of credit by banks \parencite{niepmann-schmidt-eisenlohr-2017}. A rise of that share is consistent with a rise of counterparty risk, and the claims of U.S. banks on trade finance peaked in 1998 and in 2008 \parencite{niepmann-schmidt-eisenlohr-2014}. A fall of trade paid in advance is consistent with a liquidity shock to importers \parencite{antras-foley-2015}. A fall of the share of the method that the firms of a country in a financial crisis financed is an implication of a static model, and that fall is consistent with a financial shock in that country \parencite{schmidt-eisenlohr-2012}.
+
+The docstring excludes the crisis of 2008--09, in which national data showed that the value of letters of credit fell more than trade while surveys answered that payment shifted from open account to methods in which a bank takes part \parencite{cgfs-2014}. The assembly builds an answer from the reading of one disclosure channel, so it does not hold in one answer two disclosure channels that point in different directions. The docstring rejects the sum of the values of the methods as the total, because a disclosure channel that cannot separate some methods still gives the total. It also rejects an assembly that takes several disclosure channels at once and merges them, because the cells differ between disclosure channels and a rule of merging needs a judgment; the assembly takes one disclosure channel, and merging is deferred.
+
+\begin{definition}[\lean{CrisisFramework.Observation.tradePaymentCompositionFrom}]
+\label{decl:CrisisFramework.Observation.tradePaymentCompositionFrom}
+For types \texttt{Time}, \texttt{Country}, \texttt{Commodity} and \texttt{Amount} and arguments \texttt{ch}, \texttt{a}, \texttt{value} and \texttt{total} as in \cref{decl:CrisisFramework.Observation.paymentMethodShareChangeFrom}, \texttt{tradePaymentCompositionFrom ch a value total} is the value of \texttt{CQ.TradePaymentComposition Time Country Commodity TradePaymentMethod} whose field \texttt{answer} is \texttt{paymentMethodShareChangeFrom ch a value total}.
+\end{definition}
+
+\Cref{decl:CrisisFramework.Observation.tradePaymentCompositionFrom} is the answer assembly of CQ-fin-1, and it puts the enumeration of the definition layer into the type parameter of payment methods of \cref{decl:CrisisFramework.Observation.CQ.TradePaymentComposition}. The docstring excludes, in our translation, the foreign exchange statistics of Korea, which place cash in advance and open account together in the cell of remittances \parencite{cgfs-2014}: with that disclosure channel, the answers for the two methods fold into a missing measurement source. It rejects placing the body of the answer function in the file of the fixed declarations, because that file fixes the signatures and imports nothing, and the fixing holds only if the place that fills the answer stands apart.
