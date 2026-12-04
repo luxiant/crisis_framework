@@ -5,6 +5,22 @@
 
 \usepackage{fontspec}
 \usepackage{unicode-math}
+% Some entries of the bibliography carry Korean text, and Latin Modern Roman, the main font,
+% has no Hangul. The preamble therefore takes the first installed font of the list below as
+% a fallback of the main font, and the build continues with a warning when none of the fonts
+% is installed.
+\ExplSyntaxOn
+\tl_new:N \l__paper_hangul_tl
+\clist_map_inline:nn
+  { Noto~Serif~CJK~KR, Noto~Sans~CJK~KR, UnBatang, Baekmuk~Batang, NanumMyeongjo,
+    AppleMyungjo, Apple~SD~Gothic~Neo, Batang, Malgun~Gothic, WenQuanYi~Zen~Hei }
+  { \IfFontExistsTF {#1} { \tl_set:Nn \l__paper_hangul_tl {#1} \clist_map_break: } { } }
+\tl_if_empty:NTF \l__paper_hangul_tl
+  { \msg_new:nnn { paper } { no-hangul } { No~font~with~Hangul~is~installed. }
+    \msg_warning:nn { paper } { no-hangul } }
+  { \lua_now:e { luaotfload.add_fallback("hangul", {"\l__paper_hangul_tl :mode=node;"}) }
+    \setmainfont { Latin~Modern~Roman } [ RawFeature = { fallback = hangul } ] }
+\ExplSyntaxOff
 \setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
 \usepackage[style=authoryear,backend=biber]{biblatex}
 \addbibresource{references.bib}
