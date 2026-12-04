@@ -1,0 +1,13 @@
+currency,first month,last month,months,months in which the other spread is above its threshold,mean percentile rank of the other spread
+dollar,2005-12,2005-12,1,0,20.3
+dollar,2006-06,2006-06,1,0,45.9
+dollar,2006-09,2006-09,1,0,42.9
+dollar,2007-05,2007-06,2,0,51.7
+dollar,2007-08,2009-01,18,15,93.9
+dollar,2016-08,2016-09,2,0,71.6
+dollar,2018-04,2018-04,1,0,67.7
+dollar,2020-03,2020-03,1,0,63.2
+euro,2007-09,2007-12,4,4,97.7
+euro,2008-03,2009-03,13,11,95.4
+euro,2011-08,2012-04,9,0,55.4
+euro,2022-09,2022-09,1,0,15.0
