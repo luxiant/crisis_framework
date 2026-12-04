@@ -16,7 +16,7 @@ The table lists the eleven chapter tasks in the order in which the lead assigns 
 | 4 | t16-chapter-sanctions | papers/chapters/10-sanctions.tex | merged | 1 | 51375bc1613ee6790c9aed134793656a6334adca |
 | 5 | t09-chapter-nodes | papers/chapters/03-nodes.tex | merged | 1 | 404d1a006b8a98257c82ade34f7003d1186109f3 |
 | 6 | t10-chapter-claims | papers/chapters/04-claims.tex | merged | 1 | e75c3a3a439fa258730621f6829a1a459df65103 |
-| 7 | t12-chapter-hierarchy | papers/chapters/06-hierarchy.tex | assigned | 0 |  |
+| 7 | t12-chapter-hierarchy | papers/chapters/06-hierarchy.tex | merged | 1 | b2453cecc8a9e21e470ca23ecdb65cb6e46c8959 |
 | 8 | t14-chapter-holders | papers/chapters/08-holders.tex | merged | 1 | 5743420b15f074b75569929ba41bc8f94397425e |
 | 9 | t15-chapter-tradefinance | papers/chapters/09-tradefinance.tex | merged | 1 | 937baac030febb68dfa433a8ea00c69078697e12 |
 | 10 | t17-chapter-auxiliary | papers/chapters/11-auxiliary.tex | assigned | 0 |  |
@@ -620,6 +620,140 @@ Under your test, no number in the chapter needs a command.
 
 ## 7. Labels of other chapters cited with `\cref`
 `ch:intro`, `ch:framework`, `ch:nodes`, `ch:collateral`, `ch:hierarchy`, `ch:currency`, `ch:holders`, `ch:tradefinance`, `ch:auxiliary`, `ch:holes`. The chapter cites no `decl:` label of another chapter; its one `\cref{decl:…}` points to its own `crossDefaultEvent_of_either_met`.
+````
+
+## Task t12-chapter-hierarchy
+
+The lead merged the branch agent/t12-chapter-hierarchy with the merge commit b2453cecc8a9e21e470ca23ecdb65cb6e46c8959. The chapter passed review 1 of 1. The merged head of the branch agent/t12-chapter-hierarchy is b7fb85e61e95ac2bdc73ca5d51a31e76e9dd988f.
+
+### Review of the lead
+
+Review 1 found no failing item. The chapter holds 85 LaTeX environments, 55 of the kind `definition` and 30 of the kind `theorem`, and 91 labels of declarations. All 17 contributions of the assigned files stand in a LaTeX environment `theorem`, and the last section names all 16 holes of the assigned files. The lead compared all 85 English statements with their Lean statements and found no divergence. The build in the worktree of the teammate ends with exit status 0, and its log reports no undefined citation, no undefined reference and no label that is defined more than once.
+
+Remarks that are not failing items:
+
+- Three LaTeX environments `theorem` state several theorems that share their parameters and differ in their hypotheses: the four theorems on `CrisisFramework.Observation.monetaryHierarchyOrderFrom`, the two theorems whose names end in `_resolves_nothing`, and three theorems on `CrisisFramework.Observation.repaymentAndAdjustmentFrom`. The teammate asked whether the sentence of papers/README.md on theorems that share their hypotheses covers these LaTeX environments. The lead accepted them, because each numbered part states the hypotheses, the quantifiers and the conclusion of its own Lean statement and each declaration carries its own label.
+- Theorems without a T-3 paragraph stand in LaTeX environments `theorem`, and the report of the teammate lists them. The docstring of `CrisisFramework.Accounting.liabilityTotalNotBelowOf_lt_of_liabilityCap_lt` has no T-3 paragraph, and the teammate reports that the ledger entry CF-1887 counts that theorem as a contribution.
+- The chapter writes "lies outside this formalization" where a judgment paragraph names a parent project, because rule 1.6 (6) forbids the name of an unpublished project.
+- The chapter states the theorems of chapter 5 that carry the ledger marker of CF-1997 with `\lean` and `\cref{ch:collateral}`, so the chapter holds no reference to a label `decl:<full name>` of another chapter.
+- The last section names three deferred items that are not holes of the assigned files under the rule of papers/README.md: CF-1296, CF-1297 and CF-1594. The chapter names each of them in the account of a hole of the assigned files.
+- The chapter defines the terms "disclosure channel", "answer assembly" and "dynamics layer", which chapter 2 also defines, and it defines the new terms "holding order", "money matrix", "creditor ultimacy" and "data gap". The lead keeps one definition of each shared term in the step "Harmonizing".
+- The teammate reports three works that the chapter needs and papers/references.bib lacks: McCulley and Pozsar (2012), Claessens, Pozsar, Ratnovski and Singh (2012), and Greenlaw, Hatzius, Kashyap and Shin (2008).
+- The build log reports 72 overfull boxes.
+
+### Last report of the teammate
+
+The block below quotes the last report of the teammate in full.
+
+````text
+I've finished chapter 6 and every check in "Done when" passes. The branch `agent/t12-chapter-hierarchy` on origin is at `b7fb85e`, the same commit as the local head. This is my report, and I'm waiting for your answer.
+
+The chapter opens with the question, CQ-fin-8 and CQ-fin-9, the two observation-layer terms it uses, and a statement that every rendering of Korean text is our translation. Eight sections follow:
+1. The monetary hierarchy.
+2. The tiers of access to emergency funding.
+3. Solvency, withdrawal coverage and repayment failure.
+4. Creditor ultimacy and liabilities split by position in the hierarchy.
+5. Book leverage adjustment and the causes of asset reduction.
+6. The repayment channel and the answer to CQ-fin-9.
+7. The fourth clause of the thesis, following CF-1316, CF-1414 and CF-1997 in ledger order.
+8. The definitional holes.
+
+**1. Files written or changed**
+- `/root/workspace/crisis_framework/.worktrees/t12-chapter-hierarchy/papers/chapters/06-hierarchy.tex` is the only file changed.
+- There are 11 commits, from `70c84e8` to `b7fb85e`. I pushed after each section and after each revision pass.
+
+**2. Checks run, with results**
+- **Path diff:** `git diff --name-only e5e15d9 agent/t12-chapter-hierarchy` prints only the chapter path.
+- **`python3 scripts/chapters.py`** at the worktree root exits 0. It reports 범위 153, 배정 줄 153 and 0 for 미포착, 유령, 중복 and 어긋난 줄; 06-hierarchy has 14 assignment lines.
+- **Build:** after `latexmk -C`, `latexmk -lualatex -interaction=nonstopmode -outdir=build main.tex` in `papers/` exits 0. Tools were Latexmk 4.88, LuaHBTeX 1.17.0 (TeX Live 2023) and biber 2.20.
+  - The log has no TeX error, no undefined citation, no undefined reference and no label defined twice.
+  - `main.blg` has no WARN or ERROR.
+  - Chapter 6 leaves 71 overfull boxes, all from long names in `\lean`. I set `\sloppy` after the label and `\fussy` at the end.
+- **Declaration check:** a script parsed every Lean file at C, tracking namespace and end lines.
+  - All 142 distinct `\lean` names exist at C.
+  - Every assigned file is named at least once.
+  - The 91 `decl:` labels have no duplicates and all belong to assigned files.
+  - The 85 environments are 55 `definition` and 30 `theorem`. Each opening `\lean` list matches its labels, and no `definition` environment states more than one declaration.
+- **Contributions:** your T-3 rule finds 17 contributions, and all 17 stand in `theorem` environments with their labels.
+  - The 5 auxiliary lemmas are named only.
+  - A token check confirms that every assigned-file definition used in a stated theorem is itself stated.
+- **Holes:** the README definition gives 16 holes, all reached through `related`: CF-1180, 1181, 1183, 1184, 1185, 1186, 1187, 1270, 1271, 1272, 1273, 1275, 1276, 1289, 4898 and 5110.
+  - All 16 are retired, so the last section gives each hole's statement, its retirement with that retirement's phase, the `reason` and the `replaced_by`.
+  - It also lists the nine assigned files that have no hole.
+- **Wording:**
+  - No em dash and no SPELLING word appears. `coversBehaviouralMaturityTotal` is an identifier.
+  - I reread every watchlist hit and replaced each "stands as" where "is" fits. "leverage" remains only in its finance sense, and "comprehensive" only in "accumulated other comprehensive income".
+  - I replaced the metaphor "fold" with literal verbs.
+  - Sentences that opened with "It" or "Its" without a nearby referent now name the docstring, the paragraph or the theorem.
+  - "prove" is used only for theorems.
+  - The first use of "hole" reads "definitional hole".
+  - Every docstring or ledger rendering says that it is our translation.
+- **`\leancommit`** is not used.
+
+**3. Not done, with reasons**
+- I did not run lake or lean, as your message forbids. Declaration names were checked by parsing the source at C.
+- **References to chapter 5 declarations:** I name the CF-1997 theorems with `\lean` and `\cref{ch:collateral}`, not `\cref{decl:...}`. Chapter 5 states them on your branch, but in my branch those labels would be undefined references. The same applies to every other chapter.
+- **Theorems with no T-3 paragraph:**
+  - Stated where the explanation needs them:
+    - `aboveOrEqual_not_antisymm` and `tier_separates_aboveOrEqual_tie`
+    - the four `monetaryHierarchyOrderFrom_*` theorems
+    - `eligibleCollateralDisclosureChannel_resolves_nothing`
+    - `shortTermLiabilityOf_le_liabilityTotalOf`
+    - `supervisoryMaturityMismatchReportChannel_not_public`
+    - `liabilityTotalBelowOf_add_liabilityTotalNotBelowOf`
+    - `liabilityTotalNotBelowOf_lt_of_liabilityCap_lt`, which CF-1887 counts as a contribution
+    - `publishedAggregateChannel_not_assemblesTotal`
+    - `exists_bookCapitalRegime_reverses_leverageDirection`
+    - `financialStatementRepaymentChannel_answers_none`
+    - the three `repaymentAndAdjustmentFrom_*_undetermined_*` theorems
+    - `exists_adjustmentWithoutInsolvency` and `exists_upperAdjustsLowerFails`
+  - Named only:
+    - the reflexivity, transitivity, totality and antisymmetry theorems of the two orders
+    - `reaches_not_injective`, `ultimacy_not_injective` and `exists_undetermined_ultimacy`
+- **Grouped theorem environments:** three `theorem` environments state several theorems that share all parameters and differ in hypotheses. They are the four order-assembly theorems, the two `_resolves_nothing` theorems and the three repayment-assembly fold theorems. Please judge whether "share their hypotheses" covers them; I can split them.
+- Witnesses (`trivial`, `constant`, `noSource`) are named in prose and not stated, because no stated theorem uses them.
+- **"Parent project":** the judgment paragraph of `exists_upperAdjustsLowerFails` says the sourcing of data belongs to a parent project. The chapter writes "lies outside this formalization", because rule 1.6 (6) forbids naming an unpublished project.
+- For the money-asset withdrawal case in E-49 §2-13 I cite both `boe-2026-level-b` and `boe-2026-haircuts`, because the extraction record does not say which of the two June 2026 documents states the reservation.
+- **Shared scratchpad:** teammates use the same scratchpad directory, and my early helper scripts were overwritten by another agent's files with the same names. I moved my scripts to a private subdirectory. I re-ran every check on the committed file: the headings are intact and every label belongs to an assigned file.
+
+**4. Terms the chapter defines because the VOCAB block lacks them**
+- **disclosure channel:** a structure of the observation layer whose Boolean fields record what one kind of disclosure gives for a concept, and a value of such a structure.
+- **answer assembly:** a declaration of the observation layer that builds a value of a CQ-fin item's structure from a disclosure channel and judgments of the lower layers.
+- **holding order:** the order of entities defined by `MoneyAsset.aboveOrEqual` (보유 유도 순서).
+- **money matrix:** the table of entities in Pozsar (2014), after `MoneyMatrixEntity`.
+- **creditor ultimacy:** the property that `CreditorUltimacy` assigns, after the type name.
+- **data gap:** the state in which what must be measured is defined and no disclosure gives it (데이터 공백).
+- **dynamics layer:** the layer named by the value `dynamics` of a ledger entry's field `layer`. It would hold the determination of prices and other values and has no file at C.
+- I took "observable projection" from chapter 2 and "evaluation environment" from chapter 4.
+- These are used as names of Lean declarations without a separate definition: held strength, total below and total not below, short-term total, public backstop, money asset.
+
+**5. Works needed that have no entry in `papers/references.bib`**
+- **McCulley and Pozsar (2012):** cited for the wartime currency backstop in the docstring of `moneyMatrixTierAccess`.
+- **Claessens, Pozsar, Ratnovski and Singh (2012):** cited for the implicit liquidity put in the docstrings of `liabilityTotalOf` and `RepaymentChannel`.
+- **Greenlaw, Hatzius, Kashyap and Shin (2008):** cited for the loss allocation of 2007–08 in the docstring of `RepaymentChannel.answersReduction`.
+- The chapter states each of these excluded cases and says that the docstring cites a work with no bibliography entry.
+
+**6. Numbers in the chapter and their commands** (C = e5e15d9, run at the worktree root)
+
+| Number in the chapter | Command |
+|---|---|
+| 250,000 dollars | `git show C:CrisisFramework/Definition/Hierarchy.lean \| sed -n 32p`; `git show C:CrisisFramework/Observation/MoneyHierarchyChannel.lean \| sed -n 84p` |
+| eight cells | `git show C:CrisisFramework/Definition/Hierarchy.lean \| sed -n 38,41p` |
+| 30 percent | `git show C:CrisisFramework/Definition/EmergencyFunding.lean \| sed -n 37,38p` |
+| thirty days (window of the liquidity coverage ratio) | `git show C:CrisisFramework/Accounting/Repayment.lean \| sed -n '30p;174p;182,184p'` |
+| twenty-two and seventy-six buckets | `git show C:CrisisFramework/Accounting/Repayment.lean \| sed -n 185,188p` |
+| more than ten buckets; more than five years | `git show C:CrisisFramework/Observation/MaturityMismatchChannel.lean \| sed -n '40,42p;98,100p'` |
+| three of the four instruments | `git show C:CrisisFramework/Observation/NoncoreTotalChannel.lean \| sed -n 46,48p` |
+| only subordinated debt rises, assets double | `git show C:CrisisFramework/Accounting/LeverageAdjustment.lean \| sed -n 148,151p` |
+| four attempts; two negations; due amount one, paid zero; liabilities one | `python3 -c "import json;d={x['id']:x for x in json.load(open('docs/decisions/decisions.json'))['decisions']};print(d['CF-1414']['basis'])"` |
+| seven buckets and thirty days (CF-1399); four regimes and four fields (CF-2445); four parts (CF-3134); first two and next two items (CF-1398); four tiers and four theorems (CF-1688) | `python3 -c "import json;r={x['id']:x for x in json.load(open('docs/decisions/retirements.json'))['retirements']};print(r['CF-1399']['reason'])"`, with the ID changed for each |
+
+- Years of events (2013, October 2008, 2023, March 2020, 2007, 2007–08, September 2008, the 1980s) come from the docstrings and the cited works.
+- Literals inside stated Lean statements (time index 0, "0 otherwise", "0 ≤", "0 <") and counts of items that the same passage names one by one are not listed.
+
+**7. Labels of other chapters cited with `\cref`**
+- `ch:framework`, `ch:nodes`, `ch:claims`, `ch:collateral`, `ch:currency`, `ch:holders` and `ch:auxiliary`.
+- The chapter cites no `decl:` label of another chapter. Each `\lean` name of another chapter has a `\cref{ch:...}` in the same paragraph.
 ````
 
 ## Task t14-chapter-holders
