@@ -645,3 +645,186 @@ channels together cover the inputs, and the observed answer excludes the reading
 table counts as a measurement. The docstrings reject dropping the field of the stated grid,
 folding the two inputs into one field, putting the stated grid into the conjunction, merging the
 two channels, an empty list, and answering with a reason of scope or of non-unique attribution.
+
+\section{Providers, issuers and the assets that back collateral}
+\label{sec:collateral:issuer}
+
+A central bank may treat collateral differently when the entity that pledges it also stands behind
+it. The Bank of England does not accept in its Level B set covered bonds and securitizations that
+contain assets originated by the participant, and considers them one level lower
+\parencite{boe-2026-level-b}; the same security therefore receives a different grade depending on
+who holds it. The formalization answers this policy in two steps. The first step compares the
+provider of a pledge with the issuer of the pledged claim. The second step adds a relation of one
+step from a claim to the claims that back it, together with their originators, because the policy
+looks at the originator of the backing assets and not at the issuer of the security.
+
+\begin{definition}[\lean{CrisisFramework.Definition.Pledge.provider}]
+\label{decl:CrisisFramework.Definition.Pledge.provider}
+For a claim set $S$ and a pledge $p$, the provider of $p$ is the holder of the return claim of $p$.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.Pledge.isSelfIssued}]
+\label{decl:CrisisFramework.Definition.Pledge.isSelfIssued}
+For $S$ and $p$, self-issuance is \texttt{none} when the pledged item of $p$ is not a claim. When
+the pledged item is the claim $i$, it is \texttt{some} of the decision whether the obligor of $i$
+equals the provider of $p$.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.self_issue_varies_with_provider}]
+\label{decl:CrisisFramework.Definition.self_issue_varies_with_provider}
+For every claim set $S$, pledges $p$ and $q$ and claim index $i$, assume that the pledged item of
+$p$ is the claim $i$, that $q$ and $p$ have the same pledged item, that the provider of $q$
+differs from the provider of $p$, and that the obligor of $i$ equals the provider of $p$. Then
+self-issuance of $p$ is \texttt{some true} and self-issuance of $q$ is \texttt{some false}.
+\end{theorem}
+
+The T-3 classification of the theorem calls it a contribution: it states the effect of attaching
+self-issuance to the pledge rather than to the security, which is the requirement of that design.
+The function \lean{CrisisFramework.Definition.Pledge.pledgedIssuer} returns the obligor of the
+pledged claim and \texttt{none} for other items, and the auxiliary lemma
+\lean{CrisisFramework.Definition.self_issue_undefined_without_claim} states that self-issuance is
+\texttt{none} when the pledged item is not a claim.
+
+\begin{definition}[\lean{CrisisFramework.Definition.AssetBacking}]
+\label{decl:CrisisFramework.Definition.AssetBacking}
+An asset backing over \texttt{Idx} and \texttt{Party} consists of a map \texttt{backedBy} from a
+claim index to the list of indices of the claims that back it, which is empty when nothing backs
+it, and a map \texttt{originatorOf} from a claim index to an optional originating party.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.Pledge.backingOriginatedByProvider}]
+\label{decl:CrisisFramework.Definition.Pledge.backingOriginatedByProvider}
+For a claim set $S$, an asset backing $B$ and a pledge $p$, the value is \texttt{none} when the
+pledged item of $p$ is not a claim, and \texttt{none} when it is the claim $i$ and the list
+$B.\mathtt{backedBy}\ i$ is empty. Otherwise it is \texttt{some} of the decision whether some claim
+$j$ of that list has the originator \texttt{some} of the provider of $p$.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_backing_originator_differs_from_issuer}]
+\label{decl:CrisisFramework.Definition.exists_backing_originator_differs_from_issuer}
+There exist a claim set $S$, an asset backing $B$ and a pledge $p$ such that self-issuance of $p$
+is \texttt{some false} and the backing of $p$ originated by its provider is \texttt{some true}.
+\end{theorem}
+
+The T-3 classification calls the theorem a contribution: the issuer judgment of the first step
+receives only half of the question about the originator of the backing assets, and the relation of
+the second step supplies the other half. The time family
+\lean{CrisisFramework.Definition.AssetBackingFamily} indexes asset backings by time, and the
+auxiliary lemma \lean{CrisisFramework.Definition.backing_undefined_without_claim} states that the
+judgment is \texttt{none} when the pledged item is not a claim. The relation covers one step only:
+what the backing claims in turn contain is not defined, and the Bank of England accepts no
+securitization that contains a securitization \parencite{boe-2026-level-b}.
+
+\paragraph{Excluded cases.}
+The provider excludes reading the provider per transaction: the margin norm makes both parties
+post initial margin and bars netting what each receives, so one transaction has two providers,
+which two pledges represent \parencite{bcbs-iosco-2020-margin}. Self-issuance excludes reading
+the judgment as a property of the security, because the same security receives different grades
+by holder \parencite{boe-2026-level-b}; read per security, the downgrade would extend to pledges
+by other parties. The asset backing excludes identifying the issuer of the pledged item with the
+originator of its backing assets: the Bank of England attaches the judgment to the backing, so
+collapsing the two parties would drop securitizations with a third-party issuer from the policy
+\parencite{boe-2026-level-b}. The originator judgment excludes the reading that the policy does
+not apply when the issuer is not the provider, because the policy reaches covered bonds and
+securitizations whose issuer is a special purpose vehicle.
+
+\paragraph{Rejected alternative definitions.}
+The docstrings reject reading the provider as the obligor of the secured claim, which may be the
+receiver or a third party, and as the obligor of the pledged item, which is the issuer that the
+definition separates from the provider. They reject returning false for items that are not
+claims, which would count every external asset as not self-issued, and returning the pair of
+provider and issuer, which is material for a judgment and not a judgment. They reject backing by a
+single claim, because the cover pool of a covered bond holds several claims of which only some may
+be originated by the participant, and an originator field in the claim structure, which would add
+the field to every claim. They reject returning false for an empty backing list, which would count
+every security without a disclosed pool as originated by another party, and requiring all backing
+claims to be originated by the provider, because the policy asks whether any is.
+
+\subsection*{Disclosure channels of self-collateralization}
+
+\begin{definition}[\lean{CrisisFramework.Observation.SelfCollateralizationChannel}]
+\label{decl:CrisisFramework.Observation.SelfCollateralizationChannel}
+A disclosure channel of self-collateralization consists of Booleans
+\texttt{readsPledgeProvider}, \texttt{readsSecurityIssuer}, \texttt{coversEveryReceiver} and
+\texttt{statesGradeStep}, a recipient and a provenance.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.SelfCollateralizationChannel.answersSelfCollateralization}]
+\label{decl:CrisisFramework.Observation.SelfCollateralizationChannel.answersSelfCollateralization}
+A channel answers self-collateralization exactly when it reads the pledge provider, reads the
+security issuer and covers every receiver.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.collateralEligibilityPolicy}]
+\label{decl:CrisisFramework.Observation.collateralEligibilityPolicy}
+The channel of the published collateral eligibility policy states the grade step and neither reads
+the provider nor the issuer nor covers every receiver; it goes to the public reader and has the
+provenance of an official report.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.securityLevelHoldingDisclosure}]
+\label{decl:CrisisFramework.Observation.securityLevelHoldingDisclosure}
+The channel of the security-level holdings disclosure reads neither the provider nor the issuer,
+does not cover every receiver and does not state the grade step; it goes to the public reader and
+has the provenance of an official report.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.moneyMarketFundHoldingsReport}]
+\label{decl:CrisisFramework.Observation.moneyMarketFundHoldingsReport}
+The channel of the monthly holdings report of money market funds reads the pledge provider and the
+security issuer, does not cover every receiver and does not state the grade step; it goes to the
+public reader and has the provenance of an official report.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.selfCollateralizationChannels}]
+\label{decl:CrisisFramework.Observation.selfCollateralizationChannels}
+The list of channels of self-collateralization consists of the eligibility policy channel, the
+security-level holdings channel and the monthly holdings report channel.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.selfCollateralizationObserved}]
+\label{decl:CrisisFramework.Observation.selfCollateralizationObserved}
+For a list of channels, self-collateralization is observed as \texttt{holds} when some channel of
+the list answers it, and as undetermined for want of a measurement source otherwise.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.holdings_report_reads_both_materials_within_scope}]
+\label{decl:CrisisFramework.Observation.holdings_report_reads_both_materials_within_scope}
+The monthly holdings report channel reads the pledge provider, reads the security issuer and does
+not cover every receiver.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.self_collateralization_observed_undetermined}]
+\label{decl:CrisisFramework.Observation.self_collateralization_observed_undetermined}
+On the list of channels of self-collateralization, self-collateralization is observed as
+undetermined for want of a measurement source.
+\end{theorem}
+
+The T-3 classifications call both theorems contributions. The first states that the two inputs
+of the judgment appear together in one public form, Form N-MFP, which lists for each repo the
+counterparty and the issuer of each collateral security \parencite{sec-form-n-mfp}, while the scope
+of that form closes at the collateral that the fund received. The gap therefore lies in the scope
+and not in the inputs, which separates its resolution from a procurement of new items. The second
+states that the observation layer records the absence of a measurement source even after a
+channel that supplies both inputs exists. The auxiliary lemma
+\lean{CrisisFramework.Observation.self_collateralization_answer_pins_each_conjunct} pins each
+conjunct of the answer.
+
+The channel excludes the reading that a published issuer decides the judgment, because the same
+security receives different grades by holder \parencite{boe-2026-level-b}. The answer excludes the
+reading that two inputs matched in one form decide every pledge, because the form closes at the
+collateral that the fund received \parencite{sec-form-n-mfp}. The policy channel excludes the
+reading that the policy discloses the configurations it describes, because it names neither the
+participant nor the security \parencite{boe-2026-level-b}. The security-level channel excludes
+reading the name field of the website schedule of Rule 2a-7 as the issuer of repo collateral,
+because the rule classifies repo collateral by category only \parencite{sec-rule-2a-7}. The report
+channel excludes the reading that the form covers every receiver
+\parencite{sec-form-n-mfp,sec-rule-2a-7}. The list excludes the reading that the union of channels
+covers every pledge, because the policy concerns the collateral that the Bank of England receives
+and the form concerns the collateral that funds receive \parencite{boe-2026-level-b}. The observed
+answer excludes the reading that a published issuer measures the judgment. The docstrings reject
+dropping the field of the grade step, folding the two inputs into one field, leaving the scope out
+of the conjunction or out of the structure, dropping the policy channel, reading the issuer of
+repo collateral from the website schedule, treating the monthly form as covering every receiver or
+as not reading the provider, an empty list, and answering with a missing target or a non-unique
+attribution.
