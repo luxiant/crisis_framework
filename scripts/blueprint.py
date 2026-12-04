@@ -264,8 +264,10 @@ def sec_phases(g):
                  else '진행 중' if nm == g['a'].phase
                  else '<span class="done">서지 않았다</span>')
         hs = rec.get('holes') or []
+        # 세울 것 칸은 아크 값 정본의 코드 표기를 담으므로 구멍 표의 무엇 칸처럼 산출의 꼴로 옮긴다.
+        # 옮기지 않으면 백틱이 문자로 서고 렌더 축이 그 판을 막는다
         rows.append((code(nm), state, esc(goal_of.get(nm, '—')),
-                     esc(rec.get('builds') or ''),
+                     tick(rec.get('builds') or ''),
                      ' · '.join(code(x) for x in hs) if hs else '없음'))
     heads = [('페이즈', ''), ('국면', 'nw'), ('목표', 'nw'),
              ('세울 것', 'wrap'), ('받는 구멍', 'wrap')]
