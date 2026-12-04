@@ -23,3 +23,618 @@
 
 \chapter{Sanctions}
 \label{ch:sanctions}
+
+This chapter asks what a sanction cuts, from which time and in which network, and how a cut
+lowers the funding limit of an entity. The arc \texttt{sanction} of docs/arcs.json carries the
+same question as its discriminator, which reads in our translation ``what does a sanction cut,
+when, and at which layer''. The files of the chapter build the answer step by step: they define
+who is designated and how a designation spreads to other entities, they define the time from
+which a prohibition applies, they define which kinds of networks a prohibition cuts, and they
+carry a cut into the constraint of an entity in the accounting layer.
+
+The files answer CQ-fin-3, the competency question
+\lean{CrisisFramework.Observation.CQ.SanctionTextCut} that \cref{ch:framework} introduces. The
+question takes an entity, a time and a network kind at that time, and it asks whether the sanction
+text in force at that time cuts the entity in that network. Its answer is a value of
+\lean{CrisisFramework.Observation.ObservedTruth}, which holds, fails, or is undetermined for a
+reason of \lean{CrisisFramework.Observation.UndeterminedReason} (\cref{ch:framework}). The ledger
+entry CF-4193 records that CQ-fin-3 passed into a definitional hole when the arc \texttt{network}
+closed, and the ledger entry CF-4438 records that the item left the definition gap in the phase
+\texttt{sanction-6}, because a channel that takes an entity, a time and a network kind and returns
+whether the entity is cut then stood in the observation layer. The observation layer of this
+chapter assembles answers to CQ-fin-3 in \lean{CrisisFramework.Observation.sanctionCutVia} and
+\lean{CrisisFramework.Observation.sanctionCutViaOwnership}. \Cref{ch:nodes} assembles another
+answer, \lean{CrisisFramework.Observation.sanctionTextCutVia}, from the channels that read the
+index of a network; that answer is undetermined where no channel reads the network, whereas the
+answers assembled in this chapter are undetermined where no channel reads the sanction text or the ownership
+of an entity.
+
+\Cref{sec:sanctions:designation} defines designation and authority discretion, and
+\cref{sec:sanctions:identity} defines the identification of an entity by names and by addresses.
+\Cref{sec:sanctions:reach} defines ownership reach and conduct reach, together with the ownership
+counting of the United States and of the United Kingdom. \Cref{sec:sanctions:timing} defines the
+period of a sanction measure, the grace for contracts concluded before a prohibition, and the
+family of readings of a sanction text over time. \Cref{sec:sanctions:messaging} defines financial
+messaging access, and \cref{sec:sanctions:cut} defines the prohibited deal kind and the sanctioned
+cut. \Cref{sec:sanctions:lowerbound} proves that reach and cut counted on published lower bounds of
+ownership shares are lower bounds of reach and cut counted on the true shares, and it describes the
+channels of published ownership data. \Cref{sec:sanctions:capacity} carries the cut into the
+eligibility of collateral and the effective funding limit, and \cref{sec:sanctions:holes} names the
+definitional holes of the files of this chapter.
+
+The docstrings of the Lean files and the entries of the ledger are written in Korean. When this
+chapter reports an excluded case, a rejected alternative definition, a judgment paragraph, a hole or
+a retirement, the report is our translation of the Korean text, and each such passage says so. We
+give the provenance line of an excluded case as the number of the extraction record and the section
+of that record, such as E-68~\S2-6, followed by the work that the extraction record opened; the
+section number belongs to the extraction record and not to the work. Many theorems of this chapter
+are statements about a \emph{witness}, a concrete value that a file defines so that a statement can
+name a configuration in which a property holds, and the proof of such a theorem evaluates the
+witness. A theorem whose name ends in \texttt{pins\_each\_conjunct}, \texttt{pins\_each\_disjunct}
+or a similar phrase gives, for each argument of a conjunction or a disjunction in a definition, a
+configuration in which that argument alone decides the value. In our translation, the docstrings of
+such theorems state that without these configurations a copy of the definition with the connective
+flipped would pass the checks of the repository. The observation layer describes each publication
+by a \emph{channel}: a structure whose fields state which questions the publication answers, and
+which holds no value that the publication reports.
+
+\section{Designation and authority discretion}
+\label{sec:sanctions:designation}
+
+The glossary layer defines designation as the membership of an entity in the list that an authority
+keeps, and authority discretion as an act of the authority that overrides the standing that
+statutory criteria give; in our translation of the docstrings of the constructors
+\lean{CrisisFramework.Glossary.Concept.designation} and
+\lean{CrisisFramework.Glossary.Concept.authorityDiscretion}, the structure takes the result of
+that act as given, because the reader cannot compute it. The file
+CrisisFramework/Definition/Designation.lean draws this reading from Council Regulation 833/2014
+\parencite{eu-833-2014}. In our translation of extraction record E-68 \S2-3, Article~5aa(1)(a) of
+the regulation lists side by side the criteria of public control, public ownership above a share,
+a right of the state to participate in profits, and another substantial economic relationship, and
+then closes the scope with the entities listed in an annex. An entity that meets the criteria and is
+not listed stands outside the prohibition, so the reader measures membership in the list and not
+the criteria. In our translation of E-68 \S2-6, the annex to which Article~5ad refers divides its
+entries into parts and gives each part a heading that names a ground of designation.
+
+\begin{definition}[\lean{CrisisFramework.Definition.DesignationGround}]
+\label{decl:CrisisFramework.Definition.DesignationGround}
+The inductive type \lean{CrisisFramework.Definition.DesignationGround} has the constructors
+\texttt{purposeFrustration}, \texttt{aggressionSupport} and
+\texttt{listedProhibitionFrustration}.
+\end{definition}
+
+In our translation, the docstrings of the constructors name the frustration of the purpose that this
+and other rules pursue, the support of a war of aggression, and the frustration of the prohibitions of
+specified articles. The docstring of the type excludes the reading that folds the grounds into one
+and treats designation as a single predicate: the annex divides its parts by headings that separate
+the grounds, so a folded value would lose the ground under which an entity was designated
+(E-68~\S2-6; \cite{eu-833-2014}). The docstring rejects two alternatives. Registering the grounds
+as a partition in the glossary layer is rejected, because the names of the grounds come from the
+part headings of one annex and are read from the same column, so the grounds do not differ in how
+they are measured, and a rule of the formalization forbids partitioning concepts that are measured
+alike. A free string is rejected, because a string would widen the structure silently when the
+parts of the annex change, and the judgment would no longer close as a computation over an
+enumeration.
+
+\begin{definition}[\lean{CrisisFramework.Definition.Designation}]
+\label{decl:CrisisFramework.Definition.Designation}
+For a type \texttt{Entity}, a designation \texttt{D : Designation Entity} has the fields
+\texttt{listedUnder : Entity → DesignationGround → Bool}, which states whether an entity is listed
+in the part of a ground, and \texttt{relieved : Entity → Bool}, which states whether the dealings
+with an entity are released by an individual license.
+\end{definition}
+
+We call an entity \emph{listed} under a designation when \texttt{listedUnder} is true for it and
+some ground, and we call it \emph{relieved} when \texttt{relieved} is true for it; the
+individual license that releases the dealings with a listed entity is a \emph{relief}. In our
+translation, the docstring states that both fields are acts of the authority that the structure
+receives without computing them. It excludes the reading that keeps the satisfaction of the
+criteria as a field and lets the structure compute it, because the article lists the criteria side
+by side and then closes the scope with the enumeration of the annex, so a predicate on the criteria
+would diverge from what the authority does (E-68~\S2-3; \cite{eu-833-2014}). It rejects a single
+truth value of membership without grounds, which would lose the parts of the annex and the paths of
+delisting and appeal that differ by ground, and it rejects a separate structure for relief, because
+a relief exists only for a listed entity and a separate structure would need a further place that
+ties the structures together. The family \lean{CrisisFramework.Definition.DesignationFamily}
+indexes designations by time, \texttt{ℕ → Designation Entity}, under the rule L-13, which defines
+the objects of the definition layer as families indexed by a time in~\texttt{ℕ}.
+
+\begin{definition}[\lean{CrisisFramework.Definition.Designation.listedAnywhere}]
+\label{decl:CrisisFramework.Definition.Designation.listedAnywhere}
+For a designation \texttt{D} and an entity \texttt{e}, \texttt{D.listedAnywhere e} is the
+disjunction of \texttt{D.listedUnder e g} over the grounds \texttt{g} equal to
+\texttt{purposeFrustration}, \texttt{aggressionSupport} and \texttt{listedProhibitionFrustration}.
+\end{definition}
+
+In our translation, the docstring excludes the conjunction of the grounds, because each part of the
+annex lists different entities, an entity rarely stands in all parts, and the conjunction would put
+an entity listed in one part outside the list (E-68~\S2-6; \cite{eu-833-2014}). It rejects a list
+of grounds that is tested for non-emptiness, because the decision would then pass through equality
+of lists instead of a computation in \texttt{Bool}.
+
+\begin{definition}[\lean{CrisisFramework.Definition.Designation.cut}]
+\label{decl:CrisisFramework.Definition.Designation.cut}
+For a designation \texttt{D} and an entity \texttt{e}, \texttt{D.cut e} is true exactly when
+\texttt{D.listedAnywhere e} is true and \texttt{D.relieved e} is false.
+\end{definition}
+
+We say that an entity is \emph{cut by its designation} when \texttt{D.cut} is true for it. In our
+translation, the docstring states that membership in the list alone does not establish a
+prohibition, and it excludes the reading that decides the cut by membership alone: the data
+specification of the list of the Office of Foreign Assets Control states that dealings with a listed
+party may be licensed, so a cut by membership alone would mark a licensed entity as cut and diverge
+from the published list (E-69~\S2-6; \cite{ofac-sdn-data-specification}). The docstring rejects a
+relief by ground, because a license applies to dealings with the entity and not to the part in which
+the entity is listed, and it rejects a relief stored as the negation of the cut, because an entity
+that is not licensed and an entity that is not listed are different, and one field for both would
+read an unlisted entity as licensed.
+
+The file then separates the general form of discretion from designation. In our translation of the
+head of the file, designation is one case in which an act of the authority moves the standing of a
+subject, and the general form takes the type of the standing as a parameter; the file brings
+designation down to that general form, so that the same form can also carry the par promise
+strength of \cref{ch:hierarchy}.
+
+\begin{definition}[\lean{CrisisFramework.Definition.DiscretionaryStanding}]
+\label{decl:CrisisFramework.Definition.DiscretionaryStanding}
+For types \texttt{Subject} and \texttt{Standing}, a value
+\texttt{S : DiscretionaryStanding Subject Standing} has the fields
+\texttt{statutory : Subject → Standing}, the standing that the statutory criteria give, and
+\texttt{determined : Subject → Option Standing}, the standing that the authority placed by
+discretion, which is \texttt{none} when the authority placed none.
+\end{definition}
+
+We call such a value a \emph{discretionary standing}. In our translation, the docstring excludes
+the reading that keeps one field and receives the act of the authority only as the value of that
+field. The footnote of the source literature that the docstring cites states that regulators always
+hold discretion when they resolve banks and that the fiscal capacity and will of the sovereign
+decide the actual ranking, and the losses of large uninsured depositors in Cyprus in 2013 are its
+case; with one field, the value would lose whether the statutory or the determined standing was
+used
+(E-68~\S4-2; \cite{eu-833-2014}). The docstring rejects making both fields mandatory, because a
+subject on which the authority placed nothing would then carry two values, and it rejects a standing
+fixed to truth values, because the standing that this structure was built to carry is the par
+promise strength, which is not a truth value. The family
+\lean{CrisisFramework.Definition.DiscretionaryStandingFamily} indexes discretionary standings by
+time.
+
+\begin{definition}[\lean{CrisisFramework.Definition.DiscretionaryStanding.resolve}]
+\label{decl:CrisisFramework.Definition.DiscretionaryStanding.resolve}
+For a discretionary standing \texttt{S} and a subject \texttt{s}, \texttt{S.resolve s} is the
+determined standing of \texttt{s} when \texttt{S.determined s} is \texttt{some} value, and the
+statutory standing \texttt{S.statutory s} otherwise.
+\end{definition}
+
+In our translation, the docstring excludes the reading that always uses the statutory standing,
+because the application of a statutory criterion closes with an enumeration, so the act of the
+authority would never reach the value (E-68~\S4-2; \cite{eu-833-2014}). It rejects returning an
+undetermined value when no discretion is placed, because a statutory criterion stands at that
+place, and an undetermined value would read a subject on which the authority has not yet acted as a
+subject without standing.
+
+\begin{definition}[\lean{CrisisFramework.Definition.DiscretionaryStanding.isDetermined}]
+\label{decl:CrisisFramework.Definition.DiscretionaryStanding.isDetermined}
+For a discretionary standing \texttt{S} and a subject \texttt{s}, \texttt{S.isDetermined s} is true
+exactly when \texttt{S.determined s} is \texttt{some} value.
+\end{definition}
+
+In our translation, the docstring states that the judgment does not ask whether the placed value
+equals the statutory value. It excludes the reading that decides by that difference, because an act
+that confirms the statutory standing would then count as no act, and the confirmation would vanish
+from the place on which a later delisting rests; the advanced schema of the sanctions list separates
+designation, delisting and amendment as kinds of events within one entry
+(E-69~\S3-1; \cite{ofac-sdn-advanced-xml-schema}). It rejects requiring decidable equality on the
+type of standings, which would narrow the form that takes that type as a parameter.
+
+\begin{definition}[\lean{CrisisFramework.Definition.Designation.asStanding}]
+\label{decl:CrisisFramework.Definition.Designation.asStanding}
+For a designation \texttt{D : Designation Entity} and a function
+\texttt{statutoryCriteria : Entity → Bool}, \texttt{D.asStanding statutoryCriteria} is the
+discretionary standing of type \texttt{DiscretionaryStanding Entity Bool} whose statutory standing is
+\texttt{statutoryCriteria} and whose determined standing of each entity \texttt{e} is
+\texttt{some (D.cut e)}.
+\end{definition}
+
+In our translation, the docstring states that the enumeration of the authority decides for each
+entity whether it is inside or outside the prohibition, so no entity is left untouched by the
+authority, and the map fills the determined field for every entity. It excludes the reading that
+lets the structure compute the criteria and treats the enumeration as their consequence, because an
+entity that meets the criteria and is not listed stands outside the prohibition, and the reading
+would make the prohibition wider than it is (E-68~\S3-1; \cite{eu-833-2014}). It rejects a field of
+statutory criteria in the designation structure, because the reader cannot compute the criteria,
+and it rejects letting the statutory criteria decide the standing of untouched entities, because in
+designation an unlisted entity stands outside the prohibition, and that form would bring it inside.
+
+The theorems of the file rest on a witness. In our translation, the docstring of the index type of
+entities excludes constructors named after real designated entities, because the enumeration
+changes by acts of the authority, so a fixed name would be stale when fixed, and a rule of the
+formalization forbids extracting empirical results into the structure
+(E-68~\S2-3; \cite{eu-833-2014}). The docstring rejects a witness over \texttt{Unit}, which would
+fold the configurations of the theorems onto one entity.
+
+\begin{definition}[\lean{CrisisFramework.Definition.DesignationWitnessEntity}]
+\label{decl:CrisisFramework.Definition.DesignationWitnessEntity}
+The inductive type \lean{CrisisFramework.Definition.DesignationWitnessEntity} has the constructors
+\texttt{purposeOnly}, \texttt{aggressionOnly}, \texttt{listedOnly}, \texttt{relievedOne} and
+\texttt{criteriaOnly}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.designationWitness}]
+\label{decl:CrisisFramework.Definition.designationWitness}
+The designation \texttt{designationWitness : Designation DesignationWitnessEntity} lists
+\texttt{purposeOnly} under \texttt{purposeFrustration}, \texttt{aggressionOnly} under
+\texttt{aggressionSupport}, \texttt{listedOnly} under \texttt{listedProhibitionFrustration} and
+\texttt{relievedOne} under \texttt{purposeFrustration}, and it lists no entity under any other
+ground. It relieves \texttt{relievedOne} and no other entity.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.listedAnywhere_pins_each_ground}]
+\label{decl:CrisisFramework.Definition.listedAnywhere_pins_each_ground}
+Write \texttt{W} for \texttt{designationWitness}. Then all of the following hold.
+\begin{enumerate}
+\item \texttt{W.listedUnder purposeOnly} is true at \texttt{purposeFrustration} and false at
+\texttt{aggressionSupport} and at \texttt{listedProhibitionFrustration}, and
+\texttt{W.listedAnywhere purposeOnly} is true.
+\item \texttt{W.listedUnder aggressionOnly} is false at \texttt{purposeFrustration} and true at
+\texttt{aggressionSupport}, and \texttt{W.listedAnywhere aggressionOnly} is true.
+\item \texttt{W.listedUnder listedOnly} is false at \texttt{aggressionSupport} and true at
+\texttt{listedProhibitionFrustration}, and \texttt{W.listedAnywhere listedOnly} is true.
+\item \texttt{W.listedUnder criteriaOnly} is false at \texttt{purposeFrustration}, at
+\texttt{aggressionSupport} and at \texttt{listedProhibitionFrustration}, and
+\texttt{W.listedAnywhere criteriaOnly} is false.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.cut_pins_each_conjunct}]
+\label{decl:CrisisFramework.Definition.cut_pins_each_conjunct}
+With \texttt{W} as above, \texttt{W.cut}, \texttt{W.listedAnywhere} and \texttt{W.relieved} take
+the values true, true and false at \texttt{purposeOnly}; false, true and true at
+\texttt{relievedOne}; and false, false and false at \texttt{criteriaOnly}.
+\end{theorem}
+
+\Cref{decl:CrisisFramework.Definition.listedAnywhere_pins_each_ground} states that each ground alone
+makes an entity listed and that an entity listed under no ground is not listed.
+\Cref{decl:CrisisFramework.Definition.cut_pins_each_conjunct} states that the relief alone and the
+membership alone each decide the cut. Both docstrings classify the theorems as contributions.
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_criteria_met_but_not_listed}]
+\label{decl:CrisisFramework.Definition.exists_criteria_met_but_not_listed}
+There exists a function \texttt{statutoryCriteria : DesignationWitnessEntity → Bool} such that,
+with \texttt{A = designationWitness.asStanding statutoryCriteria}, the following hold:
+\texttt{statutoryCriteria aggressionOnly} is true, \texttt{designationWitness.listedAnywhere
+aggressionOnly} is true, \texttt{A.statutory aggressionOnly} is true and \texttt{A.resolve
+aggressionOnly} is true; and \texttt{statutoryCriteria criteriaOnly} is true,
+\texttt{designationWitness.listedAnywhere criteriaOnly} is false, \texttt{A.statutory
+criteriaOnly} is true and \texttt{A.resolve criteriaOnly} is false.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.asStanding_isDetermined_everywhere}]
+\label{decl:CrisisFramework.Definition.asStanding_isDetermined_everywhere}
+For every function \texttt{statutoryCriteria : DesignationWitnessEntity → Bool} and every entity
+\texttt{e}, \texttt{(designationWitness.asStanding statutoryCriteria).isDetermined e} is true.
+\end{theorem}
+
+\Cref{decl:CrisisFramework.Definition.exists_criteria_met_but_not_listed} states that an entity that
+meets the criteria and is not listed has the statutory standing true and the resolved standing false,
+whereas an entity that meets the criteria and is listed has both true; the gap therefore comes from
+the listing and not from the criteria. In our translation, its docstring states that the theorem is
+existential because statutory criteria at the level of the system do not decide the listing of a
+single entity. \Cref{decl:CrisisFramework.Definition.asStanding_isDetermined_everywhere} states that
+the map from designation fills the determined field everywhere, so the statutory field and the
+determined field do not both act in designation.
+
+\begin{definition}[\lean{CrisisFramework.Definition.strengthStanding}]
+\label{decl:CrisisFramework.Definition.strengthStanding}
+The value \texttt{strengthStanding : DiscretionaryStanding DesignationWitnessEntity (Option
+ParStrength)} gives every entity the statutory standing \texttt{some publicMoney}, gives
+\texttt{relievedOne} the determined standing \texttt{some (some privateShadowMoney)}, and gives
+every other entity the determined standing \texttt{none}.
+\end{definition}
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_par_strength_moved_by_discretion}]
+\label{decl:CrisisFramework.Definition.exists_par_strength_moved_by_discretion}
+The following hold: \texttt{strengthStanding.resolve purposeOnly} equals
+\texttt{some ParStrength.publicMoney} and \texttt{strengthStanding.isDetermined purposeOnly} is
+false; \texttt{strengthStanding.resolve relievedOne} equals
+\texttt{some ParStrength.privateShadowMoney}, \texttt{strengthStanding.isDetermined relievedOne} is
+true, and \texttt{strengthStanding.statutory relievedOne} equals
+\texttt{some ParStrength.publicMoney}.
+\end{theorem}
+
+The type \lean{CrisisFramework.Definition.ParStrength} of \cref{ch:hierarchy}
+(\cref{decl:CrisisFramework.Definition.ParStrength}) enumerates the par promise strengths public
+money, insured money, public shadow money and private shadow money.
+\Cref{decl:CrisisFramework.Definition.exists_par_strength_moved_by_discretion} states that the par
+promise strength stands in the general form of discretion and moves only where the authority acted.
+In our translation, its docstring states that the theorem supplies the object that measures
+discretion, which the hole CF-1182 required: that hole stated that the structure did not carry a par
+promise strength moved by the discretion of a regulator, and the retirement CF-4266 retired it when
+the phase \texttt{sanction-2} built the discretionary standing (\cref{sec:sanctions:holes}).
+
+The phase \texttt{bypass1-5} then joined the discretionary standing to the money asset of
+\cref{ch:hierarchy}, \lean{CrisisFramework.Definition.MoneyAsset}
+(\cref{decl:CrisisFramework.Definition.MoneyAsset}), whose field \texttt{heldStrength} gives each
+entity an optional par promise strength.
+
+\begin{definition}[\lean{CrisisFramework.Definition.MoneyAsset.ofStanding}]
+\label{decl:CrisisFramework.Definition.MoneyAsset.ofStanding}
+For a discretionary standing \texttt{S : DiscretionaryStanding Entity (Option ParStrength)},
+\texttt{MoneyAsset.ofStanding S} is the money asset whose field \texttt{heldStrength} is
+\texttt{S.resolve}.
+\end{definition}
+
+In our translation, the docstring states that the glossary concept of authority discretion is an act
+of the authority that overrides the standing of the statutory criteria, and that the determination
+of a systemic risk exception overrides the default of the deposit insurance statute, under which
+deposits above the insured amount are not protected. It excludes a holding of one holder in one fund
+that splits at a reference date: the temporary guarantee of money market funds covered only the
+shares held at the close of business on the reference date, so one holding of one holder split into a
+guaranteed and an unguaranteed part, and the combination gives each holder one strength
+(E-98~\S5-3; \cite{treasury-2008-hp1161, treasury-2008-hp1163}). It rejects replacing the field of
+the money asset by a discretionary standing, which would change the signature of every declaration
+that takes that field, whereas the combination carries the same content without touching any
+signature; and it rejects adding the issuing institution as an index, which would conflict with the
+ruling that the holding map takes no issuer, and which the tables of the source do not supply. A
+further paragraph of the docstring states that the determination applies to entities finer than
+holders: the exception applies to deposits of one institution in receivership and does not cover
+its shares or some of its unsecured debts, so the strength of a holder follows from which kind of
+claim on which institution the holder holds, and a choice among claims on several institutions lies
+outside the combination (E-98~\S5-2; \cite{usc-12-1823, treasury-fed-fdic-2023-joint-statement,
+crs-2023-if12378}).
+
+\begin{theorem}[\lean{CrisisFramework.Definition.aboveOrEqual_ofStanding_eq_statutory}]
+\label{decl:CrisisFramework.Definition.aboveOrEqual_ofStanding_eq_statutory}
+Let \texttt{S : DiscretionaryStanding Entity (Option ParStrength)} and let \texttt{m} and \texttt{n}
+be entities with \texttt{S.determined m = none} and \texttt{S.determined n = none}. Then
+\texttt{(MoneyAsset.ofStanding S).aboveOrEqual m n} equals the value of
+\lean{CrisisFramework.Definition.MoneyAsset.aboveOrEqual} at \texttt{m} and \texttt{n} for the money
+asset whose field \texttt{heldStrength} is \texttt{S.statutory}.
+\end{theorem}
+
+The proof uses the auxiliary lemma
+\lean{CrisisFramework.Definition.resolve_eq_statutory_of_determined_none}, which states that
+\texttt{S.resolve s = S.statutory s} whenever \texttt{S.determined s = none}.
+
+\begin{definition}[\lean{CrisisFramework.Definition.DiscretionWitnessHolder}]
+\label{decl:CrisisFramework.Definition.DiscretionWitnessHolder}
+The inductive type \lean{CrisisFramework.Definition.DiscretionWitnessHolder} has the constructors
+\texttt{uninsuredDepositor} and \texttt{governmentFundHolder}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Definition.systemicRiskExceptionStanding}]
+\label{decl:CrisisFramework.Definition.systemicRiskExceptionStanding}
+The value \texttt{systemicRiskExceptionStanding : DiscretionaryStanding DiscretionWitnessHolder
+(Option ParStrength)} gives \texttt{uninsuredDepositor} the statutory standing
+\texttt{some privateShadowMoney} and the determined standing \texttt{some (some insuredMoney)}, and
+it gives \texttt{governmentFundHolder} the statutory standing \texttt{some publicShadowMoney} and the
+determined standing \texttt{none}.
+\end{definition}
+
+In our translation, the docstring of the holder type excludes constructors named after real banks
+and funds, because the systemic risk exception applies to one institution only after it fails and a
+receiver is appointed, so a named witness would become the account of one event
+(E-98~\S2-3; \cite{usc-12-1823}). It rejects reusing the witness entities of designation, whose
+configuration of strengths separates entities of equal statutory rank but cannot reverse a strict
+order, and whose names come from grounds of sanctions.
+
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_determination_reverses_order}]
+\label{decl:CrisisFramework.Definition.exists_determination_reverses_order}
+Let \texttt{M₀} be the money asset whose field \texttt{heldStrength} is
+\texttt{systemicRiskExceptionStanding.statutory}, and let
+\texttt{M₁ = MoneyAsset.ofStanding systemicRiskExceptionStanding}. Then
+\texttt{M₀.aboveOrEqual uninsuredDepositor governmentFundHolder} is false,
+\texttt{M₀.aboveOrEqual governmentFundHolder uninsuredDepositor} is true,
+\texttt{M₁.aboveOrEqual uninsuredDepositor governmentFundHolder} is true, and
+\texttt{M₁.aboveOrEqual governmentFundHolder uninsuredDepositor} is false.
+\end{theorem}
+
+\Cref{decl:CrisisFramework.Definition.aboveOrEqual_ofStanding_eq_statutory} states that discretion
+does not move the order of the hierarchy between entities on which the authority placed nothing, and
+\cref{decl:CrisisFramework.Definition.exists_determination_reverses_order} states that a
+determination modeled on the systemic risk exception reverses the statutory order in both
+directions. In our translation, the retirement CF-4939 states that these theorems give exactly what
+discretion does to the order, and that the family of such money assets can enter the assembly of the
+answer to the question on the order of the monetary hierarchy (CQ-fin-8, \cref{ch:hierarchy}).
+
+The observation layer reads designations through the file
+CrisisFramework/Observation/DesignationChannel.lean. In our translation of its head, a channel of
+designation holds the specification of what a publication shows and holds no number, and the result
+of the file is that the individual relief, which reverses the effect of membership, has no
+measurement source.
+
+\begin{definition}[\lean{CrisisFramework.Observation.DesignationChannel}]
+\label{decl:CrisisFramework.Observation.DesignationChannel}
+For a type \texttt{Node}, a channel \texttt{C : DesignationChannel Node} has the fields
+\texttt{publisher : Node} and the truth values \texttt{showsSubject}, \texttt{showsTime},
+\texttt{showsGround} and \texttt{showsRelief}, which state whether the channel identifies the
+designated entity, the time from which the designation applies, the ground of the designation, and
+whether the dealings with the entity are relieved.
+\end{definition}
+
+In our translation, the docstring excludes one channel per publisher: the data specification of the
+list enumerates the files of one publication in a fixed-width form, a comma-delimited form and markup
+forms, so one map per publisher would lose the divergence between forms
+(E-69~\S2-1; \cite{ofac-sdn-data-specification}). It rejects a channel that holds only a name and not
+the questions it answers, under which an absence of source would not say what it is an absence of,
+and it rejects a fixed enumeration of fields copied into each channel, because the specification
+states that advance notice of a change of format is not always possible, so fixed fields would become
+stale by an act of the publisher.
+
+\begin{definition}[\lean{CrisisFramework.Observation.DesignationChannel.answersSubject}]
+\label{decl:CrisisFramework.Observation.DesignationChannel.answersSubject}
+For a channel \texttt{C}, \texttt{C.answersSubject} is \texttt{C.showsSubject}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.DesignationChannel.answersTime}]
+\label{decl:CrisisFramework.Observation.DesignationChannel.answersTime}
+For a channel \texttt{C}, \texttt{C.answersTime} is \texttt{C.showsTime}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.DesignationChannel.answersGround}]
+\label{decl:CrisisFramework.Observation.DesignationChannel.answersGround}
+For a channel \texttt{C}, \texttt{C.answersGround} is \texttt{C.showsGround}.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.DesignationChannel.answersRelief}]
+\label{decl:CrisisFramework.Observation.DesignationChannel.answersRelief}
+For a channel \texttt{C}, \texttt{C.answersRelief} is \texttt{C.showsRelief}.
+\end{definition}
+
+In our translation, the docstrings of these judgments exclude, in turn, the following readings. A path
+that finds an entity by name does not give a unique answer, because the table of alternative
+identification attaches other names of several types to one unique identifier
+(E-69~\S2-3; \cite{ofac-sdn-data-specification}). The fixed-width primary table does not give the
+time, because none of its fields states from when the designation applies
+(E-69~\S2-2; \cite{ofac-sdn-data-specification}). The name of a sanctions program does not give the
+ground, because it names the program under which an entity is designated and not the heading that
+divides the parts within the program (E-68~\S2-6; \cite{eu-833-2014}). Remaining on the list does not
+mean that no relief exists, because the specification states that dealings with a listed party may
+be licensed and keeps no field for the license in any table
+(E-69~\S2-6; \cite{ofac-sdn-data-specification}). The docstrings reject, in turn, an answer to the
+subject question as the disjunction of all fields, which would count a channel that answers another
+question; one time per publisher, which would fold forms of one publisher that differ; one field for
+ground and time, which would have no value when a channel shows only the ground or only the time;
+and dropping the
+question of relief, which would leave the gap between membership and prohibition without a place to
+record its missing source.
+
+\begin{definition}[\lean{CrisisFramework.Observation.fixedWidthPrimaryTable}]
+\label{decl:CrisisFramework.Observation.fixedWidthPrimaryTable}
+The channel \texttt{fixedWidthPrimaryTable : DesignationChannel Unit} shows the subject and does not
+show the time, the ground or the relief.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.delimitedPrimaryTable}]
+\label{decl:CrisisFramework.Observation.delimitedPrimaryTable}
+The channel \texttt{delimitedPrimaryTable : DesignationChannel Unit} shows the subject and does not
+show the time, the ground or the relief.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.advancedMarkupForm}]
+\label{decl:CrisisFramework.Observation.advancedMarkupForm}
+The channel \texttt{advancedMarkupForm : DesignationChannel Unit} shows the subject, the time and the
+ground and does not show the relief.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.consolidatedAnnexTable}]
+\label{decl:CrisisFramework.Observation.consolidatedAnnexTable}
+The channel \texttt{consolidatedAnnexTable : DesignationChannel Unit} shows the subject, the time and
+the ground and does not show the relief.
+\end{definition}
+
+The channels \texttt{fixedWidthPrimaryTable}, \texttt{delimitedPrimaryTable} and
+\texttt{advancedMarkupForm} read the list of the Office of Foreign Assets Control in its fixed-width,
+comma-delimited and advanced markup forms, and the channel \texttt{consolidatedAnnexTable} reads the
+annex table of the consolidated text of the EU regulation. In our translation, their docstrings exclude the following readings, each
+with its provenance line. The fixed-width table does not show the time, since its fields are
+enumerated and none of them carries it, and the comma-delimited table carries the same fields
+(E-69~\S2-2; \cite{ofac-sdn-data-specification}). The advanced markup form does not show the relief,
+since its schema puts events and measures under each sanctions entry with mandatory dates and periods
+and holds no element for a license (E-69~\S3-2; \cite{ofac-sdn-advanced-xml-schema}). The annex
+table of the consolidated text is not the authentic text, since the head of that document calls the
+text a documentation tool without legal effect and places the authentic acts in the Official Journal
+(E-68~\S2-1; \cite{eu-833-2014}). The docstrings reject merging the comma-delimited form into the
+fixed-width form, which would stop counting forms when forms are the axis of the file; dropping the
+comma-delimited form, which would lose the finding that the fixed-width and comma-delimited forms of
+one publisher answer alike while its other forms do not;
+merging the basic markup form into the advanced one, which would use the properties of a document
+that was not opened; and merging the annex table with the Official Journal, which was not opened. A
+further paragraph of the docstring of \texttt{advancedMarkupForm} states that its ground field gives
+the sanctions program and the legal basis of the authority, so answering the question of ground means
+that the form shows the basis of the designation, and not that it decides which constructor of
+\lean{CrisisFramework.Definition.DesignationGround} applies
+(E-69~\S3-5; \cite{ofac-sdn-advanced-xml-schema}).
+
+\begin{definition}[\lean{CrisisFramework.Observation.designationChannels}]
+\label{decl:CrisisFramework.Observation.designationChannels}
+The list \texttt{designationChannels : List (DesignationChannel Unit)} is
+\texttt{[fixedWidthPrimaryTable, delimitedPrimaryTable, advancedMarkupForm,
+consolidatedAnnexTable]}.
+\end{definition}
+
+In our translation, the docstring excludes adding the messages of the telegraphic standard for
+documentary credits to the list, because such a message carries a currency and an amount and none of
+the questions of designation (E-42~\S2-2; \cite{swift-category7}). It rejects one list per question,
+which would place one channel in several lists and repeat it in the computation. A further paragraph
+states that the list mixes publications of the Office of Foreign Assets Control and of the European
+Union, since the fixed-width, comma-delimited and advanced markup forms read the list of the Office
+and the annex table reads the EU regulation, and that the conclusions of the theorems below hold
+for each authority separately
+(E-69~\S2-1; \cite{ofac-sdn-data-specification}).
+
+\begin{definition}[\lean{CrisisFramework.Observation.designatedSubjectObserved}]
+\label{decl:CrisisFramework.Observation.designatedSubjectObserved}
+For a list \texttt{chs} of channels, \texttt{designatedSubjectObserved chs} is
+\texttt{ObservedTruth.holds} if some channel of \texttt{chs} answers the subject question, and
+\texttt{ObservedTruth.undetermined UndeterminedReason.noMeasurementSource} otherwise.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.designationTimeObserved}]
+\label{decl:CrisisFramework.Observation.designationTimeObserved}
+For a list \texttt{chs} of channels, \texttt{designationTimeObserved chs} is
+\texttt{ObservedTruth.holds} if some channel of \texttt{chs} answers the time question, and
+\texttt{ObservedTruth.undetermined UndeterminedReason.noMeasurementSource} otherwise.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.designationGroundObserved}]
+\label{decl:CrisisFramework.Observation.designationGroundObserved}
+For a list \texttt{chs} of channels, \texttt{designationGroundObserved chs} is
+\texttt{ObservedTruth.holds} if some channel of \texttt{chs} answers the ground question, and
+\texttt{ObservedTruth.undetermined UndeterminedReason.noMeasurementSource} otherwise.
+\end{definition}
+
+\begin{definition}[\lean{CrisisFramework.Observation.designationReliefObserved}]
+\label{decl:CrisisFramework.Observation.designationReliefObserved}
+For a list \texttt{chs} of channels, \texttt{designationReliefObserved chs} is
+\texttt{ObservedTruth.holds} if some channel of \texttt{chs} answers the relief question, and
+\texttt{ObservedTruth.undetermined UndeterminedReason.noMeasurementSource} otherwise.
+\end{definition}
+
+In our translation, the docstrings exclude, in turn, the following readings. That the identification
+of the subject is unique, whereas the tables of alternative names and of addresses attach several
+names and several addresses to one entity (E-69~\S2-4; \cite{ofac-sdn-data-specification}). That the
+time is found as a fixed date, whereas the period element of the schema records whether the year, the
+month and the day are fixed (E-69~\S3-3; \cite{ofac-sdn-advanced-xml-schema}). That no channel
+finds the ground, whereas the annex divides parts by headings and the schema gives the identifier of
+the legal basis as an attribute of an event (E-69~\S3-5; \cite{ofac-sdn-advanced-xml-schema}). That
+one channel decides the relief question, whereas the question concerns the whole list
+(E-69~\S5-2; \cite{ofac-sdn-data-specification}). The docstrings reject truth values in place of the
+three-valued answer, because an absent source and a false proposition differ; a time with no source,
+because the advanced markup form and the annex table do show the time; a count of the channels that show the ground, because the layer
+holds no values; and the reason that the structure lacks the target for the relief question, because
+the definition layer holds the relief as a field and the gap is a gap of source.
+
+\begin{theorem}[\lean{CrisisFramework.Observation.designation_relief_observed_undetermined}]
+\label{decl:CrisisFramework.Observation.designation_relief_observed_undetermined}
+\texttt{designationReliefObserved designationChannels} equals
+\texttt{ObservedTruth.undetermined UndeterminedReason.noMeasurementSource}.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.designation_time_observed_holds}]
+\label{decl:CrisisFramework.Observation.designation_time_observed_holds}
+\texttt{designationTimeObserved designationChannels} equals \texttt{ObservedTruth.holds}.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.designation_ground_observed_holds}]
+\label{decl:CrisisFramework.Observation.designation_ground_observed_holds}
+\texttt{designationGroundObserved designationChannels} equals \texttt{ObservedTruth.holds}.
+\end{theorem}
+
+\begin{theorem}[\lean{CrisisFramework.Observation.designation_channel_answers_pin_each_field}]
+\label{decl:CrisisFramework.Observation.designation_channel_answers_pin_each_field}
+There exist channels \texttt{C₁}, \texttt{C₂}, \texttt{C₃} and \texttt{C₄} of type
+\texttt{DesignationChannel Unit} such that \texttt{C₁.answersSubject} is true and the answers of
+\texttt{C₁} to the time, ground and relief questions are false; \texttt{C₂.answersTime} is true and
+the answers of \texttt{C₂} to the subject, ground and relief questions are false;
+\texttt{C₃.answersGround} is true and the answers of \texttt{C₃} to the subject, time and relief
+questions are false; and \texttt{C₄.answersRelief} is true and the answers of \texttt{C₄} to the
+subject, time and ground questions are false.
+\end{theorem}
+
+\Cref{decl:CrisisFramework.Observation.designation_relief_observed_undetermined} states the result
+of the file: the relief that the definition layer holds as a field has no measurement source in the
+listed channels. \Cref{decl:CrisisFramework.Observation.designation_time_observed_holds,%
+decl:CrisisFramework.Observation.designation_ground_observed_holds} state that the gap of source
+does not extend to all questions, and
+\cref{decl:CrisisFramework.Observation.designation_channel_answers_pin_each_field} states that each
+answer reads its own field. Each docstring classifies its theorem as a contribution.
