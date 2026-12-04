@@ -1,0 +1,5 @@
+upper position,lower position,quarters measured,quarters with the lower proxy,configuration quarters,list of configuration quarters
+centralBank,bank,103,69,19,2001Q1 2004Q1 2007Q1 2008Q1 2009Q1 2009Q2 2010Q3 2011Q3 2012Q3 2015Q2 2015Q4 2016Q3 2017Q4 2019Q2 2023Q2 2023Q3 2024Q2 2024Q4 2025Q2
+centralBank,primeFund,103,11,5,2009Q2 2015Q4 2016Q3 2016Q4 2024Q2
+bank,primeFund,103,11,3,2009Q2 2010Q2 2024Q2
+governmentOnlyFund,primeFund,62,7,1,2020Q3

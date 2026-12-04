@@ -1075,6 +1075,8 @@ WRITINGHASH_SHA256=d116a1128ba584519517d671242815c4565e20bedd4a12edf8547ea40199c
 | 뭉치 | bundle | n. | the works listed in the bundle inventory | corpus | docs/bundle-inventory-v0.md |
 | 추출 기록 | extraction record | n. | the record of what was extracted from one work | | docs/extractions/ |
 | 읽기 대기열 | reading queue | n. | the list of works to open and the time to open each | | docs/reading-queue-v0.md |
+| 판정 문단 | judgment paragraph | n. | the paragraph of a Lean docstring, headed 보조 논증 판정, that grades each factor of an auxiliary claim under T-7 and names the ledger entry that receives the judgment | verdict | new; the minutes of paper-1 and the notebook of t02 used it first |
+| 배치 분기 | configuration quarter | n. | in the notebook of t01, a quarter in which the proxy of failure of the lower position holds and the Z.1 sector of the upper position reduced its total financial assets | | new; 배치 is the word of the docstring of exists_upperAdjustsLowerFails |
 | (domain concepts) | the words of each constructor, such as decision unit, liquidity put, par promise strength, rehypothecation and moneyness | n. | the concept as the glossary layer defines it | | Concept in CrisisFramework/Glossary/Core.lean |
 
 | Word | Reserved for | Written otherwise as |
