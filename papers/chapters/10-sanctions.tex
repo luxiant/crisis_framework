@@ -64,6 +64,9 @@ in the part of a ground, and \texttt{relieved : Entity → Bool}, which states w
 with an entity are released by an individual license.
 \end{definition}
 
+The docstring excludes a field for the criteria that the structure computes, because the article
+closes its range with the enumeration of an annex \parencite[E-68~\S2-3;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.Designation.listedAnywhere}]
 \label{decl:CrisisFramework.Definition.Designation.listedAnywhere}
 For a designation \texttt{D} and an entity \texttt{e}, \texttt{D.listedAnywhere e} is the
@@ -71,11 +74,17 @@ disjunction of \texttt{D.listedUnder e g} over the grounds \texttt{g} equal to
 \texttt{purposeFrustration}, \texttt{aggressionSupport} and \texttt{listedProhibitionFrustration}.
 \end{definition}
 
+The docstring excludes the conjunction of the grounds, because each part of the annex lists
+different entities \parencite[E-68~\S2-6;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.Designation.cut}]
 \label{decl:CrisisFramework.Definition.Designation.cut}
 For a designation \texttt{D} and an entity \texttt{e}, \texttt{D.cut e} is true exactly when
 \texttt{D.listedAnywhere e} is true and \texttt{D.relieved e} is false.
 \end{definition}
+
+The docstring excludes deciding the cut by membership alone, because dealings with a listed party
+may be licensed \parencite[E-69~\S2-6;][]{ofac-sdn-data-specification}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.DiscretionaryStanding}]
 \label{decl:CrisisFramework.Definition.DiscretionaryStanding}
@@ -86,6 +95,9 @@ For types \texttt{Subject} and \texttt{Standing}, a value
 discretion, which is \texttt{none} when the authority placed none.
 \end{definition}
 
+The docstring excludes a single field of standing that receives the act of the authority as its
+value, because the value would then lose which standing was used \parencite[E-68~\S4-2;][]{eu-833-2014}.
+
 We call such a value a \emph{discretionary standing}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.DiscretionaryStanding.resolve}]
@@ -95,11 +107,17 @@ determined standing of \texttt{s} when \texttt{S.determined s} is \texttt{some} 
 statutory standing \texttt{S.statutory s} otherwise.
 \end{definition}
 
+The docstring excludes always using the statutory standing, because the act of the authority would
+then never reach the value \parencite[E-68~\S4-2;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.DiscretionaryStanding.isDetermined}]
 \label{decl:CrisisFramework.Definition.DiscretionaryStanding.isDetermined}
 For a discretionary standing \texttt{S} and a subject \texttt{s}, \texttt{S.isDetermined s} is true
 exactly when \texttt{S.determined s} is \texttt{some} value.
 \end{definition}
+
+The docstring excludes deciding by whether the placed value differs from the statutory one, because
+a confirming act would then count as no act \parencite[E-69~\S3-1;][]{ofac-sdn-advanced-xml-schema}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.Designation.asStanding}]
 \label{decl:CrisisFramework.Definition.Designation.asStanding}
@@ -110,12 +128,18 @@ discretionary standing of type \texttt{DiscretionaryStanding Entity Bool} whose 
 \texttt{some (D.cut e)}.
 \end{definition}
 
+The docstring excludes deriving the enumeration from computed criteria, because an unlisted entity
+that meets the criteria stands outside the prohibition \parencite[E-68~\S3-1;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.DesignationWitnessEntity}]
 \label{decl:CrisisFramework.Definition.DesignationWitnessEntity}
 The inductive type \lean{CrisisFramework.Definition.DesignationWitnessEntity} has the constructors
 \texttt{purposeOnly}, \texttt{aggressionOnly}, \texttt{listedOnly}, \texttt{relievedOne} and
 \texttt{criteriaOnly}.
 \end{definition}
+
+The docstring excludes constructors named after real designated entities, because the enumeration
+changes by acts of the authority \parencite[E-68~\S2-3;][]{eu-833-2014}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.designationWitness}]
 \label{decl:CrisisFramework.Definition.designationWitness}
@@ -197,6 +221,10 @@ For a discretionary standing \texttt{S : DiscretionaryStanding Entity (Option Pa
 \texttt{S.resolve}.
 \end{definition}
 
+The docstring excludes a holding in one fund that splits at a reference date, as under the temporary
+guarantee of money market funds, because each holder gets one strength
+\parencite[E-98~\S5-3;][]{treasury-2008-hp1161, treasury-2008-hp1163}.
+
 \begin{theorem}[\lean{CrisisFramework.Definition.aboveOrEqual_ofStanding_eq_statutory}]
 \label{decl:CrisisFramework.Definition.aboveOrEqual_ofStanding_eq_statutory}
 Let \texttt{S : DiscretionaryStanding Entity (Option ParStrength)} and let \texttt{m} and \texttt{n}
@@ -211,6 +239,9 @@ asset whose field \texttt{heldStrength} is \texttt{S.statutory}.
 The inductive type \lean{CrisisFramework.Definition.DiscretionWitnessHolder} has the constructors
 \texttt{uninsuredDepositor} and \texttt{governmentFundHolder}.
 \end{definition}
+
+The docstring excludes constructors named after real banks and funds, because the systemic risk
+exception applies to one failed institution \parencite[E-98~\S2-3;][]{usc-12-1823}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.systemicRiskExceptionStanding}]
 \label{decl:CrisisFramework.Definition.systemicRiskExceptionStanding}
@@ -250,25 +281,42 @@ designated entity, the time from which the designation applies, the ground of th
 whether the dealings with the entity are relieved.
 \end{definition}
 
+The docstring excludes one channel per publisher, because the data specification lists the files of
+one publication in several forms \parencite[E-69~\S2-1;][]{ofac-sdn-data-specification}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.DesignationChannel.answersSubject}]
 \label{decl:CrisisFramework.Observation.DesignationChannel.answersSubject}
 For a channel \texttt{C}, \texttt{C.answersSubject} is \texttt{C.showsSubject}.
 \end{definition}
+
+The docstring excludes the reading that a search by name answers uniquely, because the table of
+alternative identities gives several names for one identifier
+\parencite[E-69~\S2-3;][]{ofac-sdn-data-specification}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.DesignationChannel.answersTime}]
 \label{decl:CrisisFramework.Observation.DesignationChannel.answersTime}
 For a channel \texttt{C}, \texttt{C.answersTime} is \texttt{C.showsTime}.
 \end{definition}
 
+The docstring excludes the reading that the fixed-width primary table gives the time, which none of
+its fields carries \parencite[E-69~\S2-2;][]{ofac-sdn-data-specification}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.DesignationChannel.answersGround}]
 \label{decl:CrisisFramework.Observation.DesignationChannel.answersGround}
 For a channel \texttt{C}, \texttt{C.answersGround} is \texttt{C.showsGround}.
 \end{definition}
 
+The docstring excludes the reading that the name of a sanctions program gives the ground, because
+the name does not give the heading of the part \parencite[E-68~\S2-6;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.DesignationChannel.answersRelief}]
 \label{decl:CrisisFramework.Observation.DesignationChannel.answersRelief}
 For a channel \texttt{C}, \texttt{C.answersRelief} is \texttt{C.showsRelief}.
 \end{definition}
+
+The docstring excludes the reading that an entity left on the list has no relief, because no table
+of the specification has a field for a license
+\parencite[E-69~\S2-6;][]{ofac-sdn-data-specification}.
 
 The channels \texttt{fixedWidthPrimaryTable}, \texttt{delimitedPrimaryTable} and
 \texttt{advancedMarkupForm} read the list of the Office of Foreign Assets Control in its
@@ -285,12 +333,20 @@ The list \texttt{designationChannels : List (DesignationChannel Unit)} is
 consolidatedAnnexTable]}.
 \end{definition}
 
+The docstring excludes the messages of the telegraphic standard for documentary credits, which carry
+a currency and an amount and answer no question of designation
+\parencite[E-42~\S2-2;][]{swift-category7}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.designationTimeObserved}]
 \label{decl:CrisisFramework.Observation.designationTimeObserved}
 For a list \texttt{chs} of channels, \texttt{designationTimeObserved chs} is
 \texttt{ObservedTruth.holds} if some channel of \texttt{chs} answers the time question, and
 \texttt{ObservedTruth.undetermined UndeterminedReason.noMeasurementSource} otherwise.
 \end{definition}
+
+The docstring excludes the reading that the time is found as a fixed date, because the advanced
+schema records whether its year, month and day are fixed
+\parencite[E-69~\S3-3;][]{ofac-sdn-advanced-xml-schema}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.designationGroundObserved}]
 \label{decl:CrisisFramework.Observation.designationGroundObserved}
@@ -299,12 +355,18 @@ For a list \texttt{chs} of channels, \texttt{designationGroundObserved chs} is
 \texttt{ObservedTruth.undetermined UndeterminedReason.noMeasurementSource} otherwise.
 \end{definition}
 
+The docstring excludes the reading that no channel gives the ground, because the headings of the
+annex and the advanced schema give it \parencite[E-69~\S3-5;][]{ofac-sdn-advanced-xml-schema}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.designationReliefObserved}]
 \label{decl:CrisisFramework.Observation.designationReliefObserved}
 For a list \texttt{chs} of channels, \texttt{designationReliefObserved chs} is
 \texttt{ObservedTruth.holds} if some channel of \texttt{chs} answers the relief question, and
 \texttt{ObservedTruth.undetermined UndeterminedReason.noMeasurementSource} otherwise.
 \end{definition}
+
+The docstring excludes deciding by one channel, because the relief question concerns the whole list
+\parencite[E-69~\S5-2;][]{ofac-sdn-data-specification}.
 
 \begin{theorem}[\lean{CrisisFramework.Observation.designation_relief_observed_undetermined}]
 \label{decl:CrisisFramework.Observation.designation_relief_observed_undetermined}
