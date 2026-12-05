@@ -585,28 +585,16 @@ The judgment of signal movement of \cref{sec:claims:origin} compares the number 
 a natural number, while the threshold of a cross-default clause depends on the amount of the
 defaulted specified indebtedness \parencite{clack-mcgonagle-2019}. The file
 CrisisFramework/Accounting/CrossDefault.lean judges cross default by amounts. The printed forms of
-the ISDA Master Agreement of 1992 and of 2002 place the event in Section 5(a)(vi), apply it only
-when the schedule says so, and leave the specified indebtedness, the specified entities, the
-credit support providers and the threshold amount to the schedule
-\parencite{isda-1992-master-agreement,isda-2002-master-agreement}. Both forms have two limbs. The
-first covers a default under an agreement on specified indebtedness by which that indebtedness
-became due before its date or capable of being declared due; the second covers a failure to pay
-under such an agreement on its payment date, after notice and a grace period. The 1992 form
-compares each limb with the threshold amount on its own. The 2002 form measures the principal
-amount of the agreement in the first limb and lets each limb reach the threshold alone or together
-with the other \parencite{isda-2002-master-agreement}.
+the ISDA Master Agreement of 1992 and of 2002 leave the threshold amount to the schedule and have
+two limbs, which the 1992 form compares with the threshold amount each on its own and the 2002 form
+lets reach the threshold alone or together
+\parencite{isda-1992-master-agreement,isda-2002-master-agreement}.
 
 The threshold amount is fixed in one currency, while the defaulted indebtedness may be
 denominated in several currencies, so the comparison needs a conversion that the schedules fix in
-different ways or leave open. The judgment returns one of three values. A defaulted debt in another
-currency has a nonnegative amount at any exchange rate, and the event requires at least one
-default. Given a default, if the defaulted debts in the threshold currency already reach the
-threshold, the event therefore occurs however the other debts are converted; if they do not reach it and no defaulted debt in another currency has a positive amount,
-the event does not occur under any conversion; and only in the remaining case does the judgment
-depend on the conversion. The accounting layer works over $\mathbb{Z}$, compares a threshold set as
-a percentage by cross-multiplication (rule L-15), and adds only the claims denominated in the
-threshold currency. The threshold-currency equivalent of all defaulted debts in other currencies
-appears only as an argument over which the theorems quantify; the file does not convert.
+different ways or leave open. The judgment returns one of three values. The threshold-currency
+equivalent of all defaulted debts in other currencies appears only as an argument over which the
+theorems quantify; the file does not convert.
 
 \subsection*{The judgment of cross default}
 
@@ -719,145 +707,52 @@ are admissible equivalents for $c_1$, $d_1$ and for $c_2$, $d_2$, it is not the 
 event occurs for $c_1$, $s_1$, $d_1$ given $x_1$ or for $c_2$, $s_2$, $d_2$ given $x_2$.
 \end{theorem}
 
-The T-3 classifications call each of these theorems a contribution. Monotonicity is the only place
-that states in the structure that each form of threshold, fixed, percentage, greater and lesser, is
-a lower bound on amounts, and the stability of a verdict of \texttt{met} rests on it. The second
-and the third theorem state that the verdicts \texttt{met} and \texttt{notMet} do not change under
-any admissible conversion. Their hypothesis of admissibility excludes a negative equivalent, which
-cannot arise because an amount in another currency stays nonnegative at any rate, and a positive
-equivalent where no defaulted debt in another currency has a positive amount. The fourth theorem
-states that \texttt{needsConversion} separates exactly the cases in which the conversion decides
-the event, and its hypothesis of reachability excludes a threshold that no amount meets, such as a
-percentage with a zero denominator and a positive product of numerator and base. Which equivalent
-the conversion of a schedule would produce, the verdict does not decide. The last two theorems
-state the same stability for the combination of two limbs. Each limb takes its own threshold and
-threshold currency, so the combination covers the reading of the 1992 form, in which both limbs
-use the same threshold, and a schedule in which one limb uses a threshold of zero.
-
-The type \lean{CrisisFramework.Accounting.ThresholdSpec} carries the registration in the glossary
-layer that rule D-7 requires, because Section 14 of the 2002 form defines the threshold amount as
-the amount that the schedule specifies \parencite{isda-2002-master-agreement}; it is the formal
-counterpart of \lean{CrisisFramework.Glossary.Concept.thresholdAmount} (\cref{ch:framework}). The
-verdict and the combination do not carry that registration, because they are means of expression
-of the formalization; the glossary layer holds cross default and the threshold amount.
+The T-3 classifications call each of these theorems a contribution. Monotonicity states that each
+form of threshold, fixed, percentage, greater and lesser, is a lower bound on amounts, and the
+stability of a verdict of \texttt{met} rests on it. The second and the third theorem state that the
+verdicts \texttt{met} and \texttt{notMet} do not change under any admissible conversion. The fourth
+theorem states that \texttt{needsConversion} separates exactly the cases in which the conversion
+decides the event. The last two theorems state the same stability for the combination of two
+limbs. The type \lean{CrisisFramework.Accounting.ThresholdSpec} carries the registration in the
+glossary layer that rule D-7 requires; it is the formal counterpart of
+\lean{CrisisFramework.Glossary.Concept.thresholdAmount} (\cref{ch:framework}).
 
 \paragraph{Excluded cases.}
-The guarded total excludes a sum to which debts in other currencies are added after conversion into
-the threshold currency. One schedule converts specified indebtedness in other currencies into the
-threshold currency at a rate that the counterparty chooses reasonably
-\parencite{jpmorgan-arcos-dorados-2009-schedule}; that rate stands neither in the wording of the
-contract nor in published figures, so the definition does not add that part. The threshold
-specification excludes rebuilding the base of a percentage from amounts by currency. One schedule
-reads equity from the latest consolidated balance sheet and includes the cumulative translation
-adjustment in it \parencite{citibank-ic2-2012-isda}, so the base is a value of statements that were
-converted and consolidated, and the type takes it as a recorded integer. The judgment of meeting
-excludes the reading that the amount must exceed the threshold: the legal guidelines of ISDA state
-that the event may occur when the unpaid amount is greater than the threshold
-\parencite{isda-2019-smart-derivatives-guidelines}, but the printed form lets it occur when the
-amount is equal to the threshold or greater, so the definition includes equality.
-
-The type of verdicts excludes folding the case that needs a conversion into \texttt{notMet}. Across
-the schedules, the conversion uses a rate that the counterparty chooses
-\parencite{jpmorgan-arcos-dorados-2009-schedule}, uses a rate that the party claiming the event
-chooses \parencite{ing-core-alaska-2023-isda,macquarie-core-alaska-2023-isda}, fixes only a date
-\parencite{citibank-ic2-2012-isda}, or has no rule at all
-\parencite{pnc-federated-2010-isda,wells-fargo-gentex-2014-isda}, so the judgment in that case
-depends on a choice outside the contract. The verdict excludes a judgment that compares the number
-of fired claims with the threshold, because \textcite{clack-mcgonagle-2019} tie the threshold of
-the event to the amount of the indebtedness and not to the number of defaulted obligations, and
-one defaulted obligation can be enough. The combination excludes the aggregation of the 2002
-form, under which the principal amount of the first limb meets the threshold alone or together with
-the amount of the second limb \parencite{isda-2002-master-agreement}: judging each limb separately
-and then combining would miss the case in which only the sum of the two limbs reaches the
-threshold, so under that form a single predicate selects the debts of both limbs and the judgment
-runs once. The event given an equivalent excludes the conversion of the threshold into the currency
-of the debt. The schedules with CORE Alaska define the equivalent of the threshold in another
-currency as the amount of that currency needed to buy the threshold amount
-\parencite{ing-core-alaska-2023-isda,macquarie-core-alaska-2023-isda}; when the defaulted debts are
-denominated in two currencies or more, that rule does not say in which currency their sum is
-compared, so the definition compares in the threshold currency. The admissible equivalent excludes
-the question which rate produced an equivalent: a schedule that fixes only the date of conversion
-\parencite{citibank-ic2-2012-isda} leaves open that several rates may exist for that date, and the
-definition constrains only the range of the value.
-
-\paragraph{Rejected alternative definitions.}
-The guarded total rejects a sum of every claim in the currency without a selecting predicate,
-because cross default compares only the defaulted specified indebtedness with the threshold. The guarded total
-also rejects rewriting with this definition the earlier declarations of the accounting layer that
-write the guard of currency inline, because those guards also require that the obligor differ from
-the holder and their proofs rely on that form. The threshold specification rejects a single
-integer, because the caller would then have to compute the greater and the lesser threshold and
-the percentage in advance, which needs division; it rejects a rational percentage, because the
-accounting layer uses integers and writes constraints on ratios by cross-multiplication (rule
-L-15); and it rejects tying the base to a definition of net assets by currency, because the equity
-in a threshold can belong to an entity that is not a party, such as the holding company of a bank
-\parencite{pnc-federated-2010-isda,wells-fargo-gentex-2014-isda} or the investor of a fund whose
-net asset value the threshold uses \parencite{citibank-ic2-2012-isda}. The judgment of meeting
-rejects comparing the amount with the integer that results from multiplying the base by the
-numerator and dividing by the denominator, because integer division drops the remainder and an
-amount below the threshold could read as meeting it; cross-multiplication drops nothing. The
-judgment does not filter a percentage with a zero denominator: such a threshold is met only when
-the product of numerator and base is at most zero, and the theorem that needs a reachable threshold
-excludes it by its hypothesis.
-
-The type of verdicts rejects a Boolean, because the case that needs a conversion would have to be
-folded to one side, and either side would assert something that may be false. The type of verdicts rejects taking
-the converted equivalent as an input of the judgment, because the place that fixes the equivalent
-is a choice of a party or empty, so no published source could fill the input. The verdict rejects
-comparing each currency separately with the threshold, because the threshold is fixed in one
-currency and the sum of each limb is compared with it, so a separate comparison would miss
-defaults in several currencies that reach the threshold together. The verdict rejects adding the amounts of
-the two limbs separately so that an agreement in both limbs counts twice: the form and the
-commentary do not settle how such an agreement counts under the 2002 form
-\parencite{isda-2002-master-agreement,isda-2003-users-guide}, and the definition counts each
-selected claim once. The caller chooses the predicate that selects the defaulted debts, because the
-range of specified indebtedness, the entities to which the event extends and the wording on
-acceleration differ from schedule to schedule; under the 2002 form the predicate merges the debts of
-both limbs and the judgment runs once, while under the 1992 form a caller either judges each limb
-and combines the verdicts or merges the limbs into one predicate \parencite{isda-2003-users-guide}.
-The verdict does not take the deeming rule of the schedule with Gentex, under which a default under
-the credit agreement of the company that stays uncured for a set number of days after the debt
-first became capable of acceleration counts as cross default
-\parencite{wells-fargo-gentex-2014-isda}, because that rule needs the day on which the state began.
-
-The combination rejects judging the 1992 form always limb by limb, because the commentary of the
-association that issued the form reports the reading of the two limbs as separate tests as the
-reading of some readers only \parencite{isda-2003-users-guide}; the combination serves where that
-reading is used, and the aggregating reading uses one predicate. The combination rejects folding
-\texttt{needsConversion} into \texttt{notMet} before combining, because a limb with that verdict
-may occur under some conversion, so the combination must carry the same verdict unless the other
-limb is \texttt{met}. The combination also serves the schedule with Gentex, under which the threshold
-for specified indebtedness that the company or its credit support provider owes to the bank or its
-affiliates is any amount of that indebtedness \parencite{wells-fargo-gentex-2014-isda}: a second
-judgment selects those debts and compares them with a fixed amount of zero, and the combination
-joins it with the judgment against the original threshold. The commentary also advises setting the
-threshold to zero when the event is to apply regardless of amount \parencite{isda-2003-users-guide}.
-When the amounts of those debts in the threshold currency are nonnegative, the judgment against
-zero is decided by whether a default in that range exists and does not depend on a conversion. The
-event given an equivalent rejects converting each claim and adding the converted values to the sum,
-because the sum would then contain converted summands, which rule L-12 forbids; with one equivalent
-as an argument the accounting layer does not convert and only takes the result. The conversion
-itself may be fixed by the counterparty, by the party claiming the event, by a calculation agent
-that is one of the parties \parencite{citibank-farmer-bros-2019-schedule}, or by nobody. The
-admissible equivalent rejects defining the equivalent as the product of a positive rate with each
-amount in another currency, because the accounting layer would then convert (rule L-12), and a
-separate convention would be needed for a small amount whose equivalent falls below the smallest
-unit of the currency; the definition therefore allows an equivalent of zero even when a defaulted
-debt in another currency has a positive amount.
+The threshold specification excludes rebuilding the base of a percentage from amounts by currency,
+because one schedule reads equity from the latest consolidated balance sheet and includes the
+cumulative translation adjustment in it \parencite{citibank-ic2-2012-isda}. The judgment of meeting
+excludes the reading that the amount must exceed the threshold
+\parencite{isda-2019-smart-derivatives-guidelines}, because the printed form lets the event occur
+when the amount is equal to the threshold or greater. The type of verdicts excludes folding the case
+that needs a conversion into \texttt{notMet}, because across the schedules the conversion depends
+on a choice outside the contract
+\parencite{jpmorgan-arcos-dorados-2009-schedule,ing-core-alaska-2023-isda,macquarie-core-alaska-2023-isda,citibank-ic2-2012-isda,pnc-federated-2010-isda,wells-fargo-gentex-2014-isda}.
+The verdict excludes a judgment that compares the number of fired claims with the threshold
+\parencite{clack-mcgonagle-2019}. The combination excludes the aggregation of the 2002 form, under
+which the principal amount of the first limb meets the threshold alone or together with the amount
+of the second limb \parencite{isda-2002-master-agreement}. The event given an equivalent excludes
+the conversion of the threshold into the currency of the debt
+\parencite{ing-core-alaska-2023-isda,macquarie-core-alaska-2023-isda}. The admissible equivalent
+excludes the question which rate produced an equivalent \parencite{citibank-ic2-2012-isda}.
 
 \subsection*{Disclosure channels of cross default}
 
 The file CrisisFramework/Observation/CrossDefaultChannel.lean records, for each input of the
-judgment, whether a disclosure supplies it. The judgment takes a selecting predicate, a threshold
-and a threshold currency; the predicate rests on the elections of the schedule, on defaults under
-other agreements and on the state of acceleration; and the verdict \texttt{needsConversion} waits
-for the equivalent of debts in other currencies. The inputs are therefore the elections of the
-schedule, the base of the threshold, declared acceleration, the state in which acceleration can be
-declared, missed payments after the grace period, and the value of the conversion. Disclosures
-report only events that pass filters of materiality and size, so a published event can support
-the occurrence of the event of cross default, but the absence of a publication does not support
-its absence. A channel with Boolean fields could not hold such a channel that supports one side
-only, so the file gives each input one of three forms of coverage.
+judgment, whether a disclosure supplies it, and it gives each input one of three forms of coverage,
+because a published event can support the occurrence of the event of cross default, but the
+absence of a publication does not support its absence. The channel \texttt{filedScheduleChannel}
+takes the master agreements and schedules that companies filing with the United States Securities
+and Exchange Commission attached to their disclosures
+\parencite{jpmorgan-arcos-dorados-2009-schedule}. The channel \texttt{issuerStatementChannel} takes
+the financial statements of the filer, whose latest consolidated balance sheet gives the equity of
+the threshold \parencite{citibank-ic2-2012-isda} and whose notes state the fact and the amount of a
+default that existed and was not cured at the latest balance sheet date
+\parencite{sec-rule-210-4-08}. The channel \texttt{accelerationReportChannel} takes the report that
+Item 2.04 of Form 8-K requires after an event that increases or accelerates a direct financial
+obligation of the filer, when the consequences are material to the filer \parencite{sec-form-8-k}.
+The channel \texttt{quarterlyDefaultChannel} takes the item of Form 10-Q on defaults upon senior
+securities, which reports a material default on indebtedness of the filer that exceeds a set share
+of consolidated total assets \parencite{sec-form-10-q}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.PathCoverage}]
 \label{decl:CrisisFramework.Observation.PathCoverage}
@@ -909,84 +804,21 @@ The coverage \texttt{declaredAcceleration} is \texttt{filtered} in
 \texttt{accelerationReportChannel}.
 \end{theorem}
 
-The T-3 classifications call both theorems contributions. The first is the only place that states
-in the structure which inputs of the judgment no disclosure of the file supplies, and it separates
-the verdict \texttt{needsConversion} as a gap in what disclosures supply and not a gap of the
-judgment. The
-statement is the registration of the absence of a source that rule L-14 requires: the equivalent
-that would decide that verdict is fixed by the counterparty, by the party claiming the event or by
-a calculation agent, and no channel of the observation layer supplies it. The theorem fails if a
-channel of the file supplies the state in which acceleration of another agreement can be declared
-or the equivalent that the conversion of a schedule produced. The second states that the default
-status of cross default is read from published sources only as evidence for one side; it fails if
-a channel of the file supplies all accelerations or all missed payments of the filer without a
-filter of materiality, size or balance sheet date, and published sources could then establish that
-the event did not occur.
+The T-3 classifications call both theorems contributions. The first states which inputs of the
+judgment no disclosure of the file supplies, and it separates the verdict \texttt{needsConversion}
+as a gap in what disclosures supply and not a gap of the judgment. The second states that the
+default status of cross default is read from published sources only as evidence for one side.
 
-\paragraph{Excluded cases and rejected alternatives of the channels.}
-The coverage excludes the reading of a missing disclosure as a missing default: a default or
-acceleration on a debt that is not material to the filer, or that falls below a set share of
-consolidated total assets, is not disclosed in the current report or the quarterly report
-\parencite{sec-form-8-k,sec-form-10-q}. The coverage rejects two Boolean values, because a filtered
-channel set to true would read missing values as absent defaults and set to false would lose its
-support for the event, and it rejects a constructor for each kind of filter, because materiality,
-size, cure periods and balance sheet dates combine differently in each disclosure while the
-judgment uses only that a filter exists and that its evidence runs one way. The structure of the
-channel excludes the reading that an industry data standard supplies the elections of the schedule:
-the Common Domain Model has fields for the specified entities and the credit support providers among
-the elections of the ISDA agreements, but no field for the party to which cross default applies,
-the threshold amount or the specified indebtedness \parencite{finos-cdm-7}, so the structure takes
-the elections only from the wording of the schedule. The structure rejects reusing the channel of the signal
-origin, which takes Boolean fields and records that the wording of a clause does not supply the
-signal origin, because the state of default read through filters and the value of conversion that cannot
-be read at all would fall into one field; and it rejects bundling the inputs into one state of
-default, because declared acceleration, the state in which acceleration can be declared and missed
-payments are read in different disclosures and in different forms.
-
-The channel of filed schedules takes the master agreements and schedules that companies filing with
-the United States Securities and Exchange Commission attached to their disclosures. The channel excludes the
-reading that the wording of a schedule supplies the equivalent in another currency: even where the
-schedule names the party that chooses the rate, the choice of that party is the input, and the rate
-stands neither in the contract nor in published figures, so the field of conversion is absent
-\parencite{jpmorgan-arcos-dorados-2009-schedule}. The channel rejects a complete field of elections, because
-only agreements filed as exhibits stand in the channel, and it rejects a schedule that supplies the
-state of default, because a schedule sets the requirements of the event and does not record the
-defaults that occurred.
-
-The channel of financial statements rests on two documents: a schedule reads the equity of the
-threshold from the latest consolidated balance sheet \parencite{citibank-ic2-2012-isda}, and the
-notes to the financial statements state the fact and the amount of a default that existed and was
-not cured at the latest balance sheet date \parencite{sec-rule-210-4-08}. The channel excludes the
-reading that the net asset value in a threshold is read from the financial statements: the net
-asset value to which one schedule ties the threshold is that of an investing entity, and part 3 of
-that schedule requires a monthly statement of the value to be delivered to the counterparty
-\parencite{citibank-ic2-2012-isda}, so the value stands in the delivered statement and not in the
-published statements, and the field of the base takes the equity of the balance sheet. The channel
-rejects a complete field of missed payments, because the notes list only the defaults uncured at
-the balance sheet date and omit those that arose and were cured in between, and it rejects a field
-of declared acceleration, because the item gives the amount and the period of an acceleration that
-was waived and does not ask about declared acceleration as such.
-
-The channel of current reports takes the report that Item 2.04 of Form 8-K requires within a short
-period after an event that increases or accelerates a direct financial obligation of the filer,
-when the consequences are material to the filer \parencite{sec-form-8-k}; the event covers the
-filer and its subsidiaries \parencite{sec-2026-form-8-k-cdi}. The channel excludes the reading that
-it supplies the state in which acceleration can be declared, because the interpretations of the
-staff state that Item 2.04 is not triggered before a declaration or notice when the agreement
-requires one before acceleration \parencite{sec-2026-form-8-k-cdi}. The channel rejects a complete field of
-declared acceleration, because the report is required only when the consequences are material, and
-a field of missed payments, because the report takes events that increase or accelerate an
-obligation and not a missed payment that has not led to acceleration.
-
-The channel of quarterly reports takes the item of Form 10-Q on defaults upon senior securities,
-which reports a material default in payment, or another material default not cured within a set
-period, on indebtedness of the filer or of one of its main subsidiaries that exceeds a set share of
-consolidated total assets \parencite{sec-form-10-q}. The channel excludes the reading that it supplies a
-missed payment before the grace period has run, because the instruction to the item narrows it to
-events that became defaults under the instrument after the grace period and the notice
-requirements. The channel rejects a complete field of missed payments, because the item filters by
-materiality, by the share of total assets and by the cure period, and a field of declared
-acceleration, because the item takes defaults without asking whether acceleration was declared.
+\paragraph{Excluded cases.}
+The coverage excludes the reading of a missing disclosure as a missing default
+\parencite{sec-form-8-k,sec-form-10-q}. The channel of filed schedules excludes the reading that the
+wording of a schedule supplies the equivalent in another currency
+\parencite{jpmorgan-arcos-dorados-2009-schedule}. The channel of financial statements excludes the
+reading that the net asset value in a threshold is read from the financial statements
+\parencite{citibank-ic2-2012-isda}. The channel of current reports excludes the reading that it
+supplies the state in which acceleration can be declared \parencite{sec-2026-form-8-k-cdi}. The
+channel of quarterly reports excludes the reading that it supplies a missed payment before the
+grace period has run \parencite{sec-form-10-q}.
 
 \section{Loss bearers and the transmission of a repayment failure}
 \label{sec:claims:loss}
