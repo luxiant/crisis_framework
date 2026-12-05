@@ -95,11 +95,11 @@ For types \texttt{Subject} and \texttt{Standing}, a value
 discretion, which is \texttt{none} when the authority placed none.
 \end{definition}
 
+We call such a value a \emph{discretionary standing}.
+
 The docstring excludes a single field of standing that receives the act of the authority as its
 value, because the value would then lose which standing was used
 \parencite[E-68~\S4-2;][]{eu-833-2014}.
-
-We call such a value a \emph{discretionary standing}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.DiscretionaryStanding.resolve}]
 \label{decl:CrisisFramework.Definition.DiscretionaryStanding.resolve}
@@ -784,9 +784,6 @@ The inductive type \lean{CrisisFramework.Definition.OwnershipCounting} has the c
 \texttt{chainProduct}, \texttt{pooledWhole} and \texttt{personMajority}.
 \end{definition}
 
-The docstring excludes folding the countings into one, because the FAQ of the Office counts a half
-where the product of a chain gives a quarter \parencite[E-94~\S2-2;][]{ofac-50-percent-faqs}.
-
 We call these \emph{ownership countings} and name them chain-product counting, pooled-whole counting
 and person-majority counting. In our translation of their docstrings, chain-product counting takes
 the product of the shares along a chain and asks whether one path exceeds the threshold;
@@ -795,6 +792,9 @@ blocked, passes its holdings whole, and adds the shares of paths and holders, wh
 of the Office and the Bureau; and person-majority counting passes whole the holdings of entities
 that one designated person reaches by a chain of majority stakes and adds only the shares of that
 person and of the parties to a joint arrangement with that person, which is the UK counting.
+
+The docstring excludes folding the countings into one, because the FAQ of the Office counts a half
+where the product of a chain gives a quarter \parencite[E-94~\S2-2;][]{ofac-50-percent-faqs}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.StakeNet.supports}]
 \label{decl:CrisisFramework.Definition.StakeNet.supports}
@@ -860,11 +860,11 @@ p} is true; \texttt{majorityChain majority p ch} is true for every \texttt{ch} i
 \texttt{ch} in \texttt{chs}.
 \end{definition}
 
+We call such a triple a \emph{certificate}.
+
 The docstring excludes always adding the shares of different designated persons, because the UK
 authority adds them only when their relation is in evidence
 \parencite[E-94~\S4-3;][]{ofsi-2026-general-guidance}.
-
-We call such a triple a \emph{certificate}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.StakeNet.reachedByCounting}]
 \label{decl:CrisisFramework.Definition.StakeNet.reachedByCounting}
