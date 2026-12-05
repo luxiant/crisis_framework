@@ -541,11 +541,15 @@ The first two theorems together support the claim that CQ-fin-13 has left the de
 The inductive type \texttt{TransmissionWitnessNode} has the constructors \texttt{nonfinancial}, a nonfinancial entity with a currency mismatch, and \texttt{financial}, a financial entity that holds a claim on it.
 \end{definition}
 
+The docstring excludes an edge whose two ends are the same entity, because the bank funds a foreign currency loan in the same currency and keeps no mismatch \parencite{niepmann-schmidt-eisenlohr-2019}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.CurrencyMismatchTransmissionFamily}, \lean{CrisisFramework.Definition.CurrencyMismatchTransmission.transmitted}]
 \label{decl:CrisisFramework.Definition.CurrencyMismatchTransmissionFamily}
 \label{decl:CrisisFramework.Definition.CurrencyMismatchTransmission.transmitted}
 For types \texttt{Node} and \texttt{Currency}, \texttt{CurrencyMismatchTransmissionFamily Node Currency} abbreviates $\mathbb{N} \to \mathtt{CurrencyMismatchTransmission\ Node\ Currency}$. For a transmission $T$, entities $\mathit{from}$ and $\mathit{to}$, an axis and a currency $d$, $T.\mathtt{transmitted}\ \mathit{from}\ \mathit{to}\ \mathit{axis}\ d$ is $T.\mathtt{transmits}\ \mathit{from}\ \mathit{to}\ \mathit{axis}\ d$.
 \end{definition}
+
+The family excludes a path that stands or fails independently of time, because the supervisory report gave the currency of a loan only in a later period \parencite{niepmann-schmidt-eisenlohr-2019}. \texttt{transmitted} excludes the reading that the judgment separates a small transmission from an absent one, which it folds into one value \parencite{niepmann-schmidt-eisenlohr-2019}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.transmittingWitness}, \lean{CrisisFramework.Definition.transmissionPositionWitness}, \lean{CrisisFramework.Definition.transmissionBalancedPositionWitness}, \lean{CrisisFramework.Definition.transmissionFundingLinkWitness}]
 \label{decl:CrisisFramework.Definition.transmittingWitness}
@@ -554,6 +558,8 @@ For types \texttt{Node} and \texttt{Currency}, \texttt{CurrencyMismatchTransmiss
 \label{decl:CrisisFramework.Definition.transmissionFundingLinkWitness}
 All four witnesses take \texttt{TransmissionWitnessNode} as the type of entities and \texttt{MismatchWitnessCurrency} as the type of currencies. The transmission \texttt{transmittingWitness} returns \texttt{true} exactly when the first entity is \texttt{nonfinancial} and the second is \texttt{financial}, for every axis and currency. The currency position mismatch \texttt{transmissionPositionWitness} returns \texttt{liabilityHeavy} at \texttt{debtSide} and \texttt{balanced} at \texttt{assetSide} for every entity. The currency position mismatch \texttt{transmissionBalancedPositionWitness} returns \texttt{balanced} everywhere. The currency funding link mismatch \texttt{transmissionFundingLinkWitness} returns \texttt{true} exactly for the entity \texttt{nonfinancial} and the pair (\texttt{debtSide}, \texttt{assetSide}).
 \end{definition}
+
+\texttt{transmittingWitness} excludes a transmission that stands with the same strength on all pairs \parencite{niepmann-schmidt-eisenlohr-2019}. \texttt{transmissionPositionWitness} excludes a mismatch of one entity that has the same direction on every currency axis \parencite{niepmann-schmidt-eisenlohr-2019}. \texttt{transmissionBalancedPositionWitness} excludes the reading that a position balanced on every axis means no mismatch \parencite{bruno-shin-2018}. \texttt{transmissionFundingLinkWitness} excludes a currency funding link mismatch on the balance sheet of the financial holder \parencite{bruno-shin-2018}.
 
 \begin{theorem}[\lean{CrisisFramework.Definition.exists_transmission_without_mismatch}]
 \label{decl:CrisisFramework.Definition.exists_transmission_without_mismatch}
@@ -580,6 +586,8 @@ There exist $a, b$ of type \texttt{TransmissionWitnessNode} and \texttt{debt}, \
 For a type \texttt{Node}, a structure \texttt{TransmissionChannel Node} has the fields \texttt{coversSource : Node → Bool}, \texttt{readsSourceAxis : Bool}, \texttt{coversHolder : Node → Bool}, \texttt{readsClaim : Bool}, \texttt{readsRepaymentFailure : Bool}, \texttt{readsConstraintInput : Bool}, \texttt{readsStrength : Bool}, \texttt{granularity : Option MismatchGranularity} and \texttt{recipient : DisclosureRecipient}. For a channel $C$ and entities $\mathit{src}$ and $\mathit{holder}$, $C.\mathtt{answersAllAxes}\ \mathit{src}\ \mathit{holder}$ is the Boolean conjunction of $C.\mathtt{coversSource}\ \mathit{src}$, $C.\mathtt{readsSourceAxis}$, $C.\mathtt{coversHolder}\ \mathit{holder}$, $C.\mathtt{readsClaim}$, $C.\mathtt{readsRepaymentFailure}$, $C.\mathtt{readsConstraintInput}$ and $C.\mathtt{readsStrength}$, in that order.
 \end{definition}
 
+The structure excludes a channel that gives every axis, because the data hold the loans of banks and not the balance sheets of borrowers \parencite{niepmann-schmidt-eisenlohr-2019}. \texttt{answersAllAxes} excludes the reading that one axis suffices \parencite{niepmann-schmidt-eisenlohr-2019}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.supervisoryStressTestChannel}, \lean{CrisisFramework.Observation.publicDisclosureTransmissionChannel}, \lean{CrisisFramework.Observation.TransmissionChannel.noSource}, \lean{CrisisFramework.Observation.transmissionChannels}]
 \label{decl:CrisisFramework.Observation.supervisoryStressTestChannel}
 \label{decl:CrisisFramework.Observation.publicDisclosureTransmissionChannel}
@@ -587,6 +595,8 @@ For a type \texttt{Node}, a structure \texttt{TransmissionChannel Node} has the 
 \label{decl:CrisisFramework.Observation.transmissionChannels}
 For a type \texttt{Node}, \texttt{supervisoryStressTestChannel} covers every source and every holder, reads the claim and the repayment failure and not the source axis, the constraint input or the strength, and has granularity \texttt{some nodeLevel} and recipient \texttt{supervisor}. \texttt{publicDisclosureTransmissionChannel} covers no source and every holder, reads the constraint input alone, and has granularity \texttt{some nodeLevel} and recipient \texttt{publicReader}. \texttt{TransmissionChannel.noSource} covers nothing, reads nothing, has granularity \texttt{none} and recipient \texttt{publicReader}. The list \texttt{transmissionChannels} consists of these channels in that order.
 \end{definition}
+
+\texttt{supervisoryStressTestChannel} excludes the reading of the stress test report as a public disclosure \parencite{niepmann-schmidt-eisenlohr-2019}. \texttt{publicDisclosureTransmissionChannel} excludes the reading that public disclosures give the share of foreign currency revenue of a borrower \parencite{niepmann-schmidt-eisenlohr-2019}. \texttt{TransmissionChannel.noSource} excludes the reading that a channel that gives nothing does not exist \parencite{niepmann-schmidt-eisenlohr-2019}. \texttt{transmissionChannels} excludes the reading that a single channel exists \parencite{niepmann-schmidt-eisenlohr-2019}.
 
 The first channel reads data submitted to the supervisor for stress tests \parencite{niepmann-schmidt-eisenlohr-2019}, and the second reads public disclosures.
 
