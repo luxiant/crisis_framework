@@ -34,41 +34,26 @@ default of some claims reaches another contract, how a repayment failure of an o
 the holder of the claim, and what published disclosures can say about each of these objects. The
 foundational thesis, which \cref{ch:intro} states, names the assessment of the possibility of
 repayment failure as what changes when a crisis occurs. The definitions of this chapter are the
-objects that such an assessment reads: the claim, which records who owes what to whom in which
-currency and when; the trigger condition, which records when a contingent claim demands payment;
-the signal origin, which records which claims move the signals that trigger conditions read; the
-loss bearer, which records whose resources absorb a repayment failure; and the basket
-obligation, which records that claims in several currencies form one obligation.
+objects that such an assessment reads.
 
-No assigned file of this chapter answers an item of CQ-fin. The claim arc, whose phases built the
-claim and the grammar of trigger conditions, lists CQ-fin-1 and CQ-fin-2 in its field
-\texttt{cq} of docs/arcs.json, and the answers to those two items stand in files that
-\cref{ch:tradefinance} explains. CQ-fin-5, CQ-fin-7 and CQ-fin-11 ask for amounts of claims, and
-CQ-fin-12 takes a pledged claim as an argument. The declarations of these items stand in
-CrisisFramework/Observation/CompetencyQuestion.lean, which \cref{ch:framework} explains; CQ-fin-12
-takes the type of claims as a parameter, and the file imports no other file, so none of the four
-declarations uses the structure of this chapter.
+No assigned file of this chapter answers an item of CQ-fin. The claim arc lists CQ-fin-1 and
+CQ-fin-2 in its field \texttt{cq} of docs/arcs.json, and the answers to those two items stand in
+files that \cref{ch:tradefinance} explains.
 
 The Lean docstrings and the ledger in docs/decisions/ are written in Korean. Where this chapter
 reports what a docstring or a ledger entry states, in particular each excluded case, each
-rejected alternative definition, each definitional hole and each retirement, the English text is
-our translation.
+definitional hole and each retirement, the English text is our translation. The chapter uses the
+term disclosure channel as \cref{ch:framework} defines it.
 
-The chapter uses the term disclosure channel as \cref{ch:framework} defines it. A disclosure channel holds no value, and the Lean
-structures of this kind carry names that end in \texttt{Channel}.
-
-The sections proceed from the single claim to the networks of claims and the losses that run
-along them. \Cref{sec:claims:trigger} defines the grammar of trigger conditions and its
-evaluation. \Cref{sec:claims:claim} defines the claim, the claim set and the map that moves the
-parties of claims to another level, and the gross total that the accounting layer computes over
-a claim set. \Cref{sec:claims:net} defines the net position of a party and what aggregation does
-to it. \Cref{sec:claims:origin} defines the signal origin, which records which claims move the
-signals that other claims read. \Cref{sec:claims:crossdefault} defines the judgment of cross
-default against a threshold amount. \Cref{sec:claims:loss} defines the loss bearer and the chain
-by which a repayment failure reaches the debt capacity of the holder. \Cref{sec:claims:basket}
-defines the obligation that claims in several currencies form. Each of these sections ends with
-the disclosure channels of the observation layer that read its objects, where such a file exists.
-The last section, \cref{sec:claims:holes}, names the definitional holes of the assigned files.
+\Cref{sec:claims:trigger} defines the grammar of trigger conditions and its evaluation.
+\Cref{sec:claims:claim} defines the claim, the claim set and the gross total. \Cref{sec:claims:net}
+defines the net position of a party and what aggregation does to it. \Cref{sec:claims:origin}
+defines the signal origin, which records which claims move the signals that other claims read.
+\Cref{sec:claims:crossdefault} defines the judgment of cross default against a threshold amount.
+\Cref{sec:claims:loss} defines the loss bearer and the chain by which a repayment failure reaches
+the debt capacity of the holder. \Cref{sec:claims:basket} defines the obligation that claims in
+several currencies form. The last section, \cref{sec:claims:holes}, names the definitional holes
+of the assigned files.
 
 \section{The trigger condition of a contingent claim}
 \label{sec:claims:trigger}
@@ -77,22 +62,18 @@ A contingent claim demands payment only when a condition holds. Rule C-10 of the
 the condition to a grammar over verifiable signals, which are audited accounting figures that the
 parties to a contract and a court can check, and it gives the meaning of the grammar as a
 computable function that returns a Boolean. The file CrisisFramework/Definition/Trigger.lean
-holds that grammar. The file names section 10 of the extraction record E-06 as its counterpart in prose:
-\textcite{pozsar-adrian-ashcraft-boesky-2010} describe a sequence in which doubts about credit
-puts lowered the value of collateral, asset-backed commercial paper could no longer be rolled
-over, repo haircuts rose, and the private liquidity puts that banks had written as contractual
-credit lines were triggered. A put of that kind has its condition in a contract document, so the
-grammar can write it.
+holds that grammar. The file names section 10 of the extraction record E-06 as its counterpart in
+prose: \textcite{pozsar-adrian-ashcraft-boesky-2010} describe a sequence in which the private
+liquidity puts that banks had written as contractual credit lines were triggered. A put of that
+kind has its condition in a contract document, so the grammar can write it.
 
-The definition layer does not fix a number system. The grammar takes the type \texttt{Num} of
-numbers and the operations on it as parameters, and the accounting layer later instantiates
-\texttt{Num} with $\mathbb{Z}$ (rule L-15). No constructor of the grammar and no field of its
-evaluation environment divides, so a constraint on a ratio can be written only by multiplying both
-sides by the denominator. The verifiable signals and the exogenous check signals have different
-types: a term reads a verifiable signal of type \texttt{Obs} and places it in an inequality, while
-an exogenous check reads a signal of type \texttt{Ext} and asks about its nominal level of type
-\texttt{Lvl}. A reader of the type of a clause can therefore tell whether the clause relies on a
-judgment that comes from outside the contract.
+The grammar takes the type \texttt{Num} of numbers and the operations on it as parameters, and the
+accounting layer later instantiates \texttt{Num} with $\mathbb{Z}$ (rule L-15). No constructor of
+the grammar and no field of its evaluation environment divides, so a constraint on a ratio can be
+written only by multiplying both sides by the denominator. The verifiable signals and the
+exogenous check signals have different types: a term reads a verifiable signal of type
+\texttt{Obs} and places it in an inequality, while an exogenous check reads a signal of type
+\texttt{Ext} and asks about its nominal level of type \texttt{Lvl}.
 
 \subsection*{The grammar and its evaluation}
 
@@ -158,92 +139,26 @@ $q$ fires.
 
 The interpretation \texttt{Ops} and the reading \texttt{Reading} are separate structures because
 only the reading carries a time: the reading family indexes readings by time, while the
-interpretation of multiplication and comparison stays fixed. The values
-\lean{CrisisFramework.Definition.Ops.trivial}, \lean{CrisisFramework.Definition.Reading.trivial},
-\lean{CrisisFramework.Definition.Env.trivial},
-\lean{CrisisFramework.Definition.ReadingFamily.constant} and
-\lean{CrisisFramework.Definition.TriggerFamily.constant} are the witnesses that rule A-3 requires,
-which exhibit an element of each type; the two families are constant in time. The auxiliary
-lemmas \lean{CrisisFramework.Definition.fires_and_pins_each_conjunct} and
-\lean{CrisisFramework.Definition.fires_or_pins_each_disjunct} exhibit an evaluation environment in
-which \texttt{le} returns true and \texttt{lt} returns false, and two atomic conditions such that
-each argument of $\mathtt{and}$ and of $\mathtt{or}$ alone decides whether the combined condition
-fires. Rule A-8 requires, for each logical connective of a judgment, such a witness in which each
-argument alone decides the value.
+interpretation of multiplication and comparison stays fixed. No file of the observation layer
+reads the grammar itself.
 
 \paragraph{Excluded cases.}
-The exogenous check excludes the rise of repo haircuts in 2007 and 2008 as the value of collateral
-fell, a step of the sequence that \textcite{pozsar-adrian-ashcraft-boesky-2010} describe: audited
-accounting figures decide a haircut, so the parties and a court can both check it, and the haircut
-enters the grammar as a verifiable signal that a term reads and not as a judgment from outside.
 The term excludes the downgrades of ABS CDOs by credit rating agencies in 2007 as a part of an
-inequality, because a rating is a judgment from outside and enters through an exogenous check;
-section 10 of E-06 records this case next to the sequence without naming a further source. The
-trigger condition excludes the implicit liquidity puts that banks gave to structured investment
-vehicles and conduits, because their condition was not written in a contract document. The
-docstring adds that some banks let the vehicles fail and did not honor the put when market funding
-dried up in 2007 and 2008, so the institutions excluded what the grammar excludes. Section 10 of
-E-06 takes that fact from \textcite{claessens-pozsar-ratnovski-singh-2012}, who report that
-banks, when market funding dried up, took investment vehicles back onto their balance sheets or let
-the vehicles collapse and reneged on implicit liquidity puts. That sentence of the source names no
-year, so the years 2007 and 2008 come from the docstring.
-The evaluation of whether a condition fires excludes, for the same reason, the question whether
-those implicit puts were honored.
-
-The docstring of the interpretation states that it excludes no case: the formalization split it
-off from the evaluation environment in order to exclude a type that claims that multiplication may
-change with time. The reading excludes the announcement of BNP Paribas in August 2007 that it
-suspended redemptions from funds because it could not value some of their assets reliably: a
-reading is a total function, so it cannot say that a signal has no value. The reading family
-excludes the acceptance of an amendment to a letter of credit as a change of the same kind as a
-change of a floating rate. Under article 10(c) of UCP 600, a presentation that complies with the
-credit and with an amendment not yet accepted, made by a beneficiary that has given no notice of
-acceptance or rejection, counts as acceptance, and the credit counts as amended from then on
-\parencite{ucp600}; a reading then changes the family of clauses, and the reading family and the
-trigger family are independent, so the structure cannot express that dependence. The evaluation
-environment excludes two parties that read different values at the same time, as when the issuing
-bank and the beneficiary judge differently whether documents comply, which is the structure of
-disputes under article 16 of UCP 600 \parencite{ucp600}. The docstring records that a deferred
-item that asked about the same gap as a relativity of verifiability to pairs of parties was
-retired by CF-666, after the decision CF-664 settled that verifiability is relative to the rules of
-judgment and the forum that a contract incorporates and that the grammar presumes one standard of
-judgment for each claim. The evaluation of terms excludes the treatment that computes a rise of
-haircuts outside the grammar and inserts it as a constant, because that computation would then
-stand nowhere in the grammar. The trigger family excludes the borrowers that renegotiated with
-their creditors in 2007 and 2008 and obtained waivers of financial covenants: if the condition did
-not depend on time, the clause before the waiver and the clause after it would read as the same
-clause. The docstrings cite no extraction record for the case of BNP Paribas and for the waivers.
-
-\paragraph{Rejected alternative definitions.}
-The docstrings reject placing every unverifiable clause in the exogenous check, because a
-discretionary clause without even a set of values has no nominal level; such a clause stays outside
-the grammar, and the observation layer registers that it stays outside as an absence of a
-measurement source. The docstrings reject a constructor for division, because the primitive conditions of
-the original literature are all multiplicative inequalities and ratios are a later rearrangement
-for comparative statics; without the constructor, the practice that rule L-15 prescribes, which
-multiplies the denominator to both sides, holds by construction. The docstrings reject defining the trigger
-condition as a predicate in \texttt{Prop}: firing would no longer come out by computation, the
-decidability that rule C-3 demands would need separate instances, and the grammar would gain an
-expressive power that the institutions of contract do not have. The docstrings reject keeping the evaluation
-environment as one time-indexed structure and assuming in each theorem that the operations do not
-depend on time, because each theorem would have to state the assumption and a theorem that forgets
-it would be wrong without a warning; the operations are fields rather than type classes, as
-the decision CF-605 settled. The docstrings reject a reading into \texttt{Option Num}, because the evaluation
-of terms would have to propagate the absence of a value by a rule that no contract document
-contains; the absence of a value is a gap in what can be observed, and the observation layer registers it
-(rule L-14). The docstrings reject a single family of pairs of a reading and a clause, because a floating
-rate changes the reading while the clause stays the same. The docstrings reject the single structure that
-the evaluation environment was before the split, because it corresponds to two
-concepts and rule D-4 then requires the split. The docstrings reject an evaluation into \texttt{Prop} with a
-separate \texttt{Decidable} instance. The docstrings reject a constructor for negation, because the
-literature read so far does not settle that negation appears in contract clauses. The docstrings reject
-handling time only in the accounting layer and fixing one clause in the definition layer, because
-a definition layer without time could not serve a simulation over time.
-
-\paragraph{Disclosure channels.}
-No file of the observation layer reads the grammar itself. The trigger conditions read signals, and
-\cref{sec:claims:origin} describes the disclosure channels that record whether any publication
-tells which claims move those signals.
+inequality, because a rating is a judgment from outside and enters through an exogenous check.
+The reading excludes the announcement of BNP Paribas in August 2007 that it suspended redemptions
+from funds because it could not value some of their assets reliably: a reading is a total
+function, so it cannot say that a signal has no value. The reading family excludes the acceptance
+of an amendment to a letter of credit under article 10(c) of UCP 600 \parencite{ucp600} as a
+change of the same kind as a change of a floating rate. The evaluation environment excludes two
+parties that read different values at the same time, as when the issuing bank and the beneficiary
+judge differently whether documents comply, which is the structure of disputes under article 16 of
+UCP 600 \parencite{ucp600}. The
+evaluation of terms excludes the treatment that computes a rise of haircuts outside the grammar
+and inserts it as a constant, because that computation would then stand nowhere in the grammar.
+The evaluation of whether a condition fires excludes the question whether the implicit liquidity
+puts that banks gave to structured investment vehicles and conduits were honored, because their
+condition was not written in a contract document
+\parencite{claessens-pozsar-ratnovski-singh-2012}.
 
 \section{Claims, claim sets and the gross total}
 \label{sec:claims:claim}
