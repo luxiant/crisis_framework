@@ -44,6 +44,8 @@ The rules for documentary credits define a credit as an irrevocable undertaking 
 The inductive type \texttt{TradePaymentMethod} has the constructors \texttt{cashInAdvance}, \texttt{letterOfCredit}, \texttt{documentaryCollection}, \texttt{openAccount} and \texttt{otherTerms}.
 \end{definition}
 
+The docstring excludes the bank payment obligation, an undertaking to pay on a match of data without documents \parencite{cgfs-2014}, and a shipment paid half in advance and half under a letter of credit \parencite{antras-foley-2015}.
+
 \subsection{Shares and their arithmetic}
 
 \begin{definition}[\lean{CrisisFramework.Definition.TradePaymentMethod.total}]
@@ -57,10 +59,14 @@ For a type \texttt{Num}, an arithmetic \texttt{a : ShareArith Num} and a functio
 \end{align*}
 \end{definition}
 
+The docstring excludes the foreign exchange statistics of Korea, whose cell of remittances holds both cash in advance and open account \parencite{cgfs-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.shareFell}]
 \label{decl:CrisisFramework.Definition.shareFell}
 For a type \texttt{Num}, an arithmetic \texttt{a : ShareArith Num} and values $\mathit{vm}_0$, $\mathit{vm}_1$, $T_0$, $T_1$ of \texttt{Num}, the Boolean \texttt{shareFell a} $\mathit{vm}_0\ \mathit{vm}_1\ T_0\ T_1$ is $\mathtt{a.lt}\ (\mathtt{a.mul}\ \mathit{vm}_1\ T_0)\ (\mathtt{a.mul}\ \mathit{vm}_0\ T_1)$.
 \end{definition}
+
+The docstring excludes a U.S. exporter of frozen food whose sales fell sharply while the shares of its payment methods barely moved \parencite{antras-foley-2015}.
 
 The file \texttt{CrisisFramework/\allowbreak{}Accounting/\allowbreak{}PaymentShare.lean} puts the integers into the place of the number system.
 
@@ -68,6 +74,8 @@ The file \texttt{CrisisFramework/\allowbreak{}Accounting/\allowbreak{}PaymentSha
 \label{decl:CrisisFramework.Accounting.intShareArith}
 The value \texttt{intShareArith : ShareArith ℤ} has $\mathtt{mul}\ a\ b = a \cdot b$, $\mathtt{add}\ a\ b = a + b$, $\mathtt{zero} = 0$, $\mathtt{lt}\ a\ b = \mathtt{decide}\ (a < b)$ and $\mathtt{le}\ a\ b = \mathtt{decide}\ (a \le b)$.
 \end{definition}
+
+The docstring excludes the settlement of letters of credit in several currencies \parencite{cgfs-2014}, because the interpretation adds amounts in one currency only.
 
 \begin{theorem}[\lean{CrisisFramework.Accounting.exists_shareFell_eq_false}]
 \label{decl:CrisisFramework.Accounting.exists_shareFell_eq_false}
