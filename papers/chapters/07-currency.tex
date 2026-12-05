@@ -197,15 +197,21 @@ The docstring states, in our translation, that a reader of the channels together
 For types \texttt{Node} and \texttt{Currency}, a structure \texttt{DomesticCurrencyMap Node Currency} has the fields \texttt{basis : JurisdictionBasis} and \texttt{isDomestic : Node → Currency → Bool}, whether the currency is the domestic currency of the node under that basis.
 \end{definition}
 
+The docstring excludes a domestic currency defined by the equality of the country of the node and the country that issues the currency, which would drop the cross-border lending in euros of euro area banks \parencite{shin-2012}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.DomesticCurrencyChannel.answersDomestic}]
 \label{decl:CrisisFramework.Observation.DomesticCurrencyChannel.answersDomestic}
 For a channel $C$ and a node $n$, $C.\mathtt{answersDomestic}\ n$ is the Boolean conjunction of $C.\mathtt{coversNode}\ n$, $C.\mathtt{resolvesResidenceBasis}$ and $C.\mathtt{resolvesNationalityBasis}$.
 \end{definition}
 
+The docstring excludes the reading that the predicate is read once one basis is read, because the bases attribute the same claim to different countries \parencite{avdjiev-mccauley-shin-2016}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.bisConsolidatedDomesticChannel}]
 \label{decl:CrisisFramework.Observation.bisConsolidatedDomesticChannel}
 For a type \texttt{Node}, the channel \texttt{bisConsolidatedDomesticChannel} has \texttt{coversNode} constantly \texttt{true}, \texttt{resolvesResidenceBasis} equal to \texttt{true} and \texttt{resolvesNationalityBasis} equal to \texttt{false}.
 \end{definition}
+
+The docstring excludes the reading that the consolidated statistics give the nationality basis, because the consolidated basis does not collect the currency of denomination of cross-border claims \parencite{bis-lbs-2019}.
 
 \begin{theorem}[\lean{CrisisFramework.Observation.bisConsolidatedDomesticChannel_nationality_unresolved}]
 \label{decl:CrisisFramework.Observation.bisConsolidatedDomesticChannel_nationality_unresolved}
@@ -217,6 +223,8 @@ For a type \texttt{Node}, \texttt{bisConsolidatedDomesticChannel} has $\mathtt{r
 For types \texttt{Time} and \texttt{Node}, a schedule $\mathit{published} : \mathtt{Time} \to \mathtt{Node} \to \mathtt{Bool}$ and a date $t$, the channel $\mathtt{bisNationalityHomeCurrencyDomesticChannel}\ \mathit{published}\ t$ has \texttt{coversNode} equal to $\mathit{published}\ t$ and both basis fields equal to \texttt{true}.
 \end{definition}
 
+The docstring excludes the reading that the nationality basis is read for banks whose parent's currency is not published separately, such as British and Swiss banks \parencite{bis-2026-lbs-sdmx-responses}.
+
 \begin{theorem}[\lean{CrisisFramework.Observation.bisNationalityHomeCurrencyDomesticChannel_answersDomestic}]
 \label{decl:CrisisFramework.Observation.bisNationalityHomeCurrencyDomesticChannel_answersDomestic}
 For types \texttt{Time} and \texttt{Node}, a schedule $\mathit{published}$, a date $t$ and a node $n$, $(\mathtt{bisNationalityHomeCurrencyDomesticChannel}\ \mathit{published}\ t).\mathtt{answersDomestic}\ n = \mathit{published}\ t\ n$.
@@ -226,6 +234,8 @@ For types \texttt{Time} and \texttt{Node}, a schedule $\mathit{published}$, a da
 \label{decl:CrisisFramework.Observation.bisNationalityCurrencyTypeDomesticChannel}
 For types \texttt{Time} and \texttt{Node}, a schedule $\mathit{published}$ and a date $t$, the channel $\mathtt{bisNationalityCurrencyTypeDomesticChannel}\ \mathit{published}\ t$ has \texttt{coversNode} equal to $\mathit{published}\ t$, \texttt{resolvesResidenceBasis} equal to \texttt{true} and \texttt{resolvesNationalityBasis} equal to \texttt{false}.
 \end{definition}
+
+The docstring excludes the reading of the domestic currency of the currency type as the currency of the parent's country \parencite{bis-2026-lbs-sdmx-responses}.
 
 \begin{theorem}[\lean{CrisisFramework.Observation.bisNationalityCurrencyTypeDomesticChannel_nationality_unresolved}]
 \label{decl:CrisisFramework.Observation.bisNationalityCurrencyTypeDomesticChannel_nationality_unresolved}
