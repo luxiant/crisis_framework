@@ -829,38 +829,20 @@ collateral. The second part moves the constraint inputs of the surviving party, 
 of this section separate the two parts for that reason. The second part is an amount before the
 recovery that follows the default and before the protection that third parties provide. Which part
 of it reaches the equity of the surviving party, and when, depends on the accounting regime, on the
-recovery and on the protection: the Basel Framework moves the part of an exposure that collateral
-and protection cover to the provider of the protection, assigns a loss given default to the part
-that collateral does not cover, and requires disclosure of provisions and write-offs without the
-counterparty from whose failure they come \parencite{bcbs-2026-basel-framework}. The margin norm
-of the Basel Committee and IOSCO separates the same two bearers: margin is borne by the obligor,
-whose posted collateral absorbs the loss of the surviving party, and capital is borne by the
-survivor, whose own resources absorb it \parencite{bcbs-iosco-2020-margin}.
+recovery and on the protection \parencite{bcbs-2026-basel-framework}. The margin norm of the Basel
+Committee and IOSCO separates the same two bearers: margin is borne by the obligor, and capital is
+borne by the survivor \parencite{bcbs-iosco-2020-margin}.
 
 The file CrisisFramework/Definition/LossBearer.lean enumerates the bearers and holds no amounts;
-the accounting layer compares exposure and collateral as numbers. The enumeration takes no time
-index, because the requirement of rule L-13 applies to types whose objects change with time and the
-enumeration does not change, while the judgments of amounts over it take times and stand in the
-accounting layer. The enumeration is a partition whose completeness follows from a complement
-(rule V-7): whether the exposure exceeds the collateral separates the two parts without gap or
-overlap, and the two parts add up to the exposure, so the second part is the complement of the
-first. The partition has one pair, and the two parts of that pair exclude each other because one is
-the complement of the other (rule V-8).
-
-The file CrisisFramework/Accounting/LossTransmission.lean builds a chain from a repayment failure to
-the constraint of the holder, and it does not change the structure of the constraint. That
-structure has two fields, the liability cap and the eligibility of assets, and both are exogenous
-functions, so a realized repayment failure has no place to move them. The chain therefore passes
+the accounting layer compares exposure and collateral as numbers. The file
+CrisisFramework/Accounting/LossTransmission.lean builds a chain from a repayment failure to the
+constraint of the holder, and it does not change the structure of the constraint. The chain passes
 through equity into the debt capacity headroom
 \lean{CrisisFramework.Accounting.debtCapacityHeadroom} (\cref{ch:collateral}), which equals the
-leverage cap times equity minus total liabilities, through the credit supply
-\lean{CrisisFramework.Accounting.creditSupply} of \cref{ch:nodes}. The docstring of the headroom
-identifies it as the value of debt capacity, which the foundational thesis names, together with the
-availability of collateral, as what propagates. Each link of the chain has its own theorem, because
-the links need different hypotheses and the middle link holds only conditionally, since the
+leverage cap times equity minus total liabilities. Each link of the chain has its own theorem,
+because the links need different hypotheses and the middle link holds only conditionally, since the
 effective funding limit \lean{CrisisFramework.Accounting.effectiveFundingLimit}
-(\cref{ch:collateral}) is the lesser of the headroom and the amount of collateral; one theorem for
-the whole chain would not show which hypothesis serves which link. The judgment
+(\cref{ch:collateral}) is the lesser of the headroom and the amount of collateral. The judgment
 \lean{CrisisFramework.Accounting.failsRepayment} of \cref{ch:hierarchy} is true for a due amount
 and a paid amount exactly when the paid amount is less than the due amount.
 
@@ -889,14 +871,9 @@ For all integers $\mathit{exposure}$ and $\mathit{obligorCollateral}$, the amoun
 $\mathit{exposure}$.
 \end{theorem}
 
-The T-3 classification states that the identity is not an auxiliary lemma: it is the only
-statement that gives the completeness of the partition of bearers at the place of amounts, and the
-claim of the definition layer that the completeness follows from the definitions is checked by
-it. The identity needs no hypothesis that the collateral is nonnegative, because the two branches split on
-the same condition for any integers. The auxiliary lemma
-\lean{CrisisFramework.Accounting.survivorLossOf_eq_zero_of_le} states that the survivor capital
-burden is zero when the exposure is at most the collateral; it is a separate declaration because the
-link from the burden to equity uses that zero.
+The identity is the only statement that gives the completeness of the partition of bearers at the
+place of amounts, and the claim of the definition layer that the completeness follows from the
+definitions is checked by it.
 
 \subsection*{The chain from a repayment failure to the headroom of the holder}
 
@@ -942,112 +919,41 @@ $\mathtt{debtCapacityHeadroom}\ L\ \mathit{cap}'\ \mathit{equity} <
 \end{theorem}
 
 The structure \lean{CrisisFramework.Definition.NetworkMembership} of \cref{ch:nodes} records, for
-each kind of network, which pairs of nodes are linked. The T-3 classifications state that none of
-these four theorems is an auxiliary lemma. The first theorem is the first link of the chain. Its
-hypotheses are a positive leverage cap, a positive part of the loss that has reached the equity of
-the holder, and a reached part no greater than the survivor capital burden; the first hypothesis
-excludes a zero or negative cap, under which a fall of equity does not reduce the headroom or even
-raises it; the second excludes a repayment failure that has not yet reached the equity of the
-holder, including the case in which the collateral covers the exposure and the burden is zero; the
-third excludes a reduction of equity larger than the part above the collateral, as when the
-collateral is recovered below its recorded amount in a disposal. The theorem takes the reached part
-as a value in that range because the survivor capital burden is the amount before recovery and
-protection, and the amount and time of the part that reaches equity depend on the accounting regime,
-the recovery and the protection; the theorem fixes the sign and the range of the reached part and
-not its amount or time. The definitional hole CF-2934, which recorded that the link from a
-repayment failure to the constraint inputs of the holders of the claim did not follow from the
-structure, was retired as resolved in half when the phase \texttt{network-10} built this chain
-(retirement CF-3947), and \cref{sec:claims:holes} names the hole that replaced it.
-
-The second theorem states where the chain breaks. A constraint at the level of the system does not
-determine the state of an individual node: in general a fall of equity lowers the liability side of
-the constraint, but whether it lowers the effective funding limit depends on whether the
-collateral side binds, which comes from the asset eligibility and the holdings of the node, so the
-universal statement is false and the theorem takes the existential form of rule T-6. The third
-theorem is the last link. The theorem
-\lean{CrisisFramework.Accounting.failsRepayment_eq_false_of_shortTerm_le_effectiveFundingLimit}
-of \cref{ch:collateral} states that a repayment failure does not occur when the limit covers the
-obligation, and this theorem fills the place of the converse with a configuration; a fall of the limit does not produce a repayment failure in every
-configuration, because a small enough obligation stays covered by the reduced limit. The fourth
-theorem places in the structure a counterexample to the universal statement that the scale of
-propagation is proportional to the structure of connections: \textcite{adrian-shin-2010} write
-that amplification occurs without default and without a network, and the witness tightens the
-constraint of a node that has no link in any network. The ledger recorded this theorem as the
-disposition of the proportionality clause of the deferred item CF-166, which the retirement CF-3946
-resolved in half; \cref{sec:claims:holes} names the hole CF-3945 that replaced it.
+each kind of network, which pairs of nodes are linked. The first theorem is the first link of the
+chain. The theorem fixes the sign and the range of the reached part and not its amount or time. The
+second theorem states where the chain breaks: whether a fall of equity lowers the effective funding
+limit depends on whether the collateral side binds, so the theorem takes the existential form of
+rule T-6. The third theorem is the last link. The fourth theorem places in the structure a
+counterexample to the universal statement that the scale of propagation is proportional to the
+structure of connections: \textcite{adrian-shin-2010} write that amplification occurs without
+default and without a network, and the witness tightens the constraint of a node that has no link
+in any network.
 
 \paragraph{The auxiliary claim of the first link.}
 The judgment paragraph of the first theorem grades an auxiliary claim, and the ledger entry CF-5076
 receives the judgment. The claim states that in a repayment failure the part above the collateral
 of the obligor leaves, at that amount, the equity on which the debt capacity of the surviving party
-rests; it links the survivor capital burden of the margin norm with the equity on which the leverage
-constraint of supervisory norms rests. The claim would be falsified by a repayment failure with a part
-above the collateral in which the equity of the holder fell by a different amount or at a different
-time. The paragraph grades four factors. The part of a claim against an obligor in a bankruptcy case
-that exceeds the collateral of the obligor is a published measurement: the proof of claim of United
-States federal bankruptcy procedure states for each creditor the amount of the claim, the value of
-the collateral and the secured and unsecured parts as of the date of the petition, and the filed
-forms are open to the public \parencite{official-form-410,frbp-rule-5003}; the amounts are those
-that the creditor filed, before any protection by third parties. The exposure to other
-counterparties net of collateral and protection is a restricted measurement: the large exposures
-framework of the Basel Framework requires banks to report large exposures before and after
-protection to the supervisor \parencite{bcbs-2026-basel-framework}. The amount and time of the
-part that reaches equity are unmeasurable, with no measurement source: the disclosures of credit
-quality report provisions and write-offs without the counterparty from whose failure they come,
-the loss given default presumes that part of the amount above the collateral is recovered
-\parencite{bcbs-2026-basel-framework}, and the bankruptcy records give neither the allowed nor the
-distributed amounts \parencite{official-form-410,frbp-rule-5003}. That the equity is read in the
-same series as the equity of debt capacity is a published measurement: the leverage ratio and its
-breakdown are disclosed each quarter with a table that reconciles the published total assets with
-the exposure measure, and the adjustments from book capital to regulatory capital are published
-item by item \parencite{bcbs-2026-basel-framework}. The combination is unmeasurable. The paragraph
-bypasses the third factor by characterization: the theorem takes the reached part as a value that
-is positive and no greater than the survivor capital burden, so the structure fixes its sign and
-range and not its amount and time, and after the bypass the combination is a restricted
-measurement. \Cref{ch:auxiliary} explains the measurement of auxiliary claims.
+rests. The paragraph grades four factors. The combination is unmeasurable. The paragraph bypasses
+the third factor, the amount and time of the part that reaches equity, by characterization: the
+theorem takes the reached part as a value that is positive and no greater than the survivor capital
+burden, and after the bypass the combination is a restricted measurement. \Cref{ch:auxiliary} explains the measurement
+of auxiliary claims.
 
-\paragraph{Excluded cases and rejected alternatives.}
-The loss bearer excludes the loss that capital requirements measure, because the requirements are
-designed to cover a loss weighted by the probability of default and not the loss when the
-counterparty fails \parencite{bcbs-iosco-2020-margin}; the enumeration holds only that the
-resources that the requirement uses are the survivor capital burden, not the map that sets their
-size. The survivor capital burden excludes collateral that does not stand at its amount at the time
-of default: the margin norm sets initial margin to cover the potential future exposure that may
-arise while positions are closed out and replaced after a default, while variation margin covers
-the current exposure \parencite{bcbs-iosco-2020-margin}, so the collateral covers an exposure that
-opens during the disposal and not the exposure at the time of default; the value compares two
-numbers at one time. The amount that each bearer bears excludes the difference in the units by
-which margin and capital are indexed: the margin norm sets margin for each portfolio and adjusts it
-to the risk of the portfolio, while capital is shared by all the activities of the entity
-\parencite{bcbs-iosco-2020-margin}, and the value takes one exposure as its unit.
-
-The loss bearer rejects a third bearer, such as a guarantee or public support between collateral
-and equity: whether other resources cover the part above the collateral depends on whether those
-resources exist, which is a fact outside the enumeration, and liquidity norms state that private
-guarantees have no effect while government guarantees do, so one bearer would fold two bearers of
-different effect. The loss bearer rejects naming bearers by entity, because the enumeration separates which
-resource bears the loss, the entity that holds the resource follows from the two parties of the
-claim, and a name would put the same split in two places. The survivor capital burden rejects
-returning a negative value when the collateral exceeds the exposure, because the surviving party
-does not bear a negative loss; the surplus collateral returns to the failed party, and a negative
-value would read as an increase of equity. The two forms of the credit support annex treat a
-negative credit support amount as zero \parencite{isda-1995-csa,isda-1994-csa}, so the clipping has
-a precedent in practice. The headroom of \cref{ch:collateral} rejected the same clipping because it
-would fold a binding constraint and a slack one into one value, but the burden measures the part
-left after absorption, so that reason does not apply here. The amount that each bearer bears
-rejects two separate declarations, because the correspondence between the enumeration and the
-amounts would not stand and the left side of the identity could not be derived from the
-enumeration, and it rejects a pair without a bearer, because which component belongs to which
-bearer would then stand only by position and would shift without notice if the enumeration grew.
+\paragraph{Excluded cases.}
+The survivor capital burden excludes collateral that does not stand at its amount at the time of
+default \parencite{bcbs-iosco-2020-margin}. The amount that each bearer bears excludes the
+difference in the units by which margin and capital are indexed \parencite{bcbs-iosco-2020-margin}.
 
 \subsection*{Disclosure channels of the chain}
 
 The file CrisisFramework/Observation/LossTransmissionChannel.lean holds one channel for the whole
-chain rather than one for each link, because the amount that reached the book of the holder, the
-repayment failure that produced it and the split between the two bearers yield the same gap. The
-field of the amount asks for the amount that reached the book of the holder as a loss; since the
-survivor capital burden of the accounting layer is an amount before recovery and protection, a
-channel that supplies the amount claimed before recovery is false in that field.
+chain rather than one for each link. The channel \texttt{impairmentDisclosure} takes impairment in
+financial statements published to the general reader, which supplies the amount that reached the
+book by holder but not the repayment failure; the channel \texttt{bankruptcyClaimRecord} takes the
+proof of claim of United States federal bankruptcy procedure, which supplies the failure by obligor
+but not the amount that reached the book \parencite{official-form-410,frbp-rule-5003}; and the
+channel \texttt{marginRequirementNorm} takes the margin norm, which states only the split
+\parencite{bcbs-iosco-2020-margin}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.LossTransmissionChannel}]
 \label{decl:CrisisFramework.Observation.LossTransmissionChannel}
@@ -1064,8 +970,6 @@ wording states the split between the two bearers; a \texttt{recipient} of type
 A channel answers the attribution of a loss exactly when both \texttt{readsSurvivorLoss} and
 \texttt{readsObligorFailure} are true.
 \end{definition}
-
-
 
 \begin{definition}[\lean{CrisisFramework.Observation.lossTransmissionChannels}]
 \label{decl:CrisisFramework.Observation.lossTransmissionChannels}
@@ -1093,81 +997,20 @@ On the list \texttt{lossTransmissionChannels}, the attribution of a loss is obse
 \texttt{undetermined noMeasurementSource}.
 \end{theorem}
 
-The T-3 classifications state that neither theorem is an auxiliary lemma. The first gives, for the
-conjunction of the answer, the witnesses that rule A-8 requires, in which each argument alone
-decides the value; the witnesses are a channel true in both fields, the impairment disclosure, the
-record of claims in bankruptcy cases and the margin norm, and without them a mutation that reverses
-the conjunction would pass. The second is the output of the observation layer that the phase
-\texttt{network-10} built: the impairment disclosure supplies the amount that reached the book by
-holder but not the repayment failure, the record of claims in bankruptcy cases supplies the failure
-by obligor but not the amount that reached the book, and the norm states only the split, so no
-channel of the list supplies the amount that reached the book for each pair of obligor and holder.
-The theorem would fail in a round that adds such a channel to the list, and it says nothing of
-channels outside the list. The value \lean{CrisisFramework.Observation.LossTransmissionChannel.noSource}
-is the witness of rule A-3.
+The first theorem gives, for the conjunction of the answer, the witnesses that rule A-8 requires, in
+which each argument alone decides the value. The second is the output of the observation layer that
+the phase \texttt{network-10} built: no channel of the list supplies the amount that reached the
+book for each pair of obligor and holder.
 
-\paragraph{Excluded cases and rejected alternatives of the channels.}
-The structure of the channel excludes the dependence of impairment judgments on the regime: under a
-regime of historical cost with impairment, a judgment made with the discount rates of similar
-transactions comes close to market value \parencite{plantin-sapra-shin-2007}, so the same repayment
-failure stands in the book at different amounts under different regimes, or not at all, and the
-structure records only which channel supplies the amount, not the regime that sets it. The
-impairment disclosure excludes the regime of historical cost without impairment, under which the
-repayment failure does not stand in the book as an amount and the channel supplies nothing for the
-same event \parencite{plantin-sapra-shin-2007}. The answer excludes restoring the attribution by
-matching two channels, as when a supervisory report supplies obligors and a disclosure supplies
-amounts: their recipients differ, so an observer who sees one of them cannot match them, and the
-judgment takes one channel as its unit; the docstring cites the margin norm
-\parencite{bcbs-iosco-2020-margin}. The margin norm excludes a loss that the norm measures but that
-is not realized, because the capital requirement on an exposure covers a loss weighted by the
-probability of default \parencite{bcbs-iosco-2020-margin}, so the channel is true only in the field
-of the split. The record of claims in bankruptcy cases excludes a claim that was traded: the
-instructions of the proof of claim name entities that buy claims below face value, and the form
-asks for the name of the last holder that transferred an acquired claim but not for the price
-\parencite{official-form-410}, so the filing holder and the holder that sold the claim before
-differ, and the part that the seller bore does not stand in the record of claims. The list excludes channels
-outside it, such as the internal data that a central bank uses to judge the eligibility of
-collateral, which are not disclosed; the framework of the Bank of England states in its own wording
-that its disclosure is incomplete \parencite{boe-2026-haircuts,boe-2026-level-b}. The judgment of
-the observed answer excludes undetermined answers whose reason is not the absence of a source: the two
-forms of the credit support annex define the credit support amount by one formula but differ in
-legal nature \parencite{isda-1995-csa,isda-1994-csa}, so the judgment of one event can diverge in
-the legal text, which is an ambiguity of the text and not an absence of a source; the function
-returns only the absence of a source.
-
-The structure rejects one field for reading, because the attribution stands only as the conjunction
-of the amount and the failure, and one field would not show which one is missing. The structure rejects
-dropping the field of the split, because the margin norm states the split in its own wording and is
-one of the channels, and without the field what the norm states and what figures supply could not
-be compared at one place. The answer rejects the conjunction of all three fields, because stating
-the split is what the norm already does and does not establish an attribution in figures, so the
-norm would count as answering; it rejects the disjunction, because a channel that supplies only
-amounts would then answer and the gap would vanish; and it rejects adding a field that holds the
-repayment failure whatever procedure the obligor entered, because the amount in the record of
-claims in bankruptcy cases is the amount filed before recovery and transfer, so its field of the
-amount is already false, and the added field would turn the judgment to \texttt{holds} wherever a
-channel of wider scope stood, contrary to the finding that the amount that reached the book is not
-measured for each pair. The impairment disclosure rejects the supervisor as its recipient, because
-impairment stands in financial statements published to the general reader, and it rejects an
-estimate as its provenance, because the amount is a figure of published statements even when the
-estimates of the preparer enter it. The margin norm rejects being left out of the list, because the
-split that the norm states would then stand nowhere in the observation layer and the glossary
-layer's registration of the split would point to no channel; it rejects true fields of amounts,
-because the norm states the basis of a requirement and not the amount of a realized burden; and it
-rejects the supervisor as its recipient, because the norm is a report that the Basel Committee and
-IOSCO published together and anyone can read. The record of claims in bankruptcy cases rejects a
-true field of the amount, because the unsecured part that it states has the form of the survivor
-capital burden but is the amount that the creditor filed before recovery, and it rejects a false
-field of the failure, because the record of claims supplies the bankruptcy case of the debtor as a
-public record, and a false field would remove the place where the record of claims reaches the
-attribution. The
-list rejects a claim of completeness, because the phase \texttt{network-10} did not survey channels
-outside the bundle; it rejects having no list, because the function that gives the observed answer
-needs one; and it rejects changing only the wording of the list without adding the record of claims
-in bankruptcy cases, because the list would then omit a channel that the arc \texttt{bypass2}
-procured. The judgment of the observed answer rejects returning false, because the absence of a source
-differs from the falsity of the statement, and it rejects a threshold on the number of answering
-channels, because one answering channel is enough for an attribution.
+\paragraph{Excluded cases.}
+The structure of the channel excludes the dependence of impairment judgments on the regime
+\parencite{plantin-sapra-shin-2007}. The answer excludes restoring the attribution by matching two
+channels, as when a supervisory report supplies obligors and a disclosure supplies amounts
+\parencite{bcbs-iosco-2020-margin}. The list excludes channels outside it, such as the internal data
+that a central bank uses to judge the eligibility of collateral, which are not disclosed
+\parencite{boe-2026-haircuts,boe-2026-level-b}. The judgment of the observed answer excludes
+undetermined answers whose reason is not the absence of a source, such as an ambiguity of the legal
+text of the two forms of the credit support annex \parencite{isda-1995-csa,isda-1994-csa}.
 
 \section{Obligations of a claim denominated in a basket}
 \label{sec:claims:basket}
