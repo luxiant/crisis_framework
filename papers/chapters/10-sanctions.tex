@@ -1122,17 +1122,27 @@ For a definiteness \texttt{d}, \texttt{d.allFixed} is the conjunction of \texttt
 \texttt{d.monthFixed} and \texttt{d.dayFixed}.
 \end{definition}
 
+The docstring excludes testing only the day, because the schema does not forbid a fixed day with an
+unfixed year \parencite[E-69~\S3-3;][]{ofac-sdn-advanced-xml-schema}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.PeriodVerdict}]
 \label{decl:CrisisFramework.Definition.PeriodVerdict}
 The inductive type \lean{CrisisFramework.Definition.PeriodVerdict} has the constructors
 \texttt{inside}, \texttt{outside} and \texttt{undetermined (reason : PeriodUndetermined)}.
 \end{definition}
 
+The docstring excludes closing the verdict in truth values, because entries with empty or coarse
+boundaries would then read as not prohibited
+\parencite[E-69~\S3-3;][]{ofac-sdn-advanced-xml-schema}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.SanctionPeriod.onsetReached}]
 \label{decl:CrisisFramework.Definition.SanctionPeriod.onsetReached}
 For a period \texttt{P} and a time \texttt{t : ℕ}, \texttt{P.onsetReached t} is true if
 \texttt{P.onset} is \texttt{none}, and equals \texttt{a ≤ t} if \texttt{P.onset} is \texttt{some a}.
 \end{definition}
+
+The docstring excludes treating an unpublished start as false, because an entry with only an end
+would then never lie inside its period \parencite[E-69~\S3-3;][]{ofac-sdn-advanced-xml-schema}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.SanctionPeriod.terminusNotPassed}]
 \label{decl:CrisisFramework.Definition.SanctionPeriod.terminusNotPassed}
@@ -1141,11 +1151,17 @@ For a period \texttt{P} and a time \texttt{t : ℕ}, \texttt{P.terminusNotPassed
 \texttt{some b}.
 \end{definition}
 
+The docstring excludes treating an unpublished end as false, because a prohibition in force would
+then never lie inside its period \parencite[E-69~\S3-1;][]{ofac-sdn-advanced-xml-schema}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.SanctionPeriod.withinBounds}]
 \label{decl:CrisisFramework.Definition.SanctionPeriod.withinBounds}
 For a period \texttt{P} and a time \texttt{t}, \texttt{P.withinBounds t} is the conjunction of
 \texttt{P.onsetReached t} and \texttt{P.terminusNotPassed t}.
 \end{definition}
+
+The docstring excludes testing one boundary, because a lifted sanction measure would then still
+apply after it was lifted \parencite[E-69~\S3-3;][]{ofac-sdn-advanced-xml-schema}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.SanctionPeriod.contains}]
 \label{decl:CrisisFramework.Definition.SanctionPeriod.contains}
@@ -1156,12 +1172,18 @@ For a period \texttt{P} and a time \texttt{t}, \texttt{P.contains t} is
 \texttt{P.withinBounds t} is true or false.
 \end{definition}
 
+The docstring excludes ignoring the definiteness, because an entry fixed only in the year would then
+yield a definite verdict \parencite[E-69~\S3-3;][]{ofac-sdn-advanced-xml-schema}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.ProhibitionTiming}]
 \label{decl:CrisisFramework.Definition.ProhibitionTiming}
 For types \texttt{Measure} and \texttt{Target}, a prohibition reading
 \texttt{ProhibitionTiming Measure Target} has the fields \texttt{period : Measure → SanctionPeriod}
 and \texttt{scope : Measure → CutScope Target}.
 \end{definition}
+
+The docstring excludes attaching one period to an entity, because the schema gives each sanction
+measure of an entry its own period \parencite[E-69~\S3-2;][]{ofac-sdn-advanced-xml-schema}.
 
 We call a value of \lean{CrisisFramework.Definition.ProhibitionTiming} a \emph{prohibition reading}.
 
@@ -1171,6 +1193,9 @@ For types \texttt{Measure} and \texttt{Target},
 \texttt{ProhibitionTimingFamily Measure Target} is the type \texttt{ℕ → ProhibitionTiming Measure
 Target}.
 \end{definition}
+
+The docstring excludes a reading without time, because the same wording of an article prohibits
+different things from different dates \parencite[E-68~\S2-7;][]{eu-833-2014}.
 
 The docstring of the family carries a judgment paragraph. In our translation, its auxiliary claim is
 that the text of the version in force at each time and the identity of a measure across versions are
@@ -1184,6 +1209,9 @@ For a reading \texttt{R}, a measure \texttt{m}, a target \texttt{x} and a time \
 \texttt{(R.scope m).covers x}.
 \end{definition}
 
+The docstring excludes looking at the period without the target, because a target added later would
+then read as cut from the earlier date \parencite[E-68~\S3-5;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.GraceWindow.exempts}]
 \label{decl:CrisisFramework.Definition.GraceWindow.exempts}
 For a grace window \texttt{G} and times \texttt{effective}, \texttt{concluded} and
@@ -1192,11 +1220,17 @@ For a grace window \texttt{G} and times \texttt{effective}, \texttt{concluded} a
 \texttt{performed ≤ G.performanceDeadline}.
 \end{definition}
 
+The docstring excludes taking only the times of conclusion and of performance, because the article
+sets their deadlines apart from the effective time \parencite[E-68~\S3-4;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.TimingWitnessInstant.index}]
 \label{decl:CrisisFramework.Definition.TimingWitnessInstant.index}
 \texttt{TimingWitnessInstant.index} maps \texttt{early}, \texttt{cutoff}, \texttt{deadline} and
 \texttt{late} to the times 0, 1, 2 and 3.
 \end{definition}
+
+The docstring excludes real dates as values, because the effective dates in the annex table change
+by acts of the authority \parencite[E-68~\S2-12;][]{eu-833-2014}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.TimingWitnessMeasure}]
 \label{decl:CrisisFramework.Definition.TimingWitnessMeasure}
@@ -1204,11 +1238,17 @@ The inductive type \lean{CrisisFramework.Definition.TimingWitnessMeasure} has th
 \texttt{boundedMeasure}, \texttt{unboundedMeasure} and \texttt{coarseMeasure}.
 \end{definition}
 
+The docstring excludes real names of kinds of sanction measures, which the extraction record does
+not enumerate \parencite[E-69~\S3-2;][]{ofac-sdn-advanced-xml-schema}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.TimingWitnessTarget}]
 \label{decl:CrisisFramework.Definition.TimingWitnessTarget}
 The inductive type \lean{CrisisFramework.Definition.TimingWitnessTarget} has the constructors
 \texttt{inEarly}, \texttt{addedLater} and \texttt{neverCovered}.
 \end{definition}
+
+The docstring excludes real names of networks, because the phase \texttt{sanction-5} builds that
+enumeration \parencite[E-68~\S2-8;][]{eu-833-2014}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.timingDefiniteness}]
 \label{decl:CrisisFramework.Definition.timingDefiniteness}
