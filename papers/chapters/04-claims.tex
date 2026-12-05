@@ -1021,25 +1021,10 @@ form one obligation is a relation among claims and not a field of one claim. The
 CrisisFramework/Definition/BasketObligation.lean holds that relation. A debt whose amount is fixed
 in a basket unit of account, such as a debt denominated in special drawing rights, does not belong
 to this class: it is denominated in the unit and paid in one currency
-\parencite{world-bank-2016-sdr-bond}, so it is one claim, and the amounts of the currencies in the
-unit are published for each valuation period \parencite{imf-2022-pr-22-281}.
-
-The file holds no amounts. The accounting layer forbids conversion between currencies and keeps its
-identities on a gross basis, so a relation that added the amounts of the legs would convert at that
-place; a map that takes no amounts has no summands and cannot violate that rule. The file does not
-split the amount of an obligation into shares by currency. The observation layer registers that
-split as an absence of a source, because the channels of trade documents that the observation layer
-uses supply the amount of each leg but not the obligation to which the leg belongs
-\parencite{swift-category7}. The relation is a map from legs to identifiers of obligations: legs
-bound to the same obligation have the same image, so the relation is a partition, and the file uses
-no sum over sets of indices. The structure carries no registration in the glossary layer, because
-the test of rule D-7 asks whose concept a structure expresses and registers a concept only when an
-original work or a statute establishes it in its own wording; this structure is a map over concepts
-that the glossary layer already holds, and the phase \texttt{network-5} built the links of networks
-without registration for the same reason.
+\parencite{world-bank-2016-sdr-bond}. The relation is a map from legs to identifiers of obligations:
+legs bound to the same obligation have the same image, so the relation is a partition.
 
 \subsection*{Definitions of the basket obligation}
-
 
 \begin{definition}[\lean{CrisisFramework.Definition.BasketObligation.sameObligation}]
 \label{decl:CrisisFramework.Definition.BasketObligation.sameObligation}
@@ -1076,60 +1061,22 @@ In \texttt{basketObligationWitness}, the legs \texttt{firstCurrencyLeg} and
 \end{theorem}
 
 The T-3 classification calls the theorem a contribution: it states that the premise that a basket
-does not fit in one claim holds in the structure, and it tests the design under which that
-premise holds without amounts. The theorem takes the existential form of rule T-6 by exhibiting
-its witness, because a basket obligation that gives every leg the same currency exists and the
-universal statement is false. The witness types carry names that come from the currencies of the
-legs and correspond to no informal concept. The value
-\lean{CrisisFramework.Definition.BasketObligation.trivial}, with one leg, one obligation and one
-currency, is the witness of rule A-3, and
-\lean{CrisisFramework.Definition.BasketObligation.constant} lifts a basket obligation that does not
-change with time to a family.
+does not fit in one claim holds in the structure, and it tests the design under which that premise
+holds without amounts. The witness types carry names that come from the currencies of the legs and
+correspond to no informal concept.
 
-\paragraph{Excluded cases and rejected alternatives.}
-The basket obligation excludes identifying the binding inside one financial message. The extraction
-record of the SWIFT standard states that the amount of a letter of credit is not one
-number, because the currency code, the tolerance and the additional amounts together fix it
-\parencite{swift-category7}; if the amount of an obligation were the sum of its shares, the
-tolerance and the additional amounts would vanish from the sum. The family excludes a composition
-of the obligation that does not depend on time: under UCP 600, when the beneficiary has given no
-notice of acceptance or rejection of an amendment and makes a presentation that complies with the
-credit and with the amendment not yet accepted, the presentation counts as notice of acceptance and
-the credit is amended from that moment \parencite{ucp600}, so a constant binding would lose that
-change. The judgment of the same obligation excludes one leg that belongs to two obligations: under
-UCP 600 the commercial invoice must be issued in the currency of the credit \parencite{ucp600}, so
-a leg of a credit attaches to that credit only.
-
-The basket obligation rejects weights for each leg that would split the amount by currency, because
-a weighted sum meets the ban on conversion in the accounting layer the moment it is used, and the
-channels of trade documents in the observation layer do not supply the weights
-\parencite{swift-category7}. The basket obligation rejects an equivalence relation on pairs of legs, because the
-transitivity of a relation on pairs needs its own proof, while a map to identifiers inherits it
-from equality in the codomain. The family rejects a field that takes a time inside the structure,
-because every declaration that builds the structure would have to fill the field, including those
-that use no time, while a family keeps the structure as it is and a constant family serves those
-declarations. The judgment of the same obligation rejects asking at the same time whether the
-currencies of the two legs differ, because two legs of the same currency in the same obligation
-would then read as not belonging together, and split shipments produce such legs.
+\paragraph{Excluded cases.}
+The judgment of the same obligation excludes one leg that belongs to two obligations: under UCP 600
+the commercial invoice must be issued in the currency of the credit \parencite{ucp600}.
 
 \subsection*{Disclosure channels of the basket}
 
 The file CrisisFramework/Observation/BasketBindingChannel.lean records which axes of a basket a
-disclosure supplies. The financial messaging standard makes the currency field mandatory and closes
-its vocabulary with a list of codes, so a message carries one currency, a basket stands in several
-messages, and no message states which leg is bound to which obligation
-\parencite{swift-category7}. What the specification records is therefore not the value of the
-binding but the absence of a channel that supplies it. The currency and the amount of a leg are both
-read as mandatory fields while the binding is not read, so the gap does not come from the quantity
-of data; it comes from the fact that the unit of the specification is a pair of a source and an
-axis, not a source. The gap of the shares by currency follows from the gap of the binding: a share
-needs the amount of a leg and the obligation to which the leg is bound, the first is a mandatory
-field and the second stands nowhere, so the gap is a gap of data and not a definition gap that the
-formalization resolves. The file writes its scans of the list as folds and its statements as
-equalities of Booleans, which close by computation. Its header records that the phase
-\texttt{bypass2-12} closed a universal statement over membership in the list by a decision
-procedure in a copy outside the build and found that it brought in no axioms, so the avoidance of
-axioms is not the reason for this choice.
+disclosure supplies. The channel \texttt{documentaryCreditIssue} takes the financial message that
+issues a credit, whose mandatory field carries the currency code and the amount while no mandatory
+identifier binds several messages to one obligation \parencite{swift-category7}, and the channel
+\texttt{commercialInvoiceSet} takes the commercial invoices, which UCP 600 requires to be issued in
+the currency of the credit \parencite{ucp600}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.BasketBindingChannel}]
 \label{decl:CrisisFramework.Observation.BasketBindingChannel}
@@ -1145,8 +1092,6 @@ supplies the currency of a leg, the amount of a leg and the obligation to which 
 A channel answers the binding of a basket exactly when both \texttt{readsLegCurrency} and
 \texttt{readsObligationIdentity} are true.
 \end{definition}
-
-
 
 \begin{definition}[\lean{CrisisFramework.Observation.basketBindingChannels}]
 \label{decl:CrisisFramework.Observation.basketBindingChannels}
@@ -1193,232 +1138,61 @@ list the shares of a basket by currency are observed as \texttt{undetermined noM
 \end{theorem}
 
 The T-3 classifications call each of these theorems a contribution. The first records that the
-binding is not answered although the currency is read as a mandatory field, so the registration of
-the absence of a source takes the form of a split between axes. The second states that a source that
-is absent altogether and a source that is absent on one axis are different facts, which call for
-different ways of resolving the gap; it fails if no channel reads the currency or the amount, which
-would mean that all three axes are empty, or if a channel reads the obligation, which would mean
-that procurement resolves the gap. The third states that the registration of the absence of a
-source is a value of a type and that it rests on the map that the phase \texttt{network-6}
-built in the definition layer. The fourth states that the gap of the shares does not come from the
-amount but from the obligation, and that it does not come from an undefined measurand; it records
-the decision that the network arc does not take the shares and that the observation layer
-registers their absence of a source (decision CF-3771). The value
-\lean{CrisisFramework.Observation.BasketBindingChannel.noSource} is the witness of rule A-3, and the
-auxiliary lemmas \lean{CrisisFramework.Observation.basket_binding_answer_pins_each_conjunct} and
-\lean{CrisisFramework.Observation.currency_weight_answer_pins_each_conjunct} change single fields
-of the channel of the issuing message to exhibit that each conjunct of the two answers alone decides
-the value.
+binding is not answered although the currency is read as a mandatory field. The second states that
+a source that is absent altogether and a source that is absent on one axis are different facts. The
+third states that the registration of the absence of a source is a value of a type and that it
+rests on the map that the phase \texttt{network-6} built in the definition layer. The fourth states
+that the gap of the shares does not come from the amount but from the obligation, and that it does
+not come from an undefined measurand.
 
-\paragraph{Excluded cases and rejected alternatives of the channels.}
-Apart from the case of the commercial invoices, which rests on UCP 600, the excluded cases of the
-channels rest on the extraction record E-42 of the SWIFT standard \parencite{swift-category7}. The
-structure excludes the reading
-that a message that supplies currency and amount also supplies the binding, because the scope of
-the message is to notify the terms of a credit and it does not hold the flows after issuance. The
-two answers exclude the reading that the identification of the obligation, or the mandatory amount,
-is enough, because the observability of the axes differs inside one message and the unit of the
-specification is the pair of a source and an axis. The channel of the issuing message excludes the
-reading that its mandatory field gives the amount of the credit as one number, because the value of
-that field, the tolerance and the additional amounts fix a range together. The channel of the
-commercial invoices excludes the reading that invoices in the currency of the credit are thereby
-bound to one obligation: UCP 600 requires only that the commercial invoice be issued in the currency
-of the credit \parencite{ucp600}, so the reading would count the invoices of another credit in the
-same currency as legs of the same obligation. The list excludes the reading that two channels that
-each supply one axis combine to supply the binding, because indexing the specification by source
-would erase the split between axes. The judgment of the binding excludes the reading that the
-binding is read because the currency is mandatory, because the mandatory field carries the code and
-the amount while no mandatory identifier binds several messages to one obligation. The judgment of
-the shares excludes treating their gap as a definition gap, because the currency and amount fields
-are mandatory and their vocabulary is closed, so what is to be measured is structured in the
-disclosure, and a definition gap would mix a measurand that has no source with a measurand that is
-not defined.
-
-The structure rejects folding currency and amount into one field: the mandatory field holds both,
-but optional fields add a tolerance and additional amounts, so the amount is not one number while
-the currency is not affected, and the two gaps would no longer be told apart. The structure rejects defining
-the binding as the negation of the currency axis, because a channel that supplies no currency would
-then supply the binding, and a channel that supplies nothing would become a channel that supplies
-the binding. The answer of the binding rejects the conjunction of all three axes, because the amount
-is a different axis from the binding, and the gap of the amount would count as a gap of the binding.
-The answer of the shares rejects adding the currency axis, because that axis already stands in the
-answer of the binding and the two answers differ on the axis of the amount; with a shared field, the
-derivation of the gap of the shares from the gap of the binding would not show. The channel of the
-issuing message rejects letting the message supply the obligation, because the scope of the message
-is the issuance and the format does not make an identifier that binds several messages mandatory, so
-the file would record an axis that the disclosure does not supply. The channel of the commercial
-invoices rejects replacing it by the issuing message alone, because an axis read in one channel and
-an axis read in two channels are different facts, and with one channel the axis would depend on one
-mandatory field of one format. The list rejects keeping only the channels that reach a general
-observer, because both channels go to the parties of the contract, so the list would become empty,
-the fact that the binding is not read even by the parties would vanish, and the gap would read as a
-choice of the publisher. The judgment of the binding rejects the reason that the structure lacks the
-target, because the phase \texttt{network-6} built the binding in the definition layer, and it
-rejects the reason that the attribution is not unique, because that reason applies where data
-exist and do not fix one value, while here the data do not stand in the disclosure at all. The
-judgment of the shares rejects being replaced by the judgment of the binding: the two values agree
-on this list, but a channel that supplies the binding without the amount could be added later, and
-the gap of the shares would then be absorbed into the gap of the binding.
+\paragraph{Excluded cases.}
+The structure excludes the reading that a message that supplies currency and amount also supplies
+the binding \parencite{swift-category7}. The answer of the binding excludes the reading that the
+identification of the obligation is enough \parencite{swift-category7}. The list excludes the
+reading that two channels that each supply one axis combine to supply the binding
+\parencite{swift-category7}. The judgment of the binding excludes the reading that the binding is
+read because the currency is mandatory \parencite{swift-category7}. The judgment of the shares
+excludes treating their gap as a definition gap \parencite{swift-category7}.
 
 \section{Definitional holes of the assigned files}
 \label{sec:claims:holes}
 
 The holes of the assigned files are the deferred items that \cref{sec:framework:holes} defines as
-the holes of a file. No docstring of the assigned files names a
-deferred item, so every hole below enters through the field \texttt{related}. The ledger has
-retired every one of them, so none has an open reopen trigger. For each hole the list gives its
-ledger ID, the layer and the phase that issued it, its statement in our translation, the files that
-reach it, and the retirement that ended it with the fields \texttt{reason} and
-\texttt{replaced\_by}, summarized in our translation. Where a retirement issued a new deferred item
-as its replacement, the list follows the replacement to the retirement that ended it.
-\Cref{ch:holes} explains the method of holes and the registers of the ledger.
+the holes of a file, and the ledger has retired every one of them. \Cref{ch:holes} explains the
+method of holes and the registers of the ledger.
 
 \begin{description}
-\item[CF-579] Observation layer, \texttt{claim-1}. ``Observability is relative to the observer. The
-verifiable signals of C-10 are relative to the parties to the contract and to the court, while
-what can be observed is relative to an observer who looks from outside, and it is not settled by
-what the evaluation of signals and the specification of the observation layer are indexed.''
-CrisisFramework/Definition/Trigger.lean reaches it through CF-42, the decision that holds rule
-C-10. The retirement CF-663 in \texttt{claim-5} states that the specification of the observation
-layer came to be indexed by disclosure channels, so the channel became the observer and the block that the
-reopen trigger described has no place to occur; the relativity on the side of signal evaluation concerns
-the parties and the court and is settled separately by the relativity of the standard of judgment.
-The retirement names as replacement the decision CF-662, which indexes the specifications of the observation
-layer by disclosure channels rather than by observers and takes a channel that reads nothing as the default
-absence of a source.
-
-\item[CF-632] Glossary layer, \texttt{claim-4}. ``The relation between \texttt{Party} and
-\texttt{Node} is not expressed by the four relations of V-2. The correspondence is many-to-many, so
-it is neither a refinement, an exclusion nor a partition, and it is not a measurement
-correspondence.'' CrisisFramework/Definition/Claim.lean reaches it through CF-619, the decision
-behind the claim and its map of parties. The retirement CF-3687 in \texttt{network-2} states that
-the correspondence is none of the four relations and that a relation can be judged only once the
-form of the map stands in the definition layer, so the ledger registered the accounting unit as a
-concept of the glossary layer and did not register its relation to the decision unit. The ledger registered
-the concept because the original work establishes the correspondence between decision units and
-accounting units in its own wording and acknowledges as its own limit that the correspondence is
-undefined. A question about the form of the map was already assigned to a later phase of the
-network arc, so the retirement names no replacement and issued no new hole.
-
-\item[CF-633] Definition layer, \texttt{claim-4}. ``There is no place to express the relation of
-non-conflict between documents. What is compared is wording and not values, and part of the
-standard of judgment lies outside the wording of the contract, in the international standard
-banking practice.'' CrisisFramework/Definition/Trigger.lean reaches it through CF-42. The retirement
-CF-3994 in \texttt{network-12} states that the phase built a structure that holds the presented
-documents as a set of indices and a judgment on pairs of indices, and proved that non-conflict is
-weaker than equality, so the first part stands; the second part remains because the wording of the
-banking practice was not in the bundle, so the resolution is half. Its replacement CF-3992 recorded
-that the wording of the standard was not procured. The retirement CF-4034 in \texttt{network-13}
-ended CF-3992 once the publication entered the bundle and its extraction record stood, which settled
-where the standard separates what a machine can decide from what it cannot; making the structure
-compute the enumerated kinds of difference remained, so the retirement named as replacement CF-4029.
-The retirement CF-4066 in \texttt{network-14} ended CF-4029 without replacement, because the phase
-built the enumeration of differences that are not conflicts, removed those differences from the
-judgment of conflict by computation, and proved that the narrower judgment implies the wider one and
-that a configuration separates them. \Cref{ch:tradefinance} explains these structures.
-
-\item[CF-635] Definition layer, \texttt{claim-4}. ``There is no place to express a family of clauses
-that depends on its own value: the satisfaction of a condition changes the condition itself.''
-CrisisFramework/Definition/Trigger.lean reaches it through CF-618, the decision behind the
-interpretation, the reading and the evaluation environment. The retirement CF-4032 in
-\texttt{network-13} states that the phase separated the wording of an amendment clause from its
-effect and defined the effect, under the guard of the time of issuance, as the disjunction of notice
-and compliance, by recursion over the history; the dependence therefore falls on the history and not
-on the family itself, the clause that an amendment produces is fixed at issuance, and only whether
-it stands moves, so the family is a function. The resolution is full and the retirement names no
-replacement. \Cref{ch:tradefinance} explains the structure of amendments.
-
-\item[CF-3899] Accounting layer, \texttt{network-9}. ``The claim part of the preservation of net
-assets stands, but the part that assets other than claims contribute does not.''
-CrisisFramework/Accounting/NetPosition.lean reaches it through CF-3876, the decision behind the net
-position. The hole replaced CF-636, which the retirement CF-3902 named in the docstrings of the file
-resolved in half. The retirement CF-4178 in \texttt{network-16} states that the place for that part
-is a structure of the accounting layer, while the share of that phase was the observation layer and
-the recipients; the reopen trigger pointed to the network arc and could not be carried over, so the
-ledger retired the hole and issued again as replacement the deferred item CF-4168, whose reopen
-trigger names the file CrisisFramework/Accounting/NetAssetPreservation.lean. The retirement CF-5273 in
-\texttt{structure1-6} ended CF-4168 when that file defined net assets and stated their preservation,
-with the decision CF-5258 as replacement. The retirement recorded three remaining places as outside the premise of
-the statement or outside the accounting layer: loans that the holder and the obligor record at
-different values, intra-group profits that consolidation removes and the costs of a transfer of
-ownership are excluded cases; net assets of nodes that no disclosure supplies are an absence of a
-source in the observation layer; and the valuation of external assets is a determination of values
-outside the accounting layer. The retirement issued no new hole. \Cref{ch:nodes} explains the file.
-
-\item[CF-3944] Accounting layer, \texttt{network-10}. ``Because what the constraint reads is not a
-realized loss, the structure has no map by which measured risk sets the liability-side limit.''
-CrisisFramework/Accounting/LossTransmission.lean reaches it through CF-3932, the decision behind the
-chain from a repayment failure to the headroom. The hole replaced CF-2934, which the retirement
-CF-3947 named in the docstrings of the file resolved in half. The retirement CF-4179 in
-\texttt{network-16} retired the hole for the reason given for CF-3899 and issued as replacement the
-deferred item CF-4169, whose reopen trigger names the file
-CrisisFramework/Accounting/MeasuredRiskLimit.lean.
-The retirement CF-5304 in \texttt{structure1-8} ended CF-4169 when that file built the risk budget
-and the liability-side limit that measured risk sets, with the decision CF-5298 as replacement; it
-recorded that the quantiles and supervisory formulas that set unit risks are determinations of
-values for the dynamics layer and that the absence of disclosed unit risks is an absence of a source
-in the observation layer, and it issued no new hole. \Cref{ch:collateral} explains the file.
-
-\item[CF-3945] Accounting layer, \texttt{network-10}. ``It is not settled whether the structure of
-connections enlarges the scale of propagation. The universal statement of proportionality was
-refuted, and the opposite universal statement, that the two are unrelated, has no support either.''
-CrisisFramework/Accounting/LossTransmission.lean reaches it through CF-3934, the decision behind
-\lean{CrisisFramework.Accounting.exists_headroom_lt_without_link}. The retirement CF-4129 in
-\texttt{network-15} states that the phase built the aggregation of node events and an existence
-theorem in which the aggregate differs between a configuration where the loss of the survivor is
-zero and one where it is positive. That loss comes from exposure to a counterparty, and exposure is
-a connection, so this theorem and the theorem of amplification without links together state that
-connections affect the scale without being proportional to it. The ledger did not build the opposite
-universal statement, because \textcite{adrian-shin-2010} write only that chains of default are not
-needed and not that connections are irrelevant. The retirement names no replacement.
-
-\item[CF-4064] Definition layer, \texttt{network-14}. ``The map from the set of claims that move a
-signal to the movement of that signal does not stand.'' CrisisFramework/Definition/SignalOrigin.lean
-reaches it through CF-4054, the decision behind the signal origin, and the docstring of
-\lean{CrisisFramework.Definition.exists_signalMoves_threshold_splits} names its retirement. The
-retirement CF-4130 in \texttt{network-15} states that the phase wrote the count as one function on a
-type parameter and let the signal origin call it to compare the number of fired claims that move the
-signal with a threshold, so the map stands; the form in which any fired claim suffices and the form in
-which more than one is needed become values of the threshold. The theorem that each argument
-alone decides the judgment and the theorem in which two thresholds split one configuration state that
-the combination is a conjunction and not a disjunction. The retirement names no replacement.
-
-\item[CF-5103] Accounting layer, \texttt{bypass2-16}. ``The event of cross default depends on whether
-the amount of the defaulted specified indebtedness reaches the threshold amount, but the judgment of
-signal movement counts fired claims; a judgment that takes that amount, the threshold amount, the
-credit support provider and the specified entity is issued as a new hole and assigned to the last
-phase across the groups.'' CrisisFramework/Definition/SignalOrigin.lean reaches it through CF-4123,
-the decision behind the judgment of signal movement. The retirement CF-5201 in \texttt{bypass2-22}
-states that the reopen trigger pointed to the arc \texttt{bypass2} and could not be changed, and that
-the judgment needs new structure, the amounts of the accounting layer, the guard of the currency of
-denomination and the range of specified indebtedness, which lies outside the discriminator of that
-arc; it issued the same gap again as CF-5180, pointing to the following arc.
-
-\item[CF-5180] Definition layer, \texttt{bypass2-22}. The statement repeats that of CF-5103 and hands
-the judgment to the following arc. CrisisFramework/Definition/SignalOrigin.lean reaches it through
-CF-4123. The retirement CF-5283 in \texttt{structure1-7} states that the judgment stands in the
-accounting layer, apart from the definition layer, because a judgment that takes amounts must rest on
-the amounts and the currency guard of the accounting layer, and that the range of specified
-indebtedness and the entities to which the event extends enter as the selecting predicate. The
-retirement records four remaining places. The verdict \texttt{needsConversion} is not an undefined judgment but
-a defined one that requires a value of conversion that no publication supplies, so it is an absence
-of a source in the observation layer. Whether the 1992 form is judged limb by limb or in aggregate is
-a divergence of readings of that form, and the judgment takes both forms and leaves the choice to the
-caller. How an agreement in both limbs counts under the 2002 form is settled neither by the form nor
-by the commentary, and the judgment counts once and records the other reading as a rejected
-alternative. The case in which a calculation agent fixes the conversion for its own event does
-not enter the judgment, because the judgment takes no conversion. The retirement names as replacement
-the decision CF-5276 behind \lean{CrisisFramework.Accounting.crossDefaultVerdict} and issued no new
-hole.
+\item[CF-579] The index of the evaluation of signals and of the specification of the observation
+layer by the observer; the retirement CF-663 ended it because the specification came to be indexed
+by disclosure channels (decision CF-662).
+\item[CF-632] The relation between \texttt{Party} and \texttt{Node} among the four relations of
+V-2; the retirement CF-3687 ended it without replacement, and the ledger registered the accounting
+unit as a concept of the glossary layer and did not register its relation to the decision unit.
+\item[CF-633] A place to express the relation of non-conflict between documents; the retirement
+CF-3994 resolved it in half, and the retirements CF-4034 and CF-4066 ended its replacements CF-3992
+and CF-4029 once the phase \texttt{network-14} built the enumeration of differences that are not
+conflicts (\cref{ch:tradefinance}).
+\item[CF-635] A family of clauses that depends on its own value; the retirement CF-4032 ended it
+without replacement once the phase \texttt{network-13} separated the wording of an amendment clause
+from its effect (\cref{ch:tradefinance}).
+\item[CF-3899] The part of the preservation of net assets that assets other than claims
+contribute; the retirement CF-4178 replaced it by CF-4168, which the retirement CF-5273 ended when
+CrisisFramework/Accounting/NetAssetPreservation.lean defined net assets and stated their
+preservation (\cref{ch:nodes}).
+\item[CF-3944] A map by which measured risk sets the liability-side limit; the retirement CF-4179
+replaced it by CF-4169, which the retirement CF-5304 ended when
+CrisisFramework/Accounting/MeasuredRiskLimit.lean built that limit (\cref{ch:collateral}).
+\item[CF-3945] A statement of whether the structure of connections enlarges the scale of
+propagation; the retirement CF-4129 ended it without replacement, because the aggregation of node
+events and the theorem of amplification without links together state that connections affect the
+scale without being proportional to it.
+\item[CF-4064] The map from the set of claims that move a signal to the movement of that signal;
+the retirement CF-4130 ended it without replacement once the signal origin called the count to
+compare the number of fired claims that move the signal with a threshold.
+\item[CF-5103] A judgment that takes the amount of the defaulted specified indebtedness and the
+threshold amount; the retirement CF-5201 issued the same gap again as CF-5180, pointing to the
+following arc.
+\item[CF-5180] The same judgment, handed to the following arc; the retirement CF-5283 ended it
+without a new hole because the judgment stands in the accounting layer, with the decision CF-5276
+behind \lean{CrisisFramework.Accounting.crossDefaultVerdict} as replacement.
 \end{description}
-
-The docstrings of the assigned files also cite retirements of deferred items that the definition of
-\cref{sec:framework:holes} does not count as holes of these files. The retirements CF-666, CF-3946 and CF-4069 ended the
-deferred items CF-213, CF-166 and CF-169, whose layer is \texttt{meta}: the relativity of
-verifiability to pairs of parties, the clause that the scale of propagation is proportional to the
-structure of connections, and the question whether the two kinds of run are one concept. The
-retirements CF-3902 and CF-3947 ended the deferred items CF-636 and CF-2934 of the accounting layer,
-which asked what aggregation does to the net positions of claims and recorded that the link from a
-repayment failure to the constraint inputs of the holders of the claim did not follow from the
-structure; no docstring names those two items and their fields \texttt{related} name no marker of an
-assigned file. \Cref{ch:holes} explains these items.
