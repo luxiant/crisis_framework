@@ -227,15 +227,21 @@ We call such a truth value an \emph{adjudicated condition}, after the structure 
 For a type \texttt{Subject}, a structure \texttt{AdjudicatedCondition Subject} has one field \texttt{rules : Subject → Bool}, the truth value that the adjudicating body gives on each subject.
 \end{definition}
 
+The docstring excludes the tolerances on the amount and the quantity of a letter of credit \parencite{ucp600}, because the trigger grammar takes them as integer inequalities.
+
 \begin{definition}[\lean{CrisisFramework.Definition.AdjudicatedConditionFamily}]
 \label{decl:CrisisFramework.Definition.AdjudicatedConditionFamily}
 For a type \texttt{Subject}, \texttt{AdjudicatedConditionFamily Subject} abbreviates the function type $\mathbb{N} \to \mathtt{AdjudicatedCondition\ Subject}$.
 \end{definition}
 
+The docstring excludes the acceptance of an amendment that changes the clauses of a credit from that moment \parencite{ucp600}, because this family and the family of clauses are independent.
+
 \begin{definition}[\lean{CrisisFramework.Definition.AdjudicatedCondition.holds}]
 \label{decl:CrisisFramework.Definition.AdjudicatedCondition.holds}
 For a type \texttt{Subject}, an adjudicated condition \texttt{A : AdjudicatedCondition Subject} and a subject $s$, $\mathtt{A.holds}\ s = \mathtt{A.rules}\ s$.
 \end{definition}
+
+The docstring excludes folding a judgment not yet given into \texttt{true}, because the rules give such a judgment an effect different from \texttt{false} \parencite{ucp600}.
 
 \subsection{Presentation and complying presentation}
 
@@ -246,6 +252,8 @@ The file on documentary compliance defines the two places that the trigger gramm
 For a type \texttt{DocIdx}, a structure \texttt{Presentation DocIdx} has the fields \texttt{presented : Finset DocIdx}, the indices of the documents presented, and \texttt{required : Finset DocIdx}, the indices of the documents that the credit requires.
 \end{definition}
 
+The docstring excludes a condition for which the credit stipulates no document to indicate compliance, because the rules disregard such a condition \parencite{ucp600}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.Presentation.noConflict}]
 \label{decl:CrisisFramework.Definition.Presentation.noConflict}
 For a type \texttt{DocIdx} with decidable equality, a presentation \texttt{P} and an adjudicated condition \texttt{C : AdjudicatedCondition (DocIdx × DocIdx)},
@@ -255,10 +263,14 @@ C.\mathtt{holds}\ (a, b) = \mathtt{false}).
 \end{multline*}
 \end{definition}
 
+The docstring excludes the reading that a difference of wording alone breaks the presentation, because the rules require non-conflict and not identity \parencite{ucp600}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.Presentation.complying}]
 \label{decl:CrisisFramework.Definition.Presentation.complying}
 For a type \texttt{DocIdx} with decidable equality, a presentation \texttt{P} and an adjudicated condition \texttt{C : AdjudicatedCondition (DocIdx × DocIdx)}, $\mathtt{P.complying}\ C$ is the Boolean conjunction of \texttt{P.allRequiredPresented} and $\mathtt{P.noConflict}\ C$.
 \end{definition}
+
+The docstring excludes a presentation with a forged document, because the rules relieve the bank of liability for the genuineness of documents \parencite{ucp600}.
 
 \subsection{The conduct of the examining bank and the obligation to honor}
 
@@ -267,15 +279,21 @@ For a type \texttt{DocIdx} with decidable equality, a presentation \texttt{P} an
 A structure \texttt{ExaminerConduct} has the fields \texttt{noticeBy : Option ℕ}, the time at which the examining bank gave notice of refusal, or \texttt{none} if it gave none, and \texttt{defectsFullyStated : Bool}, whether it stated all the defects.
 \end{definition}
 
+The docstring excludes a bank that gave notice within the deadline but stated only some defects, because the rules require the two together \parencite{ucp600}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.ExaminerConduct.precluded}]
 \label{decl:CrisisFramework.Definition.ExaminerConduct.precluded}
 For examiner conduct \texttt{E} and a time $\mathit{deadline} : \mathbb{N}$, $\mathtt{E.precluded}\ \mathit{deadline}$ is the negation of the Boolean conjunction of $\mathtt{E.noticeBy.any}\ (\lambda t.\ \mathtt{decide}\ (t \le \mathit{deadline}))$ and \texttt{E.defectsFullyStated}. The value is \texttt{false} exactly when notice was given at a time $t \le \mathit{deadline}$ and all defects were stated.
 \end{definition}
 
+The docstring excludes a bank that gave notice after the deadline, which a reading of the presence of notice alone misses \parencite{flood-goodenough}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.settlementOwed}]
 \label{decl:CrisisFramework.Definition.settlementOwed}
 For a type \texttt{DocIdx} with decidable equality, a presentation \texttt{P}, an adjudicated condition \texttt{C : AdjudicatedCondition (DocIdx × DocIdx)}, examiner conduct \texttt{E} and a time $\mathit{deadline} : \mathbb{N}$, $\mathtt{settlementOwed}\ P\ C\ E\ \mathit{deadline}$ is the Boolean disjunction of $\mathtt{P.complying}\ C$ and $\mathtt{E.precluded}\ \mathit{deadline}$.
 \end{definition}
+
+The docstring excludes the reading that the obligation stands on the contract of sale without an issued credit, because the rules separate the credit from that contract \parencite{ucp600}.
 
 \subsection{What the definitions of presentation prove}
 
@@ -314,6 +332,8 @@ For types \texttt{PIdx}, \texttt{DIdx}, \texttt{Idx}, \texttt{Asset}, \texttt{Pa
 \end{enumerate}
 \end{definition}
 
+The docstring excludes the reading that defeat is always blocked where the buyer did not receive the goods, because the statute also qualifies a buyer with a right to recover them \parencite{ali-ulc-ucc}.
+
 \Cref{decl:CrisisFramework.Definition.PledgeSet.rightDefeatedByQualification} differs from \cref{decl:CrisisFramework.Definition.PledgeSet.rightDefeatedByPath} of \cref{ch:collateral} only in its third conjunct, which takes the qualification of the buyer in place of the possession of the buyer.
 
 \begin{theorem}[\lean{CrisisFramework.Definition.exists_recovery_path_beyond_possession}]
@@ -330,15 +350,21 @@ There exist a claim set \texttt{S : ClaimSet Bool (Option Bool) Unit Unit Unit U
 For a type \texttt{Node}, a structure \texttt{AdjudicatedConditionChannel Node} has the Boolean fields \texttt{readsPresentedDocuments}, \texttt{readsConflictRuling}, \texttt{readsNoticeTiming}, \texttt{readsDefectCompleteness} and \texttt{readsRecoveryRuling}, which state whether the disclosure channel gives the indices of the presented documents, the judgment of conflict on pairs of documents, the time of the notice of refusal, the completeness of the statement of defects and the judgment of the right of a buyer to recover, together with the fields \texttt{recipient : DisclosureRecipient}, the party that receives the disclosure, and \texttt{provenance : MeasurementProvenance}, the provenance of the values that the disclosure channel gives.
 \end{definition}
 
+The docstring excludes a condition of a credit for which no document to indicate compliance is stipulated, because the rules disregard such a condition \parencite{ucp600}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.AdjudicatedConditionChannel.answersDocumentConflict}]
 \label{decl:CrisisFramework.Observation.AdjudicatedConditionChannel.answersDocumentConflict}
 For a type \texttt{Node} and a disclosure channel \texttt{c : AdjudicatedConditionChannel Node}, \texttt{c.answersDocumentConflict} is the Boolean conjunction of \texttt{c.readsPresentedDocuments} and \texttt{c.readsConflictRuling}.
 \end{definition}
 
+The docstring excludes a disclosure channel that publishes only that the wording of documents differs, because a difference is not a conflict under the rules \parencite{ucp600}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.AdjudicatedConditionChannel.answersExaminerPreclusion}]
 \label{decl:CrisisFramework.Observation.AdjudicatedConditionChannel.answersExaminerPreclusion}
 For a type \texttt{Node} and a disclosure channel \texttt{c : AdjudicatedConditionChannel Node}, \texttt{c.answersExaminerPreclusion} is the Boolean conjunction of \texttt{c.readsNoticeTiming} and \texttt{c.readsDefectCompleteness}.
 \end{definition}
+
+The docstring excludes a disclosure channel that publishes only that a notice was given, because the rules require timely notice that states all defects \parencite{ucp600}.
 
 In our translation, the docstrings give three disclosure channels. The terms of the credit, \cref{decl:CrisisFramework.Observation.issuedCreditTerms}, which the issuing bank writes when it opens the credit, give the required documents but not what was presented or whether it conflicts \parencite{ucp600}. The court record of a dispute over whether a security interest was cut \parencite{ali-ulc-ucc}, \cref{decl:CrisisFramework.Observation.collateralDisputeRecord}, stands only for disputed cases. The notice that a refusing bank sends to the presenter, \cref{decl:CrisisFramework.Observation.presenterRefusalNotice}, gives each defect on which the refusal rests and the time of the notice, but neither whether some defect was left unstated nor the full set of presented documents \parencite{ucp600}.
 
@@ -347,20 +373,28 @@ In our translation, the docstrings give three disclosure channels. The terms of 
 The list \texttt{adjudicatedConditionChannels : List (AdjudicatedConditionChannel Unit)} is \texttt{[issuedCreditTerms, collateralDisputeRecord, presenterRefusalNotice]}.
 \end{definition}
 
+The docstring excludes disclosure channels outside the list, such as an arrangement for the bank to examine a condition other than a document, which becomes a guarantee obligation \parencite{byrne-2007}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.documentConflictObserved}]
 \label{decl:CrisisFramework.Observation.documentConflictObserved}
 For a type \texttt{Node} and a list \texttt{chs} of disclosure channels of type \texttt{AdjudicatedConditionChannel Node}, \texttt{documentConflictObserved chs} is \texttt{holds} if some element $c$ of \texttt{chs} has $\mathtt{c.answersDocumentConflict} = \mathtt{true}$, and \texttt{undetermined noMeasurementSource} otherwise.
 \end{definition}
+
+The docstring excludes an undetermined answer whose reason is not a missing source, because banking practice names itself among the criteria of the judgment \parencite{isbp821}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.examinerPreclusionObserved}]
 \label{decl:CrisisFramework.Observation.examinerPreclusionObserved}
 For a type \texttt{Node} and a list \texttt{chs} of disclosure channels of type \texttt{AdjudicatedConditionChannel Node}, \texttt{examinerPreclusionObserved chs} is \texttt{holds} if some element $c$ of \texttt{chs} has $\mathtt{c.answersExaminerPreclusion} = \mathtt{true}$, and \texttt{undetermined noMeasurementSource} otherwise.
 \end{definition}
 
+The docstring excludes the reading that the notice of refusal gives preclusion, because only the presented documents show whether all defects were stated \parencite{ucp600}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.recoveryRightObserved}]
 \label{decl:CrisisFramework.Observation.recoveryRightObserved}
 For a type \texttt{Node} and a list \texttt{chs} of disclosure channels of type \texttt{AdjudicatedConditionChannel Node}, \texttt{recoveryRightObserved chs} is \texttt{holds} if some element $c$ of \texttt{chs} has $\mathtt{c.answersRecoveryRight} = \mathtt{true}$, and \texttt{undetermined noMeasurementSource} otherwise.
 \end{definition}
+
+The docstring excludes a right that is judged only after a dispute arises, because a court judges good faith and ordinary course only in a dispute \parencite{ali-ulc-ucc}.
 
 \begin{theorem}[\lean{CrisisFramework.Observation.document_conflict_answer_pins_each_conjunct}]
 \label{decl:CrisisFramework.Observation.document_conflict_answer_pins_each_conjunct}
