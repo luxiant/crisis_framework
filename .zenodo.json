@@ -1,0 +1,30 @@
+{
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "title": "Financial Crisis Mechanisms in Lean 4: Collateral, Debt Capacity, and Definitional Holes",
+  "creators": [
+    {
+      "name": "Salix, Theodore"
+    }
+  ],
+  "description": "<p>This paper reports a formalization in Lean 4 that begins with a thesis about how a financial crisis occurs and what propagates within it. The method of the formalization is to expose definitional holes, and a definitional hole is a point where formalization stops because a needed definition does not exist. The paper therefore reports two kinds of results: the definitions and theorems the formalization holds, and the points where it stopped, each with the missing definition.</p><p>The Lean files, the sources of this paper, the notebooks, and the ledger of the project's rulings are in the public repository https://github.com/luxiant/crisis_framework.</p><p>AI tools took part in the formalization that this paper reports and in the drafting of its text. Appendix A of the paper, \"Use of AI tools\", states which tools took part, which tasks the author delegated to them and which tasks the author kept, and how their outputs were checked.</p>",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "language": "eng",
+  "keywords": [
+    "Lean 4",
+    "formalization",
+    "financial crisis",
+    "collateral",
+    "debt capacity",
+    "definitional hole"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/luxiant/crisis_framework",
+      "relation": "isSupplementedBy",
+      "resource_type": "software",
+      "scheme": "url"
+    }
+  ]
+}

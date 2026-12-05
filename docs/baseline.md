@@ -802,7 +802,7 @@ ubuntu-26.04 의 20261116.202.1 판이고 전량 재빌드는 38.0초였으며, 
 수를 옮긴다. 처음 값은 이 블록이 설 때 그 설비의 처음 심기 모드가 그때의 네 파일에서 심었다.
 
 <!-- LEDGERFIX:BEGIN -->
-LEDGERFIX=decisions|3752|4456493|ca997fe39f90
+LEDGERFIX=decisions|3754|4461638|be1ca1ea8c45
 LEDGERFIX=deferred|292|391433|0ef239568e01
 LEDGERFIX=retirements|405|622467|19cfe8561ecc
 LEDGERFIX=rejected|961|1154978|d33aaac6e3e6
@@ -1100,6 +1100,7 @@ WRITINGHASH_SHA256=61c4eb70b49e387d2890d278b835fb23b9c41ea10dc652dbe3a5474b0fd67
 | 살아 있는 (원장 항목) | live | adj. | describes a ledger entry that no retirement names as its target | active, open | new; docs/decisions/SPEC.md calls such an entry 살아 있는 항목 |
 | 이월 / 이관 | carry over | v. | said of a hole whose reopen trigger is of the kind arc_phase or blocking and names an arc other than the one that is closing |  | new |
 | 대체의 사슬 | replacement chain | n. | a sequence of deferred items in which the retirement of each item names the next item in its field replaced_by |  | new; the field replaced_by of a retirement |
+| 절반 해소 | partly resolved | adj. | describes a hole whose retirement resolves part of what the hole asked and leaves the rest to the deferred item that replaces it | half resolved, resolved in part | new; retirement entries of the ledger write 절반 해소, and CF-2314 writes 부분으로 해소 |
 | 원장 표지 | ledger marker | n. | the comment `-- DD:CF-<n>` before a declaration, which names the ledger entry that produced the declaration (R-6) |  | new |
 | 동학층 | dynamics layer | n. | the layer that the value dynamics of the field layer of a ledger entry names, which would hold the determination of prices and of other values; the repository holds no file of it |  | the value dynamics of the field layer of a ledger entry |
 | 증거 인스턴스 | witness | n. | a declaration that constructs a value of a structure or of an inductive type and so shows that the type is inhabited (A-3, D-8) | example | the docstrings of witness instances, which open with witness (A-3); "example" is a keyword of Lean |

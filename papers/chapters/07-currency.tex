@@ -977,7 +977,7 @@ The docstring excludes the haircut add-on a central bank applies when the collat
 For an emergency funding access $A$ (\cref{decl:CrisisFramework.Definition.EmergencyFundingAccess}) of type \lean{CrisisFramework.Definition.EmergencyFundingAccess}\texttt{ Entity} and a domestic currency map $D$, $\mathtt{PublicPutAccess.ofDomestic}\ A\ D$ has $\mathtt{reachesIn}\ n\ c = A.\mathtt{reachesPublicPut}\ n \mathbin{\&\&} D.\mathtt{isDomestic}\ n\ c$.
 \end{definition}
 
-The docstring excludes the category of domestic-currency government bonds of sovereigns with a nonzero risk weight in a set of eligible assets, where the issuer-currency relationship is an eligibility condition \parencite{bcbs-2013-lcr}.
+The docstring excludes the category of domestic-currency government bonds of sovereigns with a nonzero risk weight in level 1 of the high-quality liquid assets of the liquidity coverage ratio, where the relationship between issuer and currency is a condition of the category \parencite{bcbs-2013-lcr}.
 The emergency funding access and its judgment \lean{CrisisFramework.Definition.EmergencyFundingAccess.reachesPublicPut} belong to \cref{ch:hierarchy}.
 The docstring carries a judgment paragraph.
 In our translation, its auxiliary claim is that an entity whose tier reaches a public put reaches its central bank's lending facility in its domestic currency.

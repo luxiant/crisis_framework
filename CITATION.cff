@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you cite this repository, cite the paper that reports it, as the preferred citation below gives it."
+title: "CrisisFramework"
+type: software
+abstract: "This repository formalizes, in Lean 4, a framework for interpreting economic crises, and its method is to expose definitional holes. It also holds the paper that reports this work, the notebooks that test its auxiliary claims against data, and the manifest of those data."
+authors:
+  - family-names: "Salix"
+    given-names: "Theodore"
+repository-code: "https://github.com/luxiant/crisis_framework"
+license: MIT
+preferred-citation:
+  type: article
+  title: "Financial Crisis Mechanisms in Lean 4: Collateral, Debt Capacity, and Definitional Holes"
+  authors:
+    - family-names: "Salix"
+      given-names: "Theodore"
+  status: preprint
+  year: 2026
+  license: CC-BY-4.0
+  repository-code: "https://github.com/luxiant/crisis_framework"

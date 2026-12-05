@@ -759,10 +759,10 @@ theorem exists_cutsEdgeAt_personMajority_of_chainProduct {EIdx Entity Num Lvl Me
   · exact ⟨certificates, ⟨by simp only [StakeNet.reachesByCounting, hc, Bool.or_true], hk⟩, ht⟩
 
 /--
-조치의 목록이 비면 어느 변도 잘리지 않는다.
+증거의 배치에서 조치의 목록이 비면, 주체 `listed` 의 금융 전문 변이 시점 2 에 잘리지 않는다.
 
 **이 명제가 거짓이려면 무엇이 관측되어야 하는가:**
-조치가 하나도 없는 자리에서 어떤 변이 잘려야 한다. 그 관측은 절단이 조치에서 오지 않는다는 뜻이며,
+조치가 하나도 없는 그 배치에서 그 변이 잘려야 한다. 그 관측은 절단이 조치에서 오지 않는다는 뜻이며,
 그러면 금지의 문면이 없는 자리에서도 법적 절단이 서게 된다.
 
 **가정을 두지 않는다.**

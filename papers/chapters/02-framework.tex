@@ -79,7 +79,7 @@ Observation layer & numeric literals; number types & empty list \\
 \end{table}
 
 In our translation of section 2 of \texttt{docs/baseline.md}, the axiom baseline of a layer is the output of the Lean command \texttt{\#print axioms} for a trivial probe definition that uses only the number system of the layer.
-Step \texttt{step4-baseline} in \texttt{scripts/vrun.py} audits every top-level declaration under \texttt{CrisisFramework} against its layer's baseline.
+Step \texttt{step4-baseline} in \texttt{scripts/vrun.py} audits every top-level declaration under \texttt{CrisisFramework} against its layer's axiom baseline.
 
 Several rules apply to every formal layer, and we render them from their ledger entries in our translation.
 The rule A-3 (CF-31) requires a witness for every structure.

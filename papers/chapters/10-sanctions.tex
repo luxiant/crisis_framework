@@ -929,7 +929,7 @@ The combination is unmeasurable; the paragraph bypasses the factor of the bilate
 
 \begin{theorem}[\lean{CrisisFramework.Definition.link_survives_system_loss}]%
 \label{decl:CrisisFramework.Definition.link_survives_system_loss}
-There exist an access \texttt{A : MessagingSystemAccess Bool Unit}, a list \texttt{ss : List Bool} and a system \texttt{s} such that \texttt{A.linkedVia ss () ()} and \texttt{A.linkedVia (ss.erase s) () ()} are both true.
+There exist an access \texttt{A : MessagingSystemAccess Bool Unit}, a list \texttt{ss : List Bool} and a system \texttt{s} in \texttt{ss} such that \texttt{A.linkedVia ss () ()} and \texttt{A.linkedVia (ss.erase s) () ()} are both true.
 \end{theorem}
 
 \begin{theorem}[\lean{CrisisFramework.Definition.linkedVia_of_relationship_link}]%
@@ -1214,7 +1214,7 @@ Then \texttt{cut e t k} is false.
 With \texttt{listed} everywhere true and \texttt{kindCut} everywhere true, the answer of \texttt{sanctionCutVia [sanctionsListFlatFile]} with the cut \texttt{noLegalCut} at \texttt{()}, \texttt{()} and \texttt{financialMessaging} is \texttt{undetermined noMeasurementSource}.
 \end{theorem}
 
-\Cref{decl:CrisisFramework.Observation.sanction_answer_undetermined_for_unlisted_cut} states that for an unlisted entity, the answer stays undetermined even when the entity is cut, because no channel provides propagated entities.
+\Cref{decl:CrisisFramework.Observation.sanction_answer_undetermined_for_unlisted_cut} states that the answer is undetermined in a configuration in which the entity is unlisted and cut, because no channel provides propagated entities.
 
 \section{The lower bound of reach and published ownership data}\label{sec:sanctions:lowerbound}
 

@@ -22,11 +22,18 @@
 수는 판정에 들지 않고 보고만 한다.
 
     python3 scripts/shrink_check.py <받는 커밋> <장 파일> [<바이트 상한>] [--excluded]
+    python3 scripts/shrink_check.py selftest
+
+`selftest` 는 음성 대조다. 임시 리포에 장 둘과 부록 C 와 형식층 파일 하나를 세워 커밋하고, 축마다 어긋남을
+하나 주입한 작업 트리에서 그 축이 실패를 내는지와, 주입하지 않은 작업 트리에서 통과하는지를 잰다.
 """
 
+import contextlib
+import io
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -53,10 +60,10 @@ def keys(text: str) -> set[str]:
     return {k for k in out if k}
 
 
-def docstrings() -> dict[str, str]:
+def docstrings(root: Path) -> dict[str, str]:
     """작업 트리의 형식층 파일에서 선언의 전체 이름마다 바로 앞에 선 문서화 문면을 모은다."""
     out: dict[str, str] = {}
-    for f in sorted((ROOT / "CrisisFramework").rglob("*.lean")):
+    for f in sorted((root / "CrisisFramework").rglob("*.lean")):
         lines = f.read_text().split("\n")
         ns: list[str] = []
         doc = None
@@ -88,17 +95,11 @@ def docstrings() -> dict[str, str]:
     return out
 
 
-def main(argv: list[str]) -> int:
-    excluded = "--excluded" in argv
-    argv = [a for a in argv if a != "--excluded"]
-    if len(argv) < 3:
-        print(__doc__)
-        return 2
-    commit, rel = argv[1], argv[2]
-    limit = int(argv[3]) if len(argv) > 3 else None
-    old = subprocess.run(["git", "-C", str(ROOT), "show", f"{commit}:{rel}"], check=True,
+def check(root: Path, commit: str, rel: str, limit: int | None, excluded: bool) -> int:
+    """받는 판 `commit` 과 `root` 의 작업 트리에서 장 파일 `rel` 을 맞대고 실패한 축의 수를 돌려준다."""
+    old = subprocess.run(["git", "-C", str(root), "show", f"{commit}:{rel}"], check=True,
                          capture_output=True, text=True).stdout
-    new = (ROOT / rel).read_text()
+    new = (root / rel).read_text()
     fail = 0
 
     a = [m.group(0) for m in ENV.finditer(old)]
@@ -112,7 +113,7 @@ def main(argv: list[str]) -> int:
                 print(f"  처음 갈린 환경 {i + 1}: {x[:120]!r}")
                 break
 
-    others = [p for p in (ROOT / "papers/chapters").glob("*.tex") if p.resolve() != (ROOT / rel).resolve()]
+    others = [p for p in (root / "papers/chapters").glob("*.tex") if p.resolve() != (root / rel).resolve()]
     elsewhere = set()
     for p in others:
         t = p.read_text()
@@ -130,7 +131,7 @@ def main(argv: list[str]) -> int:
     fail += bool(hits)
 
     listed = set(CATENTRY.findall(subprocess.run(
-        ["git", "-C", str(ROOT), "show", f"{commit}:papers/chapters/C-catalog.tex"],
+        ["git", "-C", str(root), "show", f"{commit}:papers/chapters/C-catalog.tex"],
         capture_output=True, text=True).stdout))
     new_names = set(LEAN.findall(new)) - set(LEAN.findall(old)) - listed
     print(f"새 이름: {len(new_names)}")
@@ -150,7 +151,7 @@ def main(argv: list[str]) -> int:
         fail += 1
 
     if excluded:
-        docs = docstrings()
+        docs = docstrings(root)
         stated = 0
         missing: list[str] = []
         for m in DEFENV.finditer(new):
@@ -172,7 +173,91 @@ def main(argv: list[str]) -> int:
     print(f"보고만: 엠대시 {prose.count(chr(0x2014))} · reject {len(re.findall(r'reject', prose, re.I))}"
           f" · auxiliary lemma {len(re.findall(r'auxiliary lemma', prose, re.I))}")
     print("통과" if fail == 0 else f"실패 {fail}")
-    return 0 if fail == 0 else 1
+    return fail
+
+
+FIXTURE_LEAN = """namespace X
+
+/--
+정의 하나.
+
+**이 정의가 배제하는 사례:**
+사례 하나.
+-/
+def f : Nat := 0
+
+end X
+"""
+
+FIXTURE_CH = """\\chapter{One}\\label{ch:one}
+
+\\begin{definition}[\\lean{X.f}]%
+\\label{decl:X.f}
+The value \\texttt{f} is zero.
+\\end{definition}
+
+The docstring excludes one case \\parencite{key-a}.
+
+\\section{Two}\\label{sec:one:two}
+"""
+
+FIXTURE_OTHER = """\\chapter{Other}\\label{ch:other}
+
+\\Cref{decl:X.f} and \\cref{sec:one:two} are cited here.
+"""
+
+FIXTURE_CAT = """\\catentry{def}{X.g}
+"""
+
+
+def selftest() -> int:
+    """축마다 어긋남 하나를 주입해 그 축이 실패를 내는지와, 주입하지 않은 트리가 통과하는지를 잰다."""
+    cases = [
+        ("주입 없음", lambda t: t, None, True, 0),
+        ("환경", lambda t: t.replace("is zero.", "is one."), None, True, 1),
+        ("라벨", lambda t: t.replace("\\label{sec:one:two}", ""), None, True, 1),
+        ("새 이름", lambda t: t + "\nSee \\lean{X.h}.\n", None, True, 1),
+        ("부록 C 의 이름", lambda t: t + "\nSee \\lean{X.g}.\n", None, True, 0),
+        ("새 인용", lambda t: t + "\nSee \\parencite{key-b}.\n", None, True, 1),
+        ("크기", lambda t: t, 10, True, 1),
+        ("배제 사례", lambda t: t.replace("The docstring excludes one case", "The docstring states one case"),
+         None, True, 1),
+        ("배제 사례 축을 재지 않음", lambda t: t.replace("The docstring excludes one case",
+                                                   "The docstring states one case"), None, False, 0),
+    ]
+    bad = 0
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        files = {"papers/chapters/01-one.tex": FIXTURE_CH, "papers/chapters/02-other.tex": FIXTURE_OTHER,
+                 "papers/chapters/C-catalog.tex": FIXTURE_CAT, "CrisisFramework/X.lean": FIXTURE_LEAN}
+        for rel, text in files.items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(text, encoding="utf-8")
+        for args in (["init", "-q"], ["add", "-A"],
+                     ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "base"]):
+            subprocess.run(["git", "-C", d, *args], check=True, capture_output=True)
+        rel = "papers/chapters/01-one.tex"
+        for name, edit, limit, excluded, want in cases:
+            (root / rel).write_text(edit(FIXTURE_CH), encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()):
+                got = check(root, "HEAD", rel, limit, excluded)
+            ok = got == want
+            bad += not ok
+            print(f"{'OK' if ok else 'FAIL'} {name}: 실패한 축 {got} · 기대 {want}")
+    print("음성 대조 통과" if bad == 0 else f"음성 대조 실패 {bad}")
+    return 0 if bad == 0 else 1
+
+
+def main(argv: list[str]) -> int:
+    if argv[1:2] == ["selftest"]:
+        return selftest()
+    excluded = "--excluded" in argv
+    argv = [a for a in argv if a != "--excluded"]
+    if len(argv) < 3:
+        print(__doc__)
+        return 2
+    limit = int(argv[3]) if len(argv) > 3 else None
+    return 0 if check(ROOT, argv[1], argv[2], limit, excluded) == 0 else 1
 
 
 if __name__ == "__main__":

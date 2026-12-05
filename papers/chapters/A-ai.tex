@@ -4,7 +4,7 @@
 % The appendix draws on BUILD_LOG.md, the commit history and the ledger in docs/decisions/, and rule 1.6 (7) of the writing rules in CLAUDE.md governs its content.
 % The front matter of the paper carries a short statement that points to this appendix.
 %
-% The paragraphs in square brackets wait for the confirmation of the author, because rule 1.6 (7) (d) lets the decision session write a statement about the reading of the author only after the author confirms it.
+% Rule 1.6 (7) (d) lets the decision session write a statement about the reading of the author only after the author confirms it, and the author confirmed the dates and models of the chat sessions, the scope of the reading, and the revision by hand on 2026-12-05.
 
 \chapter{Use of AI tools}\label{ch:ai}
 
@@ -47,7 +47,8 @@ Source: the commit history of the repository; \cref{ch:repro} lists the command.
 \label{tab:ai:trailers}
 \end{table}
 
-\textit{[To be written after the author confirms it: the period of the chat sessions on claude.ai and the models that they used.]}
+The author used chat sessions on claude.ai from 2026-09-12, the day the project started, to 2026-12-05.
+These sessions used the models Claude Opus 5, Claude Opus 5.5, and Claude Fable 5.2, and the author switched among them over that period.
 
 \section{Tasks delegated to the tools}\label{sec:ai:delegated}
 
@@ -70,6 +71,10 @@ The decision session then started one agent for each of chapters 5, 7, 9, and 10
 Each of these agents wrote, under the instructions the decision session wrote in \texttt{papers/tasks/}, one sentence for the excluded case of each stated definition in its chapter.
 A decision session drafted the appendices and bibliography entries, and corrected terms and references across the chapters.
 \item[Translation from Korean.] The tools translated the Korean docstrings and ledger entries this paper renders into English, and the paper marks each such rendering as our translation.
+\item[Checking the revision.] After the author revised the text, a Claude Code session compared each revised sentence with the sentence before the revision.
+The session kept the revised wording where the claim stayed the same and restored the earlier wording where the claim changed.
+It also restored the paragraph breaks and the LaTeX commands that the revision had removed, and it put each sentence of the sources on its own line.
+The session reported observations about the text before the revision, and it applied the corrections that a decision session ruled on them.
 \end{description}
 
 \section{Tasks that the author kept}\label{sec:ai:author}
@@ -77,7 +82,7 @@ A decision session drafted the appendices and bibliography entries, and correcte
 The author kept three kinds of tasks.
 The author chose the direction in which the argument of the formalization and of this paper develops.
 The author collected the materials: the works that the extraction records open and the data that the data manifest lists.
-The author revised the paper's text.
+The author revised the paper's text by hand, without an AI tool.
 
 \section{How the outputs were checked}\label{sec:ai:checks}
 
@@ -99,10 +104,18 @@ A decision session checked the output of each agent before it merged or committe
 No machine check covers these readings.
 
 \paragraph{Reading by the author.}
-\textit{[To be written after the author confirms it: the parts of the paper and of the repository that the author read.]}
+The author read the whole text of this paper and the notebooks in \texttt{notebooks/} while revising the text.
+The reading of the author did not cover the Lean code in \texttt{CrisisFramework/}, which includes the Korean docstrings.
 
 \paragraph{Parts that neither a machine nor the author checked.}
-\textit{[To be written from the paragraph above.]}
+Neither a check that a machine ran nor the reading of the author covers the following properties of this paper.
+\begin{itemize}
+\item The English statement of each declaration in this paper matches its Lean statement.
+The comparison by a decision session covers this property.
+\item Each Lean definition represents the informal concept that its docstring and this paper describe.
+\item Each English rendering of a Korean docstring or ledger entry that this paper marks as our translation reports the Korean text correctly.
+\item Each extraction record reports its work correctly.
+\end{itemize}
 
 \section{History of the work}\label{sec:ai:history}
 

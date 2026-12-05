@@ -223,10 +223,11 @@ theorem shared_pins_each_conjunct :
 -- DD:CF-4399
 theorem link_survives_system_loss :
     ∃ (A : MessagingSystemAccess Bool Unit) (ss : List Bool) (s : Bool),
-      A.linkedVia ss () () = true ∧ A.linkedVia (ss.erase s) () () = true := by
-  -- 모든 주체가 모든 체계에 접속하는 배치와 체계 둘의 목록을 증거로 들고 앞의 체계를 뺀다. 남는
-  -- 체계가 그 쌍을 받치므로 두 접기가 계산으로 참이 나와 `rfl` 로 닫힌다.
-  exact ⟨⟨fun _ _ => true⟩, [true, false], true, rfl, rfl⟩
+      s ∈ ss ∧ A.linkedVia ss () () = true ∧ A.linkedVia (ss.erase s) () () = true := by
+  -- 모든 주체가 모든 체계에 접속하는 배치와 체계 둘의 목록을 증거로 들고 앞의 체계를 뺀다. 뺀
+  -- 체계가 목록의 원소임은 유한 목록의 소속이라 `decide` 로 닫히고, 남는 체계가 그 쌍을 받치므로
+  -- 두 접기가 계산으로 참이 나와 `rfl` 로 닫힌다.
+  exact ⟨⟨fun _ _ => true⟩, [true, false], true, by decide, rfl, rfl⟩
 
 /--
 양자 관계를 함께 묻는 고리는 체계의 공유에서 유도한 고리 아래에 든다.
