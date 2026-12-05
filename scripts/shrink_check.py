@@ -3,9 +3,10 @@
 """논문의 장 하나를 줄인 결과가 줄이기 과제의 고정 조건을 지키는지를 재는 결정 세션의 설비.
 
 **이 모듈은 검증 스크립트가 부르지 않는다.** 논문을 약 300쪽으로 줄이는 과제(`papers/tasks/t19-` 부터
-`t29-` 까지)의 에이전트와, 그 브랜치를 병합하기 전의 결정 세션이 부른다.
+`t29-` 까지)와 배제 사례를 되살리는 과제(`t30-` 부터 `t33-` 까지)의 에이전트와, 그 브랜치를 병합하기 전의
+결정 세션이 부른다.
 
-받는 판과 지금의 작업 트리에서 장 파일 하나를 맞대어 다섯 축을 잰다.
+받는 판과 지금의 작업 트리에서 장 파일 하나를 맞대어 다섯 축을 재고, `--excluded` 를 주면 여섯째 축을 더 잰다.
 
 - 정의 환경과 정리 환경의 문면이 받는 판과 같은가(환경). 순서와 글자가 모두 같아야 한다.
 - 받는 판의 장이 세운 라벨 가운데 지금 어느 장 파일도 세우지 않는 라벨을 다른 장 파일이 가리키는가(라벨).
@@ -13,11 +14,14 @@
   이름은 장이 그 정의를 한 문장으로 설명하며 `\\lean` 으로 부르는 자리라서 새 이름으로 세지 않는다.
 - 지금 장이 인용하는 열쇠가 받는 판의 장에도 있는가(새 인용).
 - 장 파일의 바이트 수가 상한을 넘는가(크기). 상한을 주지 않으면 재지 않는다.
+- 장이 진술한 정의 환경마다, 그 환경이 든 선언 가운데 문서화 문면이 「이 정의가 배제하는 사례」를 드는 것이
+  있으면 그 환경의 끝에서 다음 정의 환경이나 정리 환경이나 절 명령까지의 문면에 「exclud」 가 서는가(배제 사례).
+  문서화 문면은 작업 트리의 `CrisisFramework/` 에서 읽는다.
 
 하나라도 서면 비영으로 끝난다. 환경 밖의 산문에 남은 엠대시와 「reject」 와 「auxiliary lemma」 의
 수는 판정에 들지 않고 보고만 한다.
 
-    python3 scripts/shrink_check.py <받는 커밋> <장 파일> [<바이트 상한>]
+    python3 scripts/shrink_check.py <받는 커밋> <장 파일> [<바이트 상한>] [--excluded]
 """
 
 import re
@@ -32,6 +36,11 @@ LEAN = re.compile(r"\\lean\{([^}]*)\}")
 CATENTRY = re.compile(r"\\catentry\{[^}]*\}\{([^}]*)\}")
 CITE = re.compile(r"\\(?:text|paren|auto|full)?cites?\*?(?:\[[^\]]*\])*\{([^}]*)\}")
 CITES = re.compile(r"\\(?:text|paren)cites((?:\[[^\]]*\])*\{[^}]*\})+")
+DEFENV = re.compile(r"\\begin\{definition\}\[([^\]]*)\].*?\\end\{definition\}", re.S)
+NEXT = re.compile(r"\\begin\{(?:definition|theorem)\}|\\(?:chapter|section|subsection)\*?\{")
+DECL = re.compile(r"^(?:@\[[^\]]*\]\s*)?(?:private\s+|noncomputable\s+|protected\s+)*"
+                  r"(?:def|theorem|lemma|structure|inductive|abbrev|instance|class|opaque|axiom)\s+([^\s:({\[]+)")
+EXCLUDED_HEAD = "이 정의가 배제하는 사례"
 
 
 def keys(text: str) -> set[str]:
@@ -44,7 +53,44 @@ def keys(text: str) -> set[str]:
     return {k for k in out if k}
 
 
+def docstrings() -> dict[str, str]:
+    """작업 트리의 형식층 파일에서 선언의 전체 이름마다 바로 앞에 선 문서화 문면을 모은다."""
+    out: dict[str, str] = {}
+    for f in sorted((ROOT / "CrisisFramework").rglob("*.lean")):
+        lines = f.read_text().split("\n")
+        ns: list[str] = []
+        doc = None
+        i = 0
+        while i < len(lines):
+            line = lines[i]
+            m = re.match(r"^namespace\s+(\S+)", line)
+            if m:
+                ns.append(m.group(1))
+                i += 1
+                continue
+            m = re.match(r"^end\s+(\S+)", line)
+            if m and ns and ns[-1] == m.group(1):
+                ns.pop()
+                i += 1
+                continue
+            if line.startswith("/--"):
+                j = i
+                while not (lines[j].rstrip().endswith("-/") and (j > i or len(lines[j].strip()) > 3)):
+                    j += 1
+                doc = "\n".join(lines[i:j + 1])
+                i = j + 1
+                continue
+            m = DECL.match(line)
+            if m:
+                out[".".join(ns + [m.group(1)])] = doc or ""
+                doc = None
+            i += 1
+    return out
+
+
 def main(argv: list[str]) -> int:
+    excluded = "--excluded" in argv
+    argv = [a for a in argv if a != "--excluded"]
     if len(argv) < 3:
         print(__doc__)
         return 2
@@ -102,6 +148,25 @@ def main(argv: list[str]) -> int:
     print(f"크기: 받는 판 {len(old.encode('utf-8'))} · 지금 {size} · 상한 {limit}")
     if limit is not None and size > limit:
         fail += 1
+
+    if excluded:
+        docs = docstrings()
+        stated = 0
+        missing: list[str] = []
+        for m in DEFENV.finditer(new):
+            names = [n for n in LEAN.findall(m.group(1)) if EXCLUDED_HEAD in docs.get(n, "")]
+            if not names:
+                continue
+            stated += len(names)
+            nxt = NEXT.search(new, m.end())
+            gap = new[m.end():nxt.start() if nxt else len(new)]
+            gap = "\n".join(l for l in gap.split("\n") if not l.lstrip().startswith("%"))
+            if not re.search(r"exclud", gap, re.I):
+                missing.extend(names)
+        print(f"배제 사례: 문서화 문면이 배제 사례를 드는 진술 선언 {stated} · 환경 뒤에 배제 사례 문장이 없는 것 {len(missing)}")
+        for n in missing:
+            print(f"  {n}")
+        fail += bool(missing)
 
     prose = ENV.sub("", "\n".join(l for l in new.split("\n") if not l.lstrip().startswith("%")))
     print(f"보고만: 엠대시 {prose.count(chr(0x2014))} · reject {len(re.findall(r'reject', prose, re.I))}"
