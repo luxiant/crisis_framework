@@ -1245,6 +1245,9 @@ system capacity bound of $j$ is the sum over $k$ in $S$ of $\mathtt{debt}\ k$ ti
 $\mathtt{coef}\ k\ j$, counted only when $\mathtt{cur}\ k = c$, plus $\mathtt{ext}\ j$.
 \end{definition}
 
+The docstring excludes an investor that borrows in another currency and lends in it, such as a
+European bank that borrows and lends dollars in the United States \parencite{shin-2012}.
+
 \begin{theorem}[\lean{CrisisFramework.Accounting.systemCapacityBound_le_of_debt_le}]
 \label{decl:CrisisFramework.Accounting.systemCapacityBound_le_of_debt_le}
 For all $S$, \texttt{cur}, $c$, \texttt{coef}, \texttt{ext}, debt vectors $\mathit{debt}_1$ and
@@ -1298,6 +1301,9 @@ currency $c$, the position total is the sum over $i$ in $S$ of $\mathtt{amount}\
 when $\mathtt{cur}\ i = c$.
 \end{definition}
 
+The docstring excludes the exposure measure of the leverage ratio, which adds derivative, securities
+financing and off-balance-sheet exposures \parencite{bcbs-2026-basel-framework}.
+
 \begin{definition}[\lean{CrisisFramework.Accounting.measuredRiskUse}]
 \label{decl:CrisisFramework.Accounting.measuredRiskUse}
 For $S$, \texttt{cur}, a unit risk map \texttt{unitRisk}, \texttt{amount} and $c$, the measured risk
@@ -1305,17 +1311,26 @@ use is the sum over $i$ in $S$ of $\mathtt{unitRisk}\ i$ times $\mathtt{amount}\
 when $\mathtt{cur}\ i = c$.
 \end{definition}
 
+The docstring excludes the capital for market risk under internal models, which is measured on the
+whole bank portfolio \parencite{bcbs-2026-basel-framework}.
+
 \begin{definition}[\lean{CrisisFramework.Accounting.meetsMeasuredRiskBudget}]
 \label{decl:CrisisFramework.Accounting.meetsMeasuredRiskBudget}
 The measured risk budget is met for integers \texttt{scale} and \texttt{equity} exactly when the
 measured risk use does not exceed \texttt{scale} times \texttt{equity}.
 \end{definition}
 
+The docstring excludes the capital requirement under the output floor, which takes the larger of two
+totals and so imposes two budgets at once \parencite{bcbs-2026-basel-framework}.
+
 \begin{definition}[\lean{CrisisFramework.Accounting.measuredDebtCapacity}]
 \label{decl:CrisisFramework.Accounting.measuredDebtCapacity}
 The measured debt capacity for \texttt{scale} is the sum over $i$ in $S$ of $\mathtt{scale} -
 \mathtt{unitRisk}\ i$ times $\mathtt{amount}\ i$, counted only when $\mathtt{cur}\ i = c$.
 \end{definition}
+
+The docstring excludes the bound that depends again on the debt capacity of other investors, which
+the system capacity bound receives \parencite{aramonte-schrimpf-shin-2023}.
 
 \begin{theorem}[\lean{CrisisFramework.Accounting.measuredRiskUse_add_measuredDebtCapacity}]
 \label{decl:CrisisFramework.Accounting.measuredRiskUse_add_measuredDebtCapacity}
@@ -1369,11 +1384,17 @@ The channel of the key metrics template and the overview of risk-weighted assets
 use and the budget capital, and neither itemizes position risk nor splits by currency.
 \end{definition}
 
+The docstring excludes reading unit risks by position from the market risk row, which carries
+capital measured on the whole portfolio \parencite{bcbs-2026-basel-framework}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.moneyMarketFundHoldingsChannel}]
 \label{decl:CrisisFramework.Observation.moneyMarketFundHoldingsChannel}
 The channel of the website schedule of investments of United States money market funds itemizes
 held debt, covers all held debt and has a public recipient, and does not itemize debt margins.
 \end{definition}
+
+The docstring excludes reading margins from the category of repos whose collateral goes beyond
+Treasuries, agencies and cash \parencite{sec-rule-2a-7}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.largeExposureReportChannel}]
 \label{decl:CrisisFramework.Observation.largeExposureReportChannel}
@@ -1381,11 +1402,17 @@ The channel of the supervisory report of large exposures itemizes held debt, and
 held debt nor itemizes debt margins nor has a public recipient.
 \end{definition}
 
+The docstring excludes reading collateral-only exposures from values after mitigation, which
+subtract guarantees and credit derivatives as well \parencite{bcbs-2026-basel-framework}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.unencumberedAssetMetricChannel}]
 \label{decl:CrisisFramework.Observation.unencumberedAssetMetricChannel}
 The channel of the supervisory metric of available unencumbered assets itemizes debt margins, and
 neither itemizes held debt nor covers all held debt nor has a public recipient.
 \end{definition}
+
+The docstring excludes reading the type of an asset from an enumeration that the requirement does
+not give \parencite{bcbs-2026-basel-framework}.
 
 \begin{theorem}[\lean{CrisisFramework.Observation.riskBudget_inputs_aggregate_only}]
 \label{decl:CrisisFramework.Observation.riskBudget_inputs_aggregate_only}
