@@ -572,15 +572,21 @@ International standard banking practice draws the boundary of a conflict between
 The inductive type \texttt{NonConflictKind} has the constructors \texttt{calculationRestated}, \texttt{harmlessTypo}, \texttt{extraDetail} and \texttt{languageBeyondRequest}: a restated calculation, a typing error that does not change the meaning, more detailed data, and data in a language beyond the request.
 \end{definition}
 
+The docstring excludes treating the differences that are not conflicts as one abstract rule, because the practice draws the boundary by examples \parencite{isbp821}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.DifferenceClassification}]
 \label{decl:CrisisFramework.Definition.DifferenceClassification}
 For a type \texttt{DocIdx}, a structure \texttt{DifferenceClassification DocIdx} has the fields \texttt{kindOf : DocIdx × DocIdx → Option NonConflictKind}, the kind to which the difference of a pair of documents belongs, or \texttt{none} if it belongs to no kind of the list; \texttt{authority : NonConflictKind → CreditAuthority}, the governing layer from which the paragraph that set up the kind comes; and \texttt{governing : AuthorityVerdict NonConflictKind}, whether that governing layer still governs the kind, which is not the case if the credit expressly excluded it.
 \end{definition}
 
+The docstring excludes the reading that the list applies regardless of the credit, because a credit can expressly exclude the paragraph that sets up a kind \parencite{isbp821}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.DifferenceClassification.narrows}]
 \label{decl:CrisisFramework.Definition.DifferenceClassification.narrows}
 For a type \texttt{DocIdx}, a classification \texttt{K : DifferenceClassification DocIdx} and a pair $p$ of documents, $\mathtt{K.narrows}\ p$ is $\mathtt{K.governing.governs}\ (\mathtt{K.authority}\ k)\ k$ if $\mathtt{K.kindOf}\ p = \mathtt{some}\ k$, and \texttt{false} if $\mathtt{K.kindOf}\ p = \mathtt{none}$.
 \end{definition}
+
+The docstring excludes the reading that membership in a kind always narrows, because the credit can expressly modify or exclude the practice \parencite{isbp821}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.Presentation.noConflictNarrowed}]
 \label{decl:CrisisFramework.Definition.Presentation.noConflictNarrowed}
@@ -591,6 +597,8 @@ For a type \texttt{DocIdx} with decidable equality, a presentation \texttt{P}, a
 \end{multline*}
 where the conjunction and the negation are Boolean.
 \end{definition}
+
+The docstring excludes mixing the narrowing into the judgment of the adjudicating body, because the practice states the two in separate paragraphs \parencite{isbp821}.
 
 \begin{theorem}[\lean{CrisisFramework.Definition.noConflictNarrowed_of_noConflict}]
 \label{decl:CrisisFramework.Definition.noConflictNarrowed_of_noConflict}
@@ -616,15 +624,21 @@ There exist a presentation \texttt{P : Presentation Bool}, an adjudicated condit
 For a type \texttt{DocIdx}, a structure \texttt{NondocumentaryCondition DocIdx} has the fields \texttt{evidencing : Option DocIdx}, the document that would show that the condition is met, or \texttt{none} if the credit stipulates none; \texttt{bearing : Finset DocIdx}, the documents that carry the data to which the condition refers; and \texttt{contradicts : DocIdx → Bool}, whether the data of a document conflict with the condition.
 \end{definition}
 
+The docstring excludes erasing the condition whole as not stated, because the practice forbids the data of a stipulated document to conflict with it \parencite{isbp821}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.NondocumentaryCondition.standsAsRequirement}]
 \label{decl:CrisisFramework.Definition.NondocumentaryCondition.standsAsRequirement}
 For a type \texttt{DocIdx} and a condition \texttt{N : NondocumentaryCondition DocIdx}, $\mathtt{N.standsAsRequirement} = \mathtt{N.evidencing.isSome}$.
 \end{definition}
 
+The docstring excludes making a condition without a stipulated document a requirement, because the practice states that no document need show compliance with it \parencite{isbp821}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.NondocumentaryCondition.conflicts}]
 \label{decl:CrisisFramework.Definition.NondocumentaryCondition.conflicts}
 For a type \texttt{DocIdx} with decidable equality, a condition \texttt{N : NondocumentaryCondition DocIdx} and a presentation \texttt{P : Presentation DocIdx}, $\mathtt{N.conflicts}\ P = \mathtt{decide}\ (\exists d \in \mathtt{N.bearing} \cap \mathtt{P.presented},\ \mathtt{N.contradicts}\ d = \mathtt{true})$.
 \end{definition}
+
+The docstring excludes the reading that a condition erased as a requirement cannot give a conflict, because the practice gives one condition both standings \parencite{isbp821}.
 
 \begin{theorem}[\lean{CrisisFramework.Definition.exists_conflicts_without_requirement}]
 \label{decl:CrisisFramework.Definition.exists_conflicts_without_requirement}
@@ -652,10 +666,14 @@ In our translation, the module comment of \texttt{CrisisFramework/\allowbreak{}D
 For a type \texttt{Word}, a structure \texttt{Provision Word} has the fields \texttt{words : Finset Word}, the words that stand in the text of the provision; \texttt{definedBy : Word → CreditAuthority}, the governing layer that fixes the meaning of each word; \texttt{weakens : Word → Bool}, whether the definition of that governing layer weakens the provision; and \texttt{excluded : Word → Bool}, whether the credit expressly excluded that definition.
 \end{definition}
 
+The docstring excludes deciding the effect of a provision from its text alone, because a prohibition of transshipment usually needs the exclusion of a sub-article of the rules to be effective \parencite{isbp821}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.Provision.effective}]
 \label{decl:CrisisFramework.Definition.Provision.effective}
 For a type \texttt{Word} with decidable equality and a provision \texttt{V : Provision Word}, $\mathtt{V.effective} = \mathtt{decide}\ (\forall w \in \mathtt{V.words},\ \mathtt{V.wordAllows}\ w = \mathtt{true})$.
 \end{definition}
+
+The docstring excludes the reading that the rest of a provision has effect when one word blocks it, because the whole prohibition then loses its effect \parencite{isbp821}.
 
 \begin{theorem}[\lean{CrisisFramework.Definition.exists_prohibition_without_effect}]
 \label{decl:CrisisFramework.Definition.exists_prohibition_without_effect}
@@ -683,25 +701,35 @@ In our translation, the docstrings give two disclosure channels. The published t
 The list \texttt{creditTextChannels : List (CreditTextChannel Unit)} is \texttt{[incorporatedRulesText, examinerRefusalNotice]}.
 \end{definition}
 
+The docstring excludes putting the published text of the practice into the list, because the practice names itself among the criteria of a judgment \parencite{isbp821}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.nonConflictKindObserved}]
 \label{decl:CrisisFramework.Observation.nonConflictKindObserved}
 For a type \texttt{Node} and a list \texttt{chs} of disclosure channels of type \texttt{CreditTextChannel Node}, \texttt{nonConflictKindObserved chs} is \texttt{holds} if some element $C$ of \texttt{chs} has $\mathtt{C.answersNonConflictKind} = \mathtt{true}$, and \texttt{undetermined noMeasurementSource} otherwise.
 \end{definition}
+
+The docstring excludes the reading that the answer of one disclosure channel makes the fact observed, because the question concerns the whole list \parencite{isbp821}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.weakeningDefinitionObserved}]
 \label{decl:CrisisFramework.Observation.weakeningDefinitionObserved}
 For a type \texttt{Node} and a list \texttt{chs} of disclosure channels of type \texttt{CreditTextChannel Node}, \texttt{weakeningDefinitionObserved chs} is \texttt{holds} if some element $C$ of \texttt{chs} has $\mathtt{C.answersWeakeningDefinition} = \mathtt{true}$, and \texttt{undetermined legalTextAmbiguous} otherwise.
 \end{definition}
 
+The docstring excludes the reading that weakening is observed once the text of the rules is published, because publication is not a judgment of how the text applies \parencite{isbp821}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.requirementStatusObserved}]
 \label{decl:CrisisFramework.Observation.requirementStatusObserved}
 For a type \texttt{Node} and a list \texttt{chs} of disclosure channels of type \texttt{CreditTextChannel Node}, \texttt{requirementStatusObserved chs} is \texttt{holds} if some element $C$ of \texttt{chs} has $\mathtt{C.answersRequirementStatus} = \mathtt{true}$, and \texttt{undetermined noMeasurementSource} otherwise.
 \end{definition}
 
+The docstring excludes the reading that the result of a disregard gives the standing, because it does not show whether the condition stood in the credit \parencite{ucp600}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.conflictCriterionStatusObserved}]
 \label{decl:CrisisFramework.Observation.conflictCriterionStatusObserved}
 For a type \texttt{Node} and a list \texttt{chs} of disclosure channels of type \texttt{CreditTextChannel Node}, \texttt{conflictCriterionStatusObserved chs} is \texttt{holds} if some element $C$ of \texttt{chs} has $\mathtt{C.answersConflictCriterionStatus} = \mathtt{true}$, and \texttt{undetermined noMeasurementSource} otherwise.
 \end{definition}
+
+The docstring excludes the reading that the conflict with a nondocumentary condition is observed nowhere, because the notice of refusal states it as a defect \parencite{ucp600}.
 
 \begin{theorem}[\lean{CrisisFramework.Observation.non_conflict_kind_observed_undetermined}]
 \label{decl:CrisisFramework.Observation.non_conflict_kind_observed_undetermined}
