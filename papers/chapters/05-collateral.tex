@@ -355,12 +355,18 @@ back it, together with their originators.
 For a claim set $S$ and a pledge $p$, the provider of $p$ is the holder of the return claim of $p$.
 \end{definition}
 
+The docstring excludes reading the provider per transaction, because the margin norm makes both
+parties of a transaction post initial margin \parencite{bcbs-iosco-2020-margin}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.Pledge.isSelfIssued}]
 \label{decl:CrisisFramework.Definition.Pledge.isSelfIssued}
 For $S$ and $p$, self-issuance is \texttt{none} when the pledged item of $p$ is not a claim. When
 the pledged item is the claim $i$, it is \texttt{some} of the decision whether the obligor of $i$
 equals the provider of $p$.
 \end{definition}
+
+The docstring excludes reading self-issuance as a property of the security, because the same
+security receives different grades by holder \parencite{boe-2026-level-b}.
 
 \begin{theorem}[\lean{CrisisFramework.Definition.self_issue_varies_with_provider}]
 \label{decl:CrisisFramework.Definition.self_issue_varies_with_provider}
@@ -379,6 +385,10 @@ claim index to the list of indices of the claims that back it, which is empty wh
 it, and a map \texttt{originatorOf} from a claim index to an optional originating party.
 \end{definition}
 
+The docstring excludes identifying the issuer of the pledged item with the originator of its backing
+assets, which would drop securitizations with a third-party issuer from the policy
+\parencite{boe-2026-level-b}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.Pledge.backingOriginatedByProvider}]
 \label{decl:CrisisFramework.Definition.Pledge.backingOriginatedByProvider}
 For a claim set $S$, an asset backing $B$ and a pledge $p$, the value is \texttt{none} when the
@@ -386,6 +396,10 @@ pledged item of $p$ is not a claim, and \texttt{none} when it is the claim $i$ a
 $B.\mathtt{backedBy}\ i$ is empty. Otherwise it is \texttt{some} of the decision whether some claim
 $j$ of that list has the originator \texttt{some} of the provider of $p$.
 \end{definition}
+
+The docstring excludes the reading that the policy does not apply when the issuer is not the
+provider, because the policy reaches securitizations issued by special purpose vehicles
+\parencite{boe-2026-level-b}.
 
 \begin{theorem}[\lean{CrisisFramework.Definition.exists_backing_originator_differs_from_issuer}]
 \label{decl:CrisisFramework.Definition.exists_backing_originator_differs_from_issuer}
@@ -405,17 +419,26 @@ security issuer, does not cover every receiver and does not state the grade step
 public reader and has the provenance of an official report.
 \end{definition}
 
+The docstring excludes the reading that the form covers every receiver, because a pledge whose
+receiver is not a money market fund stands outside the form \parencite{sec-form-n-mfp}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.selfCollateralizationChannels}]
 \label{decl:CrisisFramework.Observation.selfCollateralizationChannels}
 The list of channels of self-collateralization consists of the eligibility policy channel, the
 security-level holdings channel and the monthly holdings report channel.
 \end{definition}
 
+The docstring excludes the reading that the union of the channels covers every pledge, because the
+policy and the form concern different receivers \parencite{boe-2026-level-b,sec-form-n-mfp}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.selfCollateralizationObserved}]
 \label{decl:CrisisFramework.Observation.selfCollateralizationObserved}
 For a list of channels, self-collateralization is observed as \texttt{holds} when some channel of
 the list answers it, and as undetermined for want of a measurement source otherwise.
 \end{definition}
+
+The docstring excludes the reading that a published issuer measures the judgment, because the same
+security receives different grades by holder \parencite{boe-2026-level-b}.
 
 \begin{theorem}[\lean{CrisisFramework.Observation.holdings_report_reads_both_materials_within_scope}]
 \label{decl:CrisisFramework.Observation.holdings_report_reads_both_materials_within_scope}
