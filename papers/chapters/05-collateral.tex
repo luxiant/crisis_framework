@@ -233,17 +233,27 @@ A rates set consists of a finite set \texttt{index} of rate indices and an assig
 \texttt{assign} from rate indices to the rates of a pledge.
 \end{definition}
 
+The docstring excludes the consistent choice between model-based and schedule-based initial margin
+that the margin norm demands, because a rate does not record its method
+\parencite{bcbs-iosco-2020-margin}.
+
 \begin{definition}[\lean{CrisisFramework.Accounting.CollateralValuationRate}]
 \label{decl:CrisisFramework.Accounting.CollateralValuationRate}
 A collateral valuation rate consists of an integer numerator \texttt{num} and an integer
 denominator \texttt{den}.
 \end{definition}
 
+The docstring excludes the view that category and residual maturity alone set the rate, because the
+Bank of England adds haircuts for currency mismatch and concentration \parencite{boe-2026-haircuts}.
+
 \begin{definition}[\lean{CrisisFramework.Accounting.pledgeDemandValue}]
 \label{decl:CrisisFramework.Accounting.pledgeDemandValue}
 For an evaluation environment $e$, a claim set $S$ over $\mathbb{Z}$ and a pledge $p$, the demand of $p$ is
 the evaluated amount of the claim that $p$ secures.
 \end{definition}
+
+The docstring excludes reading the required amount from the return claim, which would count the
+return obligation instead of the secured exposure \parencite{bcbs-iosco-2020-margin}.
 
 \begin{definition}[\lean{CrisisFramework.Accounting.pledgeShareCovered}]
 \label{decl:CrisisFramework.Accounting.pledgeShareCovered}
@@ -254,12 +264,19 @@ if the currency of $i$ differs from the currency of the secured claim, and other
 $r.\mathtt{num}$ times the evaluated amount of $i$.
 \end{definition}
 
+The docstring excludes comparing claims of different denominations, which needs a conversion, as for
+collateral in a foreign currency against exposure in domestic currency
+\parencite{boe-2026-haircuts}.
+
 \begin{definition}[\lean{CrisisFramework.Accounting.collateralDemandTotal}]
 \label{decl:CrisisFramework.Accounting.collateralDemandTotal}
 For $e$, $S$, a pledge set $P$, an asset $k$ and a currency $c$, the collateral demand total is the
 sum over $i$ in the index of $P$ of the demand of the pledge at $i$, counted only when its pledged
 asset equals $k$ and its secured claim has currency $c$.
 \end{definition}
+
+The docstring excludes summing across denominations, because pledges of the same kind of collateral
+may secure exposures in different denominations \parencite{boe-2026-haircuts}.
 
 \begin{definition}[\lean{CrisisFramework.Accounting.collateralHeadroom}]
 \label{decl:CrisisFramework.Accounting.collateralHeadroom}
@@ -269,6 +286,9 @@ is \texttt{none} if the currency of $i$ differs from $c$, and otherwise it is \t
 $r.\mathtt{num}$ times the evaluated amount of $i$ minus $r.\mathtt{den}$ times the collateral
 demand total of the pledged asset of $p$ in $c$.
 \end{definition}
+
+The docstring excludes storing the headroom, because the conditions of the margin norm on the reuse
+of initial margin make the usable amount differ by condition \parencite{bcbs-iosco-2020-margin}.
 
 \begin{theorem}[\lean{CrisisFramework.Accounting.headroom_nonneg_iff_covered}]
 \label{decl:CrisisFramework.Accounting.headroom_nonneg_iff_covered}
@@ -298,11 +318,17 @@ The list of channels of the share consists of the haircut grid channel and the r
 channel.
 \end{definition}
 
+The docstring excludes the reading that the union of the two channels covers the inputs, because
+both come from one document that publishes no applied rate \parencite{boe-2026-haircuts}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.collateralShareObserved}]
 \label{decl:CrisisFramework.Observation.collateralShareObserved}
 For a list of channels, the share is observed as \texttt{holds} when some channel of the list
 answers the share, and as undetermined for want of a measurement source otherwise.
 \end{definition}
+
+The docstring excludes the reading that a published rate measures the share, because the same
+document reserves an additional haircut on any security \parencite{boe-2026-haircuts}.
 
 \begin{theorem}[\lean{CrisisFramework.Observation.collateral_share_observed_undetermined}]
 \label{decl:CrisisFramework.Observation.collateral_share_observed_undetermined}
