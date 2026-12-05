@@ -1205,6 +1205,8 @@ The liability cap, the liability total and the short-term liability total of the
 For a share set $H$ (\cref{decl:CrisisFramework.Definition.ShareSet}) of type \lean{CrisisFramework.Definition.ShareSet}\texttt{ SIdx Asset Party PIdx ℤ}, a constraint $k$ of type \texttt{Constraint ℤ Currency Asset}, a map $\mathit{carryingCurrency} : \mathtt{Asset} \to \mathtt{Currency}$, a map $\mathit{carrying} : \mathtt{Asset} \to \mathbb{Z}$, a party $p$ and a currency $c$, $\mathtt{collateralCapacityAmountIn}\ H\ k\ \mathit{carryingCurrency}\ \mathit{carrying}\ p\ c$ is the sum, over the indices $i$ of $H$, of $(H.\mathtt{assign}\ i).\mathtt{share} \cdot \mathit{carrying}\ (H.\mathtt{assign}\ i).\mathtt{asset}$ when the holder of the share is $p$, its kind is \texttt{held}, its asset is eligible under $k.\mathtt{assetEligible}$ and $\mathit{carryingCurrency}$ of its asset is $c$, and of zero otherwise.
 \end{definition}
 
+The docstring excludes the framework of a central bank that accepts collateral in a currency other than that of the loan with an add-on to the haircut, in which such collateral supports funding in the currency \parencite{boe-2026-haircuts}.
+
 The share set and the share kinds belong to \cref{ch:collateral}.
 
 \begin{theorem}[\lean{CrisisFramework.Accounting.collateralCapacityAmountIn_le_collateralCapacityAmountOf}]
@@ -1244,11 +1246,15 @@ The last theorem shows that the currency-blind amount misses a repayment failure
 A structure \texttt{CollateralCurrencyChannel} has the fields \texttt{splitsByCurrency : Bool}, \texttt{coversEveryCurrency : Bool}, whether the division reaches currencies below the threshold, and \texttt{recipient : DisclosureRecipient}. For a channel $\mathit{ch}$, $\mathit{ch}.\mathtt{answersEveryCurrency}$ is $\mathit{ch}.\mathtt{splitsByCurrency} \mathbin{\&\&} \mathit{ch}.\mathtt{coversEveryCurrency}$.
 \end{definition}
 
+The structure excludes the condition of the supervisory metric that assets count only when procedures to monetize the collateral are in place \parencite{bcbs-2026-basel-framework}. \texttt{answersEveryCurrency} excludes the threshold share of the relevant total below which the metric does not divide a currency separately \parencite{bcbs-2026-basel-framework}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.unencumberedAssetCurrencyChannel}, \lean{CrisisFramework.Observation.liquidityRatioCurrencyChannel}]
 \label{decl:CrisisFramework.Observation.unencumberedAssetCurrencyChannel}
 \label{decl:CrisisFramework.Observation.liquidityRatioCurrencyChannel}
 The channel \texttt{unencumberedAssetCurrencyChannel} has \texttt{splitsByCurrency} true, \texttt{coversEveryCurrency} false and recipient \texttt{supervisor}. The channel \texttt{liquidityRatioCurrencyChannel} has both Boolean fields false and recipient \texttt{publicReader}.
 \end{definition}
+
+\texttt{unencumberedAssetCurrencyChannel} excludes the collateral received but not used, which the supervisory metric counts \parencite{bcbs-2026-basel-framework}. \texttt{liquidityRatioCurrencyChannel} excludes the accompanying narrative of the disclosure template, which may discuss currency mismatch only as an example \parencite{bcbs-2026-basel-framework}.
 
 The liquidity monitoring metric of the Basel framework divides available unencumbered assets by each currency whose share of the relevant total reaches a threshold and goes to the supervisor, while the public disclosure template holds high-quality liquid assets in one row \parencite{bcbs-2026-basel-framework}.
 
