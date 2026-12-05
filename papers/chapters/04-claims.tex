@@ -167,38 +167,16 @@ A claim is the right of one party to demand from another party a given amount in
 under given conditions, and the other side of the right is an obligation. The file
 CrisisFramework/Definition/Claim.lean defines the claim with the type of parties, the number
 system and the type of currencies as parameters. The amount of a claim is a term of
-\cref{sec:claims:trigger} rather than a number, so the file uses the grammar of trigger conditions
-and stands in the definition layer; the accounting layer instantiates the number system with
-$\mathbb{Z}$.
+\cref{sec:claims:trigger} rather than a number.
 
 The type of parties is a parameter because a claim stands in law between legal entities, while
 the nodes of the formalization are decision units, and no correspondence between the two is
 settled. \textcite{avdjiev-mccauley-shin-2016} state that the correspondence between decision units
-and accounting units is not well defined. A type that fixed the level of parties would write down
-an answer that does not exist. The map \lean{CrisisFramework.Definition.Claim.mapParty} therefore
-moves the parties of a claim from one level to another and leaves the rest of the claim unchanged.
-
-The docstrings of the fields fix their reading. The holder of a bearer security is not identified
-by the contract, but at each time some party holds the security, so the gap lies in what an observer
-can see and not in the definition; banknotes of a central bank are the case, and the observation layer records
-the absence of a source (rule L-14). The currency field holds one currency, so synthetic funding
-splits into several claims. The field accepts kinds of securities as well as currencies, because
-the return of collateral is an obligation to deliver securities of the same kind and
-rehypothecation returns an equivalent; rule L-12 bars conversion between kinds as it bars
-conversion between currencies. A debt whose amount is fixed in a basket unit of account, such as
-a debt denominated in special drawing rights, is denominated in that unit and paid in one currency
-\parencite{world-bank-2016-sdr-bond}, so it fits in one claim with the unit as its currency, and
-the amounts of each currency in the unit are published for each valuation period
-\parencite{imf-2022-pr-22-281}. A basket whose legs carry different currencies does not fit in one
-claim, and \cref{sec:claims:basket} defines the relation that binds such legs into one obligation.
-The amount is a term, so it holds constants and quantities that change with time: a floating rate
-reads a signal, and the tolerance of article 30 of UCP 600 is written as a product. The inception
-is the time at which the obligation arises, as the issuance of a credit under article 7(b) of UCP
-600, and the expiry is the date that article 6(d) of UCP 600 requires the credit to state, which
-is a term of the contract and not the time at which the claim actually ended \parencite{ucp600}.
+and accounting units is not well defined. The map \lean{CrisisFramework.Definition.Claim.mapParty}
+therefore moves the parties of a claim from one level to another and leaves the rest of the claim
+unchanged. The currency field holds one currency, so synthetic funding splits into several claims.
 The function \texttt{exercisable} is true over the whole life of a claim payable on demand and only
-at maturity for a term claim; it is not a pair of intervals, because an amortizing loan and a
-Bermudan clause can be exercised at times that are not contiguous.
+at maturity for a term claim.
 
 \subsection*{The claim and the claim set}
 
@@ -212,14 +190,11 @@ over \texttt{Num} and \texttt{Obs}, a \texttt{trigger} that is a trigger family 
 natural numbers, and a function \texttt{exercisable} from the natural numbers to \texttt{Bool}.
 \end{definition}
 
-
-
 \begin{definition}[\lean{CrisisFramework.Definition.ClaimSet}]
 \label{decl:CrisisFramework.Definition.ClaimSet}
 For a type $\iota$ of indices and the types of a claim, a claim set consists of a finite set
 \texttt{index} of elements of $\iota$ and a function \texttt{assign} from $\iota$ to claims.
 \end{definition}
-
 
 \begin{definition}[\lean{CrisisFramework.Definition.ClaimSet.mapParty}]
 \label{decl:CrisisFramework.Definition.ClaimSet.mapParty}
@@ -228,34 +203,13 @@ the claim set $S.\mathtt{mapParty}\ f$ has the index of $S$ and assigns to each 
 $(S.\mathtt{assign}\ i).\mathtt{mapParty}\ f$.
 \end{definition}
 
-The values \lean{CrisisFramework.Definition.Claim.trivial},
-\lean{CrisisFramework.Definition.ClaimSet.trivial} and
-\lean{CrisisFramework.Definition.ClaimFamily.constant} are the witnesses of rule A-3. The auxiliary
-lemma \lean{CrisisFramework.Definition.Claim.canExercise_pins_each_conjunct} exhibits a claim and
-four times at which the judgment of exercise is true, false because the obligation has not yet
-arisen, false because the expiry has passed, and false because the contract bars exercise, so each
-conjunct of \lean{CrisisFramework.Definition.Claim.canExercise} alone decides its value.
-
-A self claim is not removed from a claim set, for two reasons that the docstrings give. At the
-level of legal entities a claim whose creditor and debtor coincide extinguishes by merger, but at
-the level of decision units a claim between two legal entities inside one decision unit exists in
-the normal way, so a type that leaves the level of parties open cannot choose between the two.
-And when the map of parties turns the claims between two merged parties into self claims, those
-claims carry the amount by which the gross total exceeds the net total; removing them would remove
-what the identity below counts. Rule L-12, which keeps the identities of the accounting layer on a
-gross basis and forbids closing them on a net basis, has the same purpose.
-
 \subsection*{The amount of an equity claim}
 
 A residual claim on the equity of an issuer demands an amount that is the product of a share and
-the equity of the issuer, so the amount is not a constant. The form below writes that amount in
-the grammar of terms. The form falls inside the grammar of rule C-10 when the equity of the issuer
-is an audited accounting figure: the signal is then a verifiable signal, the product is a
-constructor of terms, and no division appears. Whether the equity of a given issuer is such
-a figure is a question about what the signal reads, which belongs to the observation layer; for an
-issuer whose equity is not an audited figure, the form does not hold the amount of the claim as a
-verifiable term. The share is a scaled integer (rule L-15), and the structure does not restrict
-its sign, because a short sale appears as a negative share \parencite{aramonte-schrimpf-shin-2023}.
+the equity of the issuer, so the amount is not a constant. The form below falls inside the grammar of
+rule C-10 when the equity of the issuer is an audited accounting figure. The structure does not
+restrict the sign of the share, because a short sale appears as a negative share
+\parencite{aramonte-schrimpf-shin-2023}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.equityClaimAmount}]
 \label{decl:CrisisFramework.Definition.equityClaimAmount}
@@ -272,126 +226,26 @@ $\mathtt{Obs} = \mathtt{Ext} = \mathtt{Lvl} = \mathtt{Unit}$ such that the evalu
 $\mathtt{equityClaimAmount}\ r\ o$ in $e_0$ differs from its evaluation in $e_1$.
 \end{theorem}
 
-The docstring of this theorem carries no T-3 classification. The docstring calls the statement the formal
-expression of residuality: a debt claim can set its amount to a constant, and the amount is then
-the same whatever the reading, while the amount of an equity claim cannot be. The statement takes
-the existential form of rule T-6, because a share rate of zero makes the amount independent of the
-equity. The theorem fails if the form \lean{CrisisFramework.Definition.equityClaimAmount} drops its
-signal and collapses to a constant. The number system \texttt{Bool} is chosen as the smallest
-number system with two values in which multiplication separates them, and the witness interprets
-multiplication as conjunction; the choice does not read amounts as truth values, and claims that
-compare or add amounts stand in the accounting layer over $\mathbb{Z}$ (rule L-10).
+The docstring of this theorem carries no T-3 classification. The docstring calls the statement the
+formal expression of residuality: a debt claim can set its amount to a constant, and the amount is
+then the same whatever the reading, while the amount of an equity claim cannot be. The statement
+takes the existential form of rule T-6, because a share rate of zero makes the amount independent
+of the equity.
 
 \paragraph{Excluded cases.}
 The claim excludes a redenomination that renumbers the unit of claims in domestic currency, as in
-Brazil between 1986 and 1994 and in Turkey in 2005: the structure holds the currency and the
-amount in separate fields, so an event that changes both, and sometimes the name of the currency
-as well, cannot be written by adding time to one field, and the claim family reads it as the end of
-an old claim and the start of a new one. The claim set excludes the question whether two claims
-are the same by their content, because the index tells apart claims with the same content; a bond
-before and after redenomination is the same bond in law, and the structure records only that the
-old one leaves and the new one enters. The claim family, for the same reason, cannot follow a long
-claim across a redenomination, although its parties stay the same and courts treat it as one
-claim. The docstrings cite no extraction record for these redenominations.
-
-The judgment of exercise excludes the time at which the holder actually exercised. An outside
-observer has no source for that time; the design that holds it is the automaton of
-\textcite{flood-goodenough}, which the formalization rejected, and taking that one axis from it
-would defeat the reason for the rejection. Article 16(f) of UCP 600 requires that axis
-\parencite{ucp600}, and the fact that the structure cannot express it is the kind of block that the formalization
-seeks (rule P-1).
-Well-formedness excludes force majeure under article 36 of UCP 600: a credit that expires while the
-business of the bank is interrupted is not honored, but the predicate checks only that the times
-in the wording are consistent, so wording that is consistent may still be impossible to perform.
-The predicate of self claims excludes the exceptions to merger: a claim that is pledged, or on
-which a third party holds a right, does not extinguish when its creditor and debtor become the
-same, as when a debtor acquires a claim given as collateral; the predicate compares the parties
-only and says nothing of extinction. The docstring places this case on the same axis as the
-rehypothecation of \cref{ch:collateral}.
-
-The map of a claim excludes one legal entity that splits into several decision units, as when the
-government desk and the credit desk of one entity stand at different places of the monetary
-hierarchy; the map is a function from parties to parties and cannot send one party to several.
-\textcite{avdjiev-mccauley-shin-2016} acknowledge the many-to-many correspondence as a limit of the
-literature. The map of a claim set keeps the index, so two claims that become equal after the map
-stay two claims: when two legal entities each owe a third party a claim on the same terms and merge
-into one decision unit, practice adds the two into one, while the structure counts two. The totals
-agree, so no theorem of the phase that built the map depends on the difference. The amount of an
-equity claim excludes voting rights, whose attribution is disputed when shares pass as collateral,
-and the priority in liquidation, so the form does not express that an equity claim ranks below a debt
-claim. The predicate of the equity form excludes a floating-rate loan: its amount reads a signal
-but adds a spread to an index, so the predicate is false although the amount is not constant. The
-predicate separates whether the change of the amount depends on the equity of the issuer alone,
-not whether the amount changes; the tolerance of article 30 of UCP 600 is a product of two
-constants and is also false.
-
-\paragraph{Rejected alternative definitions.}
-The docstring of the claim rejects three alternatives. The first takes the state of a relation and
-its transitions as its axis, as the deterministic finite automaton of \textcite{flood-goodenough}
-does. The first alternative can hold triggers that depend on the history of a procedure, but it holds neither payments
-nor amounts and so does not connect to the accounting layer, and its authors concede that without
-memory and recursion it is cumbersome as a computing engine, which fails rule P-2. The heavier
-reason is that the design leaves outside its scope the measurement that maps events of the world to
-a finite alphabet, and its authors state that much of the discretionary ambiguity of contracts
-moves from the logic of state transitions to the definition of events; rule C-10 stands where it
-blocks that move. The second takes what a contract pays as its axis and treats conditions as
-attachments of payments, as the combinators of \textcite{peyton-jones-eber-seward-2000} do. The second alternative
-connects better to the accounting layer, but a condition cannot be an object of its own, and only
-an object of its own makes a block visible when it cannot be expressed (rule P-1). The formalization takes
-three ideas from that design: guarantees of opposite sign stated as theorems rather than built into
-the structure, more than one axis of time, and observables as a type distinct from contracts. The
-third keeps the currency field as a monetary denomination and records the delivery of collateral
-only as an excluded case. The third alternative has grounds, because acceleration and close-out netting convert
-return obligations into money, but in normal times collateral moves as securities, which would then
-fall outside the structure and return in variation margin and coverage, where the accounting layer
-has little room to amend the definition layer.
-
-The judgment of exercise rejects a function \texttt{exercisable} that may be true outside the life
-of the claim together with a check of consistency in well-formedness, because that check
-quantifies over all times and is not computable (rule C-3); filtering by the life of the claim in
-the judgment itself makes the values outside the life irrelevant. Well-formedness rejects the
-condition that the obligor differs from the holder, for the two reasons given above. The predicate
-of self claims rejects a predicate that decides extinction, because extinction is a legal effect
-that depends on whether a claim is pledged and the structure holds no collateral, so the name would
-promise a judgment that the structure cannot make. The claim set rejects a \texttt{Finset} of
-claims, because claims carry function fields and have no decidable equality, so their image under
-a map of parties cannot be formed, and it rejects a \texttt{List}, which allows duplicates and can
-make totals wrong; the indexed form follows the convention that
-CrisisFramework/Accounting/Aggregation.lean already uses. Nodes and claims differ in this respect,
-because a node is an element of a finite set while a claim is a composite object with function
-fields. The claim family rejects opening the currency field as a family over time to hold a
-redenomination, because a redenomination also rewrites the constants of the amount and sometimes
-the name of the currency. Its docstring adds that the phase did not decide what moves the family:
-the history of events moves it, and the formalization chose not to hold that axis, so the place
-stays empty, as it does for the family of nodes.
-
-The map of a claim rejects a field of levels in each claim that would let one claim carry parties
-of several levels, because the type would have to fix the number of levels, which is not settled.
-The map of a claim set rejects taking the image of the index as well to remove duplicates, because
-that needs decidable equality of claims and because the phase chose not to answer whether two
-claims are the same by content. The amount of an equity claim rejects a field of shares in the
-claim with an optional amount, because every claim would carry fields that it does not use and the
-closed design of the claim arc would be reversed, and it rejects a separate structure for equity
-claims, because the collateral of \cref{ch:collateral} points to a claim set through one index
-(\lean{CrisisFramework.Definition.Pledgeable}, field \texttt{asClaim}) and two structures would
-split that index. The predicate of the equity form rejects a judgment by the kind of signal,
-because whether a signal reads the equity of the issuer is a property of the map from signals to
-data, which lives in the observation layer (rule L-14), and a definition layer that looked at it would
-reverse the direction of imports that rule L-9 fixes. The predicate also rejects a field that records whether
-a claim is equity or debt, because the same fact would then live in the form of the amount and in
-the field, and the structure would not say which one holds when they diverge. The predicate looks
-at the form only: a term for which it is true is an equity claim only if its signal reads the
-equity of the issuer, which the observation layer checks, while a term for which it is false is
-not an equity claim.
+Brazil between 1986 and 1994 and in Turkey in 2005, because the structure holds the currency and
+the amount in separate fields. The claim set excludes the question whether two claims are the same
+by their content, because the index tells apart claims with the same content. The map of a claim
+set keeps the index, so two claims that become equal after the map stay two claims. The amount of
+an equity claim excludes voting rights, whose attribution is disputed when shares pass as
+collateral, and the priority in liquidation.
 
 \subsection*{The gross total and what aggregation removes from it}
 
 The accounting layer instantiates the number system with $\mathbb{Z}$ in
-CrisisFramework/Accounting/Claim.lean. The amount of a claim is a term, so the totals take an
-evaluation environment and read the amount of a floating-rate claim from the reading at that time.
-Each total takes a currency and adds only the claims in that currency, because rule L-12 forbids
-conversion between currencies in the accounting layer and so forbids a sum without a currency
-index.
+CrisisFramework/Accounting/Claim.lean. Each total takes a currency and adds only the claims in
+that currency, because rule L-12 forbids conversion between currencies in the accounting layer.
 
 \begin{definition}[\lean{CrisisFramework.Accounting.grossTotal}]
 \label{decl:CrisisFramework.Accounting.grossTotal}
@@ -425,37 +279,16 @@ from \texttt{Party} to \texttt{Node} and claim set $S$ over $\mathbb{Z}$,
 \end{theorem}
 
 The T-3 classification of the docstring calls the theorem a contribution: the identity fixes what
-aggregation removes from the gross total, and it does not follow by unfolding the definitions. The theorem
-takes no hypothesis beyond the instances of decidable equality, so it holds wherever its types are
-formed. The theorem turns into an identity the finding of \textcite{bruno-kim-shin-2018} that one physical
-flow stands once in the gross total as inventory when it stays inside one decision unit and twice,
-as receivables on both sides, when it crosses the boundary between two decision units: the
-boundary makes the gross total. The docstring names rehypothecation as the candidate that would
-falsify the theorem. When one item of collateral supports several claims, the unit of netting may
-differ from the unit of claims. Rule J-3 settled that the separation of the ownership book from the
-collateral book handles that question, and the collateral arc, which stood as the unit of work for
-that judgment, closed without making it. The theorem holds no collateral, so whether that case
-refutes it stays outside the statement.
+aggregation removes from the gross total, and it does not follow by unfolding the definitions. The
+theorem turns into an identity the finding of \textcite{bruno-kim-shin-2018} that the boundary
+between two decision units makes the gross total.
 
-\paragraph{Excluded cases and rejected alternatives of the totals.}
-Both totals exclude the reading that adds claims without a currency index. A supervisory report
-that \textcite{niepmann-schmidt-eisenlohr-2019} use gains a field for the currency of a loan only in
-a later period of the report, so a sum without the index would give values before and after the
-field appeared the same form, and the absence of the index would vanish from the aggregate; for
-the second total, the two sums would also count different scopes and their difference would not
-close as an identity. The gross total does not hold the exceptions to merger: it removes a claim
-whose parties coincide even when the claim is pledged and does not extinguish, as when a debtor
-acquires a claim that was given as collateral. The newly internalized total does not hold a claim
-that was a self claim before the map, such as an entity that buys back and holds its own bonds; the
-claim did not vanish under the map but was never counted, and practice does not record such bonds
-as assets. The docstrings call both of these known limitations that the bundle does not source.
-The gross total rejects deleting self claims from the set and adding the rest, because the fact
-that the claims existed would be lost together with the means to count where the difference
-between gross and net comes from, and it rejects a total without a currency that is split by
-currency afterwards, because the split presupposes a value across currencies and so the conversion
-that rule L-12 forbids. The newly internalized total rejects counting every claim that is a self
-claim after the map, because the claims that were self claims from the start would enter and the
-total would diverge from the difference of the gross totals.
+\paragraph{Excluded cases.}
+Both totals exclude the reading that adds claims without a currency index
+\parencite{niepmann-schmidt-eisenlohr-2019}. The gross total does not hold the exceptions to
+merger: it removes a claim whose parties coincide even when the claim is pledged and does not
+extinguish. The newly internalized total does not hold a claim that was a self claim before the
+map, such as an entity that buys back and holds its own bonds.
 
 \section{Net positions and aggregation}
 \label{sec:claims:net}
