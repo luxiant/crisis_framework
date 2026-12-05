@@ -148,6 +148,17 @@
 \newtheorem{theorem}[definition]{Theorem}
 \crefname{definition}{Definition}{Definitions}
 \crefname{theorem}{Theorem}{Theorems}
+% Appendix C lists the definitions that the chapters explain without stating them. The command
+% \catfile opens the group of one Lean file and names the chapter that explains it, and the command
+% \catentry gives one entry: it steps the counter catalogentry, prints the Lean keyword and the
+% full name of the declaration, and carries the label decl:<full name>, so \cref prints the entry.
+\newcounter{catalogentry}[chapter]
+\renewcommand{\thecatalogentry}{\thechapter.\arabic{catalogentry}}
+\crefname{catalogentry}{entry}{entries}
+\Crefname{catalogentry}{Entry}{Entries}
+\newcommand{\catfile}[2]{\par\smallskip\noindent{\small\texttt{#1} (#2)\par}\nopagebreak}
+\newcommand{\catentry}[2]{{\small\noindent\hangindent=7.5em\hangafter=1\refstepcounter{catalogentry}%
+  \label{decl:#2}\makebox[3em][l]{\thecatalogentry}\makebox[4.5em][l]{#1}\lean{#2}\par}}
 % The command \leancommit prints the commit of this repository at which CI checked every Lean
 % declaration that the paper names. The decision session sets its value again before a
 % release.
@@ -183,6 +194,7 @@
 \appendix
 \include{chapters/A-ai}
 \include{chapters/B-repro}
+\include{chapters/C-catalog}
 
 % The entries of the bibliography hold long titles, series keys and addresses, so the
 % bibliography sets loose lines instead of lines that run into the margin.

@@ -98,13 +98,6 @@ not listed stands outside the prohibition, so the reader measures membership in 
 the criteria. In our translation of E-68 \S2-6, the annex to which Article~5ad refers divides its
 entries into parts and gives each part a heading that names a ground of designation.
 
-\begin{definition}[\lean{CrisisFramework.Definition.DesignationGround}]
-\label{decl:CrisisFramework.Definition.DesignationGround}
-The inductive type \lean{CrisisFramework.Definition.DesignationGround} has the constructors
-\texttt{purposeFrustration}, \texttt{aggressionSupport} and
-\texttt{listedProhibitionFrustration}.
-\end{definition}
-
 In our translation, the docstrings of the constructors name the frustration of the purpose that this
 and other rules pursue, the support of a war of aggression, and the frustration of the prohibitions of
 specified articles. The docstring of the type excludes the reading that folds the grounds into one
@@ -500,29 +493,8 @@ and dropping the
 question of relief, which would leave the gap between membership and prohibition without a place to
 record its missing source.
 
-\begin{definition}[\lean{CrisisFramework.Observation.fixedWidthPrimaryTable}]
-\label{decl:CrisisFramework.Observation.fixedWidthPrimaryTable}
-The channel \texttt{fixedWidthPrimaryTable : DesignationChannel Unit} shows the subject and does not
-show the time, the ground or the relief.
-\end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Observation.delimitedPrimaryTable}]
-\label{decl:CrisisFramework.Observation.delimitedPrimaryTable}
-The channel \texttt{delimitedPrimaryTable : DesignationChannel Unit} shows the subject and does not
-show the time, the ground or the relief.
-\end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Observation.advancedMarkupForm}]
-\label{decl:CrisisFramework.Observation.advancedMarkupForm}
-The channel \texttt{advancedMarkupForm : DesignationChannel Unit} shows the subject, the time and the
-ground and does not show the relief.
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Observation.consolidatedAnnexTable}]
-\label{decl:CrisisFramework.Observation.consolidatedAnnexTable}
-The channel \texttt{consolidatedAnnexTable : DesignationChannel Unit} shows the subject, the time and
-the ground and does not show the relief.
-\end{definition}
 
 The channels \texttt{fixedWidthPrimaryTable}, \texttt{delimitedPrimaryTable} and
 \texttt{advancedMarkupForm} read the list of the Office of Foreign Assets Control in its fixed-width,
@@ -563,13 +535,6 @@ Union, since the fixed-width, comma-delimited and advanced markup forms read the
 and the annex table reads the EU regulation, and that the conclusions of the theorems below hold
 for each authority separately
 \parencite[E-69~\S2-1;][]{ofac-sdn-data-specification}.
-
-\begin{definition}[\lean{CrisisFramework.Observation.designatedSubjectObserved}]
-\label{decl:CrisisFramework.Observation.designatedSubjectObserved}
-For a list \texttt{chs} of channels, \texttt{designatedSubjectObserved chs} is
-\texttt{ObservedTruth.holds} if some channel of \texttt{chs} answers the subject question, and
-\texttt{ObservedTruth.undetermined UndeterminedReason.noMeasurementSource} otherwise.
-\end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Observation.designationTimeObserved}]
 \label{decl:CrisisFramework.Observation.designationTimeObserved}
@@ -667,14 +632,6 @@ identifiers: the judgment of reach in \cref{sec:sanctions:reach} takes unique id
 names, so that map stands outside the structure, and the observation layer holds the specification
 of the path.
 
-\begin{definition}[\lean{CrisisFramework.Definition.AltNameRow}]
-\label{decl:CrisisFramework.Definition.AltNameRow}
-For types \texttt{Entity}, \texttt{NameKind} and \texttt{Name}, a row
-\texttt{AltNameRow Entity NameKind Name} has the fields \texttt{subject : Entity}, the unique
-identifier of the entity to which the name is attached, \texttt{name : Name}, another name of that
-entity, and \texttt{kind : NameKind}, the type of that name.
-\end{definition}
-
 In our translation, the docstring excludes the reading that keeps the name as a field of the entity,
 because the table gives other names with their types for one unique identifier, and a field of the
 entity would fold several names into one value \parencite[E-69~\S2-3;][]{ofac-sdn-data-specification}.
@@ -682,13 +639,6 @@ The docstring rejects an enumeration of the types, because the extraction record
 of the formalization requires that excluded cases come only from real texts; and it rejects folding
 the name and its type into one field, because the table gives them in separate fields and the type
 decides how a name is treated.
-
-\begin{definition}[\lean{CrisisFramework.Definition.AltNameTable}]
-\label{decl:CrisisFramework.Definition.AltNameTable}
-For types \texttt{NIdx}, \texttt{Entity}, \texttt{NameKind} and \texttt{Name}, a table
-\texttt{AltNameTable NIdx Entity NameKind Name} has the fields \texttt{index : Finset NIdx} and
-\texttt{assign : NIdx → AltNameRow Entity NameKind Name}.
-\end{definition}
 
 In our translation, the docstring states as its excluded case that the index separates rows that
 attach the same name to the same entity under different types, so the structure does not say whether
@@ -717,19 +667,6 @@ entity, because the count would be a natural number outside the time index, whic
 not use, and the count belongs to the accounting layer; and it rejects also asking that the types of
 the names differ, because several names of the same type also give several paths.
 
-\begin{definition}[\lean{CrisisFramework.Definition.AddressRow}]
-\label{decl:CrisisFramework.Definition.AddressRow}
-For types \texttt{Entity} and \texttt{Addr}, a row \texttt{AddressRow Entity Addr} has the fields
-\texttt{subject : Entity}, the unique identifier of the entity, and \texttt{address : Addr}, an
-address of that entity.
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Definition.AddressTable}]
-\label{decl:CrisisFramework.Definition.AddressTable}
-For types \texttt{AIdx}, \texttt{Entity} and \texttt{Addr}, a table
-\texttt{AddressTable AIdx Entity Addr} has the fields \texttt{index : Finset AIdx} and
-\texttt{assign : AIdx → AddressRow Entity Addr}.
-\end{definition}
 
 In our translation, the docstring of the row excludes the address as a field of the entity, because
 one entity may have several addresses \parencite[E-69~\S2-4;][]{ofac-sdn-data-specification}; it rejects
@@ -873,13 +810,6 @@ multiplication and comparison of shares from the structure \lean{CrisisFramework
 \cref{ch:claims}, whose fields are a multiplication \texttt{mul}, an addition \texttt{add}, the
 comparisons \texttt{le} and \texttt{lt} with truth values, and relations on levels; the layer is
 dimensionless and takes its number system as a parameter.
-
-\begin{definition}[\lean{CrisisFramework.Definition.StakeEdge}]
-\label{decl:CrisisFramework.Definition.StakeEdge}
-For types \texttt{Entity} and \texttt{Num}, a stake edge \texttt{StakeEdge Entity Num} has the fields
-\texttt{holder : Entity}, \texttt{issuer : Entity} and \texttt{share : Num}, the share that the holder
-has in the capital of the issuer.
-\end{definition}
 
 In our translation, the docstring excludes putting voting rights and a right to participate in profits
 in the same field as the share, because the article lists public control, public ownership above a
@@ -1282,15 +1212,6 @@ aggregation, and it rejects a function on shares in place of the enumeration, be
 differ in the closure that treats a blocked entity as the holder of the next link and in the
 eligibility of holders, which an operation on shares does not carry.
 
-\begin{definition}[\lean{CrisisFramework.Definition.StakeNet.supportSum}]
-\label{decl:CrisisFramework.Definition.StakeNet.supportSum}
-For \texttt{ops} and a stake network \texttt{N}, the function
-\texttt{N.supportSum ops : List EIdx → Option Num} gives \texttt{none} on the empty list,
-\texttt{some} of the share of \texttt{N.assign k} on \texttt{[k]}, and on \texttt{k :: ks} with
-\texttt{ks} non-empty the image of \texttt{N.supportSum ops ks} under adding the share of
-\texttt{N.assign k} with \texttt{ops.add}.
-\end{definition}
-
 In our translation, the docstring excludes using only the largest share of each holder, because the
 FAQ of the Office blocks an entity of which different blocked persons own a quarter each and adds the
 direct and indirect holdings of a blocked person \parencite[E-94~\S2-3;][]{ofac-50-percent-faqs}. The docstring rejects
@@ -1645,17 +1566,6 @@ not ask, because filling them would record a value that was not measured, and an
 judgment that no measurement source exists are resolved in different ways: the first by reading
 another text, and the second by procuring data or not at all.
 
-\begin{definition}[\lean{CrisisFramework.Observation.ReachSourceSpec}]
-\label{decl:CrisisFramework.Observation.ReachSourceSpec}
-A specification \texttt{ReachSourceSpec} has the fields \texttt{stakeShare},
-\texttt{establishment}, \texttt{conduct}, \texttt{altName}, \texttt{address},
-\texttt{chainEnumeration}, \texttt{majorityStake} and \texttt{jointArrangement}, each of type
-\texttt{Option ObservedTruth}. The fields state whether the share of a stake, the place of
-establishment, the relation of agency, the other names, the addresses, the sequences of edges to be
-read as indirect ownership, the relation of majority stake and the relation of joint arrangement are
-found in published sources; \texttt{none} means that no extraction record asked the question.
-\end{definition}
-
 In our translation, the docstring excludes folding the questions into one, because the article places
 the condition of ownership, the condition of establishment and the relation of conduct in different
 points and ownership disclosure gives only the condition of ownership, so a folded value would lose which question has
@@ -1745,12 +1655,6 @@ received interval separates a time; and it takes the targets of a cut and the ki
 type parameters, because the phase \texttt{sanction-5} builds the network of targets and the
 extraction records do not name the kinds of measures.
 
-\begin{definition}[\lean{CrisisFramework.Definition.TimeDefiniteness}]
-\label{decl:CrisisFramework.Definition.TimeDefiniteness}
-A definiteness \texttt{TimeDefiniteness} has the fields \texttt{yearFixed}, \texttt{monthFixed} and
-\texttt{dayFixed} of type \texttt{Bool}.
-\end{definition}
-
 \begin{definition}[\lean{CrisisFramework.Definition.TimeDefiniteness.allFixed}]
 \label{decl:CrisisFramework.Definition.TimeDefiniteness.allFixed}
 For a definiteness \texttt{d}, \texttt{d.allFixed} is the conjunction of \texttt{d.yearFixed},
@@ -1766,13 +1670,6 @@ of \texttt{allFixed} excludes testing only the day, because the schema does not 
 with an unfixed year \parencite[E-69~\S3-3;][]{ofac-sdn-advanced-xml-schema}, and it rejects counting the
 unfixed grains, which would bring numbers into a judgment of truth values.
 
-\begin{definition}[\lean{CrisisFramework.Definition.SanctionPeriod}]
-\label{decl:CrisisFramework.Definition.SanctionPeriod}
-A period \texttt{SanctionPeriod} has the fields \texttt{onset : Option ℕ}, the time at which the
-period starts or \texttt{none} if it is not published, \texttt{terminus : Option ℕ}, the time at which
-it ends or \texttt{none} if it is not published, and \texttt{definiteness : TimeDefiniteness}.
-\end{definition}
-
 In our translation, the docstring states that an empty boundary means that the boundary is not
 published, not that the period is absent. The docstring excludes making both boundaries mandatory, because the
 schema takes the start and the end of a period as optional children, so the structure would refuse
@@ -1781,22 +1678,10 @@ The docstring rejects a period with a start only, whose end comes from a delisti
 takes a minimum and a maximum duration, so an end can be written in advance; and it rejects a
 definiteness for each boundary, because the schema carries one definiteness per period element.
 
-\begin{definition}[\lean{CrisisFramework.Definition.PeriodUndetermined}]
-\label{decl:CrisisFramework.Definition.PeriodUndetermined}
-The inductive type \lean{CrisisFramework.Definition.PeriodUndetermined} has the constructors
-\texttt{boundaryAbsent} and \texttt{granularityCoarse}.
-\end{definition}
-
 \begin{definition}[\lean{CrisisFramework.Definition.PeriodVerdict}]
 \label{decl:CrisisFramework.Definition.PeriodVerdict}
 The inductive type \lean{CrisisFramework.Definition.PeriodVerdict} has the constructors
 \texttt{inside}, \texttt{outside} and \texttt{undetermined (reason : PeriodUndetermined)}.
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Definition.PeriodVerdict.isInside}]
-\label{decl:CrisisFramework.Definition.PeriodVerdict.isInside}
-\texttt{PeriodVerdict.isInside} maps \texttt{inside} to true and maps \texttt{outside} and every
-\texttt{undetermined} verdict to false.
 \end{definition}
 
 In our translation, the docstring of \texttt{PeriodUndetermined} separates a boundary that is not
@@ -1860,12 +1745,6 @@ fixed only in the year would yield a definite verdict where the comparison is un
 boundaries are empty, which would equate an unpublished boundary with an absent prohibition, and
 comparing coarse boundaries without reporting the coarseness, which would hide the choice of a day
 within the year.
-
-\begin{definition}[\lean{CrisisFramework.Definition.CutScope}]
-\label{decl:CrisisFramework.Definition.CutScope}
-For a type \texttt{Target}, a target set \texttt{CutScope Target} has the field
-\texttt{covers : Target → Bool}, which states whether a target falls under the measure.
-\end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Definition.ProhibitionTiming}]
 \label{decl:CrisisFramework.Definition.ProhibitionTiming}
@@ -1936,13 +1815,6 @@ earlier date \parencite[E-68~\S3-5;][]{eu-833-2014}. The docstring rejects retur
 leaving the target outside, which would answer the question of the cut in separate places, and
 treating an undetermined verdict as a cut.
 
-\begin{definition}[\lean{CrisisFramework.Definition.GraceWindow}]
-\label{decl:CrisisFramework.Definition.GraceWindow}
-A grace window \texttt{GraceWindow} has the fields \texttt{conclusionCutoff : ℕ}, the time by
-which a contract must be concluded, and \texttt{performanceDeadline : ℕ}, the time by which it must be
-performed.
-\end{definition}
-
 \begin{definition}[\lean{CrisisFramework.Definition.GraceWindow.exempts}]
 \label{decl:CrisisFramework.Definition.GraceWindow.exempts}
 For a grace window \texttt{G} and times \texttt{effective}, \texttt{concluded} and
@@ -1974,22 +1846,10 @@ configurations of definiteness, a single measure and fewer targets, under each o
 of a conjunction could not decide alone, and indices written directly in each witness, which would
 place the same time in several places.
 
-\begin{definition}[\lean{CrisisFramework.Definition.TimingWitnessInstant}]
-\label{decl:CrisisFramework.Definition.TimingWitnessInstant}
-The inductive type \lean{CrisisFramework.Definition.TimingWitnessInstant} has the constructors
-\texttt{early}, \texttt{cutoff}, \texttt{deadline} and \texttt{late}.
-\end{definition}
-
 \begin{definition}[\lean{CrisisFramework.Definition.TimingWitnessInstant.index}]
 \label{decl:CrisisFramework.Definition.TimingWitnessInstant.index}
 \texttt{TimingWitnessInstant.index} maps \texttt{early}, \texttt{cutoff}, \texttt{deadline} and
 \texttt{late} to the times 0, 1, 2 and 3.
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Definition.TimingWitnessAxis}]
-\label{decl:CrisisFramework.Definition.TimingWitnessAxis}
-The inductive type \lean{CrisisFramework.Definition.TimingWitnessAxis} has the constructors
-\texttt{allFixed}, \texttt{yearUnfixed}, \texttt{monthUnfixed} and \texttt{dayUnfixed}.
 \end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Definition.TimingWitnessMeasure}]
@@ -2027,21 +1887,6 @@ early.index}, terminus \texttt{some late.index} and the definiteness \texttt{tim
 dayUnfixed}. For every measure, its target set covers exactly \texttt{inEarly}.
 \end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Definition.wideningWitness}]
-\label{decl:CrisisFramework.Definition.wideningWitness}
-The family \texttt{wideningWitness} gives at each time \texttt{t} the reading with the periods of
-\texttt{timingWitness} and, for every measure, the target set that covers \texttt{inEarly}, covers
-\texttt{addedLater} exactly when \texttt{cutoff.index ≤ t}, and does not cover
-\texttt{neverCovered}.
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Definition.suspensionWitness}]
-\label{decl:CrisisFramework.Definition.suspensionWitness}
-The family \texttt{suspensionWitness} gives at each time \texttt{t} the reading in which every measure
-has the period with onset \texttt{some early.index} if \texttt{t ≤ early.index} and \texttt{some
-deadline.index} otherwise, no terminus, and all grains fixed, and whose target sets are those of
-\texttt{timingWitness}.
-\end{definition}
 
 \begin{theorem}[\lean{CrisisFramework.Definition.allFixed_pins_each_axis}]
 \label{decl:CrisisFramework.Definition.allFixed_pins_each_axis}
@@ -2141,21 +1986,6 @@ the questions that no extraction record asks; and it records that the time at wh
 concluded has no source, because the extraction records read sanction texts and lists, which do not
 give when private parties concluded contracts.
 
-\begin{definition}[\lean{CrisisFramework.Observation.TimingPublicationForm}]
-\label{decl:CrisisFramework.Observation.TimingPublicationForm}
-The inductive type \lean{CrisisFramework.Observation.TimingPublicationForm} has the constructors
-\texttt{flatListing}, \texttt{structuredSchema} and \texttt{statuteAnnexTable}.
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Observation.ProhibitionTimingSourceSpec}]
-\label{decl:CrisisFramework.Observation.ProhibitionTimingSourceSpec}
-A specification \texttt{ProhibitionTimingSourceSpec} has the fields \texttt{effectiveTiming},
-\texttt{terminationTiming}, \texttt{timeGranularity}, \texttt{measureKind}, \texttt{scopeAtTime} and
-\texttt{contractConclusion}, each of type \texttt{Option ObservedTruth}; they state whether a form of
-publication shows when the prohibition starts, when it ends, to which grain its time is fixed, to
-which kind of measure the time belongs, which targets fall under it at that time, and when the
-contract on which a deal rests was concluded.
-\end{definition}
 
 In our translation, the docstring of the forms excludes indexing publications by publisher, because
 the flat primary tables carry no field of time while the advanced schema of the same publisher carries
@@ -2785,13 +2615,6 @@ propagated entities, does not give the axes in one place, describes itself as ed
 text, and has the recipient \texttt{publicReader} and the provenance \texttt{officialReport}.
 \end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Observation.designationAnnexTable}]
-\label{decl:CrisisFramework.Observation.designationAnnexTable}
-The channel \texttt{designationAnnexTable} gives listed entities and times, does not give propagated
-entities, deal kinds, or the axes in one place, describes itself as edited from the authentic text, and
-has the recipient \texttt{publicReader} and the provenance \texttt{officialReport}.
-\end{definition}
-
 \begin{definition}[\lean{CrisisFramework.Observation.sanctionsListFlatFile}]
 \label{decl:CrisisFramework.Observation.sanctionsListFlatFile}
 The channel \texttt{sanctionsListFlatFile} gives listed entities, does not give propagated entities,
@@ -2802,13 +2625,6 @@ text, and has the recipient \texttt{publicReader} and the provenance \texttt{off
 \begin{definition}[\lean{CrisisFramework.Observation.sanctionsListAdvancedSchema}]
 \label{decl:CrisisFramework.Observation.sanctionsListAdvancedSchema}
 The channel \texttt{sanctionsListAdvancedSchema} gives listed entities and times, does not give
-propagated entities, deal kinds, or the axes in one place, does not describe itself as edited from the
-authentic text, and has the recipient \texttt{publicReader} and the provenance \texttt{officialReport}.
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Observation.ukSanctionsListPublication}]
-\label{decl:CrisisFramework.Observation.ukSanctionsListPublication}
-The channel \texttt{ukSanctionsListPublication} gives listed entities and times, does not give
 propagated entities, deal kinds, or the axes in one place, does not describe itself as edited from the
 authentic text, and has the recipient \texttt{publicReader} and the provenance \texttt{officialReport}.
 \end{definition}
@@ -3166,14 +2982,6 @@ subsidiaries, so it does not give subsidiaries in the sense of company law
 \parencite[E-84~\S9-3;][]{fcdo-2026-uk-sanctions-list}. The docstring rejects one channel per regime, which would hide that
 the table of the Center and the relationship records of the Foundation fail in the same field under different
 standards.
-
-\begin{definition}[\lean{CrisisFramework.Observation.OwnershipDataChannel.boundsDatedShare}]
-\label{decl:CrisisFramework.Observation.OwnershipDataChannel.boundsDatedShare}
-For a channel \texttt{c}, \texttt{c.boundsDatedShare} is true exactly when \texttt{c.recipient} is
-\texttt{publicReader}, \texttt{c.provenance} is \texttt{officialReport}, and \texttt{c.readsRelation},
-\texttt{c.boundsCapitalShare}, \texttt{c.identifiesHolderByRegistration} and
-\texttt{c.readsRelationDates} are true.
-\end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Observation.OwnershipDataChannel.boundsCount}]
 \label{decl:CrisisFramework.Observation.OwnershipDataChannel.boundsCount}

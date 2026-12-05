@@ -113,12 +113,6 @@ the creditor; the obligor of the return claim is the receiver of the collateral 
 the provider.
 \end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Definition.Pledge.carriesRehypothecationRight}]
-\label{decl:CrisisFramework.Definition.Pledge.carriesRehypothecationRight}
-A pledge $p$ carries a right of rehypothecation exactly when its field \texttt{rehypothecable} is
-true.
-\end{definition}
-
 \begin{definition}[\lean{CrisisFramework.Definition.Pledge.linksTo}]
 \label{decl:CrisisFramework.Definition.Pledge.linksTo}
 For a claim set $S$ (\lean{CrisisFramework.Definition.ClaimSet}, \cref{ch:claims}) and pledges $p$
@@ -134,27 +128,7 @@ A pledge set over \texttt{PIdx}, \texttt{Idx} and \texttt{Asset} consists of a f
 \texttt{index} of pledge indices and an assignment \texttt{assign} from \texttt{PIdx} to pledges.
 \end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Definition.PledgeSet.reachesWithin}]
-\label{decl:CrisisFramework.Definition.PledgeSet.reachesWithin}
-For a claim set $S$, a pledge set $P$, a natural number $n$ and pledge indices $i$ and $j$, the
-predicate $P.\mathtt{reachesWithin}\ S\ n\ i\ j$ is false when $n$ is zero. For $n+1$ it is true
-exactly when the pledge at $i$ links to the pledge at $j$, or some $k$ in the index of $P$
-satisfies that the pledge at $i$ links to the pledge at $k$ and $P.\mathtt{reachesWithin}\ S\ n\
-k\ j$ holds.
-\end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Definition.PledgeSet.isRehypothecated}]
-\label{decl:CrisisFramework.Definition.PledgeSet.isRehypothecated}
-The pledge at index $i$ of $P$ is rehypothecated collateral exactly when it carries the right of
-rehypothecation and some $k$ in the index of $P$ satisfies that the pledge at $i$ links to the
-pledge at $k$.
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Definition.PledgeSet.isRehypothecatable}]
-\label{decl:CrisisFramework.Definition.PledgeSet.isRehypothecatable}
-The pledge at index $i$ of $P$ is rehypothecatable collateral exactly when it carries the right of
-rehypothecation and it is not rehypothecated collateral.
-\end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Definition.PledgeSet.isChainHead}]
 \label{decl:CrisisFramework.Definition.PledgeSet.isChainHead}
@@ -229,14 +203,6 @@ terms of claims in an evaluation environment \lean{CrisisFramework.Definition.En
 secured claim, which is indexed by its currency, and the pledged and source totals sum over the
 return claim, which is indexed by the kind of collateral; the book keeps the two indices apart and
 does not convert between them.
-
-\begin{definition}[\lean{CrisisFramework.Accounting.coverageTotal}]
-\label{decl:CrisisFramework.Accounting.coverageTotal}
-For an evaluation environment $e$, a claim set $S$ over $\mathbb{Z}$, a pledge set $P$, an asset $k$ and a
-currency $c$, the coverage total is the sum over $i$ in the index of $P$ of the evaluated amount
-of the claim that the pledge at $i$ secures, where the term is counted only when the pledged asset
-equals $k$ and the secured claim has currency $c$, and is zero otherwise.
-\end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Accounting.pledgedTotal}]
 \label{decl:CrisisFramework.Accounting.pledgedTotal}
@@ -324,50 +290,10 @@ amounts.
 
 \subsection*{Disclosure channels of pledges}
 
-\begin{definition}[\lean{CrisisFramework.Observation.PledgeDisclosureGrain}]
-\label{decl:CrisisFramework.Observation.PledgeDisclosureGrain}
-The grain of a disclosure of pledges is either \texttt{aggregateAmount}, under which the
-disclosure reports a total amount only, or \texttt{identifiedAsset}, under which it identifies
-each pledged item.
-\end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Observation.PledgeChannel}]
-\label{decl:CrisisFramework.Observation.PledgeChannel}
-A disclosure channel of pledges over \texttt{Asset} and \texttt{Currency} consists of a predicate
-\texttt{coversAsset} on assets, a grain, Booleans \texttt{reportsReceivedValue},
-\texttt{reportsBackedClaims}, \texttt{reportsStock} and \texttt{resolvesAsset}, and a predicate
-\texttt{resolvesCurrency} on currencies.
-\end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Observation.PledgeChannel.answersAssetCoverage}]
-\label{decl:CrisisFramework.Observation.PledgeChannel.answersAssetCoverage}
-A channel answers the coverage of asset $k$ in currency $c$ exactly when it covers $k$, reports the
-backed claims, resolves assets and resolves $c$.
-\end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Observation.PledgeChannel.answersIdentifiedCoverage}]
-\label{decl:CrisisFramework.Observation.PledgeChannel.answersIdentifiedCoverage}
-A channel answers the identified coverage of $k$ in $c$ exactly when it answers the coverage of $k$
-in $c$ and its grain is \texttt{identifiedAsset}.
-\end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Observation.pledgedClaimsAndStockFrom}]
-\label{decl:CrisisFramework.Observation.pledgedClaimsAndStockFrom}
-For a channel and a map \texttt{backed} from asset, currency and time to an amount, the answer to
-CQ-fin-10 at $k$, $c$ and $t$ is the pair whose first component is the value
-$\mathtt{backed}\ k\ c\ t$ when the channel answers the coverage of $k$ in $c$ and is undetermined
-for want of a measurement source otherwise, and whose second component is undetermined because the
-determination lies outside the scope.
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Observation.claimPledgeMultipleFrom}]
-\label{decl:CrisisFramework.Observation.claimPledgeMultipleFrom}
-For a channel, a map \texttt{asAsset} from claims to assets and maps \texttt{backed} and
-\texttt{face} from claim, currency and time to an amount, the answer to CQ-fin-12 at $j$, $c$ and
-$t$ is the pair whose first component is $\mathtt{backed}\ j\ c\ t$ when the channel answers the
-identified coverage of $\mathtt{asAsset}\ j$ in $c$ and is undetermined for want of a measurement
-source otherwise, and whose second component is the value $\mathtt{face}\ j\ c\ t$.
-\end{definition}
 
 The predicate \lean{CrisisFramework.Observation.PledgeChannel.answersStock} asks whether a channel
 reports the value of the pledged stock, and \lean{CrisisFramework.Observation.PledgeChannel.noSource}
@@ -420,45 +346,13 @@ division, so every ratio constraint is written as a cross-multiplied inequality.
 layer then asks how much of one pledged claim each pledge demands, and the observation layer asks
 which disclosure supplies the applied rate.
 
-\begin{definition}[\lean{CrisisFramework.Definition.Ratio}]
-\label{decl:CrisisFramework.Definition.Ratio}
-A ratio over \texttt{Num} and \texttt{Obs} consists of a numerator term \texttt{numer} and a
-denominator term \texttt{denom}, both of type \lean{CrisisFramework.Definition.Term} (\cref{decl:CrisisFramework.Definition.Term}).
-\end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Definition.PledgeRates}]
-\label{decl:CrisisFramework.Definition.PledgeRates}
-The rates of a pledge consist of a pledge index \texttt{pledge}, a ratio \texttt{exposureMargin}
-that states the margin to post against the exposure, and a ratio \texttt{valuationRate} that
-states the fraction at which the collateral is credited.
-\end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Definition.PledgeRates.marginHolds}]
-\label{decl:CrisisFramework.Definition.PledgeRates.marginHolds}
-For rates $r$ and terms \texttt{exposure} and \texttt{posted}, the margin condition is the
-trigger \texttt{Trigger.le} whose left term is the product of the numerator of the exposure margin
-and \texttt{exposure} and whose right term is the product of \texttt{posted} and the denominator of
-the exposure margin.
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Definition.PledgeRates.coverageHolds}]
-\label{decl:CrisisFramework.Definition.PledgeRates.coverageHolds}
-For rates $r$ and terms \texttt{collateralValue} and \texttt{required}, the coverage condition is
-the trigger \texttt{Trigger.le} whose left term is the product of \texttt{required} and the
-denominator of the valuation rate and whose right term is the product of the numerator of the
-valuation rate and \texttt{collateralValue}.
-\end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Definition.RatesSet}]
 \label{decl:CrisisFramework.Definition.RatesSet}
 A rates set consists of a finite set \texttt{index} of rate indices and an assignment
 \texttt{assign} from rate indices to the rates of a pledge.
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Definition.RatesSet.hasRates}]
-\label{decl:CrisisFramework.Definition.RatesSet.hasRates}
-A rates set $R$ has rates for the pledge index $i$ exactly when some $k$ in the index of $R$ is
-assigned rates whose field \texttt{pledge} equals $i$.
 \end{definition}
 
 The predicate \lean{CrisisFramework.Definition.RatesSet.isOrphan} is true when the pledge that a
@@ -594,31 +488,8 @@ headroom; and a total of collateral values.
 
 \subsection*{Disclosure channels of the share}
 
-\begin{definition}[\lean{CrisisFramework.Observation.CollateralShareChannel}]
-\label{decl:CrisisFramework.Observation.CollateralShareChannel}
-A disclosure channel of the share of one pledge consists of Booleans \texttt{readsAppliedRate},
-\texttt{readsPledgeDemand} and \texttt{statesRateGrid}, a recipient of type
-\lean{CrisisFramework.Observation.DisclosureRecipient} (\cref{ch:holders}) and a provenance of
-type \lean{CrisisFramework.Observation.MeasurementProvenance} (\cref{ch:currency}).
-\end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Observation.CollateralShareChannel.answersCollateralShare}]
-\label{decl:CrisisFramework.Observation.CollateralShareChannel.answersCollateralShare}
-A channel answers the share exactly when it reads the applied rate and reads the pledge demand.
-\end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Observation.haircutGridDisclosure}]
-\label{decl:CrisisFramework.Observation.haircutGridDisclosure}
-The channel of the published haircut grid states the rate grid, reads neither the applied rate nor
-the pledge demand, goes to the public reader and has the provenance of an official report.
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Observation.discretionaryHaircutReservation}]
-\label{decl:CrisisFramework.Observation.discretionaryHaircutReservation}
-The channel of the reservation of discretionary haircuts reads neither the applied rate nor the
-pledge demand, does not state the rate grid, goes to the public reader and has the provenance of
-an official report.
-\end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Observation.collateralShareChannels}]
 \label{decl:CrisisFramework.Observation.collateralShareChannels}
@@ -752,32 +623,8 @@ claims to be originated by the provider, because the policy asks whether any is.
 
 \subsection*{Disclosure channels of self-collateralization}
 
-\begin{definition}[\lean{CrisisFramework.Observation.SelfCollateralizationChannel}]
-\label{decl:CrisisFramework.Observation.SelfCollateralizationChannel}
-A disclosure channel of self-collateralization consists of Booleans
-\texttt{readsPledgeProvider}, \texttt{readsSecurityIssuer}, \texttt{coversEveryReceiver} and
-\texttt{statesGradeStep}, a recipient and a provenance.
-\end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Observation.SelfCollateralizationChannel.answersSelfCollateralization}]
-\label{decl:CrisisFramework.Observation.SelfCollateralizationChannel.answersSelfCollateralization}
-A channel answers self-collateralization exactly when it reads the pledge provider, reads the
-security issuer and covers every receiver.
-\end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Observation.collateralEligibilityPolicy}]
-\label{decl:CrisisFramework.Observation.collateralEligibilityPolicy}
-The channel of the published collateral eligibility policy states the grade step, reads neither
-the provider nor the issuer, and does not cover every receiver; it goes to the public reader and has the
-provenance of an official report.
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Observation.securityLevelHoldingDisclosure}]
-\label{decl:CrisisFramework.Observation.securityLevelHoldingDisclosure}
-The channel of the security-level holdings disclosure reads neither the provider nor the issuer,
-does not cover every receiver and does not state the grade step; it goes to the public reader and
-has the provenance of an official report.
-\end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Observation.moneyMarketFundHoldingsReport}]
 \label{decl:CrisisFramework.Observation.moneyMarketFundHoldingsReport}
@@ -855,14 +702,6 @@ path and then through the two paths of the statute, together with the possession
 two times.
 
 \subsection*{Outright delivery and the chain through it}
-
-\begin{definition}[\lean{CrisisFramework.Definition.OutrightDelivery}]
-\label{decl:CrisisFramework.Definition.OutrightDelivery}
-An outright delivery over \texttt{Idx}, \texttt{Asset} and \texttt{Party} consists of a pledgeable
-item \texttt{conveyed}, a party \texttt{giver}, a party \texttt{taker} and a Boolean
-\texttt{defeatsPriorClaims}, which is an exogenous signal that confirms whether the acquisition
-satisfies the requirements to take free of prior claims.
-\end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Definition.OutrightDelivery.bridges}]
 \label{decl:CrisisFramework.Definition.OutrightDelivery.bridges}
@@ -1015,46 +854,14 @@ warehouse that sells goods while a receipt was pledged.
 
 \subsection*{Possession and the two paths of defeat}
 
-\begin{definition}[\lean{CrisisFramework.Definition.CollateralPossession}]
-\label{decl:CrisisFramework.Definition.CollateralPossession}
-A possession state over \texttt{Asset} and \texttt{Party} consists of a map \texttt{possessorOf}
-from assets to an optional party, which is \texttt{none} when no possessor stands.
-\end{definition}
-
 \begin{definition}[\lean{CrisisFramework.Definition.CollateralPossessionFamily}]
 \label{decl:CrisisFramework.Definition.CollateralPossessionFamily}
 A possession family is a map from natural-number time indices to possession states.
 \end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Definition.CollateralPossession.heldBy}]
-\label{decl:CrisisFramework.Definition.CollateralPossession.heldBy}
-In a possession state $G$, the asset $a$ is held by the party $p$ exactly when the possessor of $a$
-is \texttt{some} of $p$.
-\end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Definition.Pledge.pledgeeHolds}]
-\label{decl:CrisisFramework.Definition.Pledge.pledgeeHolds}
-For a claim set $S$, a possession state $G$ and a pledge $p$, the secured party holds the
-collateral exactly when the pledged asset of $p$ is held by the obligor of the return claim of $p$.
-\end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Definition.OutrightDelivery.takerHolds}]
-\label{decl:CrisisFramework.Definition.OutrightDelivery.takerHolds}
-For a possession state $G$ and a delivery $d$, the taker holds the goods exactly when the conveyed
-asset of $d$ is held by the taker of $d$.
-\end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Definition.OutrightDelivery.bySettlorOf}]
-\label{decl:CrisisFramework.Definition.OutrightDelivery.bySettlorOf}
-For $S$, a pledge $p$ and a delivery $d$, the delivery is made by the settlor of $p$ exactly when
-the giver of $d$ equals the provider of $p$.
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Definition.OutrightDelivery.byEntrusteeOf}]
-\label{decl:CrisisFramework.Definition.OutrightDelivery.byEntrusteeOf}
-For $S$, a pledge $p$ and a delivery $d$, the delivery is made by an entrustee exactly when the
-giver of $d$ differs from the provider of $p$ and from the obligor of the return claim of $p$.
-\end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Definition.PledgeSet.rightDefeatedByPath}]
 \label{decl:CrisisFramework.Definition.PledgeSet.rightDefeatedByPath}
@@ -1127,18 +934,6 @@ A channel answers outright delivery exactly when it reads the conveying parties 
 conveyed kind.
 \end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Observation.conveyanceInventoryNote}]
-\label{decl:CrisisFramework.Observation.conveyanceInventoryNote}
-The channel of the note on pledged inventories reads neither the parties nor the kind and does not
-report transfers; it goes to the public reader and has the provenance of an official report.
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Observation.conveyanceEncumbranceReport}]
-\label{decl:CrisisFramework.Observation.conveyanceEncumbranceReport}
-The channel of the public disclosure of asset encumbrance reads neither the parties nor the kind
-and does not report transfers; it goes to the public reader and has the provenance of an official
-report.
-\end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Observation.outrightDeliveryChannels}]
 \label{decl:CrisisFramework.Observation.outrightDeliveryChannels}
@@ -1210,13 +1005,6 @@ the ordinary course nor the dealer status; it goes to the public reader and has 
 an official report.
 \end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Observation.negotiableDocumentPriorityNorm}]
-\label{decl:CrisisFramework.Observation.negotiableDocumentPriorityNorm}
-The channel of the priority rule for negotiable documents reads neither the ordinary course nor the
-dealer status and does not state the qualification; it goes to the public reader and has the
-provenance of an official report.
-\end{definition}
-
 \begin{definition}[\lean{CrisisFramework.Observation.pledgeDefeatChannels}]
 \label{decl:CrisisFramework.Observation.pledgeDefeatChannels}
 The list of channels of defeat consists of the warehouse disposition channel and the negotiable
@@ -1259,30 +1047,8 @@ dropping the field of the stated qualification or putting it into the conjunctio
 warehouse channel, giving the priority channel the qualification, an empty list, and answering with
 a reason of scope or of ambiguous legal text.
 
-\begin{definition}[\lean{CrisisFramework.Observation.CollateralChainDomainChannel}]
-\label{decl:CrisisFramework.Observation.CollateralChainDomainChannel}
-A disclosure channel of the domain of the collateral chain consists of Booleans
-\texttt{readsPossessor}, \texttt{readsDisposalGiver} and \texttt{readsBackingOriginator}, a
-recipient and a provenance.
-\end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Observation.CollateralChainDomainChannel.answersChainDomain}]
-\label{decl:CrisisFramework.Observation.CollateralChainDomainChannel.answersChainDomain}
-A channel answers the chain domain exactly when it reads the possessor, the giver of a disposal and
-the originator of the backing assets.
-\end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Observation.encumbranceAmountDisclosure}]
-\label{decl:CrisisFramework.Observation.encumbranceAmountDisclosure}
-The channel of the disclosure of encumbered amounts reads none of the three inputs; it goes to the
-public reader and has the provenance of an official report.
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Observation.centralBankCollateralSchedule}]
-\label{decl:CrisisFramework.Observation.centralBankCollateralSchedule}
-The channel of the collateral schedule of a central bank reads none of the three inputs; it goes to
-the public reader and has the provenance of an official report.
-\end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Observation.collateralChainDomainChannels}]
 \label{decl:CrisisFramework.Observation.collateralChainDomainChannels}
@@ -1347,23 +1113,10 @@ The kind of a share is either \texttt{held}, a share kept without being pledged,
 \texttt{pledged}, a share bound to a pledge.
 \end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Definition.AssetShare}]
-\label{decl:CrisisFramework.Definition.AssetShare}
-A share of an external asset over \texttt{Asset}, \texttt{Party}, \texttt{PIdx} and \texttt{Num}
-consists of an \texttt{asset}, a \texttt{holder}, a \texttt{share} of type \texttt{Num}, a
-\texttt{kind} and an optional pledge index \texttt{pledge}.
-\end{definition}
-
 \begin{definition}[\lean{CrisisFramework.Definition.ShareSet}]
 \label{decl:CrisisFramework.Definition.ShareSet}
 A share set consists of a finite set \texttt{index} of share indices and an assignment
 \texttt{assign} from share indices to shares of external assets.
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Definition.ShareSet.hasShareOfKind}]
-\label{decl:CrisisFramework.Definition.ShareSet.hasShareOfKind}
-A share set $H$ has a share of kind $k$ of asset $a$ held by party $p$ exactly when some $i$ in the
-index of $H$ is assigned a share whose asset is $a$, whose holder is $p$ and whose kind is $k$.
 \end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Definition.PledgeSet.hasMultiplePledgesOn}]
@@ -1450,18 +1203,6 @@ split, which the comparison of the two totals avoids. The count
 \lean{CrisisFramework.Accounting.pledgeCountOn} of pledges on an asset records the scale of such a
 configuration and does not enter the judgment.
 
-\begin{definition}[\lean{CrisisFramework.Accounting.heldShareTotalOfHolderOn}]
-\label{decl:CrisisFramework.Accounting.heldShareTotalOfHolderOn}
-For $H$, a party $p$ and an asset $a$, the held share total of $p$ on $a$ is the sum over $i$ in the
-index of $H$ of the share of $i$, counted only when its holder is $p$, its asset is $a$ and its kind
-is \texttt{held}.
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Accounting.pledgedShareTotalOfHolderOn}]
-\label{decl:CrisisFramework.Accounting.pledgedShareTotalOfHolderOn}
-The pledged share total of $p$ on $a$ is the same sum counted only when the holder is $p$, the asset
-is $a$ and the kind is \texttt{pledged}.
-\end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Accounting.collateralCapacityOf}]
 \label{decl:CrisisFramework.Accounting.collateralCapacityOf}
@@ -1469,12 +1210,6 @@ For $H$, a constraint $k$ (\lean{CrisisFramework.Definition.Constraint}, \cref{c
 $\mathbb{Z}$ and a party $p$, the collateral capacity of $p$ is the sum over $i$ in the index of $H$
 of the share of $i$, counted only when its holder is $p$, its kind is \texttt{held} and the asset
 eligibility of $k$ is true for its asset.
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Accounting.meetsHolderPledgeLimit}]
-\label{decl:CrisisFramework.Accounting.meetsHolderPledgeLimit}
-The party $p$ meets the pledge limit on $a$ exactly when its pledged share total on $a$ does not
-exceed its held share total on $a$.
 \end{definition}
 
 \begin{theorem}[\lean{CrisisFramework.Accounting.collateralCapacityOf_le_of_assetEligible_imp}]
@@ -1647,12 +1382,6 @@ For the same arguments, the predicate is true exactly when some $j$ in the index
 that the obligor of the claim that the pledge at $j$ secures is $m$, that $R$ has rates for $j$, and
 that some $i$ in the index of $P$ has the pledged asset $k$, a return claim whose obligor is $m$,
 and reaches $j$ within as many steps as the index of $P$ has elements.
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Definition.PledgeSet.debtCapacityDependsOn}]
-\label{decl:CrisisFramework.Definition.PledgeSet.debtCapacityDependsOn}
-The debt capacity of $m$ depends on $k$ exactly when $m$ secures borrowing with $k$ or secures
-rechained borrowing with $k$.
 \end{definition}
 
 \begin{theorem}[\lean{CrisisFramework.Definition.exists_securesBorrowing_and_not_rechained}]
@@ -1922,13 +1651,6 @@ report the pledged amount, resolves no commodity and does not report point-in-ti
 the witness that the structure is inhabited and the default value of a missing source.
 \end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Observation.CollateralizedBorrowingChannel.answersDependence}]
-\label{decl:CrisisFramework.Observation.CollateralizedBorrowingChannel.answersDependence}
-A channel answers the dependence of $m$ on $k$ exactly when it covers $m$, reports the pledged
-amount, resolves $k$, reports point-in-time values, and covers both the security-interest form and
-the title-transfer form.
-\end{definition}
-
 \begin{definition}[\lean{CrisisFramework.Observation.debtCapacityCollateralDependenceFrom}]
 \label{decl:CrisisFramework.Observation.debtCapacityCollateralDependenceFrom}
 For a channel of collateralized borrowing \texttt{pledge}, a channel of shares \texttt{share}, and
@@ -1941,19 +1663,6 @@ dependence of $m$ on $k$, and it is undetermined for want of a measurement sourc
 case.
 \end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Observation.financialStatementChannel}]
-\label{decl:CrisisFramework.Observation.financialStatementChannel}
-The channel of the pledge disclosure of financial statements covers every entity, covers the
-security-interest form only, reports the pledged amount and point-in-time values, and resolves no
-commodity.
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Observation.supervisoryEncumbranceChannel}]
-\label{decl:CrisisFramework.Observation.supervisoryEncumbranceChannel}
-For a predicate \texttt{isInstitution} on entities, the channel of the supervisory disclosure of
-asset encumbrance covers the entities for which \texttt{isInstitution} is true, covers both legal
-forms, reports the pledged amount, resolves no commodity and does not report point-in-time values.
-\end{definition}
 
 \begin{theorem}[\lean{CrisisFramework.Observation.debtCapacityCollateralDependence_never_fails_on_known_share_channels}]
 \label{decl:CrisisFramework.Observation.debtCapacityCollateralDependence_never_fails_on_known_share_channels}
@@ -2194,24 +1903,10 @@ from equity, equity times leverage minus debt, and truncation of negative values
 
 \subsection*{Disclosure channels of measured risk and of the system}
 
-\begin{definition}[\lean{CrisisFramework.Observation.RiskBudgetInputChannel}]
-\label{decl:CrisisFramework.Observation.RiskBudgetInputChannel}
-A disclosure channel of the inputs of the risk budget consists of Booleans
-\texttt{resolvesRiskUse}, \texttt{resolvesBudgetCapital}, \texttt{itemizesPositionRisk} and
-\texttt{splitsByCurrency}.
-\end{definition}
-
 \begin{definition}[\lean{CrisisFramework.Observation.riskWeightedAssetOverviewChannel}]
 \label{decl:CrisisFramework.Observation.riskWeightedAssetOverviewChannel}
 The channel of the key metrics template and the overview of risk-weighted assets resolves the risk
 use and the budget capital, and neither itemizes position risk nor splits by currency.
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Observation.HeldDebtInputChannel}]
-\label{decl:CrisisFramework.Observation.HeldDebtInputChannel}
-A disclosure channel of the coefficients of the system consists of Booleans
-\texttt{itemizesHeldDebt}, \texttt{coversAllHeldDebt}, \texttt{itemizesDebtMargin} and
-\texttt{publicRecipient}.
 \end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Observation.moneyMarketFundHoldingsChannel}]
@@ -2286,12 +1981,6 @@ by state and links the slack to the liquidity that carries an entity through a s
 prepared in advance cover the reinvestment need.
 
 \subsection*{The branch of states and the promise in a state}
-
-\begin{definition}[\lean{CrisisFramework.Definition.StateBranch}]
-\label{decl:CrisisFramework.Definition.StateBranch}
-A state branch over a type \texttt{S} consists of the state \texttt{realized} and a finite set
-\texttt{alternatives} of the other states that could have stood.
-\end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Definition.StateBranchFamily}]
 \label{decl:CrisisFramework.Definition.StateBranchFamily}
@@ -2374,16 +2063,6 @@ For operations \texttt{ops} over $\mathbb{Z}$, a state reading family $R$, a cla
 $p$, a currency $c$, a time index $t$ and a state $s$, the promised repayment is the sum over $i$ in
 the index of $C$ of the second component of the promise of the claim $i$ in $s$ at $t$, counted only
 when the obligor of $i$ is $p$, its currency is $c$ and the first component of its promise is true.
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Accounting.stateCollateralValueIn}]
-\label{decl:CrisisFramework.Accounting.stateCollateralValueIn}
-For a share set $H$ over $\mathbb{Z}$, a constraint $k$, a map \texttt{carryingCurrency} from assets
-to currencies, a carrying value map \texttt{carrying} from states and assets to integers, a party
-$p$, a currency $c$ and a state $s$, the collateral value in $s$ is the sum over $i$ in the index of
-$H$ of the share of $i$ times $\mathtt{carrying}\ s$ of its asset, counted only when the holder is
-$p$, $k$ deems the asset eligible and the carrying currency of the asset is $c$. Held and pledged
-shares both count.
 \end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Accounting.stateSlack}]
@@ -2511,13 +2190,6 @@ external funding fixed at the effective funding limit.
 
 \subsection*{Disclosure channels of states and continuation}
 
-\begin{definition}[\lean{CrisisFramework.Observation.StateContingencyChannel}]
-\label{decl:CrisisFramework.Observation.StateContingencyChannel}
-A disclosure channel of state-contingent promises consists of Booleans
-\texttt{resolvesPossibleStates}, \texttt{namesStipulatedStates}, \texttt{resolvesUnrealizedPromises}
-and \texttt{publicRecipient}.
-\end{definition}
-
 \begin{definition}[\lean{CrisisFramework.Observation.reserveTemplateOptionMemoChannel}]
 \label{decl:CrisisFramework.Observation.reserveTemplateOptionMemoChannel}
 The channel of the memo item on in-the-money options of the reserves template names stipulated
@@ -2531,13 +2203,6 @@ The memo channel names stipulated states, resolves unrealized promises, has a pu
 does not resolve the possible states.
 \end{theorem}
 
-\begin{definition}[\lean{CrisisFramework.Observation.StateCollateralValueChannel}]
-\label{decl:CrisisFramework.Observation.StateCollateralValueChannel}
-A disclosure channel of the collateral value in a state consists of Booleans
-\texttt{resolvesRealizedCarrying}, \texttt{resolvesUnrealizedCarrying}, \texttt{resolvesEligibility}
-and \texttt{publicRecipient}.
-\end{definition}
-
 \begin{definition}[\lean{CrisisFramework.Observation.encumbranceCarryingChannel}]
 \label{decl:CrisisFramework.Observation.encumbranceCarryingChannel}
 The channel of the asset encumbrance template resolves realized carrying values and has a public
@@ -2549,13 +2214,6 @@ recipient, and resolves neither unrealized carrying values nor eligibility.
 The encumbrance channel resolves realized carrying values, has a public recipient, and resolves
 neither unrealized carrying values nor eligibility.
 \end{theorem}
-
-\begin{definition}[\lean{CrisisFramework.Observation.ContinuationLiquidityInputChannel}]
-\label{decl:CrisisFramework.Observation.ContinuationLiquidityInputChannel}
-A disclosure channel of the inputs of continuation liquidity consists of Booleans
-\texttt{resolvesReinvestmentNeed}, \texttt{resolvesShockCapacity}, \texttt{resolvesLiquidAssets},
-\texttt{resolvesReceivedCommitment} and \texttt{publicRecipient}.
-\end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Observation.liquidityCoverageDisclosureChannel}]
 \label{decl:CrisisFramework.Observation.liquidityCoverageDisclosureChannel}

@@ -96,28 +96,12 @@ judgment that comes from outside the contract.
 
 \subsection*{The grammar and its evaluation}
 
-\begin{definition}[\lean{CrisisFramework.Definition.ExtCheck}]
-\label{decl:CrisisFramework.Definition.ExtCheck}
-For types \texttt{Ext} and \texttt{Lvl}, an exogenous check is either $\mathtt{atLeast}\ x\ l$,
-which states that the current nominal level of the exogenous signal $x$ is at least $l$, or
-$\mathtt{eq}\ x\ l$, which states that the current nominal level of $x$ equals $l$, where $x$ has
-type \texttt{Ext} and $l$ has type \texttt{Lvl}.
-\end{definition}
-
 \begin{definition}[\lean{CrisisFramework.Definition.Term}]
 \label{decl:CrisisFramework.Definition.Term}
 For types \texttt{Num} and \texttt{Obs}, a term is a constant $\mathtt{const}\ n$ with $n$ of type
 \texttt{Num}, the current value $\mathtt{signal}\ o$ of one verifiable signal $o$ of type
 \texttt{Obs}, the product $\mathtt{mul}\ a\ b$ of two terms, or the sum $\mathtt{add}\ a\ b$ of two
 terms.
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Definition.Trigger}]
-\label{decl:CrisisFramework.Definition.Trigger}
-For types \texttt{Num}, \texttt{Obs}, \texttt{Ext} and \texttt{Lvl}, a trigger condition is one
-of $\mathtt{le}\ a\ b$ and $\mathtt{lt}\ a\ b$ for terms $a$ and $b$, which state that $a$ is at
-most $b$ and that $a$ is less than $b$; $\mathtt{check}\ k$ for an exogenous check $k$; or
-$\mathtt{and}\ p\ q$ and $\mathtt{or}\ p\ q$ for trigger conditions $p$ and $q$.
 \end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Definition.Ops}]
@@ -170,12 +154,6 @@ in the same way with \texttt{lt}; $\mathtt{check}\ (\mathtt{atLeast}\ x\ l)$ fir
 $l$, and $\mathtt{check}\ (\mathtt{eq}\ x\ l)$ fires in the same way with \texttt{lvlEq};
 $\mathtt{and}\ p\ q$ fires when both $p$ and $q$ fire; and $\mathtt{or}\ p\ q$ fires when $p$ or
 $q$ fires.
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Definition.TriggerFamily}]
-\label{decl:CrisisFramework.Definition.TriggerFamily}
-A trigger family over \texttt{Num}, \texttt{Obs}, \texttt{Ext} and \texttt{Lvl} is a function from
-the natural numbers, read as times, to trigger conditions over the same types.
 \end{definition}
 
 The interpretation \texttt{Ops} and the reading \texttt{Reading} are separate structures because
@@ -319,22 +297,7 @@ over \texttt{Num} and \texttt{Obs}, a \texttt{trigger} that is a trigger family 
 natural numbers, and a function \texttt{exercisable} from the natural numbers to \texttt{Bool}.
 \end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Definition.Claim.canExercise}]
-\label{decl:CrisisFramework.Definition.Claim.canExercise}
-For a claim $c$ and a natural number $t$, $c.\mathtt{canExercise}\ t$ is true exactly when
-$c.\mathtt{inception} \le t$, $t \le c.\mathtt{expiry}$ and $c.\mathtt{exercisable}\ t$ is true.
-\end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Definition.Claim.wellFormed}]
-\label{decl:CrisisFramework.Definition.Claim.wellFormed}
-A claim $c$ is well formed exactly when $c.\mathtt{inception} \le c.\mathtt{expiry}$.
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Definition.Claim.isSelfClaim}]
-\label{decl:CrisisFramework.Definition.Claim.isSelfClaim}
-For a type \texttt{Party} with decidable equality, a claim $c$ is a self claim exactly when its
-obligor equals its holder.
-\end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Definition.ClaimSet}]
 \label{decl:CrisisFramework.Definition.ClaimSet}
@@ -342,19 +305,6 @@ For a type $\iota$ of indices and the types of a claim, a claim set consists of 
 \texttt{index} of elements of $\iota$ and a function \texttt{assign} from $\iota$ to claims.
 \end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Definition.ClaimFamily}]
-\label{decl:CrisisFramework.Definition.ClaimFamily}
-A claim family over $\iota$ and the types of a claim is a function from the natural numbers, read
-as times, to claim sets over the same types.
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Definition.Claim.mapParty}]
-\label{decl:CrisisFramework.Definition.Claim.mapParty}
-For a function $f$ from \texttt{Party} to \texttt{Node} and a claim $c$ over \texttt{Party}, the
-claim $c.\mathtt{mapParty}\ f$ over \texttt{Node} has the obligor $f(c.\mathtt{obligor})$ and the
-holder $f(c.\mathtt{holder})$, and its currency, amount, trigger family, inception, expiry and
-function \texttt{exercisable} are those of $c$.
-\end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Definition.ClaimSet.mapParty}]
 \label{decl:CrisisFramework.Definition.ClaimSet.mapParty}
@@ -397,12 +347,6 @@ its sign, because a short sale appears as a negative share \parencite{aramonte-s
 For a share rate $r$ of type \texttt{Num} and a signal $o$ of type \texttt{Obs} that reads the
 equity of the issuer, the amount of an equity claim is the term
 $\mathtt{mul}\ (\mathtt{const}\ r)\ (\mathtt{signal}\ o)$.
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Definition.Term.isEquityClaimForm}]
-\label{decl:CrisisFramework.Definition.Term.isEquityClaimForm}
-A term has the form of the amount of an equity claim exactly when it is
-$\mathtt{mul}\ (\mathtt{const}\ n)\ (\mathtt{signal}\ o)$ for some $n$ and $o$.
 \end{definition}
 
 \begin{theorem}[\lean{CrisisFramework.Definition.exists_equityClaimAmount_differs}]
@@ -696,37 +640,8 @@ disclosure and what kind of value it supplies, and the types
 \lean{CrisisFramework.Observation.UndeterminedReason} (\cref{ch:framework}) give the three-valued
 answer of the observation layer and the reason when no answer stands.
 
-\begin{definition}[\lean{CrisisFramework.Observation.NetPositionChannel}]
-\label{decl:CrisisFramework.Observation.NetPositionChannel}
-For a type \texttt{Party}, a disclosure channel of the net position consists of three Booleans
-\texttt{readsPartyLevelPosition}, \texttt{readsConsolidationFiber} and
-\texttt{statesNetPresentation}, which record whether the channel supplies the balance of claims of
-each party, whether it supplies which party is grouped into which node, and whether its wording
-states a net presentation; a \texttt{recipient} of type \texttt{DisclosureRecipient}; and a
-\texttt{provenance} of type \texttt{MeasurementProvenance}.
-\end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Observation.NetPositionChannel.answersNetPosition}]
-\label{decl:CrisisFramework.Observation.NetPositionChannel.answersNetPosition}
-A channel answers the sum of net positions over fibers exactly when both
-\texttt{readsPartyLevelPosition} and \texttt{readsConsolidationFiber} are true.
-\end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Observation.consolidatedStatementDisclosure}]
-\label{decl:CrisisFramework.Observation.consolidatedStatementDisclosure}
-The channel of consolidated statements, of type \texttt{NetPositionChannel Unit}, has
-\texttt{readsPartyLevelPosition} and \texttt{readsConsolidationFiber} false,
-\texttt{statesNetPresentation} true, the recipient \texttt{publicReader} and the provenance
-\texttt{officialReport}.
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Observation.supervisoryLoanLevelReport}]
-\label{decl:CrisisFramework.Observation.supervisoryLoanLevelReport}
-The channel of supervisory loan-level reports, of type \texttt{NetPositionChannel Unit}, has
-\texttt{readsPartyLevelPosition} true, \texttt{readsConsolidationFiber} and
-\texttt{statesNetPresentation} false, the recipient \texttt{supervisor} and the provenance
-\texttt{officialReport}.
-\end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Observation.netPositionChannels}]
 \label{decl:CrisisFramework.Observation.netPositionChannels}
@@ -826,12 +741,6 @@ file holds which claims a signal is tied to and not its value.
 
 \subsection*{Definitions of the signal origin}
 
-\begin{definition}[\lean{CrisisFramework.Definition.ExtCheck.ext}]
-\label{decl:CrisisFramework.Definition.ExtCheck.ext}
-The signal that an exogenous check cites is $x$ for both $\mathtt{atLeast}\ x\ l$ and
-$\mathtt{eq}\ x\ l$.
-\end{definition}
-
 \begin{definition}[\lean{CrisisFramework.Definition.Trigger.readsExt}]
 \label{decl:CrisisFramework.Definition.Trigger.readsExt}
 For a type \texttt{Ext} with decidable equality, whether a trigger condition reads the exogenous
@@ -868,13 +777,6 @@ $S.\mathtt{drives}\ c\ e$ is true and the clause of $d$ reads $e$.
 \label{decl:CrisisFramework.Definition.SignalOrigin.selfCoupled}
 A claim $c$ is self-coupled through $e$ in $S$ exactly when $c$ and $c$ are coupled through $e$
 in $S$.
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Definition.SignalOriginFamily}]
-\label{decl:CrisisFramework.Definition.SignalOriginFamily}
-A family of signal origins over \texttt{Num}, \texttt{Obs}, \texttt{Ext}, \texttt{Lvl} and
-\texttt{Cl} is a function from the natural numbers, read as times, to signal origins over the same
-types.
 \end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Definition.SignalOrigin.signalMoves}]
@@ -1020,44 +922,10 @@ undetermined because a counterfactual cannot be evaluated. The occurrence of the
 recorded, so the three questions do not yield the same gap, and the file would otherwise repeat
 the absence of a source three times.
 
-\begin{definition}[\lean{CrisisFramework.Observation.SignalOriginChannel}]
-\label{decl:CrisisFramework.Observation.SignalOriginChannel}
-For a type \texttt{Node}, a disclosure channel of the signal origin consists of a
-\texttt{publisher} of type \texttt{Node} and three Booleans \texttt{showsSignalOrigin},
-\texttt{showsFailureMechanism} and \texttt{showsWithdrawalEvent}, which record whether the channel
-supplies which claim's firing moves which signal, from which mechanism a withdrawal of funding
-came, and whether a withdrawal of funding happened.
-\end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Observation.SignalOriginChannel.answersSignalOrigin}]
-\label{decl:CrisisFramework.Observation.SignalOriginChannel.answersSignalOrigin}
-A channel answers the signal origin exactly when its field \texttt{showsSignalOrigin} is true.
-\end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Observation.SignalOriginChannel.answersFailureMechanism}]
-\label{decl:CrisisFramework.Observation.SignalOriginChannel.answersFailureMechanism}
-A channel answers the mechanism of funding failure exactly when its field
-\texttt{showsFailureMechanism} is true.
-\end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Observation.SignalOriginChannel.answersWithdrawalEvent}]
-\label{decl:CrisisFramework.Observation.SignalOriginChannel.answersWithdrawalEvent}
-A channel answers the occurrence of a withdrawal exactly when its field
-\texttt{showsWithdrawalEvent} is true.
-\end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Observation.fundingWithdrawalRecord}]
-\label{decl:CrisisFramework.Observation.fundingWithdrawalRecord}
-The channel of the record of funding withdrawals, of type \texttt{SignalOriginChannel Unit}, has
-the publisher $()$, \texttt{showsSignalOrigin} and \texttt{showsFailureMechanism} false, and
-\texttt{showsWithdrawalEvent} true.
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Observation.crossDefaultClauseText}]
-\label{decl:CrisisFramework.Observation.crossDefaultClauseText}
-The channel of the wording of a cross-default clause, of type \texttt{SignalOriginChannel Unit},
-has the publisher $()$ and all three Booleans false.
-\end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Observation.signalOriginChannels}]
 \label{decl:CrisisFramework.Observation.signalOriginChannels}
@@ -1197,15 +1065,6 @@ threshold currency. The threshold-currency equivalent of all defaulted debts in 
 appears only as an argument over which the theorems quantify; the file does not convert.
 
 \subsection*{The judgment of cross default}
-
-\begin{definition}[\lean{CrisisFramework.Accounting.guardedTotal}]
-\label{decl:CrisisFramework.Accounting.guardedTotal}
-For a type \texttt{Currency} with decidable equality, an evaluation environment $e$ over
-$\mathbb{Z}$, a currency $c$, a function $p$ from $\iota$ to \texttt{Bool} and a claim set $S$ over
-$\mathbb{Z}$, the guarded total is the sum over $i$ in the index of $S$ of the evaluation in $e$ of
-the amount of $S.\mathtt{assign}\ i$, where the term counts only when the claim has currency $c$ and
-$p\ i$ is true, and is zero otherwise.
-\end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Accounting.ThresholdSpec}]
 \label{decl:CrisisFramework.Accounting.ThresholdSpec}
@@ -1464,17 +1323,6 @@ missing value does not mean that there is none; or \texttt{complete}, the channe
 value.
 \end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Observation.CrossDefaultInputChannel}]
-\label{decl:CrisisFramework.Observation.CrossDefaultInputChannel}
-A disclosure channel of cross default consists of six coverages: \texttt{scheduleTerms}, of the
-elections of the schedule, namely the form and amount of the threshold, the range of specified
-indebtedness and the entities to which the event extends; \texttt{thresholdBase}, of the base on
-which a percentage threshold rests; \texttt{declaredAcceleration}, of declared acceleration;
-\texttt{accelerationCapability}, of the state in which acceleration can be declared;
-\texttt{missedPayment}, of failures to pay after the grace period; and \texttt{conversionValue}, of
-the threshold-currency equivalent of debts in other currencies.
-\end{definition}
-
 \begin{definition}[\lean{CrisisFramework.Observation.filedScheduleChannel}]
 \label{decl:CrisisFramework.Observation.filedScheduleChannel}
 The channel of schedules filed as exhibits of disclosures has \texttt{scheduleTerms} filtered and
@@ -1641,13 +1489,6 @@ the whole chain would not show which hypothesis serves which link. The judgment
 and a paid amount exactly when the paid amount is less than the due amount.
 
 \subsection*{The loss bearer and the amounts that each bears}
-
-\begin{definition}[\lean{CrisisFramework.Definition.LossBearer}]
-\label{decl:CrisisFramework.Definition.LossBearer}
-A loss bearer is either \texttt{obligorPostedCollateral}, the part that the collateral posted by
-the failed party bears, or \texttt{survivorCapital}, the part that passes beyond the collateral to
-the resources of the surviving party.
-\end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Accounting.survivorLossOf}]
 \label{decl:CrisisFramework.Accounting.survivorLossOf}
@@ -1848,27 +1689,7 @@ A channel answers the attribution of a loss exactly when both \texttt{readsSurvi
 \texttt{readsObligorFailure} are true.
 \end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Observation.impairmentDisclosure}]
-\label{decl:CrisisFramework.Observation.impairmentDisclosure}
-The channel of impairment disclosures, of type \texttt{LossTransmissionChannel Unit}, has
-\texttt{readsSurvivorLoss} true, \texttt{readsObligorFailure} and \texttt{statesBearerSplit}
-false, the recipient \texttt{publicReader} and the provenance \texttt{officialReport}.
-\end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Observation.marginRequirementNorm}]
-\label{decl:CrisisFramework.Observation.marginRequirementNorm}
-The channel of the margin norm, of type \texttt{LossTransmissionChannel Unit}, has
-\texttt{readsSurvivorLoss} and \texttt{readsObligorFailure} false, \texttt{statesBearerSplit}
-true, the recipient \texttt{publicReader} and the provenance \texttt{officialReport}.
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Observation.bankruptcyClaimRecord}]
-\label{decl:CrisisFramework.Observation.bankruptcyClaimRecord}
-The channel of the records of claims in bankruptcy cases, of type
-\texttt{LossTransmissionChannel Unit}, has \texttt{readsSurvivorLoss} false,
-\texttt{readsObligorFailure} and \texttt{statesBearerSplit} true, the recipient
-\texttt{publicReader} and the provenance \texttt{officialReport}.
-\end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Observation.lossTransmissionChannels}]
 \label{decl:CrisisFramework.Observation.lossTransmissionChannels}
@@ -2000,19 +1821,6 @@ without registration for the same reason.
 
 \subsection*{Definitions of the basket obligation}
 
-\begin{definition}[\lean{CrisisFramework.Definition.BasketObligation}]
-\label{decl:CrisisFramework.Definition.BasketObligation}
-For types \texttt{Leg}, \texttt{Oblig} and \texttt{Currency}, a basket obligation consists of a
-function \texttt{obligationOf} from \texttt{Leg} to \texttt{Oblig}, which gives the obligation to
-which a leg belongs, and a function \texttt{currencyOf} from \texttt{Leg} to \texttt{Currency},
-which gives the currency in which a leg is denominated.
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Definition.BasketObligationFamily}]
-\label{decl:CrisisFramework.Definition.BasketObligationFamily}
-A family of basket obligations over \texttt{Leg}, \texttt{Oblig} and \texttt{Currency} is a
-function from the natural numbers, read as times, to basket obligations over the same types.
-\end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Definition.BasketObligation.sameObligation}]
 \label{decl:CrisisFramework.Definition.BasketObligation.sameObligation}
@@ -2119,25 +1927,7 @@ A channel answers the binding of a basket exactly when both \texttt{readsLegCurr
 \texttt{readsObligationIdentity} are true.
 \end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Observation.BasketBindingChannel.answersCurrencyWeight}]
-\label{decl:CrisisFramework.Observation.BasketBindingChannel.answersCurrencyWeight}
-A channel answers the shares of a basket by currency exactly when both \texttt{readsLegAmount} and
-\texttt{readsObligationIdentity} are true.
-\end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Observation.documentaryCreditIssue}]
-\label{decl:CrisisFramework.Observation.documentaryCreditIssue}
-The channel of the message that issues a documentary credit has \texttt{readsLegCurrency} and
-\texttt{readsLegAmount} true, \texttt{readsObligationIdentity} false, the recipient
-\texttt{contractParty} and the provenance \texttt{officialReport}.
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Observation.commercialInvoiceSet}]
-\label{decl:CrisisFramework.Observation.commercialInvoiceSet}
-The channel of the set of commercial invoices has \texttt{readsLegCurrency} and
-\texttt{readsLegAmount} true, \texttt{readsObligationIdentity} false, the recipient
-\texttt{contractParty} and the provenance \texttt{officialReport}.
-\end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Observation.basketBindingChannels}]
 \label{decl:CrisisFramework.Observation.basketBindingChannels}

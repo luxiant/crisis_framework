@@ -44,11 +44,6 @@ This section explains CrisisFramework/Definition/DecisionUnit.lean and the part 
 
 Decision units differ by their holder mandate and by their decision horizon. The holder mandate, which \cref{ch:holders} defines (\lean{CrisisFramework.Definition.HolderMandate}), fixes the form of the constraint that binds a unit. The decision horizon, the time until a decision on balance-sheet management is evaluated, fixes where an aggregation of units stops. In the model of \textcite{plantin-sapra-shin-2007}, the manager rather than the institution takes the decision, the manager maximizes the expected book value at an intermediate date, and the distortion that the model studies arises only when the maturity of the assets exceeds the horizon of the manager. The formalization keeps only the comparison between the horizon and the maturity of the assets.
 
-\begin{definition}[\lean{CrisisFramework.Definition.DecisionHorizonFit}]
-\label{decl:CrisisFramework.Definition.DecisionHorizonFit}
-The inductive type \texttt{DecisionHorizonFit} has the constructors \texttt{horizonCoversMaturity}, under which a decision is evaluated after the cash flows of the assets of the unit are realized, and \texttt{maturityExceedsHorizon}, under which a decision is evaluated before those cash flows are realized.
-\end{definition}
-
 \begin{definition}[\lean{CrisisFramework.Definition.DecisionUnit}]
 \label{decl:CrisisFramework.Definition.DecisionUnit}
 A decision unit is an element of the structure \texttt{DecisionUnit}, whose fields are \texttt{mandate}, of type \lean{CrisisFramework.Definition.HolderMandate} (\cref{decl:CrisisFramework.Definition.HolderMandate}), and \texttt{horizonFit}, of type \texttt{DecisionHorizonFit}.
@@ -59,13 +54,6 @@ The formalization defines the decision unit by these fields rather than by an en
 \subsection{Assignment of parties to holder sectors}
 
 \Cref{ch:hierarchy} assigns the ultimacy of a creditor to holder sectors (\lean{CrisisFramework.Definition.ClaimHolderSector.ultimacy}), while the order that the holdings of money assets induce takes parties. A map from parties to holder sectors joins the two.
-
-\begin{definition}[\lean{CrisisFramework.Definition.SectorAssignment}]
-\label{decl:CrisisFramework.Definition.SectorAssignment}
-For a type \texttt{Party}, a sector assignment is an element of the structure \texttt{SectorAssignment Party}, whose single field is
-\[ \mathtt{sectorOf} : \mathtt{Party} \to \mathtt{Option}\ \mathtt{ClaimHolderSector}, \]
-where \texttt{ClaimHolderSector} is the type \lean{CrisisFramework.Definition.ClaimHolderSector} of \cref{ch:hierarchy}. The value \texttt{none} states that the party belongs to no holder sector.
-\end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Definition.SectorSampleParty}]
 \label{decl:CrisisFramework.Definition.SectorSampleParty}
@@ -105,12 +93,6 @@ The docstrings of these theorems carry no T-3 classification. The proofs take th
 \subsection{Sector assignments over time}
 
 The System of National Accounts separates a quasi-corporation from the household sector by the existence of a complete set of accounts \parencite{sna-2025}, so the same unincorporated enterprise belongs to different sectors before and after it keeps such accounts. Rule L-13 requires the objects of the definition layer to be families indexed by time, and the formalization lifts the sector assignment to such a family.
-
-\begin{definition}[\lean{CrisisFramework.Definition.SectorAssignmentFamily}]
-\label{decl:CrisisFramework.Definition.SectorAssignmentFamily}
-For a type \texttt{Party}, a family of sector assignments is a function
-\[ \mathtt{SectorAssignmentFamily}\ \mathtt{Party} := \mathbb{N} \to \mathtt{SectorAssignment}\ \mathtt{Party}. \]
-\end{definition}
 
 The definition \lean{CrisisFramework.Definition.SectorAssignment.constant} sends an assignment to the constant family, so declarations that do not use time keep the assignment of the previous subsection.
 
@@ -169,21 +151,6 @@ The docstring of \texttt{DecisionUnit} carries a judgment paragraph. The auxilia
 \subsection{Disclosure channels for sectors and horizons}
 
 The holder sector of a party, the holder sector of each instrument, the decision horizon of a party and the fit of that horizon come from different disclosures or from none. The observation layer therefore keeps them in separate fields, so that a source for one quantity does not cover the absence of a source for another.
-
-\begin{definition}[\lean{CrisisFramework.Observation.DecisionUnitChannel}]
-\label{decl:CrisisFramework.Observation.DecisionUnitChannel}
-For a type \texttt{Entity}, the structure \texttt{DecisionUnitChannel Entity} has the fields
-\begin{itemize}
-\item \texttt{coversSectorAssignment : Entity → Bool}, whether the channel sees the holder sector of the entity;
-\item \texttt{resolvesInstrumentHolder : Bool}, whether the channel gives the holder sector for each instrument;
-\item \texttt{coversDecisionHorizon : Entity → Bool}, whether the channel sees the decision horizon of the entity;
-\item \texttt{resolvesHorizonFit : Bool}, whether the channel compares the decision horizon with the maturity of assets and gives the fit;
-\item \texttt{coversNodeGranularity : Entity → Bool}, whether the channel gives the granularity at which the entity is grouped into nodes;
-\item \texttt{resolvesDecisionBoundary : Bool}, whether the channel gives that granularity as the boundary of a decision;
-\item \texttt{coversCapitalRegulationType : Entity → Bool}, whether the channel sees which kind of capital regulation binds the entity;
-\item \texttt{resolvesRegulationSplit : Bool}, whether the channel separates entities with the same mandate by that regulation.
-\end{itemize}
-\end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Observation.locationalBankingStatisticsChannel}, \lean{CrisisFramework.Observation.consolidatedBankingStatisticsChannel}, \lean{CrisisFramework.Observation.executiveCompensationFilingChannel}]
 \label{decl:CrisisFramework.Observation.locationalBankingStatisticsChannel}
@@ -370,11 +337,6 @@ The docstring states that the enumeration corresponds to no informal concept: ea
 
 Kinds of network appear over time, so not every kind exists at every time. CQ-fin-3 takes the kind of network as a type that depends on time (\lean{CrisisFramework.Observation.CQ.SanctionTextCut}, \cref{decl:CrisisFramework.Observation.CQ.SanctionTextCut}). If that type differed between times, the codomain of the answer would differ between times and break the fixed signature of the question. The file therefore fills the slot with a constant family of types and states by a separate predicate whether a kind exists at a time.
 
-\begin{definition}[\lean{CrisisFramework.Definition.NetworkVintage}]
-\label{decl:CrisisFramework.Definition.NetworkVintage}
-The structure \texttt{NetworkVintage} has the single field $\mathtt{present} : \mathbb{N} \to \mathtt{NetworkKind} \to \mathtt{Bool}$, which states whether a kind of network exists at a time.
-\end{definition}
-
 \begin{definition}[\lean{CrisisFramework.Definition.NetworkMembership}]
 \label{decl:CrisisFramework.Definition.NetworkMembership}
 For a type \texttt{Node}, the structure \texttt{NetworkMembership Node} has the single field
@@ -428,16 +390,6 @@ The header of the file names the deferred item K-8, entry CF-151, on the depende
 \subsection{Links that constraints induce}
 
 NetworkKind.lean takes links as exogenous and has no place where a tightening of constraints cuts a link or keeps it. The Bank of England announced that from a set date the bonds of firms that earn revenue from thermal coal mining become ineligible as collateral \parencite{boe-2026-eligibility}, so the link through which a bank pledges such bonds to it stops from that date. The same disclosures reserve the right to apply additional haircuts to any individual security at any time \parencite{boe-2026-level-b,boe-2026-haircuts}, so a tightening can also keep a link and reduce its value. Ineligibility removes the links through the excluded asset and not every pair that has the node at one end.
-
-\begin{definition}[\lean{CrisisFramework.Definition.ConstraintInducedLink}]
-\label{decl:CrisisFramework.Definition.ConstraintInducedLink}
-For types \texttt{Party}, \texttt{Node}, \texttt{Num}, \texttt{Currency} and \texttt{Asset}, the structure \texttt{ConstraintInducedLink Party Node Num Currency Asset} has the single field
-\begin{multline*}
-\mathtt{induce} : \mathbb{N} \to \mathtt{NodeStateAssignment}\ \mathtt{Party}\ \mathtt{Num}\ \mathtt{Currency}\ \mathtt{Asset}\\
-\to \mathtt{NetworkMembership}\ \mathtt{Node},
-\end{multline*}
-which takes a time and the assignment of node states at that time and gives the links at that time. The type \lean{CrisisFramework.Definition.NodeStateAssignment} is the assignment of node states of \cref{ch:framework}.
-\end{definition}
 
 The structure takes the state of the constraints as input and does not compute it. The test that separates layers asks whether a model computes a value or takes it, and a declaration that computed the state would leave the definition layer. The file does not assert that the induced links agree with an exogenous family of links: a statement of that agreement would narrow the family to the image of the induction and close the path by which links are taken as exogenous. The structure takes time as an argument, as \texttt{NetworkVintage} does.
 
@@ -655,13 +607,6 @@ The file keeps the type of nodes independent of time and states, for each time, 
 
 \subsection{Presence and succession}
 
-\begin{definition}[\lean{CrisisFramework.Definition.TimeVaryingNodeSet}]
-\label{decl:CrisisFramework.Definition.TimeVaryingNodeSet}
-For a type \texttt{Node}, the structure \texttt{TimeVaryingNodeSet Node} has the fields
-\[ \mathtt{present} : \mathbb{N} \to \mathtt{Node} \to \mathtt{Bool}, \qquad \mathtt{successors} : \mathbb{N} \to \mathtt{Node} \to \mathtt{List}\ \mathtt{Node}. \]
-The field \texttt{present} states whether a node is present as a node at a time. The field \texttt{successors} gives, for a time and a node, the nodes that take the place of the node between that time and the next. If the node is absent at the next time, the empty list is an exit without successor, a list with one node is an absorption and a longer list is a split. If the node is present at the next time, the list gives the nodes that receive the parts split off from it.
-\end{definition}
-
 We call the value of \texttt{present} the \emph{presence} of a node at a time and the value of \texttt{successors} its \emph{successor list}. The witness \lean{CrisisFramework.Definition.TimeVaryingNodeSet.empty} has no present node and no successors.
 
 \begin{definition}[\lean{CrisisFramework.Definition.TimeVaryingNodeSet.entered}, \lean{CrisisFramework.Definition.TimeVaryingNodeSet.exited}, \lean{CrisisFramework.Definition.TimeVaryingNodeSet.exitedWithoutSuccessor}, \lean{CrisisFramework.Definition.TimeVaryingNodeSet.absorbedInto}]
@@ -743,11 +688,6 @@ The proof takes the constant family that links every pair in every kind, the tim
 
 The public data that record changes of the set of nodes record transformations of legal entities. The bulk data of the National Information Center separate a table of attributes, a table of relationships and a table of transformations, and the table of transformations gives the predecessor, the successor, the date and the type of each merger, split, sale of assets and failure \parencite{nic-2025-bulk-data-dictionary}. The disclosure channel for the set of nodes therefore keeps the entity level and the node level in separate fields, and it splits the entity level further into succession and founding, because a table whose rows pair a predecessor with a successor has no row for an entity founded without a predecessor.
 
-\begin{definition}[\lean{CrisisFramework.Observation.NodeSetChannel}]
-\label{decl:CrisisFramework.Observation.NodeSetChannel}
-For a type \texttt{Entity}, the structure \texttt{NodeSetChannel Entity} has the fields \texttt{coversEntitySuccession : Entity → Bool}, whether the channel sees, with dates, when the entity exits and which entity takes its place; \texttt{coversEntityFounding : Entity → Bool}, whether the channel sees when the entity first appears without a predecessor; and \texttt{resolvesNodeLevel : Bool}, whether the channel also gives the boundary of decisions that groups entities into nodes, so that it gives presence and succession at the level of nodes.
-\end{definition}
-
 \begin{definition}[\lean{CrisisFramework.Observation.transformationTableChannel}]
 \label{decl:CrisisFramework.Observation.transformationTableChannel}
 For every type \texttt{Entity}, the channel \texttt{transformationTableChannel : NodeSetChannel Entity} sets \texttt{coversEntitySuccession} to the constant function \texttt{true}, \texttt{coversEntityFounding} to the constant function \texttt{false} and \texttt{resolvesNodeLevel} to \texttt{false}.
@@ -792,11 +732,6 @@ The inductive type \texttt{NodeEvent} has the constructors \texttt{unchanged} (n
 \end{definition}
 
 The docstring calls the enumeration an index: the names of its elements come from the decomposition of the source and from the wording of the foundational thesis, so the enumeration does not register an informal concept of its own.
-
-\begin{definition}[\lean{CrisisFramework.Definition.countAtLeast}]
-\label{decl:CrisisFramework.Definition.countAtLeast}
-For a type $\alpha$, a list $\mathit{xs}$ of elements of $\alpha$, a predicate $\mathit{counted} : \alpha \to \mathtt{Bool}$ and a threshold $n \in \mathbb{N}$, $\mathtt{countAtLeast}\ \mathit{xs}\ \mathit{counted}\ n$ is the Boolean decision of $n \le \mathrm{length}(\mathtt{filter}\ \mathit{counted}\ \mathit{xs})$.
-\end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Definition.EventAggregation}]
 \label{decl:CrisisFramework.Definition.EventAggregation}
@@ -885,18 +820,6 @@ The declarations \texttt{eventOf} and \texttt{exists\_exposureRaisesAggregate} o
 
 The observation layer asks the following questions about events: whether a node failed to repay, whether that failure was a failure while insolvent, how many events make the aggregation fire, and which of a pair of entities with the same strength of holdings stands higher in the hierarchy. The file separates the reasons why a question has no answer. The branch of a failure needs a value in the world without a run, so its reason is that the counterfactual is not evaluated (\lean{CrisisFramework.Observation.UndeterminedReason.counterfactualUnevaluated}, \cref{decl:CrisisFramework.Observation.UndeterminedReason}). The threshold of the aggregation has no publication that gives it, so its reason is that no measurement source exists. Separating a tie in the hierarchy needs an object that the formal layers do not hold, so its reason is that the structure lacks the target (\lean{CrisisFramework.Observation.UndeterminedReason.structureLacksTarget}, \cref{decl:CrisisFramework.Observation.UndeterminedReason}). The occurrence of a failure has a source. The docstring argues that without this distinction the file would repeat the absence of a source for every question.
 
-\begin{definition}[\lean{CrisisFramework.Observation.EventAggregationChannel}]
-\label{decl:CrisisFramework.Observation.EventAggregationChannel}
-For a type \texttt{Node}, the structure \texttt{EventAggregationChannel Node} has the fields \texttt{publisher : Node}, the publisher of the channel, and the Boolean fields \texttt{showsFailureEvent} (whether the channel gives which node failed to repay), \texttt{showsEventKind} (whether it gives whether the failure was a failure while insolvent), \texttt{showsThreshold} (whether it gives how many events make the judgment fire) and \texttt{showsHierarchyTie} (whether it gives which of a pair of entities with the same strength of holdings stands higher).
-\end{definition}
-
-\begin{definition}[\lean{CrisisFramework.Observation.EventAggregationChannel.answersFailureEvent}, \lean{CrisisFramework.Observation.EventAggregationChannel.answersEventKind}, \lean{CrisisFramework.Observation.EventAggregationChannel.answersThreshold}, \lean{CrisisFramework.Observation.EventAggregationChannel.answersHierarchyTie}]
-\label{decl:CrisisFramework.Observation.EventAggregationChannel.answersFailureEvent}
-\label{decl:CrisisFramework.Observation.EventAggregationChannel.answersEventKind}
-\label{decl:CrisisFramework.Observation.EventAggregationChannel.answersThreshold}
-\label{decl:CrisisFramework.Observation.EventAggregationChannel.answersHierarchyTie}
-For a channel \texttt{C}, the judgments \texttt{C.answersFailureEvent}, \texttt{C.answersEventKind}, \texttt{C.answersThreshold} and \texttt{C.answersHierarchyTie} equal the fields \texttt{C.showsFailureEvent}, \texttt{C.showsEventKind}, \texttt{C.showsThreshold} and \texttt{C.showsHierarchyTie} respectively.
-\end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Observation.supervisoryFailureRecord}, \lean{CrisisFramework.Observation.moneyMatrixTable}, \lean{CrisisFramework.Observation.eventAggregationChannels}]
 \label{decl:CrisisFramework.Observation.supervisoryFailureRecord}
@@ -1089,11 +1012,6 @@ where both sums run over all parties.
 \subsection{Disclosure channels for net assets}
 
 For the preservation of net assets to be measured, the booked values of external assets and the grouping of parties into nodes must both be read. The disclosure channel for net positions (\cref{ch:claims}) already covers the part on claims.
-
-\begin{definition}[\lean{CrisisFramework.Observation.NetAssetsChannel}]
-\label{decl:CrisisFramework.Observation.NetAssetsChannel}
-The structure \texttt{NetAssetsChannel} has the Boolean fields \texttt{readsExternalAssetValue} (whether the channel gives the booked value of assets that are not claims), \texttt{readsDecisionFiber} (whether it gives which party is grouped into which node; a grouping of legal entities or of sectors does not fill this field) and \texttt{eliminatesIntraGroup} (whether it gives values from which the claims and the profits and losses of transactions within a group are eliminated).
-\end{definition}
 
 \begin{definition}[\lean{CrisisFramework.Observation.nationalBalanceSheetNetAssets}, \lean{CrisisFramework.Observation.entityStatementNetAssets}, \lean{CrisisFramework.Observation.consolidatedStatementNetAssets}]
 \label{decl:CrisisFramework.Observation.nationalBalanceSheetNetAssets}

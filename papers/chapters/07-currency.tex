@@ -94,11 +94,6 @@ For a type \texttt{Currency}, a structure \texttt{CurrencyStanding Currency} has
 
 The docstring excludes, in our translation, readings of the following kinds. The first holds the status of a currency as one value independent of the role. \textcite{avdjiev-mccauley-shin-2016} write that the third role is overlooked and that the dollar is pre-eminent in it, without stating the same asymmetry for trade invoicing, so a structure that does not take the role as an argument cannot hold that divergence. The second states the domain of a currency as an explicit set of nodes, which no disclosure reads in full. The docstring rejects the set of node indices ordered by inclusion for the reason given above, and it rejects a new type of jurisdictions whose sets would serve as domains, because no such type stands in the formal layers and the canonical values of the arcs did not assign its creation to the phase.
 
-\begin{definition}[\lean{CrisisFramework.Definition.CurrencyStandingFamily}]
-\label{decl:CrisisFramework.Definition.CurrencyStandingFamily}
-For a type \texttt{Currency}, \texttt{CurrencyStandingFamily Currency} abbreviates the function type $\mathbb{N} \to \mathtt{CurrencyStanding\ Currency}$, a standing at each time index.
-\end{definition}
-
 The docstring excludes, in our translation, a standing that is constant in time: the source describes the pre-eminence of the dollar as a property of the international banking system without claiming that it always held, and it writes that the offshore dollar market changed its roles over historical periods. The docstring rejects time indices on the two enumerations with a constant structure, because the requirement of rule L-13 binds the structure and not the predicates on it, and the precedents of par promise strength and the emergency funding tier stand without an index.
 
 \begin{definition}[\lean{CrisisFramework.Definition.CurrencyStanding.atLeastAsHigh}]
@@ -231,11 +226,6 @@ The docstring states, in our translation, that a reader of the channels together
 
 \textcite{shin-2012} separates the residence basis and the nationality basis on which an entity is assigned to a country, and we call the choice between them the \emph{jurisdiction basis}, and writes that the U.S. branch of a foreign bank is a U.S. bank on the residence basis and a European bank on the nationality basis. The file \texttt{CrisisFramework/Definition/DomesticCurrency.lean} defines whether a currency is the domestic currency of a node, which is a different object from the standing of \cref{sec:currency:standing}: the standing attaches to a currency, and the domestic currency attaches to a pair of a node and a currency. Its module comment states, in our translation, that the structure carries the jurisdiction basis together with the assignment, so that one instance holds the relation under one basis and the use of both bases needs two instances. The file states no theorem.
 
-\begin{definition}[\lean{CrisisFramework.Definition.JurisdictionBasis}]
-\label{decl:CrisisFramework.Definition.JurisdictionBasis}
-The inductive type \texttt{JurisdictionBasis} has the constructors \texttt{residence}, which fixes the host country by where the entity physically is, and \texttt{nationality}, which fixes it by where the parent bank belongs.
-\end{definition}
-
 The docstring excludes, in our translation, a basis fixed as one with the other derived from it, because \textcite{shin-2012} shows that the two bases point to different sets. The docstring rejects fixing the residence basis alone. Disclosures give the residence statistics at a finer grain, but \textcite{shin-2012} writes that a credit risk analysis on the residence view starts from the wrong footing and that treating losses with the capital of banks located in the United Kingdom, rather than of banks owned there, is a larger error. The docstring also rejects a third basis of ultimate risk, because neither source uses that basis to decide the domestic currency.
 
 \begin{definition}[\lean{CrisisFramework.Definition.DomesticCurrencyMap}]
@@ -245,21 +235,11 @@ For types \texttt{Node} and \texttt{Currency}, a structure \texttt{DomesticCurre
 
 The docstring excludes, in our translation, a domestic currency defined by the equality of the country of the node and the country that issues the currency. \textcite{shin-2012} describes the cross-border domestic currency assets and liabilities of euro area banks after 1999 as cross-border lending and borrowing in euros, whose borrowers stand in other countries, so the equality of countries would drop that lending. The docstring rejects these alternatives: a field of the standing structure, because the standing is indexed by currency and this assignment by a pair, and rule D-4 requires a definition that matches two informal concepts to be split; and a basis taken as a function argument, because one instance would then hold both bases and the fact that different disclosures give the assignment under each basis would disappear from the structure.
 
-\begin{definition}[\lean{CrisisFramework.Definition.DomesticCurrencyMapFamily}]
-\label{decl:CrisisFramework.Definition.DomesticCurrencyMapFamily}
-For types \texttt{Node} and \texttt{Currency}, \texttt{DomesticCurrencyMapFamily Node Currency} abbreviates $\mathbb{N} \to \mathtt{DomesticCurrencyMap\ Node\ Currency}$.
-\end{definition}
-
 The docstring excludes, in our translation, an assignment constant in time, because the series of \textcite{shin-2012} changes its meaning at the introduction of the euro. The docstring rejects a reading that puts the change in the set of nodes, because after the introduction of the euro the same bank remains under the same name and only the answer to whether the euro is its domestic currency changes.
 
 \subsection{How the observation layer reads the domestic currency}
 
 The file \texttt{CrisisFramework/Observation/DomesticCurrencyChannel.lean} asks which disclosure gives the domestic currency of a node under each basis. Its module comment states, in our translation, that the output of the file is the fact that the consolidated international banking statistics give the residence basis and not the nationality basis, held in two separate fields, and that the nationality breakdown of the locational statistics enters as two channels that differ in the nodes they cover.
-
-\begin{definition}[\lean{CrisisFramework.Observation.DomesticCurrencyChannel}]
-\label{decl:CrisisFramework.Observation.DomesticCurrencyChannel}
-For a type \texttt{Node}, a structure \texttt{DomesticCurrencyChannel Node} has the fields \texttt{coversNode : Node → Bool}, \texttt{resolvesResidenceBasis : Bool} and \texttt{resolvesNationalityBasis : Bool}.
-\end{definition}
 
 The docstring excludes, in our translation, a single field for both bases: \textcite{shin-2012} writes that, within the consolidated statistics, international claims exclude local claims in local currency, that is, in the currency of the host country, so the residence side stands in the disclosure and a single field would let it hide the lack on the nationality side. The docstring rejects a field indexed by basis, because the bases are fixed and what each basis lacks stands in a different place, and it rejects a structure without \texttt{coversNode}, because the range of nodes is one axis of the gap.
 
@@ -319,11 +299,6 @@ The docstrings of \cref{decl:CrisisFramework.Observation.bisNationalityHomeCurre
 
 \subsection{Currency position mismatch and currency funding link mismatch}
 
-\begin{definition}[\lean{CrisisFramework.Definition.MismatchDirection}]
-\label{decl:CrisisFramework.Definition.MismatchDirection}
-The inductive type \texttt{MismatchDirection} has the constructors \texttt{assetHeavy}, \texttt{liabilityHeavy} and \texttt{balanced}: on a currency axis, assets exceed liabilities, liabilities exceed assets, or their difference is zero.
-\end{definition}
-
 The docstring excludes, in our translation, a difference that is not zero but whose sign the disclosure does not show. \textcite{bruno-shin-2018} write that the currency of cash and short-term investments is unknown and not disclosed, and they measure the consequence of a mismatch instead of the mismatch, so the sign does not stand in their data; the enumeration holds only states whose sign is fixed, and the observation layer records that lack. The docstring rejects two Booleans for asset excess and liability excess, because the type would admit both at once, and it rejects a fourth constructor for a mismatch of unknown sign, because the sign derives from the balances and an unknown sign is a lack of measurement, not a value of the definition layer.
 
 \begin{definition}[\lean{CrisisFramework.Definition.CurrencyPositionMismatch}]
@@ -332,11 +307,6 @@ For types \texttt{Node} and \texttt{Currency}, a structure \texttt{CurrencyPosit
 \end{definition}
 
 The docstring excludes, in our translation, an aggregate indicator that sums the positions of several currencies into one number. \textcite{benetrix-gautam-juvenal-schmitz-2019} describe their output as the aggregate foreign currency exposure of the net external position, one number for the degree to which a country owes in foreign currency; that number crosses currency axes, and summing across currencies would need a conversion that the accounting layer forbids (rule L-12). The docstring rejects a list of mismatched currencies for each node, because a balanced currency and a currency absent from the books would look alike, and it rejects a partial map defined only on mismatched currencies, because the total map already holds the balanced state.
-
-\begin{definition}[\lean{CrisisFramework.Definition.CurrencyPositionMismatchFamily}]
-\label{decl:CrisisFramework.Definition.CurrencyPositionMismatchFamily}
-For types \texttt{Node} and \texttt{Currency}, \texttt{CurrencyPositionMismatchFamily Node Currency} abbreviates $\mathbb{N} \to \mathtt{CurrencyPositionMismatch\ Node\ Currency}$.
-\end{definition}
 
 The docstring excludes, in our translation, a set of currencies that changes over time: \textcite{benetrix-gautam-juvenal-schmitz-2019} separate a fixed set of currencies, the domestic currency and a residual group into which the currencies of countries outside their sample fall, so which currency stands separately depends on the coverage of the data, while the family uses one currency type at every time index. The docstring rejects the time index as a field and as a third argument of the direction map, following the precedent of the standing family.
 
@@ -353,11 +323,6 @@ For types \texttt{Node} and \texttt{Currency}, a structure \texttt{CurrencyFundi
 \end{definition}
 
 The docstring excludes, in our translation, a currency mismatch defined by foreign currency liabilities alone, because \textcite{casas-meleshchuk-timmer-2022}, who identify the effect from the maturity composition of foreign currency liabilities, find no effect of a revaluation on imports for exporters, holders of foreign currency assets and users of currency derivatives among the firms with such liabilities, and the liability alone does not separate them. The docstring rejects a field that gives the funded amount, because the definition layer holds no amounts; the existence of the link and its size therefore stand in different layers. The docstring rejects a field added to the position structure, because the splitting procedure separates the two concepts: one is given by external position statistics and credit registries, while the other is given by no channel at the node level and only by an estimate that reads the apparent mismatch backward at the level of a jurisdiction \parencite{borio-mccauley-mcguire-2017}.
-
-\begin{definition}[\lean{CrisisFramework.Definition.CurrencyFundingLinkMismatchFamily}]
-\label{decl:CrisisFramework.Definition.CurrencyFundingLinkMismatchFamily}
-For types \texttt{Node} and \texttt{Currency}, \texttt{CurrencyFundingLinkMismatchFamily Node Currency} abbreviates $\mathbb{N} \to \mathtt{CurrencyFundingLinkMismatch\ Node\ Currency}$.
-\end{definition}
 
 The docstring excludes, in our translation, a link reassigned after the fact at each time, because \textcite{casas-meleshchuk-timmer-2022} write that the data show how much foreign currency a firm borrowed and how much it imported in a quarter, side by side, without the link; the family takes the link as given at each time. The docstring rejects one family that returns both structures at each time, because an entity can carry one without the other and the empty instance would look like a balanced one.
 
@@ -512,11 +477,6 @@ The docstrings classify both theorems as contributions, in our translation: \cre
 
 The file \texttt{CrisisFramework/Observation/CurrencyMismatchChannel.lean} divides the reading of a currency mismatch by axes, namely the currencies of debt, assets and revenue, the derivative hedge and the funding link, and records the granularity and the recipient of each channel. Its module comment states, in our translation, that a single field would let the true axes cover the false one, that the false axis is the output of the file, and that the funding link axis stands in no channel of the list: at the node level it breaks because money is fungible, and at the level of a jurisdiction the international banking statistics read the apparent mismatch backward to estimate the amount of swap funding \parencite{casas-meleshchuk-timmer-2022,borio-mccauley-mcguire-2017}. The recipient type \lean{CrisisFramework.Observation.DisclosureRecipient} belongs to \cref{ch:holders}.
 
-\begin{definition}[\lean{CrisisFramework.Observation.MismatchGranularity}]
-\label{decl:CrisisFramework.Observation.MismatchGranularity}
-The inductive type \texttt{MismatchGranularity} has the constructors \texttt{nodeLevel} and \texttt{jurisdictionLevel}.
-\end{definition}
-
 The docstring excludes, in our translation, a transaction level carried over from trade finance: \textcite{casas-meleshchuk-timmer-2022} report that their matching stops at the firm and the quarter, and a claim carries one currency, so a single claim cannot carry a mismatch. The docstring rejects the levels of the trade finance precedent, which include the transaction level, and a granularity written only in prose.
 
 \begin{definition}[\lean{CrisisFramework.Observation.CurrencyMismatchChannel}]
@@ -655,17 +615,7 @@ The inductive type \texttt{TransmissionWitnessNode} has the constructors \texttt
 
 The docstring excludes, in our translation, an edge whose two ends are the same entity: \textcite{niepmann-schmidt-eisenlohr-2019} assume a competitive banking sector and separate funding markets for each currency, under which the bank funds a foreign currency loan in the same currency and keeps no mismatch, so the entity with the mismatch and the holder of the claim differ. The docstring rejects the unit type, on which the two ends would coincide.
 
-\begin{definition}[\lean{CrisisFramework.Definition.MismatchAxis}]
-\label{decl:CrisisFramework.Definition.MismatchAxis}
-For a type \texttt{Currency}, the inductive type \texttt{MismatchAxis Currency} has the constructors \texttt{position (c : Currency)}, the currency axis of a currency position mismatch, and \texttt{fundingLink (debt asset : Currency)}, the pair of a debt currency and an asset currency of a currency funding link mismatch; the second constructor also accepts two equal currencies, on which no mismatch stands.
-\end{definition}
-
 The docstring excludes, in our translation, a mismatch indexed only by the net position on one currency axis, because \textcite{bruno-shin-2018} treat dollar borrowing converted into domestic currency financial assets as a mismatch that needs the pair of currencies. The docstring rejects a currency with an optional second currency, whose empty second entry would be read either as a position axis or as a funding link with an undetermined asset currency, and a tag with two currencies, whose second currency would mean nothing on the position axis.
-
-\begin{definition}[\lean{CrisisFramework.Definition.CurrencyMismatchTransmission}]
-\label{decl:CrisisFramework.Definition.CurrencyMismatchTransmission}
-For types \texttt{Node} and \texttt{Currency}, a structure \texttt{CurrencyMismatchTransmission Node Currency} has one field \texttt{transmits : Node → Node → MismatchAxis Currency → Currency → Bool}: whether the mismatch of the first entity on the axis raises the possibility of repayment failure of the first entity through a claim in the given currency on it that the second entity holds. The caller guarantees that such a claim exists.
-\end{definition}
 
 The docstring excludes, in our translation, an edge that changes the position of the holder directly, because in the model of \textcite{niepmann-schmidt-eisenlohr-2019} the bank funds the loan in its currency and only the borrower's capacity to repay changes. The docstring rejects an edge indexed by a claim, because a claim carries one currency and cannot carry a mismatch; a field for the strength of the edge, which the dimensionless definition layer cannot hold; a separate structure or field for the funding link form, which would split a concept that the glossary layer holds as one; the asset currency alone added to the index, which would give one argument two meanings; and the currency of the claim fixed to the debt currency of a funding link, which would exclude claims in other currencies, as the accounting layer already rejected the diagonal form of \cref{decl:CrisisFramework.Accounting.claimsOnMismatchedDebtors}. The docstring also states that a path through financial assets that the mismatched entity holds, toward the funding of their issuer, does not stand in the structure; the currency constraints of that entity and the rollover failure of the issuer receive it, and an identity of the funding failure file of the accounting layer states the holder side of the amount.
 
@@ -752,11 +702,6 @@ The guidance of the International Monetary Fund on the recording of central bank
 
 \subsection{The agreement, its reach and its attribution of exchange rate risk}
 
-\begin{definition}[\lean{CrisisFramework.Definition.AdmissionLocus}]
-\label{decl:CrisisFramework.Definition.AdmissionLocus}
-The inductive type \texttt{AdmissionLocus} has the constructors \texttt{recipientAttribute}, a criterion that attaches to a property of the recipient, and \texttt{pairRelation}, a criterion that attaches to the relation between the two parties.
-\end{definition}
-
 The docstring excludes, in our translation, the reading of the conditions for a line as properties of the recipient alone: the European Central Bank names as its last criterion its own need to obtain the counterparty's currency, which is a relation between the parties \parencite{ecb-swap-lines}. The docstring rejects a single predicate on the recipient, which would lose that criterion.
 
 \begin{definition}[\lean{CrisisFramework.Definition.AdmissionCriteria}, \lean{CrisisFramework.Definition.AdmissionCriteriaFamily}]
@@ -800,12 +745,6 @@ The docstring states, in our translation, that the reach answers the question of
 \label{decl:CrisisFramework.Definition.CentralBankSwapLine.reaches_eq_of_no_onlending}
 For a type \texttt{Node} with decidable equality, a line $s$ and an onlending eligibility $E$, if $E.\mathtt{eligible}\ s.\mathtt{recipient}\ s.\mathtt{suppliedCurrency}\ m = \mathtt{false}$ for every $m$, then for every node $n$, $s.\mathtt{reaches}\ E\ n$ equals the decision of $n = s.\mathtt{recipient}$.
 \end{theorem}
-
-\begin{definition}[\lean{CrisisFramework.Definition.SwapLineNetwork}, \lean{CrisisFramework.Definition.SwapLineNetworkFamily}]
-\label{decl:CrisisFramework.Definition.SwapLineNetwork}
-\label{decl:CrisisFramework.Definition.SwapLineNetworkFamily}
-For types $\iota$, \texttt{Node}, \texttt{Currency}, \texttt{Num} and \texttt{Obs}, a structure \texttt{SwapLineNetwork ι Node Currency Num Obs} has the fields \texttt{index : Finset ι} and \texttt{assign : ι → CentralBankSwapLine Node Currency Num Obs}. \texttt{SwapLineNetworkFamily ι Node Currency Num Obs} abbreviates $\mathbb{N} \to \mathtt{SwapLineNetwork}\ \iota\ \mathtt{Node\ Currency\ Num\ Obs}$.
-\end{definition}
 
 The docstrings exclude, in our translation, a set of lines independent of time, because the answers of the Federal Reserve state that the temporary lines established in an earlier crisis were allowed to expire after it subsided, so the set of counterparties changes in both directions over time \parencite{frb-2020-swap-faq}. The docstrings reject a family attached to a single line, since the question of CQ-fin-6 takes one line, and a time index as a field of a line.
 
@@ -881,11 +820,6 @@ The docstrings classify \cref{decl:CrisisFramework.Accounting.drawnTotalUnder_le
 
 The file \texttt{CrisisFramework/Observation/SwapLineChannel.lean} records which disclosure gives each field of a line, and it assembles the answer of CQ-fin-6. Its module comment states, in our translation, that the output of the file is the absence of any public channel that gives the notice of termination, and that the answer of CQ-fin-6 depends on the issuer: the same question yields a truth value for an issuer whose disclosures cover both links of the reach and the absence of a measurement source for an issuer that covers only one.
 
-\begin{definition}[\lean{CrisisFramework.Observation.SwapLineGranularity}]
-\label{decl:CrisisFramework.Observation.SwapLineGranularity}
-The inductive type \texttt{SwapLineGranularity} has the constructors \texttt{pairLevel}, \texttt{recipientLevel} and \texttt{aggregateLevel}.
-\end{definition}
-
 The docstring excludes, in our translation, a single unit of disclosure, because the guidance of the Fund records only activated funds of the requesting central bank, so aggregated figures do not resolve into pairs \parencite{imf-fx-liquidity-lines}. The docstring rejects a Boolean for the pair level, which would merge a recipient-level disclosure with an aggregate.
 
 \begin{definition}[\lean{CrisisFramework.Observation.MeasurementProvenance}]
@@ -937,12 +871,6 @@ The following hold. Every channel $c$ in \texttt{publicChannels} has $c.\mathtt{
 \end{theorem}
 
 The docstrings classify each of these statements as a contribution, in our translation. The absence of a public channel for termination is the output of the file; a channel for termination exists but is not public, so the lack follows from the boundary of publication and not from the absence of the axis; whether the cap can be measured depends on the channel and not on the variable; the provenance field does not follow from the other fields; and the absence of a source appears as a false axis and not as an empty channel.
-
-\begin{definition}[\lean{CrisisFramework.Observation.coversPair}, \lean{CrisisFramework.Observation.readsOnlending}]
-\label{decl:CrisisFramework.Observation.coversPair}
-\label{decl:CrisisFramework.Observation.readsOnlending}
-For a list $\mathit{chs}$ of channels over \texttt{Node} and a line $s$, $\mathtt{coversPair}\ \mathit{chs}\ s$ returns whether some channel $c$ in $\mathit{chs}$ has $c.\mathtt{coversSupplier}\ s.\mathtt{supplier} \mathbin{\&\&} c.\mathtt{coversRecipient}\ s.\mathtt{recipient}$, and $\mathtt{readsOnlending}\ \mathit{chs}\ s$ returns whether some channel $c$ in $\mathit{chs}$ has $c.\mathtt{readsOnlendingEligibility} \mathbin{\&\&} c.\mathtt{coversRecipient}\ s.\mathtt{recipient}$.
-\end{definition}
 
 The docstrings exclude, in our translation, a pair counted as covered when one channel covers the supplier and another covers the recipient, because the extraction record of the disclosures of the European Central Bank finds that the reach of a pair does not follow from one document \parencite{ecb-swap-lines}, and eligibility read from the supplier's disclosures \parencite{frb-2020-swap-faq}. The docstrings reject a product of two disjunctions over the list and a judgment of eligibility that ignores whether the channel covers the recipient.
 
@@ -1080,11 +1008,6 @@ The docstrings classify both theorems as contributions, in our translation. The 
 
 The file \texttt{CrisisFramework/Observation/PublicPutConstraintChannel.lean} asks which disclosure shows the access of an entity to public puts and whether that access widens the fields of the constraint. Its module comment states, in our translation, that the widening on the liability side and on the asset side come from different sources, that access and eligibility enter as different fields because the operational terms of one central bank keep participation and access to facilities confidential \parencite{boe-smf-participation-terms}, and that the file records the absence of a source channel by channel rather than as a universal statement, because no document that the project read gives access by institution and a universal claim would rest on documents not read.
 
-\begin{definition}[\lean{CrisisFramework.Observation.PublicPutConstraintChannel}]
-\label{decl:CrisisFramework.Observation.PublicPutConstraintChannel}
-For a type \texttt{Entity}, a structure \texttt{PublicPutConstraintChannel Entity} has the fields \texttt{coversAccess : Entity → Bool}, \texttt{coversEligibility : Entity → Bool}, \texttt{resolvesCapWidening : Bool} and \texttt{resolvesEligibilityWidening : Bool}.
-\end{definition}
-
 The docstring excludes, in our translation, the statement of a central bank's list of eligible collateral that it keeps eligible collateral under review, reserves the right to reject any security at any time, and is therefore not bound by the published list \parencite{boe-2026-level-b}; that reservation leaves eligibility itself open, so the list does not resolve the widening on the asset side. The docstring rejects the reuse of the emergency funding channel of \cref{ch:hierarchy}, which observes access and not its effect on the constraint, and a single field for both widenings.
 
 \begin{definition}[\lean{CrisisFramework.Observation.eligibleCollateralDisclosurePutChannel}, \lean{CrisisFramework.Observation.counterpartyEligibilityChannel}]
@@ -1205,13 +1128,6 @@ The docstrings classify the three theorems as contributions, in our translation.
 
 \subsection{Realizing a funding failure on a claim set}
 
-\begin{definition}[\lean{CrisisFramework.Definition.ClaimSet.reassignHolder}, \lean{CrisisFramework.Definition.ClaimSet.withoutIndices}, \lean{CrisisFramework.Definition.ClaimSet.replaceAt}]
-\label{decl:CrisisFramework.Definition.ClaimSet.reassignHolder}
-\label{decl:CrisisFramework.Definition.ClaimSet.withoutIndices}
-\label{decl:CrisisFramework.Definition.ClaimSet.replaceAt}
-For a claim set $S$ with index type $\iota$ with decidable equality and a finite set $D$ of indices: $S.\mathtt{reassignHolder}\ D\ b$ keeps the index of $S$ and assigns to each $i \in D$ the claim $S.\mathtt{assign}\ i$ with holder $b$, leaving the other claims unchanged; $S.\mathtt{withoutIndices}\ D$ has the index $S.\mathtt{index}$ filtered to the indices not in $D$ and the same assignment; and for a map $g$ from claims to claims, $S.\mathtt{replaceAt}\ D\ g$ keeps the index and assigns $g\ (S.\mathtt{assign}\ i)$ to each $i \in D$.
-\end{definition}
-
 The docstrings exclude, in our translation, a placement taken up by several underwriters, which the table of underwriters in the Korean report on issuance results gives by underwriter \parencite{krx-issuance-report-forms}, so the operations must be applied once per underwriter, and the later disposition of an uncontracted amount, which a new claim receives. The docstrings reject the amount added as a claim under a new index, which would widen the index type and separate the planned and realized index sets; an amount set to zero, which would leave a claim that does not exist in the set; and a map that changes only maturity and trigger.
 
 \begin{definition}[\lean{CrisisFramework.Definition.FundingFailureKind.realize}]
@@ -1234,12 +1150,6 @@ For a form $k$, a seeker, a bearer, finite sets $D$ and $A$ of indices and a cla
 \end{definition}
 
 The docstring excludes, in our translation, a liquidity guarantee that repays commercial paper only when the conduit's assets are not in default \parencite{acharya-schnabl-suarez-2013}: the operation takes the set of purchased assets as an argument and not the test that selects them, which belongs to the contract. The docstring rejects the enumeration unchanged with this operation added, under which the asset landing would be a shifted form and \texttt{realize} would reassign the unrenewed amount that was repaid, and it rejects the index set of purchased assets added to the signature of \texttt{realize}. The auxiliary lemma \lean{CrisisFramework.Definition.FundingFailureKind.realizeAssetPurchase_empty} states that the operation equals \texttt{realize} when no asset is purchased.
-
-\begin{definition}[\lean{CrisisFramework.Definition.FundingFailureIncidence}, \lean{CrisisFramework.Definition.FundingFailureIncidenceFamily}]
-\label{decl:CrisisFramework.Definition.FundingFailureIncidence}
-\label{decl:CrisisFramework.Definition.FundingFailureIncidenceFamily}
-For types \texttt{Node} and \texttt{Currency}, a structure \texttt{FundingFailureIncidence Node Currency} has one field \texttt{failedWith : Node → Currency → FundingFailureKind → Bool}, whether the node suffered a funding failure of the form in its funding in the currency. \texttt{FundingFailureIncidenceFamily Node Currency} abbreviates $\mathbb{N} \to \mathtt{FundingFailureIncidence\ Node\ Currency}$.
-\end{definition}
 
 The docstring of the structure excludes, in our translation, the fact that the withdrawals at Northern Rock came from institutional investors rather than individuals \parencite{northern-rock}: the structure records where a failure occurred and not who caused it, and the constraint structure receives the symmetry in which a tightened constraint of the creditor appears as a run on the borrower. The docstring rejects an optional map from nodes to forms, which would allow one form per node, a map from forms to lists of nodes, and currencies kept only in the accounting layer. The docstring of the family excludes the point that coordination failure alone does not explain the run, so market-wide factors must enter \parencite{northern-rock}.
 
