@@ -778,11 +778,17 @@ The kind of a share is either \texttt{held}, a share kept without being pledged,
 \texttt{pledged}, a share bound to a pledge.
 \end{definition}
 
+The docstring excludes inventory financed by a transfer of title, which leaves the books and falls
+into neither kind \parencite{minko-2016}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.ShareSet}]
 \label{decl:CrisisFramework.Definition.ShareSet}
 A share set consists of a finite set \texttt{index} of share indices and an assignment
 \texttt{assign} from share indices to shares of external assets.
 \end{definition}
+
+The docstring excludes the rule by which an exchange aggregates related holdings when it measures
+concentration \parencite{lme-2001-warrant-concentration}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.PledgeSet.hasMultiplePledgesOn}]
 \label{decl:CrisisFramework.Definition.PledgeSet.hasMultiplePledgesOn}
@@ -791,6 +797,9 @@ in the index of $P$ whose pledged assets both equal $a$ and whose pledged items 
 claims.
 \end{definition}
 
+The docstring excludes pledges that repeat over time, as when goods in a bonded warehouse are sold
+back and financed again \parencite{tang-zhu-2016}.
+
 \begin{definition}[\lean{CrisisFramework.Accounting.heldShareTotalOn}]
 \label{decl:CrisisFramework.Accounting.heldShareTotalOn}
 For a share set $H$ over $\mathbb{Z}$ and an asset $a$, the held share total is the sum over $i$ in
@@ -798,11 +807,18 @@ the index of $H$ of the share of $i$, counted only when its asset is $a$ and its
 \texttt{held}.
 \end{definition}
 
+The docstring excludes telling shares that a disclosure confirms from others, because the exchange
+publishes stocks in registered warehouses only and the metal at Qingdao lay elsewhere
+\parencite{lme-2025-off-warrant-daily,lme-2011-metal-lending-guidance,ewhc-2015-mercuria-citibank}.
+
 \begin{definition}[\lean{CrisisFramework.Accounting.pledgedShareTotalOn}]
 \label{decl:CrisisFramework.Accounting.pledgedShareTotalOn}
 The pledged share total on $a$ is the same sum counted only when the asset is $a$ and the kind is
 \texttt{pledged}.
 \end{definition}
+
+The docstring excludes inventory financed by a transfer of title, which leaves the disclosure of
+pledged inventories \parencite{iasb-ias-2,minko-2016}.
 
 \begin{theorem}[\lean{CrisisFramework.Accounting.exists_pledgedShareTotalOn_gt_heldShareTotalOn}]
 \label{decl:CrisisFramework.Accounting.exists_pledgedShareTotalOn_gt_heldShareTotalOn}
@@ -826,6 +842,9 @@ $\mathbb{Z}$ and a party $p$, the collateral capacity of $p$ is the sum over $i$
 of the share of $i$, counted only when its holder is $p$, its kind is \texttt{held} and the asset
 eligibility of $k$ is true for its asset.
 \end{definition}
+
+The docstring excludes the supervisory discretion to count non-eligible assets in jurisdictions with
+very narrow eligibility lists \parencite{bcbs-2013-lcr}.
 
 \begin{theorem}[\lean{CrisisFramework.Accounting.collateralCapacityOf_le_of_assetEligible_imp}]
 \label{decl:CrisisFramework.Accounting.collateralCapacityOf_le_of_assetEligible_imp}
@@ -851,6 +870,9 @@ A disclosure channel of shares over \texttt{Asset} consists of Booleans \texttt{
 \texttt{reportsCarryingAmount} and \texttt{reportsEligibility}.
 \end{definition}
 
+The docstring excludes the change of frequency and delay of the publication of unregistered stocks
+over time \parencite{lme-2025-off-warrant-daily,lme-2026-off-warrant-reporting}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.ShareChannel.noSource}]
 \label{decl:CrisisFramework.Observation.ShareChannel.noSource}
 The no-source channel of shares sets every Boolean field to false and resolves no asset. The channel is
@@ -865,6 +887,9 @@ and reports neither holder shares nor pledged shares nor carrying amounts nor el
 does not cover bonded warehouses.
 \end{definition}
 
+The docstring excludes stocks outside the registered warehouses of the exchange, such as the metal
+at Qingdao \parencite{lme-2025-off-warrant-daily,ewhc-2015-mercuria-citibank}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.financialStatementShareChannel}]
 \label{decl:CrisisFramework.Observation.financialStatementShareChannel}
 The channel of financial statements reports pledged shares and covers unregistered stocks and
@@ -872,11 +897,17 @@ bonded warehouses, resolves no asset, and reports neither the total nor holder s
 amounts nor eligibility.
 \end{definition}
 
+The docstring excludes inventory financed by a transfer of title, which leaves the books and the
+disclosure \parencite{iasb-ias-2,minko-2016}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.eligibleSecuritiesListChannel}]
 \label{decl:CrisisFramework.Observation.eligibleSecuritiesListChannel}
 For a predicate \texttt{resolves} on assets, the channel of the published list of eligible
 securities resolves assets by \texttt{resolves}, and every other field is false.
 \end{definition}
+
+The docstring excludes the security whose eligibility depends on its holder, because the fields take
+the asset and not the holder \parencite{boe-2026-level-b}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.ShareChannel.answersCarryingAmount}]
 \label{decl:CrisisFramework.Observation.ShareChannel.answersCarryingAmount}
@@ -884,11 +915,17 @@ A channel answers the carrying amount of $a$ exactly when it resolves $a$ and re
 shares, carrying amounts and eligibility.
 \end{definition}
 
+The docstring excludes eligibility that results from a request and a review, for which the Bank of
+England may charge the participant \parencite{boe-2026-level-b}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.ShareChannel.answersEligibleHolding}]
 \label{decl:CrisisFramework.Observation.ShareChannel.answersEligibleHolding}
 A channel answers the eligible holding of $a$ exactly when it reports eligibility and holder
 shares, covers unregistered stocks and bonded warehouses, and resolves $a$.
 \end{definition}
+
+The docstring excludes goods in a bonded warehouse against which a receipt is issued, which a
+channel without bonded warehouses does not see \parencite{tang-zhu-2016}.
 
 \begin{theorem}[\lean{CrisisFramework.Observation.answersCarryingAmount_eq_false_on_all_channels}]
 \label{decl:CrisisFramework.Observation.answersCarryingAmount_eq_false_on_all_channels}
