@@ -96,7 +96,8 @@ discretion, which is \texttt{none} when the authority placed none.
 \end{definition}
 
 The docstring excludes a single field of standing that receives the act of the authority as its
-value, because the value would then lose which standing was used \parencite[E-68~\S4-2;][]{eu-833-2014}.
+value, because the value would then lose which standing was used
+\parencite[E-68~\S4-2;][]{eu-833-2014}.
 
 We call such a value a \emph{discretionary standing}.
 
@@ -879,8 +880,8 @@ certificates e} when \texttt{counting} is \texttt{personMajority}.
 \end{definition}
 
 The docstring excludes joining the countings by disjunction, because an entity that the UK counting
-leaves outside would enter through the US counting \parencite[E-94~\S5-2;][]{ofac-50-percent-faqs,
-ofsi-2026-general-guidance}.
+leaves outside would enter through the US counting
+\parencite[E-94~\S5-2;][]{ofac-50-percent-faqs, ofsi-2026-general-guidance}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.CountingWitnessShare}]
 \label{decl:CrisisFramework.Definition.CountingWitnessShare}
@@ -1723,7 +1724,7 @@ values that the channel gives.
 \end{definition}
 
 The docstring excludes taking a channel that gives the entity, the time and the deal kind as giving
-them in one place, which the regulation does not \parencite[E-68~\S4-1;][]{eu-833-2014}.
+them in one place, because the regulation keeps them apart \parencite[E-68~\S4-1;][]{eu-833-2014}.
 
 We call an entity caught by ownership, control or agency without being listed a \emph{propagated
 entity}.
@@ -1782,8 +1783,8 @@ For a list \texttt{chs} of channels, \texttt{readsThreeAxesInOnePlace chs} is tr
 channel of \texttt{chs} gives listed entities, times and deal kinds and gives them in one place.
 \end{definition}
 
-The docstring excludes taking a channel that gives all axes as giving them in one place, which the
-consolidated text does not \parencite[E-68~\S4-1;][]{eu-833-2014}.
+The docstring excludes taking a channel that gives all axes as giving them in one place, because the
+consolidated text keeps them apart \parencite[E-68~\S4-1;][]{eu-833-2014}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.readsPropagatedAxes}]
 \label{decl:CrisisFramework.Observation.readsPropagatedAxes}
@@ -1835,8 +1836,8 @@ chain of legal persons that need not themselves be listed
 \texttt{noLegalCut : Entity → Time → NetworkKind → Bool} is false everywhere.
 \end{definition}
 
-The docstring excludes a cut that would produce the divergences of the answers, because a cut that
-is false everywhere leaves them to the list of channels \parencite[E-68~\S2-3;][]{eu-833-2014}.
+The docstring excludes a cut that would produce the divergences of the answers, because under a cut
+that is false everywhere they come from the list of channels \parencite[E-68~\S2-3;][]{eu-833-2014}.
 
 \begin{theorem}[\lean{CrisisFramework.Observation.sanction_answer_follows_cut_for_listed}]
 \label{decl:CrisisFramework.Observation.sanction_answer_follows_cut_for_listed}
