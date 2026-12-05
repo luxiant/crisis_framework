@@ -1400,11 +1400,17 @@ For types \texttt{System} and \texttt{Node}, an access \texttt{MessagingSystemAc
 the field \texttt{connected : System → Node → Bool}, which states whether an entity accesses a system.
 \end{definition}
 
+The docstring excludes the system as a node of the payment chain, because the central bank that
+built it is already a node \parencite[E-71~\S2-5;][]{garratt-koo-wilkens-shin-2024}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.MessagingSystemAccess.sharedBy}]
 \label{decl:CrisisFramework.Definition.MessagingSystemAccess.sharedBy}
 For an access \texttt{A}, a system \texttt{s} and entities \texttt{a} and \texttt{b},
 \texttt{A.sharedBy s a b} is the conjunction of \texttt{A.connected s a} and \texttt{A.connected s b}.
 \end{definition}
+
+The docstring excludes deciding by the access of one side, because the edges of the network stand
+between two entities \parencite[E-71~\S2-1;][]{garratt-koo-wilkens-shin-2024}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.MessagingSystemAccess.linkedVia}]
 \label{decl:CrisisFramework.Definition.MessagingSystemAccess.linkedVia}
@@ -1412,6 +1418,9 @@ For an access \texttt{A}, a list \texttt{ss : List System} and entities \texttt{
 \texttt{A.linkedVia ss a b} is true exactly when \texttt{A.sharedBy s a b} is true for some
 \texttt{s} in \texttt{ss}.
 \end{definition}
+
+The docstring excludes deciding with a single system, because the regulation widens its targets to
+every system of the central bank \parencite[E-68~\S2-8;][]{eu-833-2014}.
 
 The docstring of \texttt{linkedVia} carries a judgment paragraph. In our translation, its auxiliary
 claim is that a messaging link stands between two entities when they share a system. The combination
@@ -1453,6 +1462,9 @@ whose relation \texttt{linked k a b} is \texttt{A.linkedVia ss a b} when \texttt
 \texttt{ownershipShare}, \texttt{centralBankSwap}, \texttt{currencyMismatchTransmission} or
 \texttt{tradeFinanceLink}.
 \end{definition}
+
+The docstring excludes a link without kind, which would fold screening, messaging and account
+updating into one graph \parencite[E-71~\S2-2;][]{garratt-koo-wilkens-shin-2024}.
 
 \begin{theorem}[\lean{CrisisFramework.Definition.membership_confined_to_messaging}]
 \label{decl:CrisisFramework.Definition.membership_confined_to_messaging}
