@@ -896,7 +896,7 @@ The docstrings establish the links by which the position in the hierarchy separa
 For a type \texttt{Entity}, \texttt{eligibleCollateralDisclosurePutChannel} has every field false (the coverage fields as the constant function \texttt{false}). For a function $\mathit{listed} : \mathtt{Entity} \to \mathtt{Bool}$, $\mathtt{counterpartyEligibilityChannel}\ \mathit{listed}$ has \texttt{coversAccess} constantly \texttt{false}, \texttt{coversEligibility} equal to $\mathit{listed}$, and both widening fields false.
 \end{definition}
 
-\texttt{eligibleCollateralDisclosurePutChannel} excludes the procedure by which the central bank receives requests for eligibility on a set form, whose observer is the participant and not a reader of the disclosure \parencite{boe-2026-level-b}. \texttt{counterpartyEligibilityChannel} excludes a jurisdiction that publishes the number of participants with reserve accounts but not their names \parencite{boe-2023-omo-report}.
+\texttt{eligibleCollateralDisclosurePutChannel} excludes the procedure by which the central bank receives requests for eligibility on a set form, whose observer is the participant and not a reader of the disclosure \parencite{boe-2026-level-b}. \texttt{counterpartyEligibilityChannel} excludes a jurisdiction that publishes the requirements for reserve accounts and the number of participants but not their names \parencite{boe-2023-omo-report}.
 
 The first channel reads the disclosure of eligible collateral \parencite{boe-2026-level-b}. The second channel reads the published rules of counterparty eligibility and the lists of institutions \parencite{ecb-faq-mfi-lists,frb-2026-master-account-database,nyfed-2025-srf-counterparties}.
 
@@ -928,7 +928,7 @@ The docstring excludes the note on commitments and guarantees that reports the r
 The inductive type \texttt{RolloverFailureKind} has the constructors \texttt{shifted (landing : BackstopLanding)}, in which a commitment such as a contractual credit line takes on the unrenewed amount, and \texttt{runoff}, in which no commitment exists and the unrenewed liability runs off at maturity. The function \texttt{backstopped} returns \texttt{true} on \texttt{shifted} and \texttt{false} on \texttt{runoff}.
 \end{definition}
 
-The type excludes the case in which banks took investment vehicles back onto their balance sheets when market funding dried up, because the source does not say whether a commitment bound them \parencite{claessens-pozsar-ratnovski-singh-2012}. \texttt{backstopped} excludes the private liquidity put that credit lines provided after commercial paper could not be rolled over, whose covered amount the index does not hold \parencite{pozsar-adrian-ashcraft-boesky-2010}.
+The type excludes the case in which banks took investment vehicles back onto their balance sheets when market funding dried up, because the source does not say whether a commitment bound them \parencite{claessens-pozsar-ratnovski-singh-2012}. \texttt{backstopped} excludes the private liquidity put that credit lines provided after asset-backed commercial paper could not be rolled over, whose covered amount the index does not hold \parencite{pozsar-adrian-ashcraft-boesky-2010}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.PipelineFailureKind}, \lean{CrisisFramework.Definition.PipelineFailureKind.underwritten}]
 \label{decl:CrisisFramework.Definition.PipelineFailureKind}
@@ -1033,7 +1033,7 @@ The file \texttt{CrisisFramework/Definition/LiquidityPutTiming.lean} lets the as
 A structure \texttt{TierPutReach} has one field \texttt{reaches : EmergencyFundingTier → LiquidityPutKind → Bool}, whether a tier reaches a put at the time, read without accumulation. \texttt{TierPutReach.panicBaseline} has \texttt{reaches} equal to \lean{CrisisFramework.Definition.EmergencyFundingTier.reaches} (\cref{decl:CrisisFramework.Definition.EmergencyFundingTier.reaches}). \texttt{TierPutReachFamily} abbreviates $\mathbb{N} \to \mathtt{TierPutReach}$. For a family $F$ and a time $i$, $F.\mathtt{backstopAt}\ i$ is $(F\ i).\mathtt{reaches}\ \mathtt{sovereign}\ \mathtt{currencyBackstopAccess}$.
 \end{definition}
 
-\texttt{TierPutReach} excludes the currency backstop option that is not exercised in normal times, which the family holds \parencite{pozsar-2014}. \texttt{TierPutReachFamily} excludes a public action that created a node instead of changing the access of a tier \parencite{ashcraft-malz-pozsar-2012}. \texttt{backstopAt} excludes the statement that banks rarely sell assets in fire sales, which concerns the need to sell and not access \parencite{pozsar-2014}.
+\texttt{TierPutReach} excludes the currency backstop option that is not exercised in normal times, whose variation over time the family holds \parencite{pozsar-2014}. \texttt{TierPutReachFamily} excludes a public action that created a node instead of changing the access of a tier \parencite{ashcraft-malz-pozsar-2012}. \texttt{backstopAt} excludes the statement that banks rarely sell assets in fire sales, which concerns the need to sell and not access \parencite{pozsar-2014}.
 
 The types \lean{CrisisFramework.Definition.EmergencyFundingTier} and \lean{CrisisFramework.Definition.LiquidityPutKind} belong to \cref{ch:hierarchy}.
 
