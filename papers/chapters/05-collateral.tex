@@ -86,6 +86,10 @@ type \texttt{Asset} and a field \texttt{asClaim} of type \texttt{Option Idx}, wh
 index of the item in a claim set when the item is a claim and \texttt{none} otherwise.
 \end{definition}
 
+The docstring excludes reading the metal held at Qingdao in 2014 and the warehouse receipts that
+circulated several times as one object, which the structure keeps apart
+\parencite{reuters-2014-china-port-probe,reuters-2014-commodity-finance-worry}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.Pledge}]
 \label{decl:CrisisFramework.Definition.Pledge}
 A pledge over \texttt{Idx} and \texttt{Asset} consists of a pledgeable item \texttt{pledged}, an
@@ -96,6 +100,10 @@ the creditor; the obligor of the return claim is the receiver of the collateral 
 the provider.
 \end{definition}
 
+The docstring excludes the margin that an ISDA master agreement sets on a net exposure and the
+question whether collateral enters the insolvency estate, because a repo and a pledge take the same
+shape \parencite{minko-2016,ewhc-2015-mercuria-citibank}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.Pledge.linksTo}]
 \label{decl:CrisisFramework.Definition.Pledge.linksTo}
 For a claim set $S$ (\lean{CrisisFramework.Definition.ClaimSet}, \cref{ch:claims}) and pledges $p$
@@ -105,17 +113,27 @@ currency field. For a return claim, the currency field records the kind of the e
 to be returned.
 \end{definition}
 
+The docstring excludes the delivery in settlement of a trade that the chain example of
+\textcite{pozsar-singh-2011} counts as one of its turns, because that step secures no claim.
+
 \begin{definition}[\lean{CrisisFramework.Definition.PledgeSet}]
 \label{decl:CrisisFramework.Definition.PledgeSet}
 A pledge set over \texttt{PIdx}, \texttt{Idx} and \texttt{Asset} consists of a finite set
 \texttt{index} of pledge indices and an assignment \texttt{assign} from \texttt{PIdx} to pledges.
 \end{definition}
 
+The docstring excludes telling a lawful rehypothecation from a broken uniqueness of possession, as
+at Qingdao in 2014, when one item appears in several pledges
+\parencite{reuters-2014-china-port-probe,reuters-2014-commodity-finance-worry}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.PledgeSet.isChainHead}]
 \label{decl:CrisisFramework.Definition.PledgeSet.isChainHead}
 The pledge at index $i$ of $P$ is a chain head exactly when no $k$ in the index of $P$ satisfies
 that the pledge at $k$ links to the pledge at $i$.
 \end{definition}
+
+The docstring excludes the collateral that a receiving dealer supplies from its own balance sheet,
+which \textcite{singh-2011} ignores as small and the structure cannot measure.
 
 \subsection*{The collateral book}
 
@@ -130,12 +148,18 @@ the evaluated amount of the return claim of the pledge at $i$, where the term is
 the pledge carries the right of rehypothecation and its return claim has currency $g$.
 \end{definition}
 
+The docstring excludes the limit that Regulation T and SEC Rule 15c3-3 set on rehypothecation in the
+United States, so the total also counts collateral above that limit \parencite{singh-aitken-2010}.
+
 \begin{definition}[\lean{CrisisFramework.Accounting.sourceTotal}]
 \label{decl:CrisisFramework.Accounting.sourceTotal}
 The source total is the sum of the same terms as the pledged total, where a term is counted only
 when the pledge carries the right of rehypothecation, is a chain head in $P$ and has a return
 claim of currency $g$.
 \end{definition}
+
+The docstring excludes the collateral that a dealer supplies from its own balance sheet, which drops
+out of the total because the dealer also receives collateral \parencite{singh-2011}.
 
 \begin{definition}[\lean{CrisisFramework.Accounting.claimCoverageTotal}]
 \label{decl:CrisisFramework.Accounting.claimCoverageTotal}
@@ -144,6 +168,9 @@ $i$ in the index of $P$ of the evaluated amount of the claim that the pledge at 
 the term is counted only when the pledged item is the claim $j$ and the secured claim has currency
 $c$.
 \end{definition}
+
+The docstring excludes tri-party repo collateral that a custodian segregates and that cannot be
+rehypothecated, where the total cannot tell that duplication is barred \parencite{singh-2011}.
 
 \begin{theorem}[\lean{CrisisFramework.Accounting.sourceTotal_le_pledgedTotal}]
 \label{decl:CrisisFramework.Accounting.sourceTotal_le_pledgedTotal}
