@@ -324,7 +324,7 @@ network of contracts.
 
 The file CrisisFramework/Definition/SignalOrigin.lean separates two mechanisms by which the firings
 of clauses are correlated. In the first, two clauses read the same signal. In the second, the firing
-of one clause moves a signal that another clause reads, and the grammar did not hold that case.
+of one clause moves a signal that another clause reads.
 
 \begin{definition}[\lean{CrisisFramework.Definition.Trigger.readsExt}]
 \label{decl:CrisisFramework.Definition.Trigger.readsExt}
@@ -628,10 +628,9 @@ of a publication does not support its absence. The channel \texttt{filedSchedule
 schedules that filers with the United States Securities and Exchange Commission attached to their
 disclosures \parencite{jpmorgan-arcos-dorados-2009-schedule}; \texttt{issuerStatementChannel} takes
 the financial statements of the filer, whose notes state a default not cured at the balance sheet
-date \parencite{sec-rule-210-4-08}; \texttt{accelerationReportChannel} takes the report of an
-acceleration under Item 2.04 of Form 8-K \parencite{sec-form-8-k}; and
-\texttt{quarterlyDefaultChannel} takes the item of Form 10-Q on defaults upon senior securities
-\parencite{sec-form-10-q}.
+date \parencite{sec-rule-210-4-08}; \texttt{accelerationReportChannel} takes the report under Item
+2.04 of Form 8-K \parencite{sec-form-8-k}; and \texttt{quarterlyDefaultChannel} takes the item of
+Form 10-Q on defaults upon senior securities \parencite{sec-form-10-q}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.PathCoverage}]
 \label{decl:CrisisFramework.Observation.PathCoverage}
@@ -912,9 +911,10 @@ the commercial invoice must be issued in the currency of the credit \parencite{u
 
 The file CrisisFramework/Observation/BasketBindingChannel.lean records which axes of a basket a
 disclosure supplies. The channel \texttt{documentaryCreditIssue} takes the message that issues a
-credit, whose mandatory field carries the currency code and the amount of a leg but no identifier of
-the obligation \parencite{swift-category7}, and \texttt{commercialInvoiceSet} takes the commercial
-invoices, which UCP 600 requires to be issued in the currency of the credit \parencite{ucp600}.
+credit, whose mandatory field carries the currency code and the amount of a leg while no mandatory
+identifier binds several messages to one obligation \parencite{swift-category7}, and
+\texttt{commercialInvoiceSet} takes the commercial invoices, which UCP 600 requires to be issued in
+the currency of the credit \parencite{ucp600}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.BasketBindingChannel}]
 \label{decl:CrisisFramework.Observation.BasketBindingChannel}
