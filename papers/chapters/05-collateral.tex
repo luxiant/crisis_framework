@@ -71,8 +71,6 @@ capacity of investors that hold claims on each other and the limits that measure
 an entity leaves in each state and the liquidity that carries an entity through a shock. The last
 section, \cref{sec:collateral:holes}, names the definitional holes of the assigned files.
 
-The chapter uses the term disclosure channel as \cref{ch:framework} defines it.
-
 \section{Pledges, collateral chains and the collateral book}
 \label{sec:collateral:pledge}
 
@@ -867,7 +865,7 @@ layers at the level of upper bounds: where the collateral side is the smaller bo
 eligibility does not lower the collateral amount by the third theorem, so a change in collateral
 availability passes to a change in debt capacity. The judgment paragraph of the effective funding
 limit grades the auxiliary claim that the two bounds come from different axes and that the smaller
-one actually binds. After the paragraph narrows the claim to secured funding, the claim is a
+one actually binds. After the paragraph narrows the claim to secured funding, the grade is a
 restricted measurement. \Cref{ch:auxiliary} reports its measurement.
 
 \begin{theorem}[\lean{CrisisFramework.Accounting.effectiveFundingLimit_le_of_hierarchy_above}]
@@ -889,7 +887,7 @@ of the collateral capacity amount of $p$ under $k\ m$.
 This theorem restates the fourth clause of the thesis at the level of upper bounds: the limit does
 not shrink at a place higher in the hierarchy. The judgment paragraph of its docstring grades the
 behavioral premise in the two link assumptions. After the paragraph weakens the reading to
-configurations in which the hierarchy widens constraints monotonically, the premise is a restricted
+configurations in which the hierarchy widens constraints monotonically, the grade is a restricted
 measurement. \Cref{ch:auxiliary} reports its measurement.
 
 \begin{theorem}[\lean{CrisisFramework.Accounting.failsRepayment_eq_false_of_shortTerm_le_effectiveFundingLimit}]
@@ -911,12 +909,13 @@ $L$, then repayment failure with that short-term liability as the due amount and
 the paid amount is true.
 \end{theorem}
 
-The liability total, the short-term liability and the repayment failure belong to
-\cref{ch:hierarchy}. The first theorem is the first place where both arguments of the repayment
-failure receive values; its reading relies on the entity funding itself up to the limit. The second
-is the only place that states the part of the fourth clause that does not rely on that: when the
-limit falls short of the short-term liability and payment comes only from secured funding, repayment
-fails.
+The liability total \lean{CrisisFramework.Accounting.liabilityTotalOf}, the short-term liability
+\lean{CrisisFramework.Accounting.shortTermLiabilityOf} and the repayment failure
+\lean{CrisisFramework.Accounting.failsRepayment} belong to \cref{ch:hierarchy}. The first theorem is
+the first place where both arguments of the repayment failure receive values; its reading relies on
+the entity funding itself up to the limit. The second is the only place that states the part of the
+fourth clause that does not rely on that: when the limit falls short of the short-term liability and
+payment comes only from secured funding, repayment fails.
 
 \subsection*{The enforcer outside the domain of the public put}
 
@@ -1020,7 +1019,7 @@ The pledge channels are the pledge note of financial statements, which does not 
 and loses inventory financed by a transfer of title \parencite{minko-2016}, and the supervisory
 encumbrance report, which applies to credit institutions and reports neither commodities nor
 point-in-time values \parencite{eba-2014-encumbrance}. The first theorem states that the false side
-of the answer stands in no known channel today, because none of the share channels fixes
+of the answer stands in no known channel, because none of the share channels fixes
 eligibility. The answer counts unpledged eligible holdings as dependence and does not ask whether
 the collateral-side bound actually binds.
 
@@ -1319,9 +1318,9 @@ undrawn commitment are zero, and the continuation need is not met when the slack
 $\mathit{carrying}_2$ is the shock capacity and the other two are zero.
 \end{theorem}
 
-The first theorem states that the constraint in a state is the nonnegativity of the slack, as
-\textcite{rampini-viswanathan-2010} write. The fourth links the slack to the shock capacity of the
-continuation judgment below.
+The first theorem on the slack states that the constraint in a state is the nonnegativity of the
+slack, as \textcite{rampini-viswanathan-2010} write. The fourth links the slack to the shock
+capacity of the continuation judgment below.
 
 \begin{definition}[\lean{CrisisFramework.Accounting.meetsContinuationNeed}]
 \label{decl:CrisisFramework.Accounting.meetsContinuationNeed}
@@ -1426,7 +1425,7 @@ which the retirement CF-3851 ended with the share decision of \cref{sec:collater
 layer takes totals of holdings by holder.
 \item[CF-1949] The link by which collateral capacity supports debt capacity; the retirement CF-2116
 ended it because the link closes in the effective funding limit.
-\item[CF-3811] The chain head that the denominator of the collateral velocity counts; the
+\item[CF-3811] The chain head that the denominator of the velocity counts; the
 retirement CF-4949 ended it because the totals over the two heads stand in order.
 \item[CF-3812] The rule that a security interest survives disposition; the retirement CF-3853
 ended it once an extraction record held the provisions.
@@ -1436,7 +1435,7 @@ retirement CF-3904 ended it with the asset backing.
 the defeat by a path.
 \item[CF-3848] A place for possession; the retirement CF-3906 found half of it resolved by the
 possession state and named CF-3901 for the rest.
-\item[CF-3900] A constraint of the enforcer that follows from its position in the hierarchy; the
+\item[CF-3900] A constraint of the enforcer that follows from its position; the
 retirement CF-4934 ended it because no answer of a competency question uses the widening.
 \item[CF-3901] The right of a buyer to recover the goods from the seller; the retirement CF-3996
 ended it once \texttt{network-12} added that input.
