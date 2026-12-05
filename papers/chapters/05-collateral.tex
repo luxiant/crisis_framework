@@ -1451,17 +1451,26 @@ have stood at each date and reads the promise of a claim in each state.
 A state branch family is a map from natural-number time indices to state branches.
 \end{definition}
 
+The docstring excludes a state set without time, which would merge the first date with later dates
+\parencite{rampini-viswanathan-2010}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.StateReadingFamily}]
 \label{decl:CrisisFramework.Definition.StateReadingFamily}
 A state reading family is a map from a time index and a state to a reading
 (\lean{CrisisFramework.Definition.Reading}, \cref{ch:claims}).
 \end{definition}
 
+The docstring excludes using a state itself as a contract condition, because no claim tells apart
+two states with the same reading \parencite{rampini-viswanathan-2010}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.StateReadingFamily.realizedOn}]
 \label{decl:CrisisFramework.Definition.StateReadingFamily.realizedOn}
 For a state reading family $R$ and a state branch family $B$, the realized reading family assigns to
 each time index $t$ the reading $R\ t$ of the realized state of $B\ t$.
 \end{definition}
+
+The docstring excludes reading the expectation across states, on which the borrowing limit per unit
+of asset rests, as a reading of the realized path \parencite{rampini-viswanathan-2010}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.Claim.promiseIn}]
 \label{decl:CrisisFramework.Definition.Claim.promiseIn}
@@ -1470,6 +1479,9 @@ family $R$, a time index $t$ and a state $s$, the promise of $c$ in $s$ at $t$ i
 whether the trigger of $c$ at $t$ fires and the evaluated amount of $c$, both computed in the
 evaluation environment that combines \texttt{ops} with the reading $R\ t\ s$.
 \end{definition}
+
+The docstring excludes reading the exercise dates state by state, because the exercise predicate of
+a claim takes only the time \parencite{rampini-viswanathan-2010}.
 
 \begin{theorem}[\lean{CrisisFramework.Definition.Claim.promiseIn_realized}]
 \label{decl:CrisisFramework.Definition.Claim.promiseIn_realized}
@@ -1503,16 +1515,25 @@ the index of $C$ of the second component of the promise of the claim $i$ in $s$ 
 when the obligor of $i$ is $p$, its currency is $c$ and the first component of its promise is true.
 \end{definition}
 
+The docstring excludes a loan commitment that the entity received, in which the lender is the
+obligor \parencite{rampini-viswanathan-2010}.
+
 \begin{definition}[\lean{CrisisFramework.Accounting.stateSlack}]
 \label{decl:CrisisFramework.Accounting.stateSlack}
 The slack in state $s$ is the collateral value in $s$ minus the promised repayment in $s$ at $t$.
 \end{definition}
+
+The docstring excludes the net worth that a loan commitment adds in a state, which the continuation
+judgment receives as an undrawn commitment \parencite{rampini-viswanathan-2010}.
 
 \begin{definition}[\lean{CrisisFramework.Accounting.meetsStateCollateralConstraint}]
 \label{decl:CrisisFramework.Accounting.meetsStateCollateralConstraint}
 The collateral constraint in state $s$ is met exactly when the promised repayment in $s$ at $t$ does
 not exceed the collateral value in $s$.
 \end{definition}
+
+The docstring excludes telling a state in which the firm uses all its debt capacity from a state
+with slack, a distinction that the slack draws \parencite{rampini-viswanathan-2010}.
 
 \begin{theorem}[\lean{CrisisFramework.Accounting.meetsStateCollateralConstraint_eq_decide_zero_le_stateSlack}]
 \label{decl:CrisisFramework.Accounting.meetsStateCollateralConstraint_eq_decide_zero_le_stateSlack}
@@ -1562,12 +1583,18 @@ For integers \texttt{need}, \texttt{shockCapacity}, \texttt{liquidAssets} and
 $\mathtt{shockCapacity} + \mathtt{liquidAssets} + \mathtt{undrawnCommitment}$.
 \end{definition}
 
+The docstring excludes a liquidity facility drawn against high-quality liquid assets, because the
+judgment cannot tell when those assets are counted twice \parencite{bcbs-2026-basel-framework}.
+
 \begin{definition}[\lean{CrisisFramework.Accounting.meetsInitialBudget}]
 \label{decl:CrisisFramework.Accounting.meetsInitialBudget}
 For integers \texttt{investment}, \texttt{liquidAssets}, \texttt{equity} and
 \texttt{externalFunding}, the initial budget is met exactly when $\mathtt{investment} +
 \mathtt{liquidAssets}$ does not exceed $\mathtt{equity} + \mathtt{externalFunding}$.
 \end{definition}
+
+The docstring excludes the cost at the first date of a credit line backed by liquid assets, which
+the budget of \textcite{holmstrom-tirole-2010} covers.
 
 \begin{theorem}[\lean{CrisisFramework.Accounting.investment_add_need_le_of_meetsInitialBudget_of_meetsContinuationNeed}]
 \label{decl:CrisisFramework.Accounting.investment_add_need_le_of_meetsInitialBudget_of_meetsContinuationNeed}
@@ -1601,6 +1628,9 @@ states, resolves unrealized promises and has a public recipient, and does not re
 states.
 \end{definition}
 
+The docstring excludes reading the stipulated exchange rates as states of the economy
+\parencite{imf-reserves-data-template}.
+
 \begin{theorem}[\lean{CrisisFramework.Observation.reserveTemplateOptionMemo_stipulated_only}]
 \label{decl:CrisisFramework.Observation.reserveTemplateOptionMemo_stipulated_only}
 The memo channel names stipulated states, resolves unrealized promises, has a public recipient and
@@ -1612,6 +1642,9 @@ does not resolve the possible states.
 The channel of the asset encumbrance template resolves realized carrying values and has a public
 recipient, and resolves neither unrealized carrying values nor eligibility.
 \end{definition}
+
+The docstring excludes reading unencumbered assets as eligible collateral, because the template
+splits by encumbrance only \parencite{bcbs-2026-basel-framework}.
 
 \begin{theorem}[\lean{CrisisFramework.Observation.encumbranceCarrying_realized_only}]
 \label{decl:CrisisFramework.Observation.encumbranceCarrying_realized_only}
@@ -1625,6 +1658,9 @@ The channel of the disclosure template of the liquidity coverage ratio resolves 
 has a public recipient, and resolves neither the reinvestment need nor the shock capacity nor the
 received commitment.
 \end{definition}
+
+The docstring excludes splitting the liquid assets by level, because the template reports their
+total in one row \parencite{bcbs-2026-basel-framework}.
 
 \begin{theorem}[\lean{CrisisFramework.Observation.continuationLiquidity_inputs_liquidAssets_only}]
 \label{decl:CrisisFramework.Observation.continuationLiquidity_inputs_liquidAssets_only}
