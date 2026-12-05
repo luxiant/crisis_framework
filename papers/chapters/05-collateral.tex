@@ -962,6 +962,9 @@ is true exactly when some $i$ in the index of $P$ satisfies that the pledged ass
 $i$ is $k$, the obligor of the claim that it secures is $m$, and $R$ has rates for $i$.
 \end{definition}
 
+The docstring excludes the financial investor that pledges the receipt for imported copper in a
+bonded warehouse, where the dependence does not pass to trade volumes \parencite{tang-zhu-2016}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.PledgeSet.securesRechainedBorrowingOf}]
 \label{decl:CrisisFramework.Definition.PledgeSet.securesRechainedBorrowingOf}
 For the same arguments, the predicate is true exactly when some $j$ in the index of $P$ satisfies
@@ -969,6 +972,9 @@ that the obligor of the claim that the pledge at $j$ secures is $m$, that $R$ ha
 that some $i$ in the index of $P$ has the pledged asset $k$, a return claim whose obligor is $m$,
 and reaches $j$ within as many steps as the index of $P$ has elements.
 \end{definition}
+
+The docstring excludes the rule of the margin norm that allows initial margin to be rehypothecated
+only once, because the predicate does not count steps \parencite{bcbs-iosco-2020-margin}.
 
 \begin{theorem}[\lean{CrisisFramework.Definition.exists_securesBorrowing_and_not_rechained}]
 \label{decl:CrisisFramework.Definition.exists_securesBorrowing_and_not_rechained}
@@ -993,11 +999,17 @@ exactly when \texttt{liabilityTotal} does not exceed the credit supply of \textt
 \texttt{equity}.
 \end{definition}
 
+The docstring excludes the loan-to-deposit cap of Korea, which ties won loans to won deposits and
+not total assets to equity \parencite{hahm-mishkin-shin-shin}.
+
 \begin{definition}[\lean{CrisisFramework.Accounting.debtCapacityHeadroom}]
 \label{decl:CrisisFramework.Accounting.debtCapacityHeadroom}
 The debt capacity headroom of \texttt{liabilityTotal}, \texttt{cap} and \texttt{equity} is the
 credit supply of \texttt{cap} and \texttt{equity} minus \texttt{liabilityTotal}.
 \end{definition}
+
+The docstring excludes the equity left after absorbing losses, a measure that reads equity as a
+buffer and not as a constraint \parencite{hahm-mishkin-shin-shin}.
 
 \begin{definition}[\lean{CrisisFramework.Accounting.collateralCapacityAmountOf}]
 \label{decl:CrisisFramework.Accounting.collateralCapacityAmountOf}
@@ -1007,12 +1019,18 @@ the share of $i$ times the carrying value of its asset, counted only when the ho
 kind is \texttt{held} and $k$ deems the asset eligible.
 \end{definition}
 
+The docstring excludes the value that a lender assigns after applying the haircut grid of the Bank
+of England, because the amount sums carrying values \parencite{boe-2026-haircuts}.
+
 \begin{definition}[\lean{CrisisFramework.Accounting.effectiveFundingLimit}]
 \label{decl:CrisisFramework.Accounting.effectiveFundingLimit}
 The effective funding limit of integers \texttt{headroom} and \texttt{collateralAmount} is
 \texttt{headroom} when \texttt{headroom} does not exceed \texttt{collateralAmount}, and
 \texttt{collateralAmount} otherwise.
 \end{definition}
+
+The docstring excludes eligibility that changes over time, such as the abolition of the split
+between Level B and Level C \parencite{boe-2026-eligibility}.
 
 \begin{theorem}[\lean{CrisisFramework.Accounting.exists_effectiveFundingLimit_eq_collateralAmount}]
 \label{decl:CrisisFramework.Accounting.exists_effectiveFundingLimit_eq_collateralAmount}
@@ -1108,6 +1126,9 @@ entity $n$ is the enforcer over \texttt{ns} exactly when $A$ assigns no tier to 
 or equal in $M$ to every entity of \texttt{ns}.
 \end{definition}
 
+The docstring excludes giving the top of the hierarchy a tier among the accessors, because the
+central bank would then access itself \parencite{bcbs-2013-lcr,boe-2026-level-b}.
+
 \begin{theorem}[\lean{CrisisFramework.Accounting.exists_enforcer_assetEligible_narrower_than_accessor}]
 \label{decl:CrisisFramework.Accounting.exists_enforcer_assetEligible_narrower_than_accessor}
 There exist a public put access $P$, a base constraint, a public cap, a public eligibility and an
@@ -1140,6 +1161,9 @@ the provider, or \texttt{titleTransfer}, under which ownership passes to the rec
 obligation to return the same kind.
 \end{definition}
 
+The docstring excludes how the English-law and the New York-law annexes differ in insolvency,
+close-out netting against enforcement \parencite{isda-1995-csa,isda-1994-csa}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.CollateralizedBorrowingChannel}]
 \label{decl:CrisisFramework.Observation.CollateralizedBorrowingChannel}
 A disclosure channel of collateralized borrowing over \texttt{Entity} and \texttt{Commodity}
@@ -1147,6 +1171,9 @@ consists of a predicate \texttt{coversEntity} on entities, a predicate \texttt{c
 legal forms, a Boolean \texttt{reportsPledgedAmount}, a predicate \texttt{resolvesCommodity} on
 commodities and a Boolean \texttt{pointInTime}.
 \end{definition}
+
+The docstring excludes assets unusable for reasons other than legal encumbrance, which the staff of
+the standard setter noted \parencite{iasb-2015-encumbered-assets}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.CollateralizedBorrowingChannel.noSource}]
 \label{decl:CrisisFramework.Observation.CollateralizedBorrowingChannel.noSource}
@@ -1166,6 +1193,9 @@ when the share channel answers the eligible holding of $k$ and the pledge channe
 dependence of $m$ on $k$, and it is undetermined for want of a measurement source in every other
 case.
 \end{definition}
+
+The docstring excludes the duplicate warehouse receipts on metal at ports of Shandong, which came to
+light in another investigation and not in periodic disclosure \parencite{minko-2016}.
 
 \begin{theorem}[\lean{CrisisFramework.Observation.debtCapacityCollateralDependence_never_fails_on_known_share_channels}]
 \label{decl:CrisisFramework.Observation.debtCapacityCollateralDependence_never_fails_on_known_share_channels}
