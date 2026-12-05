@@ -53,7 +53,7 @@ A reader obtains each file from its issuer, as the manifest describes it, and pl
 A notebook reads a raw file only through the function \texttt{load} of \texttt{notebooks/lib/manifest.py}, which stops when the digest of the file differs from the digest in the manifest.
 The bibliography holds one entry of type \texttt{@dataset} for each entry of the manifest.
 
-Each notebook in the repository holds the outputs of one run from top to bottom in a fresh kernel.
+Each notebook in the repository holds the outputs of one run from top to bottom in a fresh Jupyter kernel.
 The following commands install the pinned packages in a virtual environment and run one notebook again in place.
 \begin{Verbatim}[fontsize=\small]
 python3.13 -m venv .venv && . .venv/bin/activate
@@ -64,7 +64,7 @@ jupyter nbconvert --to notebook --execute --inplace <path of the notebook>
 \section{Counts and values of the paper}\label{sec:repro:numbers}
 
 Each count and value in this paper comes from one of five sources: a program in this repository, a one-line command, a line of a docstring or of an extraction record, a notebook output, or a cited work.
-Chapters 1 to 13 take their counts and values at commit e5e15d9, and \cref{ch:ai} takes its counts at commit 0202eb7.
+Chapters 1 to 13 take their counts and values at commit e5e15d9, and \cref{ch:ai} takes its counts at commit \leancommit.
 
 \paragraph{The program \texttt{scripts/paper\_numbers.py}.}
 This program computes the counts that need more than one line of code.
@@ -89,7 +89,7 @@ Section & Counts of the paper \\
 \texttt{cqfin} & the dispositions of each item of CQ-fin (\cref{ch:holes}) \\
 \texttt{chainends} & the deferred items and the registers in which their replacement chains end (\cref{ch:conclusion}) \\
 \texttt{tested} & the judgment paragraphs, the paragraphs that a notebook tests, the notebook task directories and the entries of the data manifest (\cref{ch:auxiliary,ch:conclusion}) \\
-\texttt{trailers} & the commits by the name of the model in their co-author trailer (\cref{ch:ai}), run with \texttt{--commit} 0202eb7 \\
+\texttt{trailers} & the commits by the name of the model in their co-author trailer (\cref{ch:ai}), run with \texttt{--commit} \leancommit{} \\
 \bottomrule
 \end{tabular}
 \caption{Sections of the program \texttt{scripts/paper\_numbers.py} and the parts of the paper that take their counts from each section.}%

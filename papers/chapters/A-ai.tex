@@ -9,7 +9,7 @@
 \chapter{Use of AI tools}\label{ch:ai}
 
 This appendix states which AI tools took part in the work this paper reports, which tasks the author delegated to them, which tasks the author kept, and how the outputs of each kind of task were checked.
-Each count in this appendix is the output of a command listed in \cref{ch:repro}, run on the repository at commit 0202eb7.
+Each count in this appendix is the output of a command listed in \cref{ch:repro}, run on the repository at commit \leancommit.
 
 The author is the sole author of this paper and is responsible for the whole paper, including each part that an AI tool wrote.
 No AI tool is an author, a creator, or a contributor of the paper or of its Zenodo record, and the paper cites no AI tool as the source of a fact.
@@ -34,14 +34,14 @@ Name in the co-author trailer & Commits & First commit & Last commit \\
 Claude Opus 5 (1M context) & 95 & 2026-09-19 & 2026-09-23 \\
 Claude Opus 5.5 (1M context) & 10 & 2026-09-23 & 2026-09-25 \\
 Claude Opus 5 & 131 & 2026-09-28 & 2026-10-31 \\
-Claude Opus 5.5 & 418 & 2026-10-31 & 2026-12-04 \\
-Claude Fable 5.2 & 30 & 2026-12-04 & 2026-12-04 \\
+Claude Opus 5.5 & 503 & 2026-10-31 & 2026-12-05 \\
+Claude Fable 5.2 & 31 & 2026-12-04 & 2026-12-05 \\
 No co-author trailer & 37 & 2026-09-18 & 2026-11-08 \\
 \midrule
-All commits & 721 & 2026-09-18 & 2026-12-04 \\
+All commits & 807 & 2026-09-18 & 2026-12-05 \\
 \bottomrule
 \end{tabular}
-\caption{Repository commits up to commit 0202eb7, by the model name in the co-author trailer of each commit.
+\caption{Repository commits up to commit \leancommit, by the model name in the co-author trailer of each commit.
 The dates are the author dates of the commits in UTC\@.
 Source: the commit history of the repository; \cref{ch:repro} lists the command.}%
 \label{tab:ai:trailers}
@@ -74,7 +74,7 @@ A decision session drafted the appendices and bibliography entries, and correcte
 \item[Checking the revision.] After the author revised the text, a Claude Code session compared each revised sentence with the sentence before the revision.
 The session kept the revised wording where the claim stayed the same and restored the earlier wording where the claim changed.
 It also restored the paragraph breaks and the LaTeX commands that the revision had removed, and it put each sentence of the sources on its own line.
-The session reported observations about the text before the revision, and it applied the corrections that a decision session ruled on them.
+The session reported findings about the text before the revision, and it applied the corrections that a decision session ruled on them.
 \end{description}
 
 \section{Tasks that the author kept}\label{sec:ai:author}
@@ -87,7 +87,7 @@ The author revised the paper's text by hand, without an AI tool.
 \section{How the outputs were checked}\label{sec:ai:checks}
 
 \paragraph{Checks that a machine ran.}
-At the commit 0202eb7, the following checks ran on the repository and passed.
+At commit \leancommit, the following checks ran on the repository and passed.
 \begin{itemize}
 \item The Lean kernel checked each declaration of \texttt{CrisisFramework/} when Lake built the library from a clean state.
 \item The script \texttt{scripts/verify.sh} ran the other steps that \texttt{scripts/vrun.py} lists.
