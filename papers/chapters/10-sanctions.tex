@@ -1491,6 +1491,9 @@ For a type \texttt{Measure}, a map \texttt{ProhibitedDealKind Measure} has the f
 dealings in a kind of network.
 \end{definition}
 
+The docstring excludes carrying the article against circumvention by this map, because that article
+names no kind of deal \parencite[E-68~\S2-11;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.ProhibitedDealKind.cutsNoKind}]
 \label{decl:CrisisFramework.Definition.ProhibitedDealKind.cutsNoKind}
 For a map \texttt{P} and a measure \texttt{m}, \texttt{P.cutsNoKind m} is true exactly when
@@ -1498,6 +1501,9 @@ For a map \texttt{P} and a measure \texttt{m}, \texttt{P.cutsNoKind m} is true e
 \texttt{ownershipShare}, \texttt{centralBankSwap}, \texttt{currencyMismatchTransmission},
 \texttt{tradeFinanceLink} and \texttt{financialMessaging}.
 \end{definition}
+
+The docstring excludes dropping the article against circumvention, which would hide that an article
+that cuts no network exists \parencite[E-68~\S4-3;][]{eu-833-2014}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.StakeNet.reachesByCounting}]
 \label{decl:CrisisFramework.Definition.StakeNet.reachesByCounting}
@@ -1510,6 +1516,9 @@ ops C D chains derivations majority jointWith certificates e} and \texttt{reache
 principals e}.
 \end{definition}
 
+The docstring excludes always using chain-product counting, which misses an entity that the FAQ of
+the Office blocks \parencite[E-94~\S2-2;][]{ofac-50-percent-faqs}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.cutsEdgeAt}]
 \label{decl:CrisisFramework.Definition.cutsEdgeAt}
 For an ownership counting, \texttt{ops}, \texttt{N}, \texttt{C}, a designation \texttt{Dg},
@@ -1520,6 +1529,9 @@ an entity \texttt{e} and a time \texttt{t}, \texttt{cutsEdgeAt} with these argum
 conjunction of \texttt{N.reachesByCounting} at \texttt{e} with the same counting and inputs,
 \texttt{P.cutsKind m k} and \texttt{R.cutAt m x t}.
 \end{definition}
+
+The docstring excludes ignoring the kind, which would equate prohibiting the connection to a
+messaging system with prohibiting all dealings \parencite[E-68~\S2-10;][]{eu-833-2014}.
 
 The docstring of \texttt{cutsEdgeAt} carries a judgment paragraph. In our translation, its auxiliary
 claim is that an entity stands in the prohibition scope exactly when it is listed, reached by
@@ -1538,6 +1550,9 @@ true exactly when \texttt{cutsEdgeAt} with these inputs is true at some measure 
 \texttt{ms}.
 \end{definition}
 
+The docstring excludes designation as a single predicate, because the annex separates the grounds by
+the headings of its parts \parencite[E-68~\S2-6;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.cutsDealAt}]
 \label{decl:CrisisFramework.Definition.cutsDealAt}
 With the inputs of \texttt{cutsEdgeAt} except the time, a grace window \texttt{G} and times
@@ -1545,6 +1560,9 @@ With the inputs of \texttt{cutsEdgeAt} except the time, a grace window \texttt{G
 of \texttt{cutsEdgeAt} at the time \texttt{performed} and the negation of \texttt{G.exempts effective
 concluded performed}.
 \end{definition}
+
+The docstring excludes looking only at the time of the deal, because the regulation exempts
+contracts concluded before a date \parencite[E-68~\S2-9;][]{eu-833-2014}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.NetworkMembership.legallyLinked}]
 \label{decl:CrisisFramework.Definition.NetworkMembership.legallyLinked}
@@ -1554,6 +1572,9 @@ For a network membership \texttt{M : NetworkMembership Node}, a cut \texttt{cut 
 \texttt{M.linked k a b} is true and it is not the case that \texttt{binds k a b} is true and
 \texttt{cut k a} or \texttt{cut k b} is true.
 \end{definition}
+
+The docstring excludes attaching the cut to entities instead of pairs, because edges stand between
+two entities \parencite[E-71~\S2-1;][]{garratt-koo-wilkens-shin-2024}.
 
 We call \texttt{binds} a \emph{binding}: it states whether the prohibition binds a pair.
 
@@ -1569,6 +1590,9 @@ The inductive type \lean{CrisisFramework.Definition.SanctionClauseWitness} has t
 \texttt{messagingAccess}, \texttt{listedCounterparty}, \texttt{ownershipReach} and \texttt{evasion}.
 \end{definition}
 
+The docstring excludes constructors named by article numbers, because amendments mark the paragraphs
+of one article differently \parencite[E-68~\S2-2;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.clauseWitnessDealKind}]
 \label{decl:CrisisFramework.Definition.clauseWitnessDealKind}
 The map \texttt{clauseWitnessDealKind : ProhibitedDealKind SanctionClauseWitness} lets
@@ -1577,12 +1601,18 @@ exactly \texttt{collateralPledge} and \texttt{tradeFinanceLink}, and \texttt{own
 exactly \texttt{ownershipShare}; it lets \texttt{evasion} cut no kind.
 \end{definition}
 
+The docstring excludes giving a kind to the article against circumvention, because that article
+names no kind of deal \parencite[E-68~\S2-11;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.clauseWitnessTiming}]
 \label{decl:CrisisFramework.Definition.clauseWitnessTiming}
 The reading \texttt{clauseWitnessTiming : ProhibitionTiming SanctionClauseWitness Bool} gives every
 measure the period with onset \texttt{some 1}, terminus \texttt{some 3} and all grains fixed, and the
 target set that covers a target \texttt{x} exactly when \texttt{x} is true.
 \end{definition}
+
+The docstring excludes empty boundaries, under which the period would contain no time and every cut
+of the witness would be false \parencite[E-68~\S2-7;][]{eu-833-2014}.
 
 \begin{theorem}[\lean{CrisisFramework.Definition.cuts_no_kind_pins_evasion_clause}]
 \label{decl:CrisisFramework.Definition.cuts_no_kind_pins_evasion_clause}
@@ -1692,6 +1722,9 @@ party that receives the disclosure, and \texttt{provenance : MeasurementProvenan
 values that the channel gives.
 \end{definition}
 
+The docstring excludes taking a channel that gives the entity, the time and the deal kind as giving
+them in one place, which the regulation does not \parencite[E-68~\S4-1;][]{eu-833-2014}.
+
 We call an entity caught by ownership, control or agency without being listed a \emph{propagated
 entity}.
 
@@ -1702,12 +1735,18 @@ propagated entities, does not give the axes in one place, describes itself as ed
 text, and has the recipient \texttt{publicReader} and the provenance \texttt{officialReport}.
 \end{definition}
 
+The docstring excludes reading the consolidated text as authentic, because its head calls it a
+documentation tool without legal effect \parencite[E-68~\S2-1;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.sanctionsListFlatFile}]
 \label{decl:CrisisFramework.Observation.sanctionsListFlatFile}
 The channel \texttt{sanctionsListFlatFile} gives listed entities, does not give propagated entities,
 times, deal kinds, or the axes in one place, does not describe itself as edited from the authentic
 text, and has the recipient \texttt{publicReader} and the provenance \texttt{officialReport}.
 \end{definition}
+
+The docstring excludes the reading that the primary table gives the time, which none of its fields
+carries \parencite[E-69~\S2-2;][]{ofac-sdn-data-specification}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.sanctionsListAdvancedSchema}]
 \label{decl:CrisisFramework.Observation.sanctionsListAdvancedSchema}
@@ -1716,11 +1755,17 @@ propagated entities, deal kinds, or the axes in one place, does not describe its
 authentic text, and has the recipient \texttt{publicReader} and the provenance \texttt{officialReport}.
 \end{definition}
 
+The docstring excludes reading the kind of sanction measure as a deal kind, a mapping that no
+procured text gives \parencite[E-69~\S3-2;][]{ofac-sdn-advanced-xml-schema}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.sanctionCutChannels}]
 \label{decl:CrisisFramework.Observation.sanctionCutChannels}
 The list \texttt{sanctionCutChannels} is \texttt{[consolidatedRegulationText, designationAnnexTable,
 sanctionsListFlatFile, sanctionsListAdvancedSchema, ukSanctionsListPublication]}.
 \end{definition}
+
+The docstring excludes one channel for several forms of one publisher, because the data
+specification lists files by form \parencite[E-69~\S2-1;][]{ofac-sdn-data-specification}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.readsThreeAxes}]
 \label{decl:CrisisFramework.Observation.readsThreeAxes}
@@ -1728,17 +1773,26 @@ For a list \texttt{chs} of channels, \texttt{readsThreeAxes chs} is true exactly
 \texttt{chs} gives listed entities, times and deal kinds.
 \end{definition}
 
+The docstring excludes gathering the axes from different channels, which would hide that the reader
+bears the matching of the axes \parencite[E-68~\S4-1;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.readsThreeAxesInOnePlace}]
 \label{decl:CrisisFramework.Observation.readsThreeAxesInOnePlace}
 For a list \texttt{chs} of channels, \texttt{readsThreeAxesInOnePlace chs} is true exactly when some
 channel of \texttt{chs} gives listed entities, times and deal kinds and gives them in one place.
 \end{definition}
 
+The docstring excludes taking a channel that gives all axes as giving them in one place, which the
+consolidated text does not \parencite[E-68~\S4-1;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.readsPropagatedAxes}]
 \label{decl:CrisisFramework.Observation.readsPropagatedAxes}
 For a list \texttt{chs} of channels, \texttt{readsPropagatedAxes chs} is true exactly when some channel
 of \texttt{chs} gives propagated entities, times and deal kinds.
 \end{definition}
+
+The docstring excludes reading propagated entities from a channel of listed entities, because an
+owned entity can be absent from the list \parencite[E-94~\S4-5;][]{ofsi-2026-general-guidance}.
 
 \begin{theorem}[\lean{CrisisFramework.Observation.three_axes_read_but_not_in_one_place}]
 \label{decl:CrisisFramework.Observation.three_axes_read_but_not_in_one_place}
@@ -1780,6 +1834,9 @@ chain of legal persons that need not themselves be listed
 \label{decl:CrisisFramework.Observation.noLegalCut}
 \texttt{noLegalCut : Entity → Time → NetworkKind → Bool} is false everywhere.
 \end{definition}
+
+The docstring excludes a cut that would produce the divergences of the answers, because a cut that
+is false everywhere leaves them to the list of channels \parencite[E-68~\S2-3;][]{eu-833-2014}.
 
 \begin{theorem}[\lean{CrisisFramework.Observation.sanction_answer_follows_cut_for_listed}]
 \label{decl:CrisisFramework.Observation.sanction_answer_follows_cut_for_listed}
