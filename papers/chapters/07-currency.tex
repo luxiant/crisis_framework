@@ -848,19 +848,21 @@ $\mathtt{readsAdmission}\ \mathtt{publicChannels}\ () = \mathtt{true}$. Moreover
 For types \texttt{Entity} and \texttt{Currency}, a structure \texttt{PublicPutAccess Entity Currency} has one field \texttt{reachesIn : Entity → Currency → Bool}, whether the entity reaches a public liquidity put in the currency.
 \end{definition}
 
+The docstring excludes the add-on to the haircut that a central bank applies when the currency of the collateral differs from that of the loan, because that policy treats the mismatch as a matter of value and not of eligibility \parencite{boe-2026-haircuts}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.PublicPutAccess.ofDomestic}]
 \label{decl:CrisisFramework.Definition.PublicPutAccess.ofDomestic}
 For an emergency funding access $A$ (\cref{decl:CrisisFramework.Definition.EmergencyFundingAccess}) of type \lean{CrisisFramework.Definition.EmergencyFundingAccess}\texttt{ Entity} and a domestic currency map $D$, $\mathtt{PublicPutAccess.ofDomestic}\ A\ D$ has $\mathtt{reachesIn}\ n\ c = A.\mathtt{reachesPublicPut}\ n \mathbin{\&\&} D.\mathtt{isDomestic}\ n\ c$.
 \end{definition}
 
-The emergency funding access and its judgment \lean{CrisisFramework.Definition.EmergencyFundingAccess.reachesPublicPut} belong to \cref{ch:hierarchy}. The docstring carries a judgment paragraph. Its auxiliary claim, in our translation, is that an entity whose tier reaches a public put reaches the lending facility of its central bank in its domestic currency. The combination is proxy estimate. \Cref{ch:auxiliary} reports the measurement.
+The docstring excludes the category of domestic currency government bonds of sovereigns with a nonzero risk weight in a set of eligible assets, where the relation between issuer and currency is a condition of eligibility \parencite{bcbs-2013-lcr}. The emergency funding access and its judgment \lean{CrisisFramework.Definition.EmergencyFundingAccess.reachesPublicPut} belong to \cref{ch:hierarchy}. The docstring carries a judgment paragraph. Its auxiliary claim, in our translation, is that an entity whose tier reaches a public put reaches the lending facility of its central bank in its domestic currency. The combination is proxy estimate. \Cref{ch:auxiliary} reports the measurement.
 
 \begin{definition}[\lean{CrisisFramework.Definition.PublicPutAccess.ofDomesticAndSwap}]
 \label{decl:CrisisFramework.Definition.PublicPutAccess.ofDomesticAndSwap}
 For types \texttt{Entity} and \texttt{Currency} with decidable equality, an emergency funding access $A$, a domestic currency map $D$, a list of lines $\mathit{lines}$ and an onlending eligibility $E$, $\mathtt{PublicPutAccess.ofDomesticAndSwap}\ A\ D\ \mathit{lines}\ E$ has $\mathtt{reachesIn}\ n\ c$ equal to $A.\mathtt{reachesPublicPut}\ n \mathbin{\&\&} (D.\mathtt{isDomestic}\ n\ c \mathbin{||} \exists s \in \mathit{lines},\ (s.\mathtt{suppliedCurrency} = c) \mathbin{\&\&} s.\mathtt{reaches}\ E\ n)$, where the existential is the Boolean \texttt{any} over the list.
 \end{definition}
 
-The docstring states, in our translation, that the assembly takes the swap line as the only path in a foreign currency, so access through repo lines does not stand in it \parencite{bahaj-fuchs-reis-2026,ecb-eurep-faq}. The docstring carries a judgment paragraph. Its auxiliary claim, in our translation, is that an entity whose tier reaches a public put and that lies within the onlending range of a swap line reaches the public supply of that foreign currency. The combination is proxy estimate.
+The docstring excludes the separation of the supply layer and the onlending layer in the answers of the supplier, which the assembly leaves to the reach of the line \parencite{frb-2020-swap-faq}. The docstring states, in our translation, that the assembly takes the swap line as the only path in a foreign currency, so access through repo lines does not stand in it \parencite{bahaj-fuchs-reis-2026,ecb-eurep-faq}. The docstring carries a judgment paragraph. Its auxiliary claim, in our translation, is that an entity whose tier reaches a public put and that lies within the onlending range of a swap line reaches the public supply of that foreign currency. The combination is proxy estimate.
 
 \begin{theorem}[\lean{CrisisFramework.Definition.PublicPutAccess.ofDomestic_reaches_imp}]
 \label{decl:CrisisFramework.Definition.PublicPutAccess.ofDomestic_reaches_imp}
@@ -874,7 +876,7 @@ The theorem is where the asymmetry of the currency axis stands in the structure:
 For an emergency funding access $A$, a public put access $P$, a base constraint $\mathit{base}$ (\cref{decl:CrisisFramework.Definition.Constraint}) of type \lean{CrisisFramework.Definition.Constraint}\texttt{ ℤ Currency Asset}, a public cap $\mathit{pubCap} : \mathtt{Entity} \to \mathtt{Currency} \to \mathbb{Z}$, a public eligibility $\mathit{pubElig} : \mathtt{Entity} \to \mathtt{Asset} \to \mathtt{Bool}$ and an entity $n$, $\mathtt{constraintWithPublicPut}\ A\ P\ \mathit{base}\ \mathit{pubCap}\ \mathit{pubElig}\ n$ is the constraint whose \texttt{liabilityCap} at $c$ is $\max(\mathit{base}.\mathtt{liabilityCap}\ c, \mathit{pubCap}\ n\ c)$ if $P.\mathtt{reachesIn}\ n\ c$ and $\mathit{base}.\mathtt{liabilityCap}\ c$ otherwise, and whose \texttt{assetEligible} at $a$ is $\mathit{base}.\mathtt{assetEligible}\ a \mathbin{||} \mathit{pubElig}\ n\ a$ if $A.\mathtt{reachesPublicPut}\ n$ and $\mathit{base}.\mathtt{assetEligible}\ a$ otherwise.
 \end{definition}
 
-The docstring carries a judgment paragraph. Its auxiliary claim, in our translation, is that the liability cap of an entity that reaches a public put widens by the central bank's lending in that currency and its asset eligibility by the collateral that the central bank accepts. The paragraph grades each factor as proxy estimate, and the combination as proxy estimate.
+The docstring excludes the right that a central bank reserves to apply an additional haircut to any security at any time, which leaves the amount of the widening open \parencite{boe-2026-haircuts}. The docstring carries a judgment paragraph. Its auxiliary claim, in our translation, is that the liability cap of an entity that reaches a public put widens by the central bank's lending in that currency and its asset eligibility by the collateral that the central bank accepts. The paragraph grades each factor as proxy estimate, and the combination as proxy estimate.
 
 \begin{theorem}[\lean{CrisisFramework.Accounting.liabilityCap_le_of_not_reachesIn}]
 \label{decl:CrisisFramework.Accounting.liabilityCap_le_of_not_reachesIn}
@@ -893,6 +895,8 @@ The docstrings establish the links by which the position in the hierarchy separa
 \label{decl:CrisisFramework.Observation.counterpartyEligibilityChannel}
 For a type \texttt{Entity}, \texttt{eligibleCollateralDisclosurePutChannel} has every field false (the coverage fields as the constant function \texttt{false}). For a function $\mathit{listed} : \mathtt{Entity} \to \mathtt{Bool}$, $\mathtt{counterpartyEligibilityChannel}\ \mathit{listed}$ has \texttt{coversAccess} constantly \texttt{false}, \texttt{coversEligibility} equal to $\mathit{listed}$, and both widening fields false.
 \end{definition}
+
+\texttt{eligibleCollateralDisclosurePutChannel} excludes the procedure by which the central bank receives requests for eligibility on a set form, whose observer is the participant and not a reader of the disclosure \parencite{boe-2026-level-b}. \texttt{counterpartyEligibilityChannel} excludes a jurisdiction that publishes the number of participants with reserve accounts but not their names \parencite{boe-2023-omo-report}.
 
 The first channel reads the disclosure of eligible collateral \parencite{boe-2026-level-b}. The second channel reads the published rules of counterparty eligibility and the lists of institutions \parencite{ecb-faq-mfi-lists,frb-2026-master-account-database,nyfed-2025-srf-counterparties}.
 
