@@ -297,12 +297,9 @@ The net position of a party in a currency is what the party is to receive under 
 that currency minus what it is to pay under them. The file CrisisFramework/Accounting/NetPosition.lean
 defines it on the same claim set as the gross total of \cref{sec:claims:claim}. The net position
 does not replace the gross total: rule L-12 keeps the identities of the accounting layer on a gross
-basis and forbids closing them on a net basis, so the net position is a second axis on the same
-claim set. The gross identity states what aggregation removes from the gross total; the identities
-below state what aggregation preserves on the axis of net positions. A self claim needs no filter
-here, because its amount is added on the side of the holder and subtracted on the side of the
-obligor, so it cancels; the gross total filters self claims because its sum has no subtraction in
-which they could cancel.
+basis, so the net position is a second axis on the same claim set. The gross identity states what
+aggregation removes from the gross total; the identities below state what aggregation preserves on
+the axis of net positions.
 
 \subsection*{The net position of a party}
 
@@ -340,56 +337,29 @@ $p$ is zero.
 \end{theorem}
 
 The T-3 classifications of both docstrings call the theorems contributions. The first theorem
-states that the net position of a node after aggregation is the sum of the net positions of the
-parties in its fiber, so the net position does not shrink under aggregation, while the gross total
-shrinks by the newly internalized total; the two identities move in different directions, and that
-difference is what the file adds. The proof exchanges two finite sums and folds a conditional sum,
-so the theorem does not follow by unfolding definitions; the proof of the exchange is written by
-induction over finite sets, because the comment of the proof states that the library lemma for the
-exchange brings in axioms outside the axiom baseline of the accounting layer. The reopen trigger of
-the definitional hole CF-636, which asked what aggregation does to the net positions of claims,
-pointed to the sum over fibers, and \cref{sec:claims:holes} reports how the ledger closed it. The
-second theorem states that the values that face each other on the axis of claims cancel; it does
-not state that net assets are preserved, because assets include objects that are not claims. The
-file CrisisFramework/Accounting/NetAssetPreservation.lean takes the recorded values of such assets,
-and its theorem \lean{CrisisFramework.Accounting.sum_netAssets_eq_sum_external} (\cref{ch:nodes})
-states that the sum of net assets over all parties equals the sum of those recorded values. The
-auxiliary lemma \lean{CrisisFramework.Accounting.sum_netPosition_mapParty_eq_sum_netPosition}
-applies the second theorem to both sides and states that aggregation does not change the total of
-net positions, the counterpart of the gross identity.
+states that the net position does not shrink under aggregation, while the gross total shrinks by
+the newly internalized total. The second theorem states that the values that face each other on
+the axis of claims cancel; it does not state that net assets are preserved, because assets include
+objects that are not claims.
 
-\paragraph{Excluded cases and rejected alternatives.}
+\paragraph{Excluded cases.}
 The net position excludes the reading that nets the claims between two decision units when the two
-are merged and so erases the gross total. \textcite{bruno-kim-shin-2018} find that one physical
-flow is recorded as inventory inside one decision unit and as receivables when it is split between two,
-so the boundary makes the gross total; netting applied to the gross total would remove that
-finding from the aggregate. The definition takes a currency and counts only the claims in that
-currency for the reason that the gross total does. The docstring rejects net assets, all assets
-minus all liabilities, because net assets include assets that are not claims, such as inventory
-and cash, which the claim set of this layer does not hold, and the name would suggest that it holds
-them. The docstring rejects filtering self claims, because the cancellation already holds and the filter would
-add a second form of the same value.
+are merged and so erases the gross total \parencite{bruno-kim-shin-2018}.
 
 \subsection*{Disclosure channels of the net position}
 
 The file CrisisFramework/Observation/NetPositionChannel.lean records whether a published source
 supplies the two materials of the fiber identity: the net position of each party and the fiber,
-that is, which parties the aggregation groups into which node. Consolidated financial statements
-report values after the grouping. The relationship records of the Legal Entity Identifier system
+that is, which parties the aggregation groups into which node. The channel
+\texttt{consolidatedStatementDisclosure} takes consolidated financial statements, which report
+values after the grouping, and the channel \texttt{supervisoryLoanLevelReport} takes the
+supervisory report that \textcite{niepmann-schmidt-eisenlohr-2019} use, which supplies the values
+of each party to the supervisor. The relationship records of the Legal Entity Identifier system
 publish the direct and the ultimate accounting consolidation parent of a legal entity
 \parencite{gleif-rr-cdf-2-1}, and the data of the National Information Center publish the history
 of ownership and control as public data \parencite{nic-2025-bulk-data-dictionary}, but the
 extraction record E-86 found in neither source a field that states which group of legal entities
-acts as one decision unit. The fiber of decision units is therefore the empty side. The types
-\lean{CrisisFramework.Observation.DisclosureRecipient} (\cref{ch:holders}) and
-\lean{CrisisFramework.Observation.MeasurementProvenance} (\cref{ch:currency}) record who receives a
-disclosure and what kind of value it supplies, and the types
-\lean{CrisisFramework.Observation.ObservedTruth} and
-\lean{CrisisFramework.Observation.UndeterminedReason} (\cref{ch:framework}) give the three-valued
-answer of the observation layer and the reason when no answer stands.
-
-
-
+acts as one decision unit.
 
 \begin{definition}[\lean{CrisisFramework.Observation.netPositionChannels}]
 \label{decl:CrisisFramework.Observation.netPositionChannels}
@@ -409,57 +379,14 @@ On the list \texttt{netPositionChannels}, the observed truth of the sum of net p
 fibers is \texttt{undetermined noMeasurementSource}.
 \end{theorem}
 
-The T-3 classification calls the theorem a contribution: the absence of a source that the
-observation layer registers is one of the main outputs of the formalization, and the theorem
-states that the identity of the accounting layer is not measured from published figures. The
-theorem is falsified when a channel of the list supplies both materials, that is, when a
-disclosure that supplies the values of each party together with the grouping exists; the gap would
-then close through procurement. The value \lean{CrisisFramework.Observation.NetPositionChannel.noSource}
-is the witness of rule A-3, a channel that supplies none of the three fields. The auxiliary lemma
-\lean{CrisisFramework.Observation.net_position_answer_pins_each_conjunct} exhibits the supervisory
-report, which supplies only the values of each party, and a channel that supplies only the fiber,
-and neither answers, so each conjunct alone decides the answer. The supervisory report goes to the
-supervisor, so the party-level values that it supplies are a restricted measurement in the sense of
-rule T-7.
+The T-3 classification calls the theorem a contribution: the theorem states that the identity of
+the accounting layer is not measured from published figures.
 
-\paragraph{Excluded cases and rejected alternatives of the channels.}
-Most excluded cases of this file rest on the finding of \textcite{bruno-kim-shin-2018} that the
-boundary makes the gross total. The structure of the channel excludes the reading that the
-publication of consolidated values measures the identity, because without knowing where the
-grouping is drawn one does not know over what the sum runs. The channel of consolidated statements
-excludes the reading that the boundary of consolidation can be read from the disclosure: the
-boundary makes the value, but it is not a field of the disclosure. Its docstring adds that the
-relationship records of legal entities publish consolidation parents and count consolidated
-statements among the documents that validate a relationship \parencite{gleif-rr-cdf-2-1}, while
-neither those records nor this disclosure have a field for which group acts as one decision unit.
+\paragraph{Excluded cases.}
 The list excludes the reading that the union of channels covers the materials when one channel
-supplies party-level values and another states a net presentation: no channel supplies the
-grouping, so the union does not supply it either. The judgment of the observed answer excludes the reading
-that the existence of a consolidated disclosure measures the identity. The other excluded cases rest
-on \textcite{niepmann-schmidt-eisenlohr-2019}, who state that the supervisory report they use is
-consolidated and cannot tell cross-border loans from loans of foreign subsidiaries. The answer
-excludes the reading that published party-level values measure the sum, because those values
-already stand on the grouping of the bank and do not say of which node they are the sum; the
-supervisory report excludes the reading that granularity down to single loans reveals the
-grouping, because the grouping of the bank is already folded and the decision unit of a borrower
-does not open.
-
-The structure rejects dropping the field for a net presentation, because a disclosure that presents
-net amounts and a disclosure that splits them by party state different facts, and it rejects
-folding the two materials into one field, because party-level values are read from supervisory
-reports while the fiber of decision units is read nowhere, so the two gaps stand at different
-places; the docstring adds that the consolidation relationships of legal entities are public but
-are not an assignment of decision units. The answer rejects taking the net presentation as a
-factor, because the presentation is a form and not a material, and a disclosure that supplies both
-materials without a net presentation would then not answer. The channel of consolidated statements
-rejects dropping the channel, because the fact that a net presentation stands in a disclosure would
-vanish and the gap could no longer be told apart from the absence of a presentation. The
-supervisory report rejects setting its party-level field to false, because the report asks for
-balances by borrower, and the gap would move to the side of parties. The list rejects an empty
-list with the absence of a source stated directly, because the fact that the supervisory report
-supplies party-level values would vanish. The judgment rejects the reason that the structure lacks
-the target, because the accounting layer builds the identity, so the target exists, and a gap that
-procurement could close would be recorded as a gap of structure.
+supplies party-level values and another states a net presentation \parencite{bruno-kim-shin-2018}.
+The judgment of the observed answer excludes the reading that the existence of a consolidated
+disclosure measures the identity \parencite{bruno-kim-shin-2018}.
 
 \section{The signal origin of a trigger condition}
 \label{sec:claims:origin}
