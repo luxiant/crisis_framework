@@ -439,20 +439,28 @@ The file \texttt{CrisisFramework/\allowbreak{}Definition/\allowbreak{}Adjudicati
 The inductive type \texttt{CreditAuthority} has the constructors \texttt{creditTerms}, \texttt{incorporatedRules} and \texttt{bankingPractice}: what the credit states in its own text, the rules that the credit incorporates, and the international standard banking practice that interprets those rules.
 \end{definition}
 
+The docstring excludes the governing law of the underlying contract of sale, because the credit is independent of that contract \parencite{isbp821}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.AuthorityVerdict}]
 \label{decl:CrisisFramework.Definition.AuthorityVerdict}
 For a type \texttt{Event}, a structure \texttt{AuthorityVerdict Event} has the fields \texttt{byLayer : CreditAuthority → Event → Bool}, the verdict that each governing layer gives on each event, and \texttt{governs : CreditAuthority → Event → Bool}, whether the governing layer governs the event.
 \end{definition}
+
+The docstring excludes the reading that one governing layer governs every event, because the credit can expressly modify or exclude the practice \parencite{isbp821}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.AuthorityVerdict.resolve}]
 \label{decl:CrisisFramework.Definition.AuthorityVerdict.resolve}
 For a type \texttt{Event}, a verdict \texttt{V : AuthorityVerdict Event} and an event $e$, $\mathtt{V.resolve}\ e$ is $\mathtt{V.byLayer}\ \mathtt{creditTerms}\ e$ if $\mathtt{V.governs}\ \mathtt{creditTerms}\ e = \mathtt{true}$; otherwise $\mathtt{V.byLayer}\ \mathtt{incorporatedRules}\ e$ if $\mathtt{V.governs}\ \mathtt{incorporatedRules}\ e = \mathtt{true}$; and otherwise $\mathtt{V.byLayer}\ \mathtt{bankingPractice}\ e$.
 \end{definition}
 
+The docstring excludes combining the verdicts of the governing layers by majority or by conjunction, because an upper governing layer overrides the lower ones \parencite{isbp821}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.verdictsDiverge}]
 \label{decl:CrisisFramework.Definition.verdictsDiverge}
 For a type \texttt{Event}, a verdict \texttt{V : AuthorityVerdict Event}, a function \texttt{contractLaw : Event → Bool} and an event $e$, $\mathtt{verdictsDiverge}\ V\ \mathtt{contractLaw}\ e$ is the Boolean inequality of $\mathtt{V.resolve}\ e$ and $\mathtt{contractLaw}\ e$.
 \end{definition}
+
+The docstring excludes the reading that discards one of two differing verdicts, because the credit and the contract are independent \parencite{isbp821}.
 
 \begin{theorem}[\lean{CrisisFramework.Definition.exists_resolve_from_each_layer}]
 \label{decl:CrisisFramework.Definition.exists_resolve_from_each_layer}
@@ -475,10 +483,14 @@ In our translation, the module comment of \texttt{CrisisFramework/\allowbreak{}D
 For types \texttt{Num}, \texttt{Obs}, \texttt{Ext} and \texttt{Lvl}, a structure \texttt{AmendmentRecord Num Obs Ext Lvl} has the fields \texttt{original : Trigger Num Obs Ext Lvl}, the clause before the amendment; \texttt{amended : Trigger Num Obs Ext Lvl}, the clause that the amendment issued, fixed at issuance; \texttt{issued : ℕ}, the time at which the amendment was advised; \texttt{conforms : AuthorityVerdict ℕ}, whether the presentation at each time conformed to the amended clause, which the verdict of the governing layers decides; and \texttt{noticed : Option ℕ}, the time at which the beneficiary gave express notice of acceptance, or \texttt{none} if it gave none.
 \end{definition}
 
+The docstring excludes the reading that acceptance needs express notice by the beneficiary, because the rules deem a conforming presentation to be acceptance \parencite{ucp600}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.AmendmentRecord.accepted}]
 \label{decl:CrisisFramework.Definition.AmendmentRecord.accepted}
 For types \texttt{Num}, \texttt{Obs}, \texttt{Ext} and \texttt{Lvl}, an amendment record \texttt{R} and a time $t$, $\mathtt{R.accepted}\ t$ is the Boolean conjunction of $\mathtt{decide}\ (\mathtt{R.issued} \le t)$ and the Boolean disjunction of two terms: the first is $\mathtt{decide}\ (s \le t)$ if $\mathtt{R.noticed} = \mathtt{some}\ s$ and \texttt{false} if $\mathtt{R.noticed} = \mathtt{none}$; the second is \texttt{true} exactly when some $s$ in $\mathtt{List.range}\ (t + 1)$ satisfies $\mathtt{decide}\ (\mathtt{R.issued} \le s) = \mathtt{true}$ and $\mathtt{R.conforms.resolve}\ s = \mathtt{true}$.
 \end{definition}
+
+The docstring excludes the reading that a presentation before issuance establishes acceptance, because such a presentation cannot accept an amendment not yet advised \parencite{ucp600}.
 
 \begin{theorem}[\lean{CrisisFramework.Definition.accepted_monotone}]
 \label{decl:CrisisFramework.Definition.accepted_monotone}
@@ -508,20 +520,28 @@ In our translation, the docstrings give two disclosure channels. The advice of a
 The list \texttt{adjudicationAuthorityChannels : List (AdjudicationAuthorityChannel Unit)} is \texttt{[advisedAmendmentNotice, arbitralAwardRecord]}.
 \end{definition}
 
+The docstring excludes putting the SWIFT message for letters of credit into the list, because it gives none of the three judgments \parencite{swift-category7}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.authorityExclusionObserved}]
 \label{decl:CrisisFramework.Observation.authorityExclusionObserved}
 For a type \texttt{Node} and a list \texttt{chs} of disclosure channels of type \texttt{AdjudicationAuthorityChannel Node}, \texttt{authorityExclusionObserved chs} is \texttt{holds} if some element $C$ of \texttt{chs} has $\mathtt{C.answersAuthorityExclusion} = \mathtt{true}$, and \texttt{undetermined noMeasurementSource} otherwise.
 \end{definition}
+
+The docstring excludes the reading that the answer of one disclosure channel makes the fact observed, because the question concerns the whole list \parencite{isbp821}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.contractLawVerdictObserved}]
 \label{decl:CrisisFramework.Observation.contractLawVerdictObserved}
 For a type \texttt{Node} and a list \texttt{chs} of disclosure channels of type \texttt{AdjudicationAuthorityChannel Node}, \texttt{contractLawVerdictObserved chs} is \texttt{holds} if some element $C$ of \texttt{chs} has $\mathtt{C.answersContractLawVerdict} = \mathtt{true}$, and \texttt{undetermined noMeasurementSource} otherwise.
 \end{definition}
 
+The docstring excludes the reading that the dispute judgment record gives the answer, because it stands only for disputed events \parencite{isbp821}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.amendmentConformityObserved}]
 \label{decl:CrisisFramework.Observation.amendmentConformityObserved}
 For a type \texttt{Node} and a list \texttt{chs} of disclosure channels of type \texttt{AdjudicationAuthorityChannel Node}, \texttt{amendmentConformityObserved chs} is \texttt{holds} if some element $C$ of \texttt{chs} has $\mathtt{C.answersAmendmentConformity} = \mathtt{true}$, and \texttt{undetermined noMeasurementSource} otherwise.
 \end{definition}
+
+The docstring excludes the reading that the advice of an amendment gives the answer, because the rules deem acceptance without notice \parencite{ucp600}.
 
 \begin{theorem}[\lean{CrisisFramework.Observation.authority_exclusion_observed_undetermined}]
 \label{decl:CrisisFramework.Observation.authority_exclusion_observed_undetermined}
