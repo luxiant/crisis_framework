@@ -1931,15 +1931,7 @@ certificate is \texttt{p} with the chains \texttt{[b]} and \texttt{b :: ch} for 
 The file CrisisFramework/Observation/OwnershipDataChannel.lean describes the publications of
 ownership. The channels read the relationship table of the National Information Center of the
 Federal Reserve, the register of Companies House through the list resource of its public data API,
-and the relationship records of the Global Legal Entity Identifier Foundation. The equity field of
-the relationship table for non-bank companies is not the lower end of a share in the issued capital,
-since the dictionary states that it gives the lower value of a band of the share of one class of
-voting securities \parencite[E-86~\S9-1;][]{nic-2025-bulk-data-dictionary}. The date fields of the
-list resource are not the dates of the relation, since the law puts the date on which a person
-became registrable among the registered particulars while the field records when the registry
-learned of it \parencite[E-132~\S5-3;][]{uk-companies-act-2006}. The percentage of the relationship
-record is not a share of ownership, since the format enumerates only accounting consolidation as its
-method of measurement \parencite[E-86~\S9-4;][]{gleif-rr-cdf-2-1}.
+and the relationship records of the Global Legal Entity Identifier Foundation.
 
 \begin{definition}[\lean{CrisisFramework.Observation.OwnershipDataChannel}]
 \label{decl:CrisisFramework.Observation.OwnershipDataChannel}
@@ -1953,6 +1945,10 @@ registration identifier used outside the data; and the fields \texttt{recipient 
 and \texttt{provenance : MeasurementProvenance}.
 \end{definition}
 
+The docstring excludes reading a published percentage as a lower bound of the share that a sanctions
+rule counts, since the Center defines it for one class of voting securities
+\parencite[E-86~\S9-1;][]{nic-2025-bulk-data-dictionary}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.nicRelationshipOwnershipChannel}]
 \label{decl:CrisisFramework.Observation.nicRelationshipOwnershipChannel}
 The channel \texttt{nicRelationshipOwnershipChannel} gives relations, separates direct holdings, gives
@@ -1960,6 +1956,11 @@ the dates of relations and identifies holders by registration; it does not bound
 capital and does not give majority stakes; its recipient is \texttt{publicReader} and its provenance is
 \texttt{officialReport}.
 \end{definition}
+
+The docstring excludes a reading of the equity field. The equity field of the relationship table for
+non-bank companies is not the lower end of a share in the issued capital, since the dictionary
+states that it gives the lower value of a band of the share of one class of voting securities
+\parencite[E-86~\S9-1;][]{nic-2025-bulk-data-dictionary}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.ukPscRegisterOwnershipChannel}]
 \label{decl:CrisisFramework.Observation.ukPscRegisterOwnershipChannel}
@@ -1969,6 +1970,11 @@ holdings and does not give the dates of relations; its recipient is \texttt{publ
 provenance is \texttt{officialReport}.
 \end{definition}
 
+The docstring excludes a reading of the date fields. The date fields of the list resource are not
+the dates of the relation, since the law puts the date on which a person became registrable among
+the registered particulars while the field records when the registry learned of it
+\parencite[E-132~\S5-3;][]{uk-companies-act-2006}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.gleifRelationshipOwnershipChannel}]
 \label{decl:CrisisFramework.Observation.gleifRelationshipOwnershipChannel}
 The channel \texttt{gleifRelationshipOwnershipChannel} gives relations, separates direct holdings, gives
@@ -1977,11 +1983,18 @@ capital and does not give majority stakes; its recipient is \texttt{publicReader
 \texttt{officialReport}.
 \end{definition}
 
+The docstring excludes a reading of the percentage. The percentage of the relationship record is not
+a share of ownership, since the format enumerates only accounting consolidation as its method of
+measurement \parencite[E-86~\S9-4;][]{gleif-rr-cdf-2-1}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.ownershipDataChannels}]
 \label{decl:CrisisFramework.Observation.ownershipDataChannels}
 The list \texttt{ownershipDataChannels} is \texttt{[nicRelationshipOwnershipChannel,
 ukPscRegisterOwnershipChannel, gleifRelationshipOwnershipChannel]}.
 \end{definition}
+
+The docstring excludes the subsidiary and parent fields of a sanctions list, because the UK list in
+PDF puts branches among subsidiaries \parencite[E-84~\S9-3;][]{fcdo-2026-uk-sanctions-list}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.OwnershipDataChannel.boundsCount}]
 \label{decl:CrisisFramework.Observation.OwnershipDataChannel.boundsCount}
@@ -1990,6 +2003,10 @@ the conjunction of \texttt{c.boundsDatedShare} and \texttt{c.separatesDirectHold
 \texttt{personMajority} to the conjunction of \texttt{c.boundsDatedShare} and
 \texttt{c.readsMajorityStake}.
 \end{definition}
+
+The docstring excludes taking a combined direct and indirect band as the share of one edge, which
+adds holdings through blocked intermediates
+\parencite[E-131~\S7-3;][]{companies-house-psc-api, companies-house-psc-descriptions}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.sanctionCutViaOwnership}]
 \label{decl:CrisisFramework.Observation.sanctionCutViaOwnership}
@@ -2005,6 +2022,10 @@ and \texttt{kindCut t k} is true, the value is \texttt{holds} if some channel of
 \texttt{counting} under \texttt{boundsCount} and \texttt{ownedBelow e t k} is true, and
 \texttt{undetermined noMeasurementSource} otherwise.
 \end{definition}
+
+The docstring excludes answering that an unlisted entity is not cut because a published lower bound
+misses the threshold, since control can meet the condition of ownership
+\parencite[E-94~\S4-4;][]{ofsi-2026-general-guidance}.
 
 \begin{theorem}[\lean{CrisisFramework.Observation.ownershipDataChannels_bound_no_counting}]
 \label{decl:CrisisFramework.Observation.ownershipDataChannels_bound_no_counting}
