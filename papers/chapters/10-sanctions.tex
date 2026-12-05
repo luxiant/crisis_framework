@@ -522,6 +522,9 @@ For types \texttt{EIdx}, \texttt{Entity} and \texttt{Num}, a stake network
 \texttt{assign : EIdx → StakeEdge Entity Num}.
 \end{definition}
 
+The docstring excludes a rule on whether stakes on the same pair add up, because the article names
+direct and indirect ownership without such a rule \parencite[E-68~\S2-4;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.StakeNet.chainValue}]
 \label{decl:CrisisFramework.Definition.StakeNet.chainValue}
 Let \texttt{EIdx} and \texttt{Entity} have decidable equality, let \texttt{ops : Ops Num Lvl} and let
@@ -534,6 +537,9 @@ non-empty has the value \texttt{none} if \texttt{k ∉ N.index} or if \texttt{N.
 \texttt{some (holder of k, i, ops.mul (share of k) s)} when the issuer of \texttt{N.assign k} equals
 \texttt{h}, and \texttt{none} otherwise.
 \end{definition}
+
+The docstring excludes giving a value to a sequence that is not a chain, because indirect ownership
+in the article means stakes joined in a chain \parencite[E-68~\S2-4;][]{eu-833-2014}.
 
 The docstring of \lean{CrisisFramework.Definition.StakeNet.chainValue} carries a judgment paragraph.
 In our translation, its auxiliary claim is that the indirect share named by the article is the
@@ -549,6 +555,9 @@ fields \texttt{threshold : Num}, the share that a stake must exceed, and
 \texttt{established : Entity → Bool}, the condition on the place of establishment.
 \end{definition}
 
+The docstring excludes fixing the condition of establishment in the structure, because the articles
+name opposite places of establishment \parencite[E-68~\S3-2;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.StakeNet.chainQualifies}]
 \label{decl:CrisisFramework.Definition.StakeNet.chainQualifies}
 For \texttt{ops}, a stake network \texttt{N}, reach criteria \texttt{C}, a designation \texttt{D}, an
@@ -558,6 +567,9 @@ true exactly when \texttt{D.listedAnywhere h} is true, \texttt{i = e}, and
 \texttt{ops.lt C.threshold s} is true.
 \end{definition}
 
+The docstring excludes counting a share equal to the threshold as exceeding it, because the article
+names ownership above a share \parencite[E-68~\S2-3;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.StakeNet.reachedByOwnership}]
 \label{decl:CrisisFramework.Definition.StakeNet.reachedByOwnership}
 For \texttt{ops}, \texttt{N}, \texttt{C}, \texttt{D}, a finite set \texttt{chains : Finset (List
@@ -565,6 +577,9 @@ EIdx)} and an entity \texttt{e}, \texttt{N.reachedByOwnership ops C D chains e} 
 \texttt{C.established e} is true and some \texttt{p ∈ chains} satisfies
 \texttt{N.chainQualifies ops C D e p = true}.
 \end{definition}
+
+The docstring excludes ignoring the condition of establishment, because the articles use it to widen
+opposite domains \parencite[E-68~\S2-4;][]{eu-833-2014}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.reachedByConduct}]
 \label{decl:CrisisFramework.Definition.reachedByConduct}
@@ -574,6 +589,9 @@ principals e} is true exactly when some \texttt{f ∈ principals} satisfies
 \texttt{actingFor e f = true}.
 \end{definition}
 
+The docstring excludes reading agency from the stake network, because ownership disclosure does not
+give a relation that the article tests by acts \parencite[E-68~\S2-5;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.StakeNet.reaches}]
 \label{decl:CrisisFramework.Definition.StakeNet.reaches}
 For \texttt{ops}, \texttt{N}, \texttt{C}, \texttt{D}, \texttt{chains}, \texttt{actingFor},
@@ -581,6 +599,9 @@ For \texttt{ops}, \texttt{N}, \texttt{C}, \texttt{D}, \texttt{chains}, \texttt{a
 e} is the disjunction of \texttt{D.cut e}, \texttt{N.reachedByOwnership ops C D chains e} and
 \texttt{reachedByConduct actingFor principals e}.
 \end{definition}
+
+The docstring excludes the conjunction of the paths, because any one path that the article names
+establishes the prohibition \parencite[E-68~\S2-5;][]{eu-833-2014}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.ReachWitnessEntity}]
 \label{decl:CrisisFramework.Definition.ReachWitnessEntity}
@@ -590,6 +611,9 @@ The inductive type \lean{CrisisFramework.Definition.ReachWitnessEntity} has the 
 \texttt{thin} and \texttt{deep}.
 \end{definition}
 
+The docstring excludes constructors named after real entities, because the enumeration changes by
+acts of the authority \parencite[E-68~\S2-3;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.ReachWitnessEdge}]
 \label{decl:CrisisFramework.Definition.ReachWitnessEdge}
 The inductive type \lean{CrisisFramework.Definition.ReachWitnessEdge} has the constructors
@@ -597,11 +621,17 @@ The inductive type \lean{CrisisFramework.Definition.ReachWitnessEdge} has the co
 \texttt{toIntermediate}, \texttt{toIndirect}, \texttt{toThin} and \texttt{toDeep}.
 \end{definition}
 
+The docstring excludes indexing edges by pairs of entities, because disclosure does not forbid two
+stakes on one pair \parencite[E-68~\S2-4;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.ReachWitnessNum}]
 \label{decl:CrisisFramework.Definition.ReachWitnessNum}
 The inductive type \lean{CrisisFramework.Definition.ReachWitnessNum} has the constructors
 \texttt{small}, \texttt{bound} and \texttt{large}.
 \end{definition}
+
+The docstring excludes shares in the natural numbers, which this layer uses only for the time index
+\parencite[E-68~\S2-3;][]{eu-833-2014}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.reachWitnessOps}]
 \label{decl:CrisisFramework.Definition.reachWitnessOps}
@@ -753,6 +783,9 @@ The inductive type \lean{CrisisFramework.Definition.OwnershipCounting} has the c
 \texttt{chainProduct}, \texttt{pooledWhole} and \texttt{personMajority}.
 \end{definition}
 
+The docstring excludes folding the countings into one, because the FAQ of the Office counts a half
+where the product of a chain gives a quarter \parencite[E-94~\S2-2;][]{ofac-50-percent-faqs}.
+
 We call these \emph{ownership countings} and name them chain-product counting, pooled-whole counting
 and person-majority counting. In our translation of their docstrings, chain-product counting takes
 the product of the shares along a chain and asks whether one path exceeds the threshold;
@@ -771,6 +804,9 @@ ks} is true exactly when the elements of \texttt{ks} are pairwise distinct; ever
 \texttt{N.supportSum ops ks} is \texttt{some s} with \texttt{ops.lt θ s} true.
 \end{definition}
 
+The docstring excludes adding the shares of ineligible holders, because the FAQ of the Office does
+not count stakes held through an unblocked entity \parencite[E-94~\S2-4;][]{ofac-50-percent-faqs}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.StakeNet.pooledValid}]
 \label{decl:CrisisFramework.Definition.StakeNet.pooledValid}
 For \texttt{ops}, \texttt{N}, \texttt{θ} and a designation \texttt{D}, the function
@@ -780,6 +816,10 @@ when \texttt{N.supports ops θ elig e ks} is true for the predicate \texttt{elig
 \texttt{h} is listed under \texttt{D} or belongs to \texttt{prior}, and
 \texttt{N.pooledValid ops θ D (e :: prior) rest} is true.
 \end{definition}
+
+The docstring excludes discounting the share that a blocked intermediate holds, because the FAQ of
+the Office counts it as a holding of a blocked person
+\parencite[E-94~\S2-2;][]{ofac-50-percent-faqs}.
 
 We call a list of pairs of an entity and a list of edges a \emph{derivation}.
 
@@ -791,6 +831,10 @@ For \texttt{ops}, \texttt{N}, \texttt{θ}, \texttt{D}, a finite set \texttt{deri
 entity of some term of \texttt{d}.
 \end{definition}
 
+The docstring excludes counting only the direct holdings of listed entities, because the rule of the
+Bureau also blocks an entity half owned by a blocked entity
+\parencite[E-94~\S3-1;][]{bis-commerce-2025-affiliates-rule}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.majorityChain}]
 \label{decl:CrisisFramework.Definition.majorityChain}
 For a relation \texttt{majority : Entity → Entity → Bool}, the function \texttt{majorityChain
@@ -798,6 +842,9 @@ majority : Entity → List Entity → Bool} is true on an entity and the empty l
 \texttt{q :: qs} it is true exactly when \texttt{majority a q} and \texttt{majorityChain majority q
 qs} are true.
 \end{definition}
+
+The docstring excludes testing the links of the chain by shares, because the UK regulations define a
+majority stake by rights such as a majority of votes \parencite[E-94~\S4-2;][]{uk-si-2019-855}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.StakeNet.reachedByPerson}]
 \label{decl:CrisisFramework.Definition.StakeNet.reachedByPerson}
@@ -811,6 +858,10 @@ p} is true; \texttt{majorityChain majority p ch} is true for every \texttt{ch} i
 \texttt{h = p}, when \texttt{jointWith p h} is true, or when \texttt{h} is the last element of some
 \texttt{ch} in \texttt{chs}.
 \end{definition}
+
+The docstring excludes always adding the shares of different designated persons, because the UK
+authority adds them only when their relation is in evidence
+\parencite[E-94~\S4-3;][]{ofsi-2026-general-guidance}.
 
 We call such a triple a \emph{certificate}.
 
@@ -827,11 +878,19 @@ derivations e} when \texttt{counting} is \texttt{pooledWhole}; and it is the con
 certificates e} when \texttt{counting} is \texttt{personMajority}.
 \end{definition}
 
+The docstring excludes joining the countings by disjunction, because an entity that the UK counting
+leaves outside would enter through the US counting \parencite[E-94~\S5-2;][]{ofac-50-percent-faqs,
+ofsi-2026-general-guidance}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.CountingWitnessShare}]
 \label{decl:CrisisFramework.Definition.CountingWitnessShare}
 The inductive type \lean{CrisisFramework.Definition.CountingWitnessShare} has the constructors
 \texttt{zero}, \texttt{quarter}, \texttt{half}, \texttt{threeQuarter} and \texttt{whole}.
 \end{definition}
+
+The docstring excludes shares limited to zero, half and whole, because the FAQ of the Office blocks
+an entity that different blocked persons own by a quarter each
+\parencite[E-94~\S2-3;][]{ofac-50-percent-faqs}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.CountingWitnessEntity}]
 \label{decl:CrisisFramework.Definition.CountingWitnessEntity}
@@ -841,6 +900,9 @@ The inductive type \lean{CrisisFramework.Definition.CountingWitnessEntity} has t
 \texttt{directMajority}.
 \end{definition}
 
+The docstring excludes constructors named after real entities, because the ratios of the FAQ give
+the method and are not stakes of real entities \parencite[E-94~\S8;][]{ofac-50-percent-faqs}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.CountingWitnessEdge}]
 \label{decl:CrisisFramework.Definition.CountingWitnessEdge}
 The inductive type \lean{CrisisFramework.Definition.CountingWitnessEdge} has the constructors
@@ -848,6 +910,9 @@ The inductive type \lean{CrisisFramework.Definition.CountingWitnessEdge} has the
 \texttt{toVoteControlled}, \texttt{controlledToEnd}, \texttt{firstToJoint}, \texttt{relievedToJoint},
 \texttt{toDirectMajority} and \texttt{unindexed}.
 \end{definition}
+
+The docstring excludes indexing edges by pairs, because under the UK regulations one person may hold
+a direct and an attributed stake in one entity \parencite[E-94~\S4-2;][]{uk-si-2019-855}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.countingWitnessOps}]
 \label{decl:CrisisFramework.Definition.countingWitnessOps}
