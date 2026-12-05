@@ -124,10 +124,14 @@ The share of a payment method and the amount of the claims that financed a trade
 For a type \texttt{Currency}, a structure \texttt{TradeTerms Currency} has the fields \texttt{method : TradePaymentMethod}, the method by which the trade is paid, and \texttt{invoiceCurrency : Currency}, the currency in which the commercial invoice is issued.
 \end{definition}
 
+The docstring excludes a shipment paid half in advance and half under a letter of credit \parencite{antras-foley-2015} and the Russian decree of March 2022 that required payment for gas in rubles \parencite{russia-2022-decree-172}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.TradeFinanceLink}]
 \label{decl:CrisisFramework.Definition.TradeFinanceLink}
 For types \texttt{ClaimIx} and \texttt{TradeIx}, a structure \texttt{TradeFinanceLink ClaimIx TradeIx} has one field \texttt{finances : ClaimIx → TradeIx → Bool}, whether a claim finances a trade.
 \end{definition}
+
+The docstring excludes a bank loan with which an importer paid in advance, because which loan financed which shipment is cut at the level of the borrower \parencite{casas-meleshchuk-timmer-2022}.
 
 \subsection{The agreement of currencies in the letter of credit cell}
 
@@ -135,6 +139,8 @@ For types \texttt{ClaimIx} and \texttt{TradeIx}, a structure \texttt{TradeFinanc
 \label{decl:CrisisFramework.Definition.lcCurrencyAgrees}
 For a type \texttt{Currency} with decidable equality, terms \texttt{terms : TradeTerms Currency}, a currency \texttt{claimCurrency : Currency} and a Boolean \texttt{financesThis}, the Boolean \texttt{lcCurrencyAgrees terms claimCurrency financesThis} is $\lnot\,\mathtt{financesThis} \lor (\mathtt{claimCurrency} = \mathtt{terms.invoiceCurrency})$, computed with Boolean equality, when \texttt{terms.method} is \texttt{letterOfCredit}, and \texttt{true} when \texttt{terms.method} is any other method.
 \end{definition}
+
+The docstring excludes an exporter on open account who borrowed dollars to finance a shipment invoiced in euros \parencite{bruno-kim-shin-2018}, because the predicate is \texttt{true} outside the letter of credit cell.
 
 Article 18 (a) of the rules for documentary credits requires the commercial invoice to be issued in the currency of the credit, so in the letter of credit cell the currency of a claim that arises from the letter of credit does not differ from the invoice currency \parencite{ucp600}. The rules do not fix the currency of the other claims that financed the trade, such as a working capital loan against the letter of credit, so the predicate can be \texttt{false} on such a claim.
 
@@ -153,6 +159,8 @@ The file \texttt{CrisisFramework/\allowbreak{}Observation/\allowbreak{}TradeFina
 \label{decl:CrisisFramework.Observation.TradeFinanceChannel}
 For types \texttt{Country}, \texttt{Commodity} and \texttt{Currency}, a structure \texttt{TradeFinanceChannel Country Commodity Currency} has the fields \texttt{covers : Country → Country → Commodity → Bool}, whether the disclosure channel sees all the claims that financed the trade of a commodity from one country to another; \texttt{linkage : FinanceLinkage}, the granularity at which the disclosure channel links claims to trades; \texttt{resolvesCurrency : Currency → Bool}, whether the disclosure channel separates a currency of denomination; \texttt{resolvesCommodity : Bool}, whether it separates commodities; and \texttt{resolvesCountryPair : Bool}, whether it separates the pair of the sending country and the receiving country.
 \end{definition}
+
+The docstring excludes the currency composition of the international investment position, which joins measured values and values filled with synthetic weights in one series \parencite{benetrix-gautam-juvenal-schmitz-2019}.
 
 \Cref{tab:tradefinance:financechannels} gives the cells of the known disclosure channels as the docstring lists them.
 
@@ -179,12 +187,16 @@ International investment position & aggregate & the currencies of the SDR, the d
 For types \texttt{Country}, \texttt{Commodity} and \texttt{Currency}, \texttt{TradeFinanceChannel.noSource} is the disclosure channel with \texttt{covers} equal to \texttt{false} for all arguments, \texttt{linkage = aggregate}, \texttt{resolvesCurrency} equal to \texttt{false} for all currencies, \texttt{resolvesCommodity = false} and \texttt{resolvesCountryPair = false}.
 \end{definition}
 
+The docstring excludes trade paid by letters of credit, because SWIFT messages carry its currency and amount in mandatory fields.
+
 The docstring of \cref{decl:CrisisFramework.Observation.TradeFinanceChannel.answers} states, in our translation, that an answer stands only when the disclosure channel separates every axis and links at the level of a transaction.
 
 \begin{definition}[\lean{CrisisFramework.Observation.tradeFinanceAmountFrom}]
 \label{decl:CrisisFramework.Observation.tradeFinanceAmountFrom}
 For types \texttt{Time}, \texttt{Country}, \texttt{Commodity}, \texttt{Currency} and \texttt{Amount}, a disclosure channel \texttt{ch : TradeFinanceChannel Country Commodity Currency} and a function \texttt{amount : Country → Country → Commodity → Currency → Time → Amount}, the function \texttt{tradeFinanceAmountFrom ch amount} maps $x$, $y$, $k$, $c$ and $t$ to \texttt{value} $(\mathtt{amount}\ x\ y\ k\ c\ t)$ if $\mathtt{ch.answers}\ x\ y\ k\ c = \mathtt{true}$; otherwise to \texttt{undetermined attributionNotUnique} if $\mathtt{ch.covers}\ x\ y\ k = \mathtt{true}$ and $\mathtt{ch.linkage} \ne \mathtt{transaction}$ under Boolean equality; and otherwise to \texttt{undetermined noMeasurementSource}.
 \end{definition}
+
+The docstring excludes reading the currency of trade finance from the Turkish customs declaration \parencite{tr-customs-declaration-instructions} and the additional amount that a letter of credit covers beyond the amount of the credit \parencite{call-report-commitments-and-letters-of-credit}.
 
 \Cref{decl:CrisisFramework.Observation.tradeFinanceCurrencyFrom} is the answer assembly of CQ-fin-2.
 
