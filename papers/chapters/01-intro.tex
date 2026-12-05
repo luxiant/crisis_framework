@@ -75,7 +75,7 @@ The repository holds no file of the layer that would hold the determination of p
 
 The rules of the project require that the docstring of a definition give the concept of economics, law or accounting that the definition models, an excluded case, which is a real historical case that the definition excludes, and a rejected alternative definition.
 The rules require that the docstring of a theorem state what must be observed for the proposition to be false, and the T-3 classification of a docstring either keeps the theorem on the list of contributions or classifies it as an auxiliary lemma, which follows by unfolding definitions.
-Each of chapters 2 to 10 states the contributions of its assigned files and the definitions that they use, and it reports the excluded cases and the rejected alternative definitions of each stated definition.
+Each of chapters 2 to 10 states the contributions of its assigned files and the definitions that their types use, and the docstrings in the repository record the excluded cases and the rejected alternative definitions.
 
 Some declarations rest on an auxiliary claim, which is a claim whose truth depends on the state of the world.
 The docstring of such a declaration carries a judgment paragraph, which grades each factor of the claim as a published measurement, a restricted measurement, a proxy estimate or unmeasurable.
@@ -86,7 +86,7 @@ The notebooks in \texttt{notebooks/} test some of these claims against published
 
 CQ-fin is the set of competency questions that the file \texttt{CrisisFramework/Observation/CompetencyQuestion.lean} states as declarations of the observation layer.
 A competency question is a question about the world whose answer is a value or a truth that data give.
-\Cref{ch:framework} states the 13 items of CQ-fin and names, for each item, the chapter that explains the declaration that builds its answer.
+\Cref{ch:framework} lists the 13 items of CQ-fin and names, for each item, the chapter that explains the declaration that builds its answer.
 One item asks, for example, whether the debt capacity of an entity depends on the collateral value of a commodity, and another asks whether one entity stands above another in the monetary hierarchy at a time.
 
 The formalization reaches its end when each item of CQ-fin has a definition of what it stands on.
@@ -109,9 +109,9 @@ The answer of an item may be undetermined for a stated reason, such as the absen
 \Cref{ch:sanctions} explains designation, the reach of a sanction through ownership and conduct, the timing of a prohibition and the cut of a network.
 
 \Cref{ch:auxiliary} explains the auxiliary claims, the data manifest and the notebooks that test some of the claims.
-\Cref{ch:holes} explains the method of holes and the registers of the ledger, counts the deferred items, and explains in full each hole that no assigned file of the earlier chapters reaches.
+\Cref{ch:holes} explains the method of holes and the registers of the ledger, counts the deferred items, and lists each hole that no assigned file of the earlier chapters reaches.
 \Cref{ch:conclusion} states what the formalization defines and proves, which items of CQ-fin stay in the definition gap, which holes remain and which auxiliary claims no notebook tests.
-\Cref{ch:ai} discloses the use of AI tools in this work, and \cref{ch:repro} lists the commands that give the numbers of the paper.
+\Cref{ch:ai} discloses the use of AI tools in this work, \cref{ch:repro} lists the commands that give the numbers of the paper, and \cref{ch:catalog} lists the definitions that the chapters explain without stating them.
 
 Each of chapters 2 to 12 opens with the question that it answers, the items of CQ-fin that its assigned files define or answer, and the order of its sections.
 A chapter states a Lean declaration in a Definition or a Theorem, and the statement is written from the Lean statement at the commit that \cref{ch:framework} names and not from the docstring.

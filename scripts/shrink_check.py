@@ -9,7 +9,8 @@
 
 - 정의 환경과 정리 환경의 문면이 받는 판과 같은가(환경). 순서와 글자가 모두 같아야 한다.
 - 받는 판의 장이 세운 라벨 가운데 지금 어느 장 파일도 세우지 않는 라벨을 다른 장 파일이 가리키는가(라벨).
-- 지금 장이 `\\lean` 으로 드는 이름이 받는 판의 장에도 있는가(새 이름).
+- 지금 장이 `\\lean` 으로 드는 이름이 받는 판의 장이나 받는 판의 부록 C 에 있는가(새 이름). 부록 C 가 든
+  이름은 장이 그 정의를 한 문장으로 설명하며 `\\lean` 으로 부르는 자리라서 새 이름으로 세지 않는다.
 - 지금 장이 인용하는 열쇠가 받는 판의 장에도 있는가(새 인용).
 - 장 파일의 바이트 수가 상한을 넘는가(크기). 상한을 주지 않으면 재지 않는다.
 
@@ -82,7 +83,10 @@ def main(argv: list[str]) -> int:
         print(f"  {lab} ← {name}")
     fail += bool(hits)
 
-    new_names = set(LEAN.findall(new)) - set(LEAN.findall(old))
+    listed = set(CATENTRY.findall(subprocess.run(
+        ["git", "-C", str(ROOT), "show", f"{commit}:papers/chapters/C-catalog.tex"],
+        capture_output=True, text=True).stdout))
+    new_names = set(LEAN.findall(new)) - set(LEAN.findall(old)) - listed
     print(f"새 이름: {len(new_names)}")
     for n in sorted(new_names):
         print(f"  {n}")

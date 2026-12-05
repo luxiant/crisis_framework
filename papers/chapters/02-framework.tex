@@ -97,7 +97,7 @@ The field \texttt{reopen\_when} of an entry of \texttt{deferred} holds its reope
 
 In our translation of section 0.3 of \texttt{SPEC.md}, a hole ends when the decision session writes a new entry of \texttt{decisions}, which we say resolves the hole, and a retirement whose field \texttt{target} names the hole, and the entry of the hole stays in the register \texttt{deferred}. The field \texttt{replaced\_by} of the retirement names the entry that resolves the hole, or it is null when the retirement itself records the disposition.
 
-The definitional holes of a Lean file are the entries of \texttt{deferred} whose field \texttt{layer} is not \texttt{meta} and which a docstring of the file names, together with the entries of \texttt{deferred} of the same layers whose field \texttt{related} names an entry that a ledger marker of the file names. \Cref{ch:holes} explains the method of holes, and it explains in full the holes that no file of the other chapters reaches.
+The definitional holes of a Lean file are the entries of \texttt{deferred} whose field \texttt{layer} is not \texttt{meta} and which a docstring of the file names, together with the entries of \texttt{deferred} of the same layers whose field \texttt{related} names an entry that a ledger marker of the file names. \Cref{ch:holes} explains the method of holes, and it lists the holes that no file of the other chapters reaches.
 
 The formalization reaches its end when each item of CQ-fin has a definition of what the item stands on. An item whose measurand is not yet defined is in the definition gap, and such an item is itself a hole.
 

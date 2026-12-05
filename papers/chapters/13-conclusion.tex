@@ -96,7 +96,7 @@ In each case the remainder is a matter of data or of scope and not of definition
 No definitional hole is live at the commit at which \cref{ch:holes} read the ledger: the register of deferred items holds 292 items, and each of them is the target of a retirement.
 Of these items, 203 belong to a layer other than \texttt{meta} and are the holes of the formalization.
 The assigned files of chapters 2 to 10 reach 101 of them, and the last section of each of those chapters names the holes of its files, states the missing definition of each and states how the ledger ended it.
-\Cref{ch:holes} explains in full the other 102.
+\Cref{ch:holes} lists the other 102.
 
 A retirement does not always build the definition that a hole asked for, and \cref{ch:holes} follows each replacement chain to its end.
 For 140 deferred items the chain ends in a decision, for 1 it ends in a rejected candidate, and for the other 151 it ends in a retirement without replacement.
@@ -113,9 +113,9 @@ Third, the remainders that the dispositions of CQ-fin state are data gaps, which
 The formal layers hold 33 judgment paragraphs, and \cref{ch:auxiliary} lists each of them with the grade of each factor of its auxiliary claim.
 The notebooks test 11 of the paragraphs, in the sense that the first Markdown cell of a notebook names the declaration whose judgment paragraph states the claim.
 \Cref{ch:auxiliary} reports, from the closure document of the phase \texttt{paper-1}, that no notebook output changes the grade of a factor, because no notebook reaches both the quantity and the granularity that a factor asks for.
-The factors that the paragraphs grade as unmeasurable cannot be tested, and the last section of that chapter names each of them.
+The factors that the paragraphs grade as unmeasurable cannot be tested, and the entry of each paragraph in \cref{sec:auxiliary:paragraphs} names them.
 
-No notebook tests the auxiliary claims of the other 22 declarations, which \cref{ch:auxiliary} names in its last section.
+No notebook tests the auxiliary claims of the other 22 declarations, whose entries in \cref{sec:auxiliary:paragraphs} name no notebook.
 The 22 declarations are the following, grouped by the chapter that explains each of them.
 \begin{itemize}
 \item \Cref{ch:nodes}: \lean{CrisisFramework.Definition.DecisionUnit}, \lean{CrisisFramework.Accounting.eventOf} and \lean{CrisisFramework.Accounting.exists_exposureRaisesAggregate}.
@@ -127,4 +127,4 @@ The 22 declarations are the following, grouped by the chapter that explains each
 \item \Cref{ch:tradefinance}: \lean{CrisisFramework.Definition.lcTradesSharingClaim_sameInvoiceCurrency}.
 \item \Cref{ch:sanctions}: \lean{CrisisFramework.Definition.StakeNet.chainValue}, \lean{CrisisFramework.Definition.ProhibitionTimingFamily}, \lean{CrisisFramework.Definition.MessagingSystemAccess.linkedVia}, \lean{CrisisFramework.Definition.cutsEdgeAt}, \lean{CrisisFramework.Definition.NetworkMembership.legallyLinked} and \lean{CrisisFramework.Accounting.narrowedByCut}.
 \end{itemize}
-The grades of these claims rest on the sources that their judgment paragraphs cite, and \cref{ch:auxiliary} gives the reasons with which the ledger chose the claims that the notebooks test.
+The grades of these claims rest on the sources that their judgment paragraphs cite, and the ledger entry CF-5401 gives the reasons with which the ledger chose the claims that the notebooks test.
