@@ -1,11 +1,9 @@
 % This file holds chapter 6 of the paper, "The hierarchy: adjustment at the top and repayment failure at the bottom".
 %
 % The assignment lines below name the files that this chapter explains.
-% Each tracked Lean file of CrisisFramework/, each notebook task
-% directory of notebooks/ and the data manifest is assigned to exactly one
-% chapter or appendix. Another chapter refers to their declarations and
-% outputs with \cref and does not explain them again. The facility
-% scripts/chapters.py checks the assignment.
+% Each tracked Lean file of CrisisFramework/, each notebook task directory of notebooks/ and the data manifest is assigned to exactly one chapter or appendix.
+% Another chapter refers to their declarations and outputs with \cref and does not explain them again.
+% The facility scripts/chapters.py checks the assignment.
 %
 % assigned: CrisisFramework/Definition/Hierarchy.lean
 % assigned: CrisisFramework/Definition/CreditorUltimacy.lean
@@ -22,109 +20,133 @@
 % assigned: CrisisFramework/Observation/NoncoreTotalChannel.lean
 % assigned: CrisisFramework/Observation/EmergencyFundingChannel.lean
 
-\chapter{The hierarchy: adjustment at the top and repayment failure at the bottom}
-\label{ch:hierarchy}
+% The directives below switch off the checks of chktex that report no defect in this file: 38 (a full stop before closing quotation marks) and 46 (the dollar signs of inline formulas).
+% chktex-file 38
+% chktex-file 46
 
-% The opening paragraphs state the question of the chapter, the items of CQ-fin that its files
-% define or answer, the terms that the chapter adds and the order of its sections.
+\chapter{The hierarchy: adjustment at the top and repayment failure at the bottom}\label{ch:hierarchy}
 
-The foundational thesis of the formalization ends with a clause about the hierarchy. In the translation that \cref{ch:intro} gives, which is ours, the clause reads: ``Actual repayment failures occur at the bottom of the hierarchy, and the nodes at the top do not default but adjust.'' The ledger calls it the fourth clause of the thesis. This chapter asks how the formalization defines the hierarchy that the clause names, what it defines as adjustment and as repayment failure, and in what form the clause itself is stated as a theorem.
+% The opening paragraphs state the question of the chapter, the items of CQ-fin that its files define or answer, the terms that the chapter adds and the order of its sections.
 
-The assigned files define what two items of CQ-fin stand on and assemble their answers. CQ-fin-8, stated as \lean{CrisisFramework.Observation.CQ.MonetaryHierarchyOrder}, asks whether, at a time, one entity stands above another in the monetary hierarchy. CQ-fin-9, stated as \lean{CrisisFramework.Observation.CQ.RepaymentAndAdjustment}, asks whether an entity failed to repay between two times; if it failed, whether its solvency condition held, and if it did not fail, whether it reduced its balance sheet and so adjusted. Where this chapter reports what a docstring or a ledger entry states, in particular each excluded case, each judgment paragraph, each definitional hole and each retirement, the English text is our translation.
+The foundational thesis of the formalization ends with a clause about the hierarchy.
+In our translation, which \cref{ch:intro} gives, the clause reads: ``Actual repayment failures occur at the bottom of the hierarchy, and the nodes at the top do not default but adjust.''
+The ledger calls it the fourth clause of the thesis.
+This chapter asks how the formalization defines the hierarchy the clause names, what it defines as adjustment and repayment failure, and how the clause is stated as a theorem.
 
-\Cref{sec:hierarchy:money} defines the money asset of an entity and the order of entities that money assets induce. \Cref{sec:hierarchy:tiers} defines the tiers of access to emergency funding. \Cref{sec:hierarchy:repayment} defines solvency, withdrawal coverage and repayment failure. \Cref{sec:hierarchy:ultimacy} defines the ultimacy of the creditor that holds a claim. \Cref{sec:hierarchy:adjustment} defines the modes of book leverage adjustment and the causes of a reduction of assets. \Cref{sec:hierarchy:outcome} explains the answer assembly of CQ-fin-9. \Cref{sec:hierarchy:thesis} reports how the ledger treats the fourth clause. \Cref{sec:hierarchy:holes} names the definitional holes of the assigned files.
+The assigned files define what two items of CQ-fin stand on and assemble their answers.
+CQ-fin-8, stated as \lean{CrisisFramework.Observation.CQ.MonetaryHierarchyOrder}, asks whether one entity stands above another in the monetary hierarchy at a given time.
+CQ-fin-9, stated as \lean{CrisisFramework.Observation.CQ.RepaymentAndAdjustment}, asks whether an entity failed to repay between two times; if it did, whether its solvency condition held, and if it did not, whether it reduced its balance sheet and thus adjusted.
+Where this chapter reports what a docstring or a ledger entry states, in particular each excluded case, each judgment paragraph, each definitional hole and each retirement, the English text is our translation.
 
-\section{The monetary hierarchy}
-\label{sec:hierarchy:money}
+\Cref{sec:hierarchy:money} defines an entity's money asset and the order of entities that money assets induce.
+\Cref{sec:hierarchy:tiers} defines the tiers of access to emergency funding.
+\Cref{sec:hierarchy:repayment} defines solvency, withdrawal coverage, and repayment failure.
+\Cref{sec:hierarchy:ultimacy} defines the ultimacy of the creditor that holds a claim.
+\Cref{sec:hierarchy:adjustment} defines the modes of book leverage adjustment and the causes of asset reduction.
+\Cref{sec:hierarchy:outcome} explains the answer assembly of CQ-fin-9.
+\Cref{sec:hierarchy:thesis} reports how the ledger treats the fourth clause.
+\Cref{sec:hierarchy:holes} names the definitional holes of the assigned files.
 
-\textcite{pozsar-2014} orders the claims that serve as money by the strength with which each promises to pay at par and calls that order the hierarchy of money. The file \texttt{CrisisFramework/Definition/Hierarchy.lean} builds this order.
+\section{The monetary hierarchy}\label{sec:hierarchy:money}
 
-\begin{definition}[\lean{CrisisFramework.Definition.ParStrength}]
+\textcite{pozsar-2014} orders the claims that serve as money by the strength with which each promises to pay at par and calls that order the hierarchy of money.
+The file \texttt{CrisisFramework/Definition/Hierarchy.lean} builds this order.
+
+\begin{definition}[\lean{CrisisFramework.Definition.ParStrength}]%
 \label{decl:CrisisFramework.Definition.ParStrength}
-The inductive type \texttt{ParStrength} has the constructors \texttt{publicMoney}, \texttt{insuredMoney}, \texttt{publicShadowMoney} and \texttt{privateShadowMoney}. The constructor docstrings state, in our translation, that public money is backed by public assets and issued by the central bank and the government; insured money is backed by private assets and explicitly backed by the public liquidity put and the public credit put; public shadow money is backed by public assets and has only implicit access to the two puts; and private shadow money is backed by private assets and has not even implicit access.
+The inductive type \texttt{ParStrength} has the constructors \texttt{publicMoney}, \texttt{insuredMoney}, \texttt{publicShadowMoney} and \texttt{privateShadowMoney}.
+The constructor docstrings state, in our translation, that public money is backed by public assets and issued by the central bank and the government; insured money is backed by private assets and explicitly backed by the public liquidity put and the public credit put; public shadow money is backed by public assets and has only implicit access to the two puts; and private shadow money is backed by private assets and has not even implicit access.
 \end{definition}
 
 The docstring excludes uninsured deposits above 250,000 dollars \parencite{pozsar-2014}.
 
-\begin{definition}[\lean{CrisisFramework.Definition.ParStrength.atLeastAsStrong}]
+\begin{definition}[\lean{CrisisFramework.Definition.ParStrength.atLeastAsStrong}]%
 \label{decl:CrisisFramework.Definition.ParStrength.atLeastAsStrong}
-The function \texttt{ParStrength.atLeastAsStrong : ParStrength → ParStrength → Bool} is defined by cases. For strengths $a$ and $b$, $a.\mathtt{atLeastAsStrong}\ b$ is \texttt{true} exactly when $a$ stands no later than $b$ in the sequence \texttt{publicMoney}, \texttt{insuredMoney}, \texttt{publicShadowMoney}, \texttt{privateShadowMoney}, and \texttt{false} otherwise.
+The function \texttt{ParStrength.atLeastAsStrong : ParStrength → ParStrength → Bool} is defined by cases.
+For strengths $a$ and $b$, $a.\mathtt{atLeastAsStrong}\ b$ is \texttt{true} exactly when $a$ stands no later than $b$ in the sequence \texttt{publicMoney}, \texttt{insuredMoney}, \texttt{publicShadowMoney}, \texttt{privateShadowMoney}, and \texttt{false} otherwise.
 \end{definition}
 
 The docstring excludes a finer ranking of repos and money funds \parencite{pozsar-2014}.
 
-\begin{definition}[\lean{CrisisFramework.Definition.MoneyAsset}]
+\begin{definition}[\lean{CrisisFramework.Definition.MoneyAsset}]%
 \label{decl:CrisisFramework.Definition.MoneyAsset}
-For a type \texttt{Entity}, the structure \texttt{MoneyAsset Entity} has one field \texttt{heldStrength : Entity → Option ParStrength}, the par promise strength of what is money to each entity. The field docstring states, in our translation, that an entity that holds no money liability of an entity above it has no value, and the source restricts that position to the central bank.
+For a type \texttt{Entity}, the structure \texttt{MoneyAsset Entity} has one field \texttt{heldStrength : Entity → Option ParStrength}, the par promise strength of what is money to each entity.
+The field docstring states, in our translation, that an entity that holds no money liability of an entity above it has no value, and the source restricts that position to the central bank.
 \end{definition}
 
-The docstring excludes the losses of large uninsured depositors in Cyprus in 2013 \parencite{pozsar-2014}. The family (\cref{decl:CrisisFramework.Definition.MoneyAssetFamily}) answers which claim is money to which entity at a time.
+The docstring excludes the losses of large uninsured depositors in Cyprus in 2013 \parencite{pozsar-2014}.
+The family (\cref{decl:CrisisFramework.Definition.MoneyAssetFamily}) answers which claim is money to which entity at a time.
 
-\begin{definition}[\lean{CrisisFramework.Definition.MoneyAsset.aboveOrEqual}]
+\begin{definition}[\lean{CrisisFramework.Definition.MoneyAsset.aboveOrEqual}]%
 \label{decl:CrisisFramework.Definition.MoneyAsset.aboveOrEqual}
 For a type \texttt{Entity}, a money asset $M$ and entities $m$ and $n$, $M.\mathtt{aboveOrEqual}\ m\ n$ is the Boolean defined by cases on the pair $(M.\mathtt{heldStrength}\ m, M.\mathtt{heldStrength}\ n)$: it is \texttt{true} when the first component is \texttt{none}; it is \texttt{false} when the first component is \texttt{some} and the second is \texttt{none}; and when the pair is $(\mathtt{some}\ a, \mathtt{some}\ b)$, it is $a.\mathtt{atLeastAsStrong}\ b$.
 \end{definition}
 
-We call the order that this function defines the \emph{holding order}. The docstring excludes a bank that holds both reserves and Treasury securities \parencite{pozsar-2014}.
+We call the order that this function defines the \emph{holding order}.
+The docstring excludes a bank that holds both reserves and Treasury securities \parencite{pozsar-2014}.
 
-\begin{definition}[\lean{CrisisFramework.Definition.MoneyMatrixEntity}]
+\begin{definition}[\lean{CrisisFramework.Definition.MoneyMatrixEntity}]%
 \label{decl:CrisisFramework.Definition.MoneyMatrixEntity}
 The inductive type \texttt{MoneyMatrixEntity} has the constructors \texttt{centralBank}, \texttt{bank}, \texttt{governmentDesk}, \texttt{governmentOnlyFund} and \texttt{primeFund}: the central bank, a retail or wholesale bank, the government desk of a dealer bank, a government-only money market fund and a prime money market fund.
 \end{definition}
 
-The type copies the entities of the table of \textcite{pozsar-2014} as material for counterexamples. The docstring excludes offshore dollar instruments and private paper other than uninsured deposits \parencite{pozsar-2014}.
+The type copies the entities of the table of \textcite{pozsar-2014} as material for counterexamples.
+The docstring excludes offshore dollar instruments and private paper other than uninsured deposits \parencite{pozsar-2014}.
 
-\begin{definition}[\lean{CrisisFramework.Definition.moneyMatrixAssetFamily}]
+\begin{definition}[\lean{CrisisFramework.Definition.moneyMatrixAssetFamily}]%
 \label{decl:CrisisFramework.Definition.moneyMatrixAssetFamily}
 The family \texttt{moneyMatrixAssetFamily : MoneyAssetFamily MoneyMatrixEntity} is the constant family of the money asset whose \texttt{heldStrength} maps \texttt{centralBank} to \texttt{none}, \texttt{bank} to \texttt{some publicMoney}, \texttt{governmentDesk} and \texttt{governmentOnlyFund} to \texttt{some publicShadowMoney}, and \texttt{primeFund} to \texttt{some privateShadowMoney}.
 \end{definition}
 
 The docstring excludes the commercial paper facility that the Federal Reserve set up in October 2008.
 
-\begin{theorem}[\lean{CrisisFramework.Definition.aboveOrEqual_not_antisymm}]
+\begin{theorem}[\lean{CrisisFramework.Definition.aboveOrEqual_not_antisymm}]%
 \label{decl:CrisisFramework.Definition.aboveOrEqual_not_antisymm}
 It is not the case that for all $m, n$ of type \texttt{MoneyMatrixEntity}, $(\mathtt{moneyMatrixAssetFamily}\ 0).\mathtt{aboveOrEqual}\ m\ n = \mathtt{true}$ and $(\mathtt{moneyMatrixAssetFamily}\ 0).\mathtt{aboveOrEqual}\ n\ m = \mathtt{true}$ imply $m = n$.
 \end{theorem}
 
-\begin{theorem}[\lean{CrisisFramework.Definition.MoneyAsset.heldStrength_eq_of_aboveOrEqual_both}]
+\begin{theorem}[\lean{CrisisFramework.Definition.MoneyAsset.heldStrength_eq_of_aboveOrEqual_both}]%
 \label{decl:CrisisFramework.Definition.MoneyAsset.heldStrength_eq_of_aboveOrEqual_both}
 For a type \texttt{Entity}, a money asset $M$ and entities $m$ and $n$, if $M.\mathtt{aboveOrEqual}\ m\ n = \mathtt{true}$ and $M.\mathtt{aboveOrEqual}\ n\ m = \mathtt{true}$, then $M.\mathtt{heldStrength}\ m = M.\mathtt{heldStrength}\ n$.
 \end{theorem}
 
-The file \texttt{CrisisFramework/Observation/MoneyHierarchyChannel.lean} asks which disclosure gives the material to read the money asset of an entity and its strength, and it assembles the answer of CQ-fin-8.
+The file \texttt{CrisisFramework/Observation/MoneyHierarchyChannel.lean} asks which disclosure provides the material to read an entity's money asset and its strength, and it assembles the answer to CQ-fin-8.
 
-\begin{definition}[\lean{CrisisFramework.Observation.HierarchyChannel}]
+\begin{definition}[\lean{CrisisFramework.Observation.HierarchyChannel}]%
 \label{decl:CrisisFramework.Observation.HierarchyChannel}
 For a type \texttt{Entity}, the structure \texttt{HierarchyChannel Entity} has the fields \texttt{coversEntity : Entity → Bool}, whether the channel sees the money asset of the entity; \texttt{resolvesAssetSide : Bool}, whether the channel separates whether the asset that backs the money asset is public; \texttt{resolvesExplicitBackstop : Bool}, whether the channel separates the explicit support of the public backstop; and \texttt{resolvesImplicitBackstop : Bool}, whether the channel separates its implicit support.
 \end{definition}
 
 The docstring excludes the losses of large uninsured depositors in Cyprus in 2013 \parencite{pozsar-2014}.
 
-\begin{definition}[\lean{CrisisFramework.Observation.HierarchyChannel.answersOrder}]
+\begin{definition}[\lean{CrisisFramework.Observation.HierarchyChannel.answersOrder}]%
 \label{decl:CrisisFramework.Observation.HierarchyChannel.answersOrder}
 For a channel \texttt{ch} and entities $m$ and $n$, $\mathtt{ch.answersOrder}\ m\ n$ is the Boolean conjunction of $\mathtt{ch.coversEntity}\ m$, $\mathtt{ch.coversEntity}\ n$, \texttt{ch.resolvesAssetSide}, \texttt{ch.resolvesExplicitBackstop} and \texttt{ch.resolvesImplicitBackstop}.
 \end{definition}
 
 The docstring excludes uninsured deposits above 250,000 dollars \parencite{pozsar-2014}.
 
-\begin{definition}[\lean{CrisisFramework.Observation.flowOfFundsStrengthChannel}]
+\begin{definition}[\lean{CrisisFramework.Observation.flowOfFundsStrengthChannel}]%
 \label{decl:CrisisFramework.Observation.flowOfFundsStrengthChannel}
 For a type \texttt{Entity}, the channel \texttt{flowOfFundsStrengthChannel} has \texttt{coversEntity} equal to \texttt{true} for every entity, \texttt{resolvesAssetSide} and \texttt{resolvesExplicitBackstop} equal to \texttt{true}, and \texttt{resolvesImplicitBackstop} equal to \texttt{false}.
 \end{definition}
 
-The channel reads the flow of funds accounts, which give the balances of financial assets and liabilities of each sector by instrument \parencite{bok-2026q2-flow-of-funds-summary,bok-ecos-flow-of-funds-detail}. The docstring excludes the implicit support of public shadow money \parencite{pozsar-2014}.
+The channel reads the flow-of-funds accounts, which provide the balances of each sector's financial assets and liabilities by instrument \parencite{bok-2026q2-flow-of-funds-summary,bok-ecos-flow-of-funds-detail}.
+The docstring excludes the implicit support of public shadow money \parencite{pozsar-2014}.
 
-\begin{definition}[\lean{CrisisFramework.Observation.monetaryHierarchyOrderFrom}]
+\begin{definition}[\lean{CrisisFramework.Observation.monetaryHierarchyOrderFrom}]%
 \label{decl:CrisisFramework.Observation.monetaryHierarchyOrderFrom}
-For types \texttt{Time} and \texttt{Entity}, a channel \texttt{ch} of type \texttt{HierarchyChannel Entity} and a map $M : \mathtt{Time} \to \mathtt{MoneyAsset\ Entity}$, the answer assembly $\mathtt{monetaryHierarchyOrderFrom}\ \mathtt{ch}\ M$ of type \texttt{CQ.MonetaryHierarchyOrder Time Entity} has the answer that maps entities $m$, $n$ and a time $t$ as follows. If $\mathtt{ch.answersOrder}\ m\ n = \mathtt{false}$, the answer is \texttt{undetermined noMeasurementSource}. Otherwise, if $(M\ t).\mathtt{aboveOrEqual}\ m\ n = \mathtt{false}$, the answer is \texttt{fails}; if $(M\ t).\mathtt{aboveOrEqual}\ m\ n = \mathtt{true}$ and $(M\ t).\mathtt{aboveOrEqual}\ n\ m = \mathtt{true}$, it is \texttt{undetermined structureLacksTarget}; and if $(M\ t).\mathtt{aboveOrEqual}\ m\ n = \mathtt{true}$ and $(M\ t).\mathtt{aboveOrEqual}\ n\ m = \mathtt{false}$, it is \texttt{holds}.
+For types \texttt{Time} and \texttt{Entity}, a channel \texttt{ch} of type \texttt{HierarchyChannel Entity} and a map $M : \mathtt{Time} \to \mathtt{MoneyAsset\ Entity}$, the answer assembly $\mathtt{monetaryHierarchyOrderFrom}\ \mathtt{ch}\ M$ of type \texttt{CQ.MonetaryHierarchyOrder Time Entity} has the answer that maps entities $m$, $n$ and a time $t$ as follows.
+If $\mathtt{ch.answersOrder}\ m\ n = \mathtt{false}$, the answer is \texttt{undetermined noMeasurementSource}.
+Otherwise, if $(M\ t).\mathtt{aboveOrEqual}\ m\ n = \mathtt{false}$, the answer is \texttt{fails}; if $(M\ t).\mathtt{aboveOrEqual}\ m\ n = \mathtt{true}$ and $(M\ t).\mathtt{aboveOrEqual}\ n\ m = \mathtt{true}$, it is \texttt{undetermined structureLacksTarget}; and if $(M\ t).\mathtt{aboveOrEqual}\ m\ n = \mathtt{true}$ and $(M\ t).\mathtt{aboveOrEqual}\ n\ m = \mathtt{false}$, it is \texttt{holds}.
 \end{definition}
 
 The docstring excludes the losses of large uninsured depositors in Cyprus in 2013 \parencite{pozsar-2014}.
 
-\begin{theorem}[\lean{CrisisFramework.Observation.monetaryHierarchyOrderFrom_undetermined_of_no_source}, \lean{CrisisFramework.Observation.monetaryHierarchyOrderFrom_holds_of_strictly_above}, \lean{CrisisFramework.Observation.monetaryHierarchyOrderFrom_fails_of_below}, \lean{CrisisFramework.Observation.monetaryHierarchyOrderFrom_tie_undetermined}]
-\label{decl:CrisisFramework.Observation.monetaryHierarchyOrderFrom_undetermined_of_no_source}
-\label{decl:CrisisFramework.Observation.monetaryHierarchyOrderFrom_holds_of_strictly_above}
-\label{decl:CrisisFramework.Observation.monetaryHierarchyOrderFrom_fails_of_below}
+\begin{theorem}[\lean{CrisisFramework.Observation.monetaryHierarchyOrderFrom_undetermined_of_no_source}, \lean{CrisisFramework.Observation.monetaryHierarchyOrderFrom_holds_of_strictly_above}, \lean{CrisisFramework.Observation.monetaryHierarchyOrderFrom_fails_of_below}, \lean{CrisisFramework.Observation.monetaryHierarchyOrderFrom_tie_undetermined}]%
+\label{decl:CrisisFramework.Observation.monetaryHierarchyOrderFrom_undetermined_of_no_source}%
+\label{decl:CrisisFramework.Observation.monetaryHierarchyOrderFrom_holds_of_strictly_above}%
+\label{decl:CrisisFramework.Observation.monetaryHierarchyOrderFrom_fails_of_below}%
 \label{decl:CrisisFramework.Observation.monetaryHierarchyOrderFrom_tie_undetermined}
 For types \texttt{Time} and \texttt{Entity}, a channel \texttt{ch}, a map $M : \mathtt{Time} \to \mathtt{MoneyAsset\ Entity}$, entities $m$ and $n$ and a time $t$, write $A$ for $(\mathtt{monetaryHierarchyOrderFrom}\ \mathtt{ch}\ M).\mathtt{answer}\ m\ n\ t$.
 (i) If $\mathtt{ch.answersOrder}\ m\ n = \mathtt{false}$, then $A = \mathtt{undetermined\ noMeasurementSource}$.
@@ -133,291 +155,320 @@ For types \texttt{Time} and \texttt{Entity}, a channel \texttt{ch}, a map $M : \
 (iv) If $\mathtt{ch.answersOrder}\ m\ n = \mathtt{true}$, $(M\ t).\mathtt{aboveOrEqual}\ m\ n = \mathtt{true}$ and $(M\ t).\mathtt{aboveOrEqual}\ n\ m = \mathtt{true}$, then $A = \mathtt{undetermined\ structureLacksTarget}$.
 \end{theorem}
 
-\begin{theorem}[\lean{CrisisFramework.Observation.flowOfFundsStrengthChannel_order_undetermined}]
+\begin{theorem}[\lean{CrisisFramework.Observation.flowOfFundsStrengthChannel_order_undetermined}]%
 \label{decl:CrisisFramework.Observation.flowOfFundsStrengthChannel_order_undetermined}
 For types \texttt{Time} and \texttt{Entity}, a map $M : \mathtt{Time} \to \mathtt{MoneyAsset\ Entity}$, entities $m$ and $n$ and a time $t$, $(\mathtt{monetaryHierarchyOrderFrom}\ \mathtt{flowOfFundsStrengthChannel}\ M).\mathtt{answer}\ m\ n\ t = \mathtt{undetermined\ noMeasurementSource}$.
 \end{theorem}
 
-\section{Tiers of access to emergency funding}
-\label{sec:hierarchy:tiers}
+\section{Tiers of access to emergency funding}\label{sec:hierarchy:tiers}
 
-\textcite{pozsar-2014} writes that the room that institutions which run a maturity mismatch have to raise additional liquidity in a panic is not the same for all of them, and calls the resulting order the hierarchy of liquidity puts. The file \texttt{CrisisFramework/Definition/EmergencyFunding.lean} builds this hierarchy. The holding order of \cref{sec:hierarchy:money} stands in the same layer, and this hierarchy separates two entities that the holding order ties.
+\textcite{pozsar-2014} writes that the room institutions with a maturity mismatch have to raise additional liquidity in a panic is not the same for all of them, and calls the resulting order the hierarchy of liquidity puts.
+The file \texttt{CrisisFramework/Definition/EmergencyFunding.lean} builds this hierarchy.
+The holding order of \cref{sec:hierarchy:money} sits in the same layer, and this hierarchy separates two entities that the holding order ties.
 
-\begin{definition}[\lean{CrisisFramework.Definition.EmergencyFundingTier}]
+\begin{definition}[\lean{CrisisFramework.Definition.EmergencyFundingTier}]%
 \label{decl:CrisisFramework.Definition.EmergencyFundingTier}
-The inductive type \texttt{EmergencyFundingTier} has the constructors \texttt{moneyFund}, \texttt{dealer}, \texttt{bank} and \texttt{sovereign}. The constructor docstrings state, in our translation, that a money fund reaches additional liquidity only through securities lending and committed and uncommitted credit lines that banks provide; a dealer has more room to borrow against its assets, but its access in a panic is still limited; a retail or wholesale bank borrows against its assets or, as a last resort, passes them to the central bank; and the sovereign has the currency backstop.
+The inductive type \texttt{EmergencyFundingTier} has the constructors \texttt{moneyFund}, \texttt{dealer}, \texttt{bank} and \texttt{sovereign}.
+The constructor docstrings state, in our translation, that a money fund reaches additional liquidity only through securities lending and committed and uncommitted credit lines that banks provide; a dealer has more room to borrow against its assets, but its access in a panic is still limited; a retail or wholesale bank borrows against its assets or, as a last resort, passes them to the central bank; and the sovereign has the currency backstop.
 \end{definition}
 
-The docstring excludes the limit by which the borrowing of a money fund may not exceed 30 percent of its assets \parencite{pozsar-2014}.
+The docstring excludes the limit by which a money fund's borrowing may not exceed 30 percent of its assets \parencite{pozsar-2014}.
 
-\begin{definition}[\lean{CrisisFramework.Definition.EmergencyFundingTier.atLeastAsHigh}]
+\begin{definition}[\lean{CrisisFramework.Definition.EmergencyFundingTier.atLeastAsHigh}]%
 \label{decl:CrisisFramework.Definition.EmergencyFundingTier.atLeastAsHigh}
-The function \texttt{EmergencyFundingTier.atLeastAsHigh : EmergencyFundingTier → EmergencyFundingTier → Bool} is defined by cases. For tiers $a$ and $b$, $a.\mathtt{atLeastAsHigh}\ b$ is \texttt{true} exactly when $a$ stands no lower than $b$ in the sequence \texttt{moneyFund}, \texttt{dealer}, \texttt{bank}, \texttt{sovereign}, from the lowest to the highest, and \texttt{false} otherwise.
+The function \texttt{EmergencyFundingTier.atLeastAsHigh : EmergencyFundingTier → EmergencyFundingTier → Bool} is defined by cases.
+For tiers $a$ and $b$, $a.\mathtt{atLeastAsHigh}\ b$ is \texttt{true} exactly when $a$ stands no lower than $b$ in the sequence \texttt{moneyFund}, \texttt{dealer}, \texttt{bank}, \texttt{sovereign}, from the lowest to the highest, and \texttt{false} otherwise.
 \end{definition}
 
 The docstring excludes the ground on which dealers stand above money funds \parencite{pozsar-2014}.
 
-\begin{definition}[\lean{CrisisFramework.Definition.LiquidityPutKind}]
+\begin{definition}[\lean{CrisisFramework.Definition.LiquidityPutKind}]%
 \label{decl:CrisisFramework.Definition.LiquidityPutKind}
-The inductive type \texttt{LiquidityPutKind} has the constructors \texttt{fundingLiquidityAccess}, \texttt{marketLiquidityAccess}, \texttt{lastResortLendingAccess} and \texttt{currencyBackstopAccess}. The constructor docstrings state, in our translation, that funding liquidity access reaches liquidity by borrowing against assets and market liquidity access by selling assets, and both are private puts; last resort lending access reaches liquidity by passing assets to the central bank, and currency backstop access is an option of the sovereign that the central bank executes, and both are public puts.
+The inductive type \texttt{LiquidityPutKind} has the constructors \texttt{fundingLiquidityAccess}, \texttt{marketLiquidityAccess}, \texttt{lastResortLendingAccess} and \texttt{currencyBackstopAccess}.
+The constructor docstrings state, in our translation, that funding liquidity access reaches liquidity by borrowing against assets and market liquidity access by selling assets, and both are private puts; last resort lending access reaches liquidity by passing assets to the central bank, and currency backstop access is an option of the sovereign that the central bank executes, and both are public puts.
 \end{definition}
 
-The docstring excludes the backing of Treasury securities by the full faith and credit and the taxing power of the government \parencite{pozsar-2014}.
+The docstring excludes backing Treasury securities with the government's full faith and credit and taxing power \parencite{pozsar-2014}.
 
-\begin{definition}[\lean{CrisisFramework.Definition.EmergencyFundingTier.reaches}]
+\begin{definition}[\lean{CrisisFramework.Definition.EmergencyFundingTier.reaches}]%
 \label{decl:CrisisFramework.Definition.EmergencyFundingTier.reaches}
-The function \texttt{EmergencyFundingTier.reaches : EmergencyFundingTier → LiquidityPutKind → Bool} is defined by cases. The function is \texttt{true} for \texttt{moneyFund} and \texttt{dealer} at \texttt{fundingLiquidityAccess} and \texttt{marketLiquidityAccess}, for \texttt{bank} at \texttt{fundingLiquidityAccess} and \texttt{lastResortLendingAccess}, and for \texttt{sovereign} at \texttt{currencyBackstopAccess}, and \texttt{false} in the other cases.
+The function \texttt{EmergencyFundingTier.reaches : EmergencyFundingTier → LiquidityPutKind → Bool} is defined by cases.
+The function is \texttt{true} for \texttt{moneyFund} and \texttt{dealer} at \texttt{fundingLiquidityAccess} and \texttt{marketLiquidityAccess}, for \texttt{bank} at \texttt{fundingLiquidityAccess} and \texttt{lastResortLendingAccess}, and for \texttt{sovereign} at \texttt{currencyBackstopAccess}, and \texttt{false} in the other cases.
 \end{definition}
 
-The docstring excludes the statement of the source that retail and wholesale banks rarely sell assets at fire-sale prices \parencite{pozsar-2014}.
+The docstring excludes the source's statement that retail and wholesale banks rarely sell assets at fire-sale prices \parencite{pozsar-2014}.
 
-\begin{definition}[\lean{CrisisFramework.Definition.EmergencyFundingAccess}]
+\begin{definition}[\lean{CrisisFramework.Definition.EmergencyFundingAccess}]%
 \label{decl:CrisisFramework.Definition.EmergencyFundingAccess}
-For a type \texttt{Entity}, the structure \texttt{EmergencyFundingAccess Entity} has one field \texttt{tierOf : Entity → Option EmergencyFundingTier}, the emergency funding tier of each entity. The field docstring states, in our translation, that an entity that does not belong to the hierarchy of those who access the puts has no value, and the source names that position as the central bank, which executes the hierarchy.
+For a type \texttt{Entity}, the structure \texttt{EmergencyFundingAccess Entity} has one field \texttt{tierOf : Entity → Option EmergencyFundingTier}, the emergency funding tier of each entity.
+The field docstring states, in our translation, that an entity that does not belong to the hierarchy of those who access the puts has no value, and the source names that position as the central bank, which executes the hierarchy.
 \end{definition}
 
-The docstring excludes a dealer bank that holds both a government desk and a credit desk \parencite{pozsar-2014}. The family (\cref{decl:CrisisFramework.Definition.EmergencyFundingAccessFamily}) answers which tier each entity occupies at a time.
+The docstring excludes a dealer bank that holds both a government desk and a credit desk \parencite{pozsar-2014}.
+The family (\cref{decl:CrisisFramework.Definition.EmergencyFundingAccessFamily}) answers which tier each entity occupies at a time.
 
-\begin{definition}[\lean{CrisisFramework.Definition.moneyMatrixTierAccess}]
+\begin{definition}[\lean{CrisisFramework.Definition.moneyMatrixTierAccess}]%
 \label{decl:CrisisFramework.Definition.moneyMatrixTierAccess}
 The family \texttt{moneyMatrixTierAccess : EmergencyFundingAccessFamily MoneyMatrixEntity} is the constant family of the assignment whose \texttt{tierOf} maps \texttt{centralBank} to \texttt{none}, \texttt{bank} to \texttt{some bank}, \texttt{governmentDesk} to \texttt{some dealer}, and \texttt{governmentOnlyFund} and \texttt{primeFund} to \texttt{some moneyFund}.
 \end{definition}
 
 The docstring excludes the currency backstop in war \parencite{mcculley-pozsar-2013}.
 
-\begin{theorem}[\lean{CrisisFramework.Definition.tier_separates_aboveOrEqual_tie}]
+\begin{theorem}[\lean{CrisisFramework.Definition.tier_separates_aboveOrEqual_tie}]%
 \label{decl:CrisisFramework.Definition.tier_separates_aboveOrEqual_tie}
 There exist $m, n$ of type \texttt{MoneyMatrixEntity} with $m \neq n$, $(\mathtt{moneyMatrixAssetFamily}\ 0).\mathtt{aboveOrEqual}\ m\ n = \mathtt{true}$ and $(\mathtt{moneyMatrixAssetFamily}\ 0).\mathtt{aboveOrEqual}\ n\ m = \mathtt{true}$, and there exist tiers $s$ and $t$ with $(\mathtt{moneyMatrixTierAccess}\ 0).\mathtt{tierOf}\ m = \mathtt{some}\ s$, $(\mathtt{moneyMatrixTierAccess}\ 0).\mathtt{tierOf}\ n = \mathtt{some}\ t$, $s.\mathtt{atLeastAsHigh}\ t = \mathtt{true}$ and $t.\mathtt{atLeastAsHigh}\ s = \mathtt{false}$.
 \end{theorem}
 
-\begin{definition}[\lean{CrisisFramework.Definition.EmergencyFundingTier.reachesPublicPut}]
+\begin{definition}[\lean{CrisisFramework.Definition.EmergencyFundingTier.reachesPublicPut}]%
 \label{decl:CrisisFramework.Definition.EmergencyFundingTier.reachesPublicPut}
 For a tier $t$, $t.\mathtt{reachesPublicPut}$ is the Boolean disjunction of $t.\mathtt{reaches}\ \mathtt{lastResortLendingAccess}$ and $t.\mathtt{reaches}\ \mathtt{currencyBackstopAccess}$.
 \end{definition}
 
 The docstring excludes the divergence between the reasons for which the supervisory norm and the central bank exclude an asset \parencite{bcbs-2013-lcr,boe-2026-level-b}.
 
-\begin{theorem}[\lean{CrisisFramework.Definition.EmergencyFundingTier.reachesPublicPut_of_atLeastAsHigh}]
+\begin{theorem}[\lean{CrisisFramework.Definition.EmergencyFundingTier.reachesPublicPut_of_atLeastAsHigh}]%
 \label{decl:CrisisFramework.Definition.EmergencyFundingTier.reachesPublicPut_of_atLeastAsHigh}
 For tiers $s$ and $t$, if $s.\mathtt{atLeastAsHigh}\ t = \mathtt{true}$ and $t.\mathtt{reachesPublicPut} = \mathtt{true}$, then $s.\mathtt{reachesPublicPut} = \mathtt{true}$.
 \end{theorem}
 
-\begin{theorem}[\lean{CrisisFramework.Definition.exists_private_put_not_preserved}]
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_private_put_not_preserved}]%
 \label{decl:CrisisFramework.Definition.exists_private_put_not_preserved}
 There exist tiers $s$ and $t$ with $s.\mathtt{atLeastAsHigh}\ t = \mathtt{true}$ such that the Boolean disjunction of $t.\mathtt{reaches}\ \mathtt{fundingLiquidityAccess}$ and $t.\mathtt{reaches}\ \mathtt{marketLiquidityAccess}$ is \texttt{true} and the same disjunction for $s$ is \texttt{false}.
 \end{theorem}
 
-\begin{theorem}[\lean{CrisisFramework.Definition.exists_put_not_preserved}]
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_put_not_preserved}]%
 \label{decl:CrisisFramework.Definition.exists_put_not_preserved}
 There exist tiers $s$ and $t$ and a put $p$ of type \texttt{LiquidityPutKind} such that $s.\mathtt{atLeastAsHigh}\ t = \mathtt{true}$, $t.\mathtt{reaches}\ p = \mathtt{true}$ and $s.\mathtt{reaches}\ p = \mathtt{false}$.
 \end{theorem}
 
 The docstring of \cref{decl:CrisisFramework.Definition.EmergencyFundingTier.reachesPublicPut_of_atLeastAsHigh} states that the preservation fixes the left side of the link from a position in the hierarchy to the constraint.
 
-\begin{definition}[\lean{CrisisFramework.Definition.EmergencyFundingAccess.reachesPublicPut}]
+\begin{definition}[\lean{CrisisFramework.Definition.EmergencyFundingAccess.reachesPublicPut}]%
 \label{decl:CrisisFramework.Definition.EmergencyFundingAccess.reachesPublicPut}
 For a type \texttt{Entity}, an assignment $A$ of type \texttt{EmergencyFundingAccess Entity} and an entity $n$, $A.\mathtt{reachesPublicPut}\ n$ is \texttt{Option.any} of \lean{CrisisFramework.Definition.EmergencyFundingTier.reachesPublicPut} applied to $A.\mathtt{tierOf}\ n$: it is $t.\mathtt{reachesPublicPut}$ when $A.\mathtt{tierOf}\ n = \mathtt{some}\ t$, and \texttt{false} when $A.\mathtt{tierOf}\ n = \mathtt{none}$.
 \end{definition}
 
 The docstring excludes the central bank that executes the hierarchy of puts \parencite{bcbs-2013-lcr,boe-2026-level-b}.
 
-\begin{theorem}[\lean{CrisisFramework.Definition.exists_top_without_tier}]
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_top_without_tier}]%
 \label{decl:CrisisFramework.Definition.exists_top_without_tier}
 There exists $e$ of type \texttt{MoneyMatrixEntity} such that $(\mathtt{moneyMatrixAssetFamily}\ 0).\mathtt{aboveOrEqual}\ e\ n = \mathtt{true}$ for every $n$ of type \texttt{MoneyMatrixEntity} and $(\mathtt{moneyMatrixTierAccess}\ 0).\mathtt{tierOf}\ e = \mathtt{none}$.
 \end{theorem}
 
-\begin{theorem}[\lean{CrisisFramework.Definition.exists_strictly_above_without_publicPut}]
+\begin{theorem}[\lean{CrisisFramework.Definition.exists_strictly_above_without_publicPut}]%
 \label{decl:CrisisFramework.Definition.exists_strictly_above_without_publicPut}
 There exist $m, n$ of type \texttt{MoneyMatrixEntity} such that $(\mathtt{moneyMatrixAssetFamily}\ 0).\mathtt{aboveOrEqual}\ m\ n = \mathtt{true}$, $(\mathtt{moneyMatrixAssetFamily}\ 0).\mathtt{aboveOrEqual}\ n\ m = \mathtt{false}$, $(\mathtt{moneyMatrixTierAccess}\ 0).\mathtt{reachesPublicPut}\ n = \mathtt{true}$ and $(\mathtt{moneyMatrixTierAccess}\ 0).\mathtt{reachesPublicPut}\ m = \mathtt{false}$.
 \end{theorem}
 
 The module comment of \texttt{CrisisFramework/Observation/EmergencyFundingChannel.lean} states, in our translation, that the file splits the puts into a private field and a public field (\cref{decl:CrisisFramework.Observation.EmergencyFundingChannel}).
 
-\begin{definition}[\lean{CrisisFramework.Observation.eligibleCollateralDisclosureChannel}]
+\begin{definition}[\lean{CrisisFramework.Observation.eligibleCollateralDisclosureChannel}]%
 \label{decl:CrisisFramework.Observation.eligibleCollateralDisclosureChannel}
 For a type \texttt{Entity}, the channel \texttt{eligibleCollateralDisclosureChannel} has \texttt{coversTierAssignment} equal to \texttt{false} for every entity and \texttt{resolvesPrivatePut} and \texttt{resolvesPublicPut} equal to \texttt{false}.
 \end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Observation.participationTermsChannel}]
+\begin{definition}[\lean{CrisisFramework.Observation.participationTermsChannel}]%
 \label{decl:CrisisFramework.Observation.participationTermsChannel}
 For a type \texttt{Entity}, the channel \texttt{participationTermsChannel} has \texttt{coversTierAssignment} equal to \texttt{false} for every entity and \texttt{resolvesPrivatePut} and \texttt{resolvesPublicPut} equal to \texttt{false}.
 \end{definition}
 
-The channel of \cref{decl:CrisisFramework.Observation.eligibleCollateralDisclosureChannel} reads the list in which a central bank publishes which security it accepts as collateral in which level and with what haircut \parencite{boe-2026-level-b,boe-2026-haircuts}, but eligibility attaches to securities and not to entities. The docstring excludes the reservation of the Bank of England of the right to apply additional haircuts to any individual security at any time \parencite{boe-2026-level-b,boe-2026-haircuts}. The channel of \cref{decl:CrisisFramework.Observation.participationTermsChannel} reads the terms and conditions for participation in the operations of the Bank of England in the Sterling Monetary Framework \parencite{boe-smf-participation-terms}, which name types of entities but keep participation and access to each facility confidential. The docstring excludes reading access to the public puts from the disclosures of participants themselves \parencite{boe-smf-participation-terms}.
+The channel of \cref{decl:CrisisFramework.Observation.eligibleCollateralDisclosureChannel} reads the list in which a central bank publishes which security it accepts as collateral, at which level and with what haircut \parencite{boe-2026-level-b,boe-2026-haircuts}, but eligibility attaches to securities and not to entities.
+The docstring excludes the Bank of England's reservation of the right to apply additional haircuts to any individual security at any time \parencite{boe-2026-level-b,boe-2026-haircuts}.
+The channel of \cref{decl:CrisisFramework.Observation.participationTermsChannel} reads the terms and conditions for participating in the Bank of England's operations in the Sterling Monetary Framework \parencite{boe-smf-participation-terms}, which name entity types but keep participation and access to each facility confidential.
+The docstring excludes reading access to the public puts from participants' own disclosures \parencite{boe-smf-participation-terms}.
 
-\begin{theorem}[\lean{CrisisFramework.Observation.eligibleCollateralDisclosureChannel_resolves_nothing}, \lean{CrisisFramework.Observation.participationTermsChannel_resolves_nothing}]
-\label{decl:CrisisFramework.Observation.eligibleCollateralDisclosureChannel_resolves_nothing}
+\begin{theorem}[\lean{CrisisFramework.Observation.eligibleCollateralDisclosureChannel_resolves_nothing}, \lean{CrisisFramework.Observation.participationTermsChannel_resolves_nothing}]%
+\label{decl:CrisisFramework.Observation.eligibleCollateralDisclosureChannel_resolves_nothing}%
 \label{decl:CrisisFramework.Observation.participationTermsChannel_resolves_nothing}
-For a type \texttt{Entity}, let $C$ be \texttt{eligibleCollateralDisclosureChannel} or \texttt{participationTermsChannel} at the type \texttt{Entity}. Then $C.\mathtt{coversTierAssignment}\ e = \mathtt{false}$ for every entity $e$, $C.\mathtt{resolvesPrivatePut} = \mathtt{false}$ and $C.\mathtt{resolvesPublicPut} = \mathtt{false}$.
+For a type \texttt{Entity}, let $C$ be \texttt{eligibleCollateralDisclosureChannel} or \texttt{participationTermsChannel} at the type \texttt{Entity}.
+Then $C.\mathtt{coversTierAssignment}\ e = \mathtt{false}$ for every entity $e$, $C.\mathtt{resolvesPrivatePut} = \mathtt{false}$ and $C.\mathtt{resolvesPublicPut} = \mathtt{false}$.
 \end{theorem}
 
-\section{Solvency, withdrawal coverage and repayment failure}
-\label{sec:hierarchy:repayment}
+\section{Solvency, withdrawal coverage and repayment failure}\label{sec:hierarchy:repayment}
 
-The file \texttt{CrisisFramework/Accounting/Repayment.lean} defines three judgments of the accounting layer and the totals of liabilities that feed them. The ledger entries CF-1258 and CF-1260 record that the solvency condition and the withdrawal condition come from \textcite{morris-shin-2016}. The judgments of solvency and withdrawal coverage each take two integers and not totals indexed by currency, because a sum of such totals inside a judgment would cross currencies.
+The file \texttt{CrisisFramework/Accounting/Repayment.lean} defines three judgments of the accounting layer and the totals of liabilities that feed them.
+The ledger entries CF-1258 and CF-1260 record that the solvency and withdrawal conditions come from \textcite{morris-shin-2016}.
+The judgments of solvency and withdrawal coverage each take two integers and not totals indexed by currency, because a sum of such totals inside a judgment would cross currencies.
 
-\begin{definition}[\lean{CrisisFramework.Accounting.isSolvent}]
+\begin{definition}[\lean{CrisisFramework.Accounting.isSolvent}]%
 \label{decl:CrisisFramework.Accounting.isSolvent}
 For integers \texttt{assetTotal} and \texttt{liabilityTotal}, $\mathtt{isSolvent}\ \mathtt{assetTotal}\ \mathtt{liabilityTotal}$ is the Boolean decision of $\mathtt{liabilityTotal} \le \mathtt{assetTotal}$.
 \end{definition}
 
 The docstring excludes the turmoil in the market for United States Treasury securities in March 2020 \parencite{aramonte-schrimpf-shin-2023}.
 
-\begin{definition}[\lean{CrisisFramework.Accounting.meetsWithdrawal}]
+\begin{definition}[\lean{CrisisFramework.Accounting.meetsWithdrawal}]%
 \label{decl:CrisisFramework.Accounting.meetsWithdrawal}
 For integers \texttt{withdrawn} and \texttt{cashLike}, $\mathtt{meetsWithdrawal}\ \mathtt{withdrawn}\ \mathtt{cashLike}$ is the Boolean decision of $\mathtt{withdrawn} \le \mathtt{cashLike}$.
 \end{definition}
 
-The docstring excludes the reinterpretation of the run on Northern Rock as a tightening of constraints on the side of the creditors \parencite{adrian-shin-2010}.
+The docstring excludes reinterpreting the run on Northern Rock as a tightening of the creditors' constraints \parencite{adrian-shin-2010}.
 
-\begin{definition}[\lean{CrisisFramework.Accounting.failsRepayment}]
+\begin{definition}[\lean{CrisisFramework.Accounting.failsRepayment}]%
 \label{decl:CrisisFramework.Accounting.failsRepayment}
 For integers \texttt{dueAmount} and \texttt{paidAmount}, $\mathtt{failsRepayment}\ \mathtt{dueAmount}\ \mathtt{paidAmount}$ is the Boolean decision of $\mathtt{paidAmount} < \mathtt{dueAmount}$.
 \end{definition}
 
-The docstring excludes a refusal to pay under a letter of credit whose presented documents do not comply with its terms \parencite[article 16]{ucp600} and the early withdrawal of a term deposit without penalty \parencite[paragraph 83]{bcbs-2013-lcr}.
+The docstring excludes refusal to pay under a letter of credit when the presented documents do not comply with its terms \parencite[article 16]{ucp600}, and early withdrawal of a term deposit without penalty \parencite[paragraph 83]{bcbs-2013-lcr}.
 
-\begin{definition}[\lean{CrisisFramework.Accounting.liabilityTotalOf}]
+\begin{definition}[\lean{CrisisFramework.Accounting.liabilityTotalOf}]%
 \label{decl:CrisisFramework.Accounting.liabilityTotalOf}
 For types \texttt{Idx}, \texttt{Party}, \texttt{Obs}, \texttt{Ext}, \texttt{Lvl} and \texttt{Currency} with decidable equality on \texttt{Party} and \texttt{Currency}, an evaluation environment $e$ of type \texttt{Env ℤ Obs Ext Lvl}, a claim set $S$ of type \texttt{ClaimSet Idx Party ℤ Obs Ext Lvl Currency}, a party $p$ and a currency $c$, $\mathtt{liabilityTotalOf}\ e\ S\ p\ c$ is the sum over $i$ in $S.\mathtt{index}$ of $\mathtt{evalTerm}\ e\ (S.\mathtt{assign}\ i).\mathtt{amount}$ when $(S.\mathtt{assign}\ i).\mathtt{obligor} = p$ and $(S.\mathtt{assign}\ i).\mathtt{currency} = c$, and of $0$ otherwise.
 \end{definition}
 
 The docstring excludes the implicit liquidity put \parencite{claessens-pozsar-ratnovski-singh-2012}.
 
-\begin{definition}[\lean{CrisisFramework.Accounting.shortTermLiabilityOf}]
+\begin{definition}[\lean{CrisisFramework.Accounting.shortTermLiabilityOf}]%
 \label{decl:CrisisFramework.Accounting.shortTermLiabilityOf}
 With the parameters of \cref{decl:CrisisFramework.Accounting.liabilityTotalOf} and natural numbers $t$ and \texttt{horizon}, $\mathtt{shortTermLiabilityOf}\ e\ S\ p\ c\ t\ \mathtt{horizon}$ is the sum over $i$ in $S.\mathtt{index}$ of $\mathtt{evalTerm}\ e\ (S.\mathtt{assign}\ i).\mathtt{amount}$ when $(S.\mathtt{assign}\ i).\mathtt{obligor} = p$, $(S.\mathtt{assign}\ i).\mathtt{currency} = c$ and $(S.\mathtt{assign}\ i).\mathtt{expiry} \le t + \mathtt{horizon}$, and of $0$ otherwise.
 \end{definition}
 
-The docstring excludes the expiry date of a documentary credit \parencite[articles 6 (d) and 7 (b)]{ucp600}. The docstring carries a judgment paragraph, whose ledger entry is CF-4970. The auxiliary claim of the paragraph is that the cut of the total at one horizon by expiry matches the index of the contractual maturity mismatch metric of the supervisory norm. The combination is restricted measurement. \Cref{ch:auxiliary} reports the measurement.
+The docstring excludes the expiry date of a documentary credit \parencite[articles 6 (d) and 7 (b)]{ucp600}.
+The docstring includes a judgment paragraph; its ledger entry is CF-4970.
+The paragraph's auxiliary claim is that the cut of the total at one horizon by expiry matches the index of the contractual maturity mismatch metric in the supervisory norm.
+The combination is restricted measurement.
+\Cref{ch:auxiliary} reports the measurement.
 
-\begin{theorem}[\lean{CrisisFramework.Accounting.shortTermLiabilityOf_le_liabilityTotalOf}]
+\begin{theorem}[\lean{CrisisFramework.Accounting.shortTermLiabilityOf_le_liabilityTotalOf}]%
 \label{decl:CrisisFramework.Accounting.shortTermLiabilityOf_le_liabilityTotalOf}
 With the parameters of \cref{decl:CrisisFramework.Accounting.shortTermLiabilityOf}, if $0 \le \mathtt{evalTerm}\ e\ (S.\mathtt{assign}\ i).\mathtt{amount}$ for every $i$ in $S.\mathtt{index}$, then $\mathtt{shortTermLiabilityOf}\ e\ S\ p\ c\ t\ \mathtt{horizon} \le \mathtt{liabilityTotalOf}\ e\ S\ p\ c$.
 \end{theorem}
 
-The docstring carries a judgment paragraph, whose ledger entry is CF-4970. The auxiliary claim of the paragraph is that the withdrawals that the judgment of withdrawal coverage takes come from the share of the short-term total. The combination is unmeasurable. A characterization bypasses the second factor. After the bypass the combination is restricted measurement. \Cref{ch:auxiliary} reports the measurement.
+The docstring includes a judgment paragraph; its ledger entry is CF-4970.
+The paragraph's auxiliary claim is that the withdrawals the judgment of withdrawal coverage takes come from the share of the short-term total.
+The combination is unmeasurable.
+A characterization bypasses the second factor.
+After the bypass, the combination is restricted measurement.
+\Cref{ch:auxiliary} reports the measurement.
 
-\begin{theorem}[\lean{CrisisFramework.Accounting.shortTermLiabilityOf_le_of_horizon_le}]
+\begin{theorem}[\lean{CrisisFramework.Accounting.shortTermLiabilityOf_le_of_horizon_le}]%
 \label{decl:CrisisFramework.Accounting.shortTermLiabilityOf_le_of_horizon_le}
 With the parameters of \cref{decl:CrisisFramework.Accounting.liabilityTotalOf} and natural numbers $t$, $h_1$ and $h_2$, if $h_1 \le h_2$ and $0 \le \mathtt{evalTerm}\ e\ (S.\mathtt{assign}\ i).\mathtt{amount}$ for every $i$ in $S.\mathtt{index}$, then $\mathtt{shortTermLiabilityOf}\ e\ S\ p\ c\ t\ h_1 \le \mathtt{shortTermLiabilityOf}\ e\ S\ p\ c\ t\ h_2$.
 \end{theorem}
 
 The module comment of \texttt{CrisisFramework/Observation/MaturityMismatchChannel.lean} states, in our translation, that the file splits the material for the short-term total into four fields (\cref{decl:CrisisFramework.Observation.MaturityMismatchChannel}).
 
-\begin{definition}[\lean{CrisisFramework.Observation.supervisoryMaturityMismatchReportChannel}]
+\begin{definition}[\lean{CrisisFramework.Observation.supervisoryMaturityMismatchReportChannel}]%
 \label{decl:CrisisFramework.Observation.supervisoryMaturityMismatchReportChannel}
 For a type \texttt{Party}, the channel \texttt{supervisoryMaturityMismatchReportChannel} has \texttt{coversContractualMaturityTotal}, \texttt{coversBehaviouralMaturityTotal} and \texttt{coversAssumptionDivergence} equal to \texttt{true} for every party and \texttt{standsAsPublicDisclosure} equal to \texttt{false}.
 \end{definition}
 
-The channel reads the contractual maturity mismatch report, which the supervisory norm has the bank give to the supervisor \parencite[paragraphs 184 and 186]{bcbs-2013-lcr}, so the data exist and a reader outside cannot reach them. The docstring excludes the setting of the number and the boundaries of the buckets by each jurisdiction \parencite[paragraph 178]{bcbs-2013-lcr}.
+The channel reads the contractual maturity mismatch report, which the supervisory norm requires the bank to give to the supervisor \parencite[paragraphs 184 and 186]{bcbs-2013-lcr}, so the data exist and an outside reader cannot access them.
+The docstring excludes the setting of the number and boundaries of the buckets by each jurisdiction \parencite[paragraph 178]{bcbs-2013-lcr}.
 
-\begin{theorem}[\lean{CrisisFramework.Observation.supervisoryMaturityMismatchReportChannel_not_public}]
+\begin{theorem}[\lean{CrisisFramework.Observation.supervisoryMaturityMismatchReportChannel_not_public}]%
 \label{decl:CrisisFramework.Observation.supervisoryMaturityMismatchReportChannel_not_public}
 For a type \texttt{Party}, the channel $C = \mathtt{supervisoryMaturityMismatchReportChannel}$ at that type satisfies $C.\mathtt{coversContractualMaturityTotal}\ p = \mathtt{true}$, $C.\mathtt{coversBehaviouralMaturityTotal}\ p = \mathtt{true}$ and $C.\mathtt{coversAssumptionDivergence}\ p = \mathtt{true}$ for every party $p$, and $C.\mathtt{standsAsPublicDisclosure} = \mathtt{false}$.
 \end{theorem}
 
-\section{Creditor ultimacy and liabilities split by position in the hierarchy}
-\label{sec:hierarchy:ultimacy}
+\section{Creditor ultimacy and liabilities split by position in the hierarchy}\label{sec:hierarchy:ultimacy}
 
-\textcite{shin-shin-2010} split the liabilities of banks by whether they are owed to ultimate domestic creditors: liabilities to ultimate domestic creditors are core liabilities, and liabilities to intermediaries and to foreign creditors are noncore liabilities. The file \texttt{CrisisFramework/Definition/CreditorUltimacy.lean} builds the axis that attaches to the holder of a claim. We call the property that the file assigns the \emph{creditor ultimacy}, after the identifier of its type.
+\textcite{shin-shin-2010} split banks' liabilities based on whether they are owed to ultimate domestic creditors: liabilities to ultimate domestic creditors are core liabilities, and liabilities to intermediaries and foreign creditors are noncore liabilities.
+The file \texttt{CrisisFramework/Definition/CreditorUltimacy.lean} builds the axis that attaches to the holder of a claim.
+We call the property the file assigns \emph{creditor ultimacy}, after its type identifier.
 
-\begin{definition}[\lean{CrisisFramework.Definition.ClaimHolderSector}]
+\begin{definition}[\lean{CrisisFramework.Definition.ClaimHolderSector}]%
 \label{decl:CrisisFramework.Definition.ClaimHolderSector}
 The inductive type \texttt{ClaimHolderSector} has the constructors \texttt{household}, \texttt{nonfinancialFirm}, \texttt{financialInstitution} and \texttt{externalSector}.
 \end{definition}
 
 The docstring excludes the external sector indexed in two ways \parencite{shin-shin-2010}.
 
-\begin{definition}[\lean{CrisisFramework.Definition.CreditorUltimacy}]
+\begin{definition}[\lean{CrisisFramework.Definition.CreditorUltimacy}]%
 \label{decl:CrisisFramework.Definition.CreditorUltimacy}
 The inductive type \texttt{CreditorUltimacy} has the constructors \texttt{ultimate}, a claim held by an ultimate domestic creditor; \texttt{undetermined}, a position that the sector of the holder alone does not decide and that the source admits as a middle category; and \texttt{nonUltimate}, a claim held by an intermediary or a foreign creditor.
 \end{definition}
 
 The docstring excludes the second axis of the supervisory norm, which separates stable and less stable deposits within retail deposits \parencite[paragraph 75]{bcbs-2013-lcr}.
 
-\begin{definition}[\lean{CrisisFramework.Definition.ClaimHolderSector.ultimacy}]
+\begin{definition}[\lean{CrisisFramework.Definition.ClaimHolderSector.ultimacy}]%
 \label{decl:CrisisFramework.Definition.ClaimHolderSector.ultimacy}
 The function \texttt{ClaimHolderSector.ultimacy : ClaimHolderSector → CreditorUltimacy} maps \texttt{household} to \texttt{ultimate}, \texttt{nonfinancialFirm} to \texttt{undetermined}, and \texttt{financialInstitution} and \texttt{externalSector} to \texttt{nonUltimate}.
 \end{definition}
 
 The docstring excludes a firm with access to market funding that issues bonds and deposits the proceeds at a bank \parencite{shin-shin-2010}.
 
-\begin{definition}[\lean{CrisisFramework.Definition.MarketFundingAccess}]
+\begin{definition}[\lean{CrisisFramework.Definition.MarketFundingAccess}]%
 \label{decl:CrisisFramework.Definition.MarketFundingAccess}
 The inductive type \texttt{MarketFundingAccess} has the constructors \texttt{hasAccess}, the holder can fund itself by issuing its own liabilities in the market, and \texttt{noAccess}, that path of funding is not open to it.
 \end{definition}
 
 The docstring excludes the option to reach liquidity by selling assets and the option to reach it by borrowing against assets \parencite{shin-shin-2010}.
 
-\begin{definition}[\lean{CrisisFramework.Definition.ClaimHolderSector.ultimacyWithAccess}]
+\begin{definition}[\lean{CrisisFramework.Definition.ClaimHolderSector.ultimacyWithAccess}]%
 \label{decl:CrisisFramework.Definition.ClaimHolderSector.ultimacyWithAccess}
 The function \texttt{ClaimHolderSector.ultimacyWithAccess : ClaimHolderSector → MarketFundingAccess → CreditorUltimacy} is defined by cases: \texttt{household} maps to \texttt{ultimate} under both accesses; \texttt{nonfinancialFirm} maps to \texttt{nonUltimate} under \texttt{hasAccess} and to \texttt{ultimate} under \texttt{noAccess}; and \texttt{financialInstitution} and \texttt{externalSector} map to \texttt{nonUltimate} under both accesses.
 \end{definition}
 
 The docstring excludes households with access to market funding \parencite{shin-shin-2010}.
 
-\begin{theorem}[\lean{CrisisFramework.Definition.ultimacyWithAccess_never_undetermined}]
+\begin{theorem}[\lean{CrisisFramework.Definition.ultimacyWithAccess_never_undetermined}]%
 \label{decl:CrisisFramework.Definition.ultimacyWithAccess_never_undetermined}
 For every sector $s$ and every access $a$, $s.\mathtt{ultimacyWithAccess}\ a \neq \mathtt{CreditorUltimacy.undetermined}$.
 \end{theorem}
 
-\begin{theorem}[\lean{CrisisFramework.Definition.ultimacyWithAccess_agrees_off_middle}]
+\begin{theorem}[\lean{CrisisFramework.Definition.ultimacyWithAccess_agrees_off_middle}]%
 \label{decl:CrisisFramework.Definition.ultimacyWithAccess_agrees_off_middle}
 For a sector $s$ and an access $a$, if $s.\mathtt{ultimacy} \neq \mathtt{CreditorUltimacy.undetermined}$, then $s.\mathtt{ultimacyWithAccess}\ a = s.\mathtt{ultimacy}$.
 \end{theorem}
 
-\begin{definition}[\lean{CrisisFramework.Definition.InstitutionalSector}]
+\begin{definition}[\lean{CrisisFramework.Definition.InstitutionalSector}]%
 \label{decl:CrisisFramework.Definition.InstitutionalSector}
 The inductive type \texttt{InstitutionalSector} has the constructors \texttt{nonfinancialCorporation}, \texttt{financialCorporation}, \texttt{generalGovernment}, \texttt{npish} and \texttt{household}: nonfinancial corporations, financial corporations, general government, nonprofit institutions serving households, and households.
 \end{definition}
 
 The docstring excludes an external sector as a sixth constructor \parencite{sna-2025}.
 
-\begin{definition}[\lean{CrisisFramework.Definition.InstitutionalSector.toClaimHolder}]
+\begin{definition}[\lean{CrisisFramework.Definition.InstitutionalSector.toClaimHolder}]%
 \label{decl:CrisisFramework.Definition.InstitutionalSector.toClaimHolder}
 The function \texttt{InstitutionalSector.toClaimHolder : InstitutionalSector → Option ClaimHolderSector} maps \texttt{nonfinancialCorporation} to \texttt{some nonfinancialFirm}, \texttt{financialCorporation} to \texttt{some financialInstitution}, \texttt{household} to \texttt{some household}, and \texttt{generalGovernment} and \texttt{npish} to \texttt{none}.
 \end{definition}
 
 The docstring excludes sending general government together with the central bank to financial corporations \parencite{sna-2025}.
 
-\begin{theorem}[\lean{CrisisFramework.Definition.toClaimHolder_not_total}]
+\begin{theorem}[\lean{CrisisFramework.Definition.toClaimHolder_not_total}]%
 \label{decl:CrisisFramework.Definition.toClaimHolder_not_total}
 There exists $s$ of type \texttt{InstitutionalSector} with $s.\mathtt{toClaimHolder} = \mathtt{none}$.
 \end{theorem}
 
-\begin{theorem}[\lean{CrisisFramework.Definition.toClaimHolder_eq_none_iff}]
+\begin{theorem}[\lean{CrisisFramework.Definition.toClaimHolder_eq_none_iff}]%
 \label{decl:CrisisFramework.Definition.toClaimHolder_eq_none_iff}
 For every $s$ of type \texttt{InstitutionalSector}, $s.\mathtt{toClaimHolder} = \mathtt{none}$ if and only if $s = \mathtt{generalGovernment}$ or $s = \mathtt{npish}$.
 \end{theorem}
 
-\begin{theorem}[\lean{CrisisFramework.Definition.toClaimHolder_not_surjective}]
+\begin{theorem}[\lean{CrisisFramework.Definition.toClaimHolder_not_surjective}]%
 \label{decl:CrisisFramework.Definition.toClaimHolder_not_surjective}
 There exists $h$ of type \texttt{ClaimHolderSector} such that $s.\mathtt{toClaimHolder} \neq \mathtt{some}\ h$ for every $s$ of type \texttt{InstitutionalSector}.
 \end{theorem}
 
-The position in the hierarchy enters not as a coefficient of the balance sheet constraint but as a judgment that splits the total of liabilities.
+The hierarchy position enters not as a coefficient in the balance sheet constraint, but as a judgment that splits total liabilities.
 
-\begin{definition}[\lean{CrisisFramework.Accounting.liabilityTotalBelowOf}]
+\begin{definition}[\lean{CrisisFramework.Accounting.liabilityTotalBelowOf}]%
 \label{decl:CrisisFramework.Accounting.liabilityTotalBelowOf}
 For types \texttt{Idx}, \texttt{Party}, \texttt{Obs}, \texttt{Ext}, \texttt{Lvl} and \texttt{Currency} with decidable equality on \texttt{Party} and \texttt{Currency}, a money asset $M$ of type \texttt{MoneyAsset Party}, an evaluation environment $e$ of type \texttt{Env ℤ Obs Ext Lvl}, a claim set $S$ of type \texttt{ClaimSet Idx Party ℤ Obs Ext Lvl Currency}, a party $p$ and a currency $c$, $\mathtt{liabilityTotalBelowOf}\ M\ e\ S\ p\ c$ is the sum over $i$ in $S.\mathtt{index}$ of $\mathtt{evalTerm}\ e\ (S.\mathtt{assign}\ i).\mathtt{amount}$ when $(S.\mathtt{assign}\ i).\mathtt{obligor} = p$, $(S.\mathtt{assign}\ i).\mathtt{currency} = c$ and $M.\mathtt{aboveOrEqual}\ (S.\mathtt{assign}\ i).\mathtt{holder}\ p = \mathtt{false}$, and of $0$ otherwise.
 \end{definition}
 
-The docstring excludes the liabilities to intermediaries, which the source places in the middle category \parencite{shin-shin-2010}. The docstring carries a judgment paragraph, whose ledger entry is CF-4982. The auxiliary claim of the paragraph is that the money asset places nonbank holders below banks and banks level with each other. The combination is unmeasurable. A characterization bypasses the first two factors. After the bypass the combination is published measurement. \Cref{ch:auxiliary} reports the measurement.
+The docstring excludes the liabilities to intermediaries, which the source places in the middle category \parencite{shin-shin-2010}.
+The docstring carries a judgment paragraph, whose ledger entry is CF-4982.
+The paragraph's auxiliary claim is that the money asset places nonbank holders below banks and banks level with each other.
+The combination is unmeasurable.
+A characterization bypasses the first two factors.
+After the bypass, the combination is published measurement.
+\Cref{ch:auxiliary} reports the measurement.
 
-\begin{definition}[\lean{CrisisFramework.Accounting.liabilityTotalNotBelowOf}]
+\begin{definition}[\lean{CrisisFramework.Accounting.liabilityTotalNotBelowOf}]%
 \label{decl:CrisisFramework.Accounting.liabilityTotalNotBelowOf}
 With the parameters of \cref{decl:CrisisFramework.Accounting.liabilityTotalBelowOf}, $\mathtt{liabilityTotalNotBelowOf}\ M\ e\ S\ p\ c$ is the sum over $i$ in $S.\mathtt{index}$ of $\mathtt{evalTerm}\ e\ (S.\mathtt{assign}\ i).\mathtt{amount}$ when $(S.\mathtt{assign}\ i).\mathtt{obligor} = p$, $(S.\mathtt{assign}\ i).\mathtt{currency} = c$ and $M.\mathtt{aboveOrEqual}\ (S.\mathtt{assign}\ i).\mathtt{holder}\ p = \mathtt{true}$, and of $0$ otherwise.
 \end{definition}
 
 The docstring excludes the liabilities to foreign creditors \parencite{shin-shin-2010}.
 
-\begin{theorem}[\lean{CrisisFramework.Accounting.liabilityTotalBelowOf_add_liabilityTotalNotBelowOf}]
+\begin{theorem}[\lean{CrisisFramework.Accounting.liabilityTotalBelowOf_add_liabilityTotalNotBelowOf}]%
 \label{decl:CrisisFramework.Accounting.liabilityTotalBelowOf_add_liabilityTotalNotBelowOf}
 With the parameters of \cref{decl:CrisisFramework.Accounting.liabilityTotalBelowOf}, $\mathtt{liabilityTotalBelowOf}\ M\ e\ S\ p\ c + \mathtt{liabilityTotalNotBelowOf}\ M\ e\ S\ p\ c = \mathtt{liabilityTotalOf}\ e\ S\ p\ c$.
 \end{theorem}
 
-\begin{theorem}[\lean{CrisisFramework.Accounting.liabilityTotalNotBelowOf_lt_of_liabilityTotalOf_add_lt}]
+\begin{theorem}[\lean{CrisisFramework.Accounting.liabilityTotalNotBelowOf_lt_of_liabilityTotalOf_add_lt}]%
 \label{decl:CrisisFramework.Accounting.liabilityTotalNotBelowOf_lt_of_liabilityTotalOf_add_lt}
 For the types and instances of \cref{decl:CrisisFramework.Accounting.liabilityTotalBelowOf}, a money asset $M$, an evaluation environment $e$, claim sets $S_1$ and $S_2$, a party $p$ and a currency $c$, if
 \begin{multline*}
@@ -427,122 +478,145 @@ For the types and instances of \cref{decl:CrisisFramework.Accounting.liabilityTo
 then $\mathtt{liabilityTotalNotBelowOf}\ M\ e\ S_1\ p\ c < \mathtt{liabilityTotalNotBelowOf}\ M\ e\ S_2\ p\ c$.
 \end{theorem}
 
-\begin{theorem}[\lean{CrisisFramework.Accounting.liabilityTotalNotBelowOf_lt_of_liabilityCap_lt}]
+\begin{theorem}[\lean{CrisisFramework.Accounting.liabilityTotalNotBelowOf_lt_of_liabilityCap_lt}]%
 \label{decl:CrisisFramework.Accounting.liabilityTotalNotBelowOf_lt_of_liabilityCap_lt}
 For the types and instances of \cref{decl:CrisisFramework.Accounting.liabilityTotalBelowOf}, a money asset $M$, an evaluation environment $e$, claim sets $S_1$ and $S_2$, a party $p$, a currency $c$ and integers \texttt{equity}, $\mathit{cap}_1$ and $\mathit{cap}_2$, if $0 < \mathtt{equity}$, $\mathit{cap}_1 < \mathit{cap}_2$, $\mathtt{liabilityTotalOf}\ e\ S_1\ p\ c = \mathtt{creditSupply}\ \mathit{cap}_1\ \mathtt{equity}$, $\mathtt{liabilityTotalOf}\ e\ S_2\ p\ c = \mathtt{creditSupply}\ \mathit{cap}_2\ \mathtt{equity}$ and $\mathtt{liabilityTotalBelowOf}\ M\ e\ S_1\ p\ c = \mathtt{liabilityTotalBelowOf}\ M\ e\ S_2\ p\ c$, then $\mathtt{liabilityTotalNotBelowOf}\ M\ e\ S_1\ p\ c < \mathtt{liabilityTotalNotBelowOf}\ M\ e\ S_2\ p\ c$.
 \end{theorem}
 
-The prototype of the theorem is the statement of \textcite{shin-shin-2010} that, with the total of domestic deposit claims held fixed, a rise of the leverage of all banks necessarily lowers the ratio of their liabilities to domestic nonbank creditors. The docstring carries a judgment paragraph, whose ledger entry is CF-4982. The auxiliary claim of the paragraph is that the two hypotheses that the constraint binds at both dates and that the total below stays the same capture in reality the regime that the source describes. The combination is unmeasurable. A characterization bypasses the first factor. A characterization bypasses the second factor. After the bypass the combination is published measurement. \Cref{ch:auxiliary} reports the measurement.
+The theorem's prototype is the statement in \textcite{shin-shin-2010} that, with total domestic deposit claims held fixed, a rise in all banks' leverage necessarily lowers the ratio of their liabilities to domestic nonbank creditors.
+The docstring carries a judgment paragraph, whose ledger entry is CF-4982.
+The auxiliary claim of the paragraph is that the two hypotheses that the constraint binds at both dates and that the total below stays the same capture in reality the regime that the source describes.
+The combination is unmeasurable.
+A characterization bypasses the first factor.
+A characterization bypasses the second factor.
+After the bypass, the combination is published measurement.
+\Cref{ch:auxiliary} reports the measurement.
 
 The file \texttt{CrisisFramework/Observation/NoncoreTotalChannel.lean} splits the material for the total of noncore liabilities into four fields (\cref{decl:CrisisFramework.Observation.NoncoreTotalChannel}).
 
-\begin{definition}[\lean{CrisisFramework.Observation.NoncoreTotalChannel.assemblesTotal}]
+\begin{definition}[\lean{CrisisFramework.Observation.NoncoreTotalChannel.assemblesTotal}]%
 \label{decl:CrisisFramework.Observation.NoncoreTotalChannel.assemblesTotal}
 For a channel \texttt{ch} and a party $p$, $\mathtt{ch.assemblesTotal}\ p$ is the Boolean conjunction of $\mathtt{ch.coversBroadMoneyBracketItems}\ p$, $\mathtt{ch.coversLiquidityAggregateBracketItems}\ p$ and $\mathtt{ch.coversItemsOutsideEveryAggregate}\ p$.
 \end{definition}
 
 The docstring excludes building the total from one bracket \parencite{shin-shin-2010}.
 
-\begin{definition}[\lean{CrisisFramework.Observation.publishedAggregateChannel}]
+\begin{definition}[\lean{CrisisFramework.Observation.publishedAggregateChannel}]%
 \label{decl:CrisisFramework.Observation.publishedAggregateChannel}
 For a type \texttt{Party}, the channel \texttt{publishedAggregateChannel} has \texttt{coversBroadMoneyBracketItems} and \texttt{coversLiquidityAggregateBracketItems} equal to \texttt{true} for every party, \texttt{coversItemsOutsideEveryAggregate} equal to \texttt{false} for every party, and \texttt{standsAsSubsetOfOneAggregate} equal to \texttt{false}.
 \end{definition}
 
-The channel reads the published monetary indicators and the liquidity aggregate of financial institutions, in which the items in the two brackets stand but the item outside the brackets does not. The docstring excludes setting the total of noncore liabilities as a subset of one aggregate \parencite{shin-shin-2010}.
+The channel reads the published monetary indicators and the liquidity aggregate of financial institutions, where the items in the two brackets stand, but the item outside the brackets does not.
+The docstring excludes setting the total of noncore liabilities as a subset of one aggregate \parencite{shin-shin-2010}.
 
-\begin{theorem}[\lean{CrisisFramework.Observation.publishedAggregateChannel_not_assemblesTotal}]
+\begin{theorem}[\lean{CrisisFramework.Observation.publishedAggregateChannel_not_assemblesTotal}]%
 \label{decl:CrisisFramework.Observation.publishedAggregateChannel_not_assemblesTotal}
 For a type \texttt{Party} and a party $p$, $\mathtt{publishedAggregateChannel.assemblesTotal}\ p = \mathtt{false}$.
 \end{theorem}
 
-\section{Adjustment: modes of book leverage and causes of asset reduction}
-\label{sec:hierarchy:adjustment}
+\section{Adjustment: modes of book leverage and causes of asset reduction}\label{sec:hierarchy:adjustment}
 
-The formalization defines adjustment along two axes. The first is the mode in which book leverage moves. The second is the cause of a reduction of assets. The three constructors of the mode (\cref{decl:CrisisFramework.Definition.BookLeverageAdjustmentMode}) are the asset-fixed, liability-fixed and equity-fixed adjustments of the glossary layer \parencite{adrian-shin-2013}, and the judgment \lean{CrisisFramework.Accounting.leverageAdjustmentModeOf} decides which of assets, liabilities and equity stayed fixed between two dates. The regime of book capital (\cref{decl:CrisisFramework.Definition.BookCapitalRegime}) selects one of the three nested measures of capital that \textcite{northern-rock} names.
+The formalization defines adjustment along two axes.
+The first is the mode in which book leverage moves.
+The second is the cause of asset reduction.
+The three constructors of the mode (\cref{decl:CrisisFramework.Definition.BookLeverageAdjustmentMode}) are the asset-fixed, liability-fixed, and equity-fixed adjustments of the glossary layer \parencite{adrian-shin-2013}, and the judgment \lean{CrisisFramework.Accounting.leverageAdjustmentModeOf} decides which of assets, liabilities, and equity stayed fixed between two dates.
+The book capital regime (\cref{decl:CrisisFramework.Definition.BookCapitalRegime}) selects one of the three nested capital measures that \textcite{northern-rock} names.
 
-\begin{definition}[\lean{CrisisFramework.Accounting.bookCapitalOf}]
+\begin{definition}[\lean{CrisisFramework.Accounting.bookCapitalOf}]%
 \label{decl:CrisisFramework.Accounting.bookCapitalOf}
 For integers \texttt{common}, \texttt{preferred} and \texttt{subordinated}, $\mathtt{bookCapitalOf}\ \mathtt{common}\ \mathtt{preferred}\ \mathtt{subordinated}$ is the function on \texttt{BookCapitalRegime} that maps \texttt{commonShare} to \texttt{common}, \texttt{shareholder} to $\mathtt{common} + \mathtt{preferred}$, and \texttt{subordinatedInclusive} to $\mathtt{common} + \mathtt{preferred} + \mathtt{subordinated}$.
 \end{definition}
 
-The docstring excludes the tier 1 and total capital ratios of the supervisory norm \parencite{hahm-mishkin-shin-shin}. The docstring carries a judgment paragraph, whose ledger entry is CF-4966. The auxiliary claim of the paragraph is that common shares, preferred shares and subordinated debt are read separately from different cells of the financial statements and their notes. The combination is published measurement. \Cref{ch:auxiliary} reports the measurement.
+The docstring excludes the tier 1 and total capital ratios of the supervisory norm \parencite{hahm-mishkin-shin-shin}.
+The docstring includes a judgment paragraph; its ledger entry is CF-4966.
+The paragraph's auxiliary claim is that common shares, preferred shares, and subordinated debt are read separately from different cells of the financial statements and their notes.
+The combination is published measurement.
+\Cref{ch:auxiliary} reports the measurement.
 
-\begin{theorem}[\lean{CrisisFramework.Accounting.exists_bookCapitalRegime_reverses_leverageDirection}]
+\begin{theorem}[\lean{CrisisFramework.Accounting.exists_bookCapitalRegime_reverses_leverageDirection}]%
 \label{decl:CrisisFramework.Accounting.exists_bookCapitalRegime_reverses_leverageDirection}
 There exist integers $c_1, p_1, s_1, a_1, c_2, p_2, s_2, a_2$ such that, writing $K_j(r)$ for $\mathtt{bookCapitalOf}\ c_j\ p_j\ s_j\ r$, the capitals $K_1(\mathtt{shareholder})$, $K_2(\mathtt{shareholder})$, $K_1(\mathtt{subordinatedInclusive})$ and $K_2(\mathtt{subordinatedInclusive})$ are positive, $a_1 \cdot K_2(\mathtt{shareholder}) < a_2 \cdot K_1(\mathtt{shareholder})$, and $a_2 \cdot K_1(\mathtt{subordinatedInclusive}) < a_1 \cdot K_2(\mathtt{subordinatedInclusive})$.
 \end{theorem}
 
-The docstring names as an observed case the statement of \textcite{northern-rock} that, with subordinated debt counted as capital, the leverage of the bank fell in that year, while with shareholder equity alone it kept rising in the same year.
+The docstring names as an observed case the statement of \textcite{northern-rock} that, with subordinated debt counted as capital, the bank's leverage fell in that year, while with shareholder equity alone it kept rising in the same year.
 
 The type \lean{CrisisFramework.Definition.AssetReductionCause} separates a reduction in which liabilities were extinguished from a reduction that equity absorbed, and the judgment \lean{CrisisFramework.Accounting.assetReductionCauseOf} decides between them by whether total liabilities fell with total assets.
 
-\section{How the observation layer reads repayment and adjustment}
-\label{sec:hierarchy:outcome}
+\section{How the observation layer reads repayment and adjustment}\label{sec:hierarchy:outcome}
 
-The file \texttt{CrisisFramework/Observation/RepaymentChannel.lean} asks how far a published source separates the values needed to measure the repayment failure and the adjustment of an entity, and it assembles the answer of CQ-fin-9.
+The file \texttt{CrisisFramework/Observation/RepaymentChannel.lean} asks how far a published source separates the values needed to measure an entity's repayment failure and adjustment, and it assembles the answer to CQ-fin-9.
 
-\begin{definition}[\lean{CrisisFramework.Observation.RepaymentChannel}]
+\begin{definition}[\lean{CrisisFramework.Observation.RepaymentChannel}]%
 \label{decl:CrisisFramework.Observation.RepaymentChannel}
 For a type \texttt{Entity}, the structure \texttt{RepaymentChannel Entity} has seven fields of type \texttt{Entity → Bool}: \texttt{coversEntity}, whether the entity falls within the scope of the publication; \texttt{resolvesTotals}, whether the channel separates the total of assets and the total of liabilities of the entity together; \texttt{resolvesCurrencySplit}, whether it splits the amounts that it gives for the entity by currency; \texttt{resolvesCashLike}, whether it separates the amount that the entity can pay out at once; \texttt{resolvesWithdrawal}, whether it separates the amount withdrawn from the entity on demand in the interval; \texttt{resolvesReductionCause}, whether it separates why the assets of the entity fell; and \texttt{resolvesRepaymentFailure}, whether it separates together the amount that fell due for the entity and the amount that it paid in the interval.
 \end{definition}
 
 The docstring excludes the implicit liquidity put \parencite{claessens-pozsar-ratnovski-singh-2012}.
 
-\begin{definition}[\lean{CrisisFramework.Observation.RepaymentChannel.answersSolvency}]
+\begin{definition}[\lean{CrisisFramework.Observation.RepaymentChannel.answersSolvency}]%
 \label{decl:CrisisFramework.Observation.RepaymentChannel.answersSolvency}
 For a channel $C$ and an entity $n$, $C.\mathtt{answersSolvency}\ n$ is the Boolean conjunction of $C.\mathtt{coversEntity}\ n$, $C.\mathtt{resolvesTotals}\ n$ and $C.\mathtt{resolvesCurrencySplit}\ n$.
 \end{definition}
 
 The docstring excludes the turmoil in the market for Treasury securities in March 2020 \parencite{aramonte-schrimpf-shin-2023}.
 
-\begin{definition}[\lean{CrisisFramework.Observation.RepaymentChannel.answersWithdrawalCoverage}]
+\begin{definition}[\lean{CrisisFramework.Observation.RepaymentChannel.answersWithdrawalCoverage}]%
 \label{decl:CrisisFramework.Observation.RepaymentChannel.answersWithdrawalCoverage}
 For a channel $C$ and an entity $n$, $C.\mathtt{answersWithdrawalCoverage}\ n$ is the Boolean conjunction of $C.\mathtt{coversEntity}\ n$, $C.\mathtt{resolvesCashLike}\ n$, $C.\mathtt{resolvesWithdrawal}\ n$ and $C.\mathtt{resolvesCurrencySplit}\ n$.
 \end{definition}
 
-The docstring excludes the drying up of the wholesale funding of Northern Rock \parencite{adrian-shin-2010}.
+The docstring excludes the drying up of Northern Rock's wholesale funding \parencite{adrian-shin-2010}.
 
-\begin{definition}[\lean{CrisisFramework.Observation.RepaymentChannel.answersReduction}]
+\begin{definition}[\lean{CrisisFramework.Observation.RepaymentChannel.answersReduction}]%
 \label{decl:CrisisFramework.Observation.RepaymentChannel.answersReduction}
 For a channel $C$ and an entity $n$, $C.\mathtt{answersReduction}\ n$ is the Boolean conjunction of $C.\mathtt{coversEntity}\ n$, $C.\mathtt{resolvesTotals}\ n$, $C.\mathtt{resolvesReductionCause}\ n$ and $C.\mathtt{resolvesCurrencySplit}\ n$.
 \end{definition}
 
-The docstring excludes the allocation of the losses of 2007 and 2008 across balance sheets \parencite{greenlaw-hatzius-kashyap-shin-2008}.
+The docstring excludes allocating the 2007 and 2008 losses across balance sheets \parencite{greenlaw-hatzius-kashyap-shin-2008}.
 
-\begin{definition}[\lean{CrisisFramework.Observation.RepaymentChannel.answersRepaymentFailure}]
+\begin{definition}[\lean{CrisisFramework.Observation.RepaymentChannel.answersRepaymentFailure}]%
 \label{decl:CrisisFramework.Observation.RepaymentChannel.answersRepaymentFailure}
 For a channel $C$ and an entity $n$, $C.\mathtt{answersRepaymentFailure}\ n$ is the Boolean conjunction of $C.\mathtt{coversEntity}\ n$, $C.\mathtt{resolvesRepaymentFailure}\ n$ and $C.\mathtt{resolvesCurrencySplit}\ n$.
 \end{definition}
 
 The docstring excludes the bankruptcy filing of Lehman Brothers in September 2008.
 
-\begin{theorem}[\lean{CrisisFramework.Observation.RepaymentChannel.answers_none_of_no_currency_split}]
+\begin{theorem}[\lean{CrisisFramework.Observation.RepaymentChannel.answers_none_of_no_currency_split}]%
 \label{decl:CrisisFramework.Observation.RepaymentChannel.answers_none_of_no_currency_split}
 For a type \texttt{Entity}, a channel $C$ and an entity $n$, if $C.\mathtt{resolvesCurrencySplit}\ n = \mathtt{false}$, then $C.\mathtt{answersSolvency}\ n$, $C.\mathtt{answersWithdrawalCoverage}\ n$, $C.\mathtt{answersReduction}\ n$ and $C.\mathtt{answersRepaymentFailure}\ n$ are all \texttt{false}.
 \end{theorem}
 
-\begin{definition}[\lean{CrisisFramework.Observation.financialStatementRepaymentChannel}]
+\begin{definition}[\lean{CrisisFramework.Observation.financialStatementRepaymentChannel}]%
 \label{decl:CrisisFramework.Observation.financialStatementRepaymentChannel}
 For a type \texttt{Entity} and a map $\mathit{discloses} : \mathtt{Entity} \to \mathtt{Bool}$, the channel $\mathtt{financialStatementRepaymentChannel}\ \mathit{discloses}$ has \texttt{coversEntity} equal to $\mathit{discloses}$, \texttt{resolvesTotals} and \texttt{resolvesReductionCause} equal to \texttt{true} for every entity, and \texttt{resolvesCurrencySplit}, \texttt{resolvesCashLike}, \texttt{resolvesWithdrawal} and \texttt{resolvesRepaymentFailure} equal to \texttt{false} for every entity.
 \end{definition}
 
-The channel reads published financial statements: they give the total of assets and the total of liabilities, but their amounts are converted into the currency of presentation, their cash equivalents differ from level 1 of high-quality liquid assets \parencite{pozsar-2011,bcbs-2013-lcr}, and they give neither the outflow during a period nor the due amount and the paid amount separately. The docstring excludes the expiry date of a documentary credit \parencite[article 7 (b)]{ucp600}.
+The channel reads published financial statements: they give the total of assets and the total of liabilities, but their amounts are converted into the currency of presentation, their cash equivalents differ from level 1 of high-quality liquid assets \parencite{pozsar-2011,bcbs-2013-lcr}, and they give neither the outflow during a period nor the due amount and the paid amount separately.
+The docstring excludes the expiry date of a documentary credit \parencite[article 7 (b)]{ucp600}.
 
-\begin{theorem}[\lean{CrisisFramework.Observation.financialStatementRepaymentChannel_answers_none}]
+\begin{theorem}[\lean{CrisisFramework.Observation.financialStatementRepaymentChannel_answers_none}]%
 \label{decl:CrisisFramework.Observation.financialStatementRepaymentChannel_answers_none}
 For a type \texttt{Entity}, a map $\mathit{discloses} : \mathtt{Entity} \to \mathtt{Bool}$ and an entity $n$ with $\mathit{discloses}\ n = \mathtt{true}$, the channel $C = \mathtt{financialStatementRepaymentChannel}\ \mathit{discloses}$ has $C.\mathtt{answersSolvency}\ n$, $C.\mathtt{answersWithdrawalCoverage}\ n$, $C.\mathtt{answersReduction}\ n$ and $C.\mathtt{answersRepaymentFailure}\ n$ all equal to \texttt{false}.
 \end{theorem}
 
-\begin{definition}[\lean{CrisisFramework.Observation.repaymentAndAdjustmentFrom}]
+\begin{definition}[\lean{CrisisFramework.Observation.repaymentAndAdjustmentFrom}]%
 \label{decl:CrisisFramework.Observation.repaymentAndAdjustmentFrom}
-For types \texttt{Time} and \texttt{Entity}, a channel \texttt{ch} of type \texttt{RepaymentChannel Entity} and maps \textit{failed}, \textit{solvent} and \textit{reduced} of type \texttt{Entity → Time → Time → Bool}, the answer assembly $\mathtt{repaymentAndAdjustmentFrom}\ \mathtt{ch}\ \mathit{failed}\ \mathit{solvent}\ \mathit{reduced}$ of type \texttt{CQ.RepaymentAndAdjustment Time Entity} has the answer that maps an entity $n$ and times $t_1$ and $t_2$ as follows. If $\mathtt{ch.answersRepaymentFailure}\ n = \mathtt{false}$, the answer is \texttt{undetermined noMeasurementSource}. Otherwise, if $\mathit{failed}\ n\ t_1\ t_2 = \mathtt{true}$, the answer is $\mathtt{failure}\ x$, where $x$ is \texttt{holds} or \texttt{fails} according as $\mathit{solvent}\ n\ t_1\ t_2$ is \texttt{true} or \texttt{false} when $\mathtt{ch.answersSolvency}\ n = \mathtt{true}$, and $x$ is \texttt{undetermined noMeasurementSource} otherwise; and if $\mathit{failed}\ n\ t_1\ t_2 = \mathtt{false}$, the answer is $\mathtt{noFailure}\ y$, where $y$ is \texttt{holds} or \texttt{fails} according as $\mathit{reduced}\ n\ t_1\ t_2$ is \texttt{true} or \texttt{false} when $\mathtt{ch.answersReduction}\ n = \mathtt{true}$, and $y$ is \texttt{undetermined noMeasurementSource} otherwise.
+For types \texttt{Time} and \texttt{Entity}, a channel \texttt{ch} of type \texttt{RepaymentChannel Entity} and maps \textit{failed}, \textit{solvent} and \textit{reduced} of type \texttt{Entity → Time → Time → Bool}, the answer assembly $\mathtt{repaymentAndAdjustmentFrom}\ \mathtt{ch}\ \mathit{failed}\ \mathit{solvent}\ \mathit{reduced}$ of type \texttt{CQ.RepaymentAndAdjustment Time Entity} has the answer that maps an entity $n$ and times $t_1$ and $t_2$ as follows.
+If $\mathtt{ch.answersRepaymentFailure}\ n = \mathtt{false}$, the answer is \texttt{undetermined noMeasurementSource}.
+Otherwise, if $\mathit{failed}\ n\ t_1\ t_2 = \mathtt{true}$, the answer is $\mathtt{failure}\ x$, where $x$ is \texttt{holds} or \texttt{fails} according as $\mathit{solvent}\ n\ t_1\ t_2$ is \texttt{true} or \texttt{false} when $\mathtt{ch.answersSolvency}\ n = \mathtt{true}$, and $x$ is \texttt{undetermined noMeasurementSource} otherwise; and if $\mathit{failed}\ n\ t_1\ t_2 = \mathtt{false}$, the answer is $\mathtt{noFailure}\ y$, where $y$ is \texttt{holds} or \texttt{fails} according as $\mathit{reduced}\ n\ t_1\ t_2$ is \texttt{true} or \texttt{false} when $\mathtt{ch.answersReduction}\ n = \mathtt{true}$, and $y$ is \texttt{undetermined noMeasurementSource} otherwise.
 \end{definition}
 
-The docstring excludes the reading of withdrawals as a tightening of the constraints of the lenders \parencite{northern-rock}. The docstring carries a judgment paragraph, whose ledger entry is CF-5166. The auxiliary claim of the paragraph is that the judgment of solvency that the assembly receives measures the solvency condition that separates the two branches of failure. The combination is unmeasurable. A characterization bypasses the second factor by narrowing the claim to intervals in which the total of assets carries the realized value of the risky assets, and the third by narrowing it to intervals in which the two totals do not carry the damage of the run. After the bypass the combination is published measurement. \Cref{ch:auxiliary} reports the measurement.
+The docstring excludes reading withdrawals as a tightening of lenders' constraints \parencite{northern-rock}.
+The docstring carries a judgment paragraph, whose ledger entry is CF-5166.
+The paragraph's auxiliary claim is that the solvency judgment the assembly receives measures the solvency condition that separates the two branches of failure.
+The combination is unmeasurable.
+A characterization bypasses the second factor by narrowing the claim to intervals in which the total of assets carries the realized value of the risky assets, and the third by narrowing it to intervals in which the two totals do not carry the damage of the run.
+After the bypass, the combination is published measurement.
+\Cref{ch:auxiliary} reports the measurement.
 
-\begin{theorem}[\lean{CrisisFramework.Observation.repaymentAndAdjustmentFrom_undetermined_of_no_failure_source}, \lean{CrisisFramework.Observation.repaymentAndAdjustmentFrom_failure_undetermined_of_no_solvency_source}, \lean{CrisisFramework.Observation.repaymentAndAdjustmentFrom_noFailure_undetermined_of_no_reduction_source}]
-\label{decl:CrisisFramework.Observation.repaymentAndAdjustmentFrom_undetermined_of_no_failure_source}
-\label{decl:CrisisFramework.Observation.repaymentAndAdjustmentFrom_failure_undetermined_of_no_solvency_source}
+\begin{theorem}[\lean{CrisisFramework.Observation.repaymentAndAdjustmentFrom_undetermined_of_no_failure_source}, \lean{CrisisFramework.Observation.repaymentAndAdjustmentFrom_failure_undetermined_of_no_solvency_source}, \lean{CrisisFramework.Observation.repaymentAndAdjustmentFrom_noFailure_undetermined_of_no_reduction_source}]%
+\label{decl:CrisisFramework.Observation.repaymentAndAdjustmentFrom_undetermined_of_no_failure_source}%
+\label{decl:CrisisFramework.Observation.repaymentAndAdjustmentFrom_failure_undetermined_of_no_solvency_source}%
 \label{decl:CrisisFramework.Observation.repaymentAndAdjustmentFrom_noFailure_undetermined_of_no_reduction_source}
 For types \texttt{Time} and \texttt{Entity}, a channel \texttt{ch}, maps \textit{failed}, \textit{solvent} and \textit{reduced} of type \texttt{Entity → Time → Time → Bool}, an entity $n$ and times $t_1$ and $t_2$, write $A$ for $(\mathtt{repaymentAndAdjustmentFrom}\ \mathtt{ch}\ \mathit{failed}\ \mathit{solvent}\ \mathit{reduced}).\mathtt{answer}\ n\ t_1\ t_2$.
 (i) If $\mathtt{ch.answersRepaymentFailure}\ n = \mathtt{false}$, then $A = \mathtt{undetermined\ noMeasurementSource}$.
@@ -550,54 +624,82 @@ For types \texttt{Time} and \texttt{Entity}, a channel \texttt{ch}, maps \textit
 (iii) If $\mathtt{ch.answersRepaymentFailure}\ n = \mathtt{true}$, $\mathit{failed}\ n\ t_1\ t_2 = \mathtt{false}$ and $\mathtt{ch.answersReduction}\ n = \mathtt{false}$, then $A = \mathtt{noFailure\ (undetermined\ noMeasurementSource)}$.
 \end{theorem}
 
-\begin{theorem}[\lean{CrisisFramework.Observation.repaymentAndAdjustmentFrom_answer_eq_of_not_failed}]
+\begin{theorem}[\lean{CrisisFramework.Observation.repaymentAndAdjustmentFrom_answer_eq_of_not_failed}]%
 \label{decl:CrisisFramework.Observation.repaymentAndAdjustmentFrom_answer_eq_of_not_failed}
 For types \texttt{Time} and \texttt{Entity}, a channel \texttt{ch}, maps \textit{failed}, \textit{solvent}, $\mathit{solvent}'$ and \textit{reduced} of type \texttt{Entity → Time → Time → Bool}, an entity $n$ and times $t_1$ and $t_2$, if $\mathit{failed}\ n\ t_1\ t_2 = \mathtt{false}$, then $(\mathtt{repaymentAndAdjustmentFrom}\ \mathtt{ch}\ \mathit{failed}\ \mathit{solvent}\ \mathit{reduced}).\mathtt{answer}\ n\ t_1\ t_2 = (\mathtt{repaymentAndAdjustmentFrom}\ \mathtt{ch}\ \mathit{failed}\ \mathit{solvent}'\ \mathit{reduced}).\mathtt{answer}\ n\ t_1\ t_2$.
 \end{theorem}
 
-\section{The fourth clause of the foundational thesis}
-\label{sec:hierarchy:thesis}
+\section{The fourth clause of the foundational thesis}\label{sec:hierarchy:thesis}
 
-Three ledger entries record how the formalization treats the fourth clause. The policy CF-1316 of phase hierarchy-6 splits the clause into an existence statement, which closes, and a universal statement, which it expects to be blocked. The finding CF-1414 of phase hierarchy-7 records that the universal statement is false. The policy CF-1997 of phase propagation-7 states the universal statement again with the missing link written as hypotheses. The ledger entry CF-1262 of phase hierarchy-5 had already stated adjustment without insolvency as an existence statement.
+Three ledger entries record how the formalization treats the fourth clause.
+The policy CF-1316 of phase hierarchy-6 splits the clause into an existence statement, which closes, and a universal statement, which it expects to be blocked.
+The finding CF-1414 of phase hierarchy-7 records that the universal statement is false.
+The policy CF-1997 of phase propagation-7 restates the universal statement, with the missing link written as hypotheses.
+The ledger entry CF-1262 of phase hierarchy-5 had already stated adjustment without insolvency as an existence statement.
 
-\begin{theorem}[\lean{CrisisFramework.Accounting.exists_adjustmentWithoutInsolvency}]
+\begin{theorem}[\lean{CrisisFramework.Accounting.exists_adjustmentWithoutInsolvency}]%
 \label{decl:CrisisFramework.Accounting.exists_adjustmentWithoutInsolvency}
 There exist integers \texttt{withdrawn}, \texttt{cashLike}, \texttt{assetBefore}, \texttt{liabilityBefore}, \texttt{assetAfter} and \texttt{liabilityAfter} such that $\mathtt{meetsWithdrawal}\ \mathtt{withdrawn}\ \mathtt{cashLike} = \mathtt{false}$, $\mathtt{assetAfter} < \mathtt{assetBefore}$, $\mathtt{isSolvent}\ \mathtt{assetBefore}\ \mathtt{liabilityBefore} = \mathtt{true}$ and $\mathtt{isSolvent}\ \mathtt{assetAfter}\ \mathtt{liabilityAfter} = \mathtt{true}$.
 \end{theorem}
 
 The ledger entry CF-1316 produced the following theorem.
 
-\begin{theorem}[\lean{CrisisFramework.Accounting.exists_upperAdjustsLowerFails}]
+\begin{theorem}[\lean{CrisisFramework.Accounting.exists_upperAdjustsLowerFails}]%
 \label{decl:CrisisFramework.Accounting.exists_upperAdjustsLowerFails}
 There exist strengths \texttt{upper} and \texttt{lower} of type \texttt{ParStrength} and integers \texttt{dueUpper}, \texttt{paidUpper}, \texttt{dueLower}, \texttt{paidLower}, \texttt{assetUpperBefore}, \texttt{assetUpperAfter} and \texttt{liabilityUpper} such that $\mathtt{upper.atLeastAsStrong}\ \mathtt{lower} = \mathtt{true}$, $\mathtt{lower.atLeastAsStrong}\ \mathtt{upper} = \mathtt{false}$, $\mathtt{failsRepayment}\ \mathtt{dueUpper}\ \mathtt{paidUpper} = \mathtt{false}$, $\mathtt{failsRepayment}\ \mathtt{dueLower}\ \mathtt{paidLower} = \mathtt{true}$, $\mathtt{assetUpperAfter} < \mathtt{assetUpperBefore}$, $\mathtt{isSolvent}\ \mathtt{assetUpperBefore}\ \mathtt{liabilityUpper} = \mathtt{true}$ and $\mathtt{isSolvent}\ \mathtt{assetUpperAfter}\ \mathtt{liabilityUpper} = \mathtt{true}$.
 \end{theorem}
 
-The docstring carries a judgment paragraph, whose ledger entry is CF-4970. The auxiliary claim of the paragraph is that the configuration occurs in the world for two entities strictly separated in the hierarchy and that it is the place that the fourth clause names. The combination is unmeasurable. We call a \emph{data gap} the state in which what must be measured is defined and no disclosure gives it. The judgments of repayment failure and of solvency stand and the fields that would measure them are specified, so the remaining deficiency is the absence of disclosures, a data gap and not a definition gap. After the bypass the remaining factor is the fall of the assets of the upper entity, and the combination is published measurement. \Cref{ch:auxiliary} reports the measurement.
+The docstring includes a judgment paragraph; its ledger entry is CF-4970.
+The paragraph's auxiliary claim is that the configuration occurs in the world for two entities strictly separated in the hierarchy, and that it is the place the fourth clause names.
+The combination is unmeasurable.
+We call a \emph{data gap} the state in which what must be measured is defined and no disclosure gives it.
+The judgments of repayment failure and of solvency stand, and the fields that would measure them are specified, so the remaining deficiency is the absence of disclosures, a data gap and not a definition gap.
+After the bypass, the remaining factor is the fall in the upper entity's assets, and the combination is published measurement.
+\Cref{ch:auxiliary} reports the measurement.
 
-The ledger entry CF-1414 records that the universal statement of the fourth clause is not only blocked but false, because its premise does not bind the due amount and the paid amount. The link that the universal statement lacked is the subject of the definitional hole CF-1297: the structure had no link by which the position in the hierarchy acts on the balance sheet constraint, and the position and the two totals were independent. The retirement CF-1962 of phase propagation-6 ended that hole, because the link stood. The position in the hierarchy enters through the judgment of \cref{decl:CrisisFramework.Accounting.liabilityTotalBelowOf}, so the position and the totals are no longer independent, and the universal statement \cref{decl:CrisisFramework.Accounting.liabilityTotalNotBelowOf_lt_of_liabilityCap_lt} stands.
+The ledger entry CF-1414 records that the universal statement of the fourth clause is not only blocked but false, because its premise does not bind the due amount and the paid amount.
+The link that the universal statement lacked is the subject of the definitional hole CF-1297: the structure had no link by which the position in the hierarchy acts on the balance sheet constraint, and the position and the two totals were independent.
+The retirement CF-1962 of phase propagation-6 ended that hole, because the link stood.
+The position in the hierarchy enters through the judgment of \cref{decl:CrisisFramework.Accounting.liabilityTotalBelowOf}, so the position and the totals are no longer independent, and the universal statement \cref{decl:CrisisFramework.Accounting.liabilityTotalNotBelowOf_lt_of_liabilityCap_lt} stands.
 
-Two theorems of the file \texttt{CrisisFramework/Accounting/DebtCapacity.lean} carry the ledger marker of CF-1997, and \cref{ch:collateral} states and explains both. \Cref{decl:CrisisFramework.Accounting.effectiveFundingLimit_le_of_hierarchy_above} is the universal statement, that the effective funding limit does not shrink at a place higher in the hierarchy, with the link as two hypotheses.
+Two theorems of the file \texttt{CrisisFramework/Accounting/DebtCapacity.lean} carry the ledger marker of CF-1997, and \cref{ch:collateral} states and explains both.
+\Cref{decl:CrisisFramework.Accounting.effectiveFundingLimit_le_of_hierarchy_above} is the universal statement that the effective funding limit does not shrink at a place higher in the hierarchy, with the link as two hypotheses.
 
-\section{Definitional holes of the assigned files}
-\label{sec:hierarchy:holes}
+\section{Definitional holes of the assigned files}\label{sec:hierarchy:holes}
 
-This section names the definitional holes of the assigned files of this chapter, as \cref{sec:framework:holes} defines the holes of a file.
+This section names the definitional holes in the assigned files for this chapter, as \cref{sec:framework:holes} defines a file's holes.
 
 \begin{description}
-\item[CF-1180] What represents the position in the hierarchy of an entity that holds money assets of different strengths is not defined. The question remained, so the retirement CF-1401 issued the new hole CF-1296.
-\item[CF-1181] The hierarchy of liquidity puts does not stand in the structure. The retirement CF-1688 states that phase propagation-4 built that order; the replacement is CF-1618.
-\item[CF-1183] The order does not hold the finer rankings within the four categories. The retirement CF-1602 states that the deficiency remains; the replacement is CF-1594.
-\item[CF-1184] No disclosure channel separates the implicit support of the public backstop. The retirement CF-1400 states that disclosures by category exist but separate explicit support, and it names no replacement.
-\item[CF-1185] The limit of the absence of constraint on the issuance of the domestic currency is not defined. The retirement CF-1603 states that the answer to the question stood; the replacement is CF-1591.
-\item[CF-1186] The shortage of safe assets has no place in the structure of the layers. The retirement CF-1604 states that quantities cannot stand where the layer has no numbers; the replacement is CF-1592.
-\item[CF-1187] No statement stood on the clause that the top adjusts and the bottom fails. The retirement CF-1402 states that phase hierarchy-6 splits the clause into two statements; the replacement is CF-1297.
-\item[CF-1270] What the total of assets consists of does not stand. The retirement CF-2445 states that phase holder-4 built the partition regime and the composition coordinate, and it names no replacement.
-\item[CF-1271] The range of what can be paid out at once does not stand. The retirement CF-1398 states that the supervisory norm chooses cash and deposits at the central bank plus government bonds, and it names no replacement.
-\item[CF-1272] The axis that separates why a balance sheet shrank does not stand. The retirement CF-2111 states that phase propagation-7 builds the axis; the replacement is CF-2003.
-\item[CF-1273] Measuring that no repayment failure occurred requires separating an interval in which a demand arose and was met from an interval without any demand. The retirement CF-4903 states that the answer reads the judgment of solvency only on the side of failure; the replacement is CF-4892.
-\item[CF-1275] How many parts the maturity of liabilities is split into does not stand. The retirement CF-1399 states that the supervisory norm splits the maturity of liabilities into two parts, and it names no replacement.
-\item[CF-1276] Whether the solvency condition holds across currencies does not stand. The retirement CF-3134 states that a path that asks about the total without conversion stands, and it names no replacement.
-\item[CF-1289] The structure does not hold an adjustment only through the composition of liabilities, and the split of liabilities into core and noncore does not stand. The retirement CF-1848 states that phase propagation-5 builds the missing split; the replacement is CF-1734.
-\item[CF-4898] The repayment channel required the split by currency only for solvency. The retirement CF-4978 states that all four judgments of the repayment channel now require it; the replacement is CF-4969.
-\item[CF-5110] The answer of CQ-fin-9 gives the solvency condition from the published totals, which diverges from solvency in a world without a run. The retirement CF-5196 states that a judgment paragraph added to the assembly states that divergence; the replacement is CF-5166.
+\item[CF-1180] What represents the position in the hierarchy of an entity that holds money assets of different strengths is not defined.
+The question remained, so the retirement CF-1401 issued the new hole CF-1296.
+\item[CF-1181] The hierarchy of liquidity puts does not stand in the structure.
+The retirement CF-1688 states that phase propagation-4 built that order; the replacement is CF-1618.
+\item[CF-1183] The order does not hold the finer rankings within the four categories.
+The retirement CF-1602 states that the deficiency remains; the replacement is CF-1594.
+\item[CF-1184] No disclosure channel separates the implicit support of the public backstop.
+The retirement CF-1400 states that disclosures by category exist but separate explicit support, and it names no replacement.
+\item[CF-1185] The limit on the absence of constraint on domestic currency issuance is not defined.
+The retirement CF-1603 states that the answer to the question stood; the replacement is CF-1591.
+\item[CF-1186] The shortage of safe assets has no place in the layer structure.
+The retirement CF-1604 states that quantities cannot stand where the layer has no numbers; the replacement is CF-1592.
+\item[CF-1187] No statement stood on the clause that the top adjusts and the bottom fails.
+The retirement CF-1402 states that phase hierarchy-6 splits the clause into two statements; the replacement is CF-1297.
+\item[CF-1270] What the total of assets consists of does not stand.
+The retirement CF-2445 states that phase holder-4 built the partition regime and the composition coordinate, and it names no replacement.
+\item[CF-1271] The range of what can be paid out at once does not stand.
+The retirement CF-1398 states that the supervisory norm chooses cash and deposits at the central bank plus government bonds, and it names no replacement.
+\item[CF-1272] The axis that separates why a balance sheet shrank does not stand.
+The retirement CF-2111 states that phase propagation-7 builds the axis; the replacement is CF-2003.
+\item[CF-1273] Measuring that no repayment failure occurred requires separating an interval in which a demand arose and was met from an interval without any demand.
+The retirement CF-4903 states that the answer reads the judgment of solvency only on the failure side; the replacement is CF-4892.
+\item[CF-1275] The number of parts into which liabilities are split by maturity does not stand.
+The retirement CF-1399 states that the supervisory norm splits liability maturity into two parts, and it names no replacement.
+\item[CF-1276] Whether the solvency condition holds across currencies does not stand.
+The retirement CF-3134 states that a path that asks about the total without conversion stands, and it names no replacement.
+\item[CF-1289] The structure does not hold an adjustment only through the composition of liabilities, and the split of liabilities into core and noncore does not stand.
+The retirement CF-1848 states that phase propagation-5 creates the missing split; the replacement is CF-1734.
+\item[CF-4898] The repayment channel required the split by currency only for solvency.
+The retirement CF-4978 states that all four repayment-channel judgments now require it; the replacement is CF-4969.
+\item[CF-5110] The answer to CQ-fin-9 gives the solvency condition from the published totals, which diverges from solvency in a world without a run.
+The retirement CF-5196 states that a judgment paragraph added to the assembly states that divergence; the replacement is CF-5166.
 \end{description}

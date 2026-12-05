@@ -1,21 +1,16 @@
-% This file holds appendix C of the paper, the list of the definitions that the chapters explain
-% without stating them.
+% This file holds appendix C of the paper, the list of the definitions that the chapters explain without stating them.
 %
-% The decision session generated the entries with a script from the LaTeX environments definition
-% that the chapters held at commit 1a15a45 and whose declarations the type of no stated theorem
-% uses. Each entry carries the label decl:<full name> of its declaration, so a reference with \cref
-% resolves to the entry. The preamble of main.tex defines the commands \catfile and \catentry.
+% The decision session generated the entries with a script from the LaTeX environments definition that the chapters held at commit 1a15a45 and whose declarations the type of no stated theorem uses.
+% Each entry carries the label decl:<full name> of its declaration, so a reference with \cref resolves to the entry.
+% The preamble of main.tex defines the commands \catfile and \catentry.
 
-\chapter{Definitions named without a statement}
-\label{ch:catalog}
+\chapter{Definitions named without a statement}\label{ch:catalog}
 
-The chapters state each theorem that the T-3 classification of its docstring keeps on the list of
-contributions, together with each structure, inductive type and definition that the type of such a
-theorem uses. This appendix lists the other definitions that the chapters explain. Each entry gives
-the Lean keyword and the full name of one declaration. The entries are grouped by the Lean file that
-holds them, in the order of the chapters that explain those files, and the reference after each
-file names that chapter. The definition and the docstring of each declaration stand in that file at
-the commit that \cref{ch:framework} names.
+The chapters state each theorem that the T-3 classification of its docstring keeps on the list of contributions, together with each structure, inductive type, and definition that the type of such a theorem uses.
+This appendix lists the other definitions that the chapters explain.
+Each entry gives the Lean keyword and the full name of one declaration.
+The entries are grouped by the Lean file that holds them, in the order of the chapters that explain those files, and the reference after each file names that chapter.
+The definition and the docstring of each declaration stand in that file at the commit that \cref{ch:framework} names.
 
 \catfile{CrisisFramework/Glossary/Core.lean}{\cref{ch:framework}}
 \catentry{inductive}{CrisisFramework.Glossary.Concept}

@@ -1,48 +1,68 @@
 % This file holds chapter 2 of the paper, "The framework and its formalization".
 %
 % The assignment lines below name the files that this chapter explains.
-% Each tracked Lean file of CrisisFramework/, each notebook task
-% directory of notebooks/ and the data manifest is assigned to exactly one
-% chapter or appendix. Another chapter refers to their declarations and
-% outputs with \cref and does not explain them again. The facility
-% scripts/chapters.py checks the assignment.
+% Each tracked Lean file of CrisisFramework/, each notebook task directory of notebooks/ and the data manifest is assigned to exactly one chapter or appendix.
+% Another chapter refers to their declarations and outputs with \cref and does not explain them again.
+% The facility scripts/chapters.py checks the assignment.
 %
 % assigned: CrisisFramework/Glossary/Core.lean
 % assigned: CrisisFramework/Definition/Constraint.lean
 % assigned: CrisisFramework/Observation/CompetencyQuestion.lean
 % assigned: CrisisFramework/Observation/ConstraintInputChannel.lean
 
-\chapter{The framework and its formalization}
-\label{ch:framework}
+% The directives below switch off the checks of chktex that report no defect in this file: 46 (the dollar signs of inline formulas).
+% chktex-file 46
 
-This chapter answers two questions. The first question is what the formalization encodes: which concepts the glossary layer registers and how these concepts relate, how the definition layer models the constraint of a node and the state of a node, which competency questions the observation layer fixes as CQ-fin, and whether published texts give the inputs of the constraint liability cap. The second question is how the formalization proceeds. \Cref{sec:framework:method} answers the second question once for the whole paper.
+\chapter{The framework and its formalization}\label{ch:framework}
 
-The chapter defines every item of CQ-fin, from CQ-fin-1 to CQ-fin-13, because the file \texttt{CrisisFramework/\allowbreak{}Observation/\allowbreak{}CompetencyQuestion.lean} states each item as a structure whose only field is the answer function of the item. For each item, \cref{tab:framework:cqfin} names the arcs of \texttt{docs/arcs.json} that took the item up and the chapter that explains the declaration that builds its answer.
+This chapter answers two questions.
+The first is what the formalization encodes: which concepts the glossary layer registers and how those concepts relate, how the definition layer models a node's constraint and state, which competency questions the observation layer fixes as CQ-fin, and whether published texts give the inputs of the constraint liability cap.
+The second is how the formalization proceeds.
+\Cref{sec:framework:method} answers the second question once for the whole paper.
 
-\Cref{sec:framework:method} explains the method. \Cref{sec:framework:glossary} explains the glossary layer. \Cref{sec:framework:constraint} explains the constraint and the node state of the definition layer, together with the file \texttt{CrisisFramework/\allowbreak{}Observation/\allowbreak{}ConstraintInputChannel.lean}, which asks where the inputs of the constraint liability cap are published. \Cref{sec:framework:cqfin} explains the competency questions of CQ-fin and their answer types. \Cref{sec:framework:fileholes} names the definitional holes of the files that this chapter explains.
+The chapter defines every item of CQ-fin, from CQ-fin-1 to CQ-fin-13, because \texttt{CrisisFramework/\allowbreak{}Observation/\allowbreak{}CompetencyQuestion.lean} states each item as a structure with a single field: its answer function.
+For each item, \cref{tab:framework:cqfin} names the arcs of \texttt{docs/arcs.json} that took it up and the chapter that explains the declaration that builds its answer.
 
-The docstrings of the Lean files and the entries of the ledger are written in Korean. Each English rendering of such text in this chapter is our translation, and the sentence or the paragraph that gives a rendering says so. The statement of each Definition and each Theorem of this chapter is written from its Lean statement and not from its docstring.
+\Cref{sec:framework:method} explains the method.
+\Cref{sec:framework:glossary} explains the glossary layer.
+\Cref{sec:framework:constraint} explains the constraint and the node state of the definition layer, along with the file \texttt{CrisisFramework/\allowbreak{}Observation/\allowbreak{}ConstraintInputChannel.lean}, which asks where the inputs to the constraint liability cap are published.
+\Cref{sec:framework:cqfin} explains CQ-fin's competency questions and answer types.
+\Cref{sec:framework:fileholes} lists the definitional holes in the files this chapter explains.
 
-\section{The formal layers, the docstrings and the ledger}
-\label{sec:framework:method}
+The docstrings of the Lean files and the ledger entries are written in Korean.
+Each English rendering of such text in this chapter is our translation, and the sentence or paragraph that gives a rendering says so.
+Each Definition and each Theorem in this chapter is written from its Lean statement, not from its docstring.
 
-The formalization is the set of Lean files in the directory \texttt{CrisisFramework/} of the repository, and the directory of a file decides the layer to which the file belongs. CI checked every Lean declaration that this paper names at commit \leancommit{} of the repository, and the statement of each declaration in this paper is written from the Lean statement at that commit.
+\section{The formal layers, the docstrings and the ledger}\label{sec:framework:method}
 
-The project governs its own work by rules, and each rule has an ID such as V-2 or T-3. The ledger entry whose field \texttt{names} contains a rule ID is the entry that established the rule. We cite a rule by its ID together with that entry, as in V-2 (CF-77), and we state the content of a rule as the field \texttt{statement} of that entry gives it, in our translation.
+The formalization consists of the Lean files in the repository directory \texttt{CrisisFramework/}, and each file's directory determines its layer.
+CI checked every Lean declaration this paper names at commit \leancommit{} of the repository, and the statement of each declaration in this paper is written from the Lean statement at that commit.
 
-\subsection{The layers and what each layer may contain}
-\label{sec:framework:layers}
+The project governs its own work by rules, and each rule has an ID such as V-2 or T-3.
+The ledger entry whose field \texttt{names} contains a rule ID is the entry that established the rule.
+We cite a rule by its ID and the entry that established it, as in V-2 (CF-77), and we state a rule's content as that entry's \texttt{statement} field gives it, in our translation.
 
-The formal layers are the definition layer in \texttt{CrisisFramework/\allowbreak{}Definition/}, the accounting layer in \texttt{CrisisFramework/\allowbreak{}Accounting/}, the dynamics layer and the observation layer in \texttt{CrisisFramework/\allowbreak{}Observation/}. We use the term \emph{dynamics layer} for the layer that the value \texttt{dynamics} of the field \texttt{layer} of a ledger entry names, the layer that would hold the determination of prices and of other values. The repository holds no file of the dynamics layer at the commit that this section names. The glossary layer precedes the formal layers and belongs to none of them.
+\subsection{The layers and what each layer may contain}\label{sec:framework:layers}
+
+The formal layers are the definition layer in \texttt{CrisisFramework/\allowbreak{}Definition/}, the accounting layer in \texttt{CrisisFramework/\allowbreak{}Accounting/}, the dynamics layer, and the observation layer in \texttt{CrisisFramework/\allowbreak{}Observation/}.
+We use the term \emph{dynamics layer} for the layer that the value \texttt{dynamics} of the field \texttt{layer} of a ledger entry names, the layer that would hold the determination of prices and of other values.
+At the commit this section names, the repository contains no file for the dynamics layer.
+The glossary layer precedes the formal layers and belongs to none of them.
 
 In our translation of its ledger entry, the rule L-9 (CF-46) fixes one direction of dependency: the observation layer depends on the dynamics layer, the dynamics layer on the accounting layer, and the accounting layer on the definition layer, and no dependency runs the other way.
 
-The rules also fix what each layer may contain, and we render them from their ledger entries in our translation. The rule V-1 (CF-76) restricts the glossary layer to the existence of concepts and their relations, and D-7 (CF-58) requires that a concept be registered in the glossary layer before a definition that gives the concept properties is written. The definition layer holds those definitions. The accounting layer holds the identities and the theorems that the definitions satisfy over the integers. \Cref{tab:framework:layers} gives what the facility of verification bans in each layer and the axiom baseline of each layer.
+The rules also fix what each layer may contain, and we render them from their ledger entries in our translation.
+Rule V-1 (CF-76) restricts the glossary layer to the existence of concepts and their relations, and D-7 (CF-58) requires that a concept be registered in the glossary layer before a definition that gives the concept properties is written.
+The definition layer holds those definitions.
+The accounting layer holds the identities and the theorems that the definitions satisfy over the integers.
+\Cref{tab:framework:layers} lists what the verification facility bans in each layer and each layer's axiom baseline.
 
 \begin{table}
 \centering
 \small
-\caption{The glossary layer and the formal layers at the commit that \cref{sec:framework:method} names. The column ``Banned'' renders, in our translation, the table of section 10 of \texttt{docs/baseline.md}. The column ``Axiom baseline'' gives the block \texttt{BASELINE} of the same file, and an empty list means that the declarations of the layer may depend on no axiom.}
+\caption{The glossary layer and the formal layers at the commit that \cref{sec:framework:method} names.
+In our translation, the ``Banned'' column renders the table in section 10 of \texttt{docs/baseline.md}.
+The column ``Axiom baseline'' gives the block \texttt{BASELINE} of the same file, and an empty list means that the declarations of the layer may depend on no axiom.}%
 \label{tab:framework:layers}
 \begin{tabular}{@{}p{0.2\textwidth}p{0.4\textwidth}p{0.32\textwidth}@{}}
 \toprule
@@ -58,107 +78,156 @@ Observation layer & numeric literals; number types & empty list \\
 \end{tabular}
 \end{table}
 
-In our translation of section 2 of \texttt{docs/baseline.md}, the axiom baseline of a layer is the output of the Lean command \texttt{\#print axioms} for a trivial probe definition that uses only the number system of the layer. The step \texttt{step4-baseline} of \texttt{scripts/vrun.py} audits every top-level declaration under \texttt{CrisisFramework} against the baseline of its layer.
+In our translation of section 2 of \texttt{docs/baseline.md}, the axiom baseline of a layer is the output of the Lean command \texttt{\#print axioms} for a trivial probe definition that uses only the number system of the layer.
+Step \texttt{step4-baseline} in \texttt{scripts/vrun.py} audits every top-level declaration under \texttt{CrisisFramework} against its layer's baseline.
 
-Several rules apply to every formal layer, and we render them from their ledger entries in our translation. The rule A-3 (CF-31) requires a witness for every structure. We use the term \emph{witness} for a declaration that constructs a value of a structure or of an inductive type and so shows that the type is inhabited. The rule C-3 (CF-37) requires a \texttt{Decidable} instance for every predicate that states a judgment, so that each judgment of the formalization is computed. The rule A-8 (CF-34) requires a mutation test of every statement: a copy of the statement whose conclusion is negated must fail to compile.
+Several rules apply to every formal layer, and we render them from their ledger entries in our translation.
+The rule A-3 (CF-31) requires a witness for every structure.
+We use the term \emph{witness} for a declaration that constructs a value of a structure or of an inductive type and so shows that the type is inhabited.
+Rule C-3 (CF-37) requires a \texttt{Decidable} instance for every predicate that states a judgment, so that each judgment in the formalization is computed.
+Rule A-8 (CF-34) requires a mutation test for every statement: a copy of the statement with its conclusion negated must fail to compile.
 
-\subsection{Docstrings and their headed paragraphs}
-\label{sec:framework:docstrings}
+\subsection{Docstrings and their headed paragraphs}\label{sec:framework:docstrings}
 
-We use the term \emph{corresponding informal concept} for the concept of economics, law or accounting that a declaration models, as its docstring states that concept. The docstring of each definition records its excluded cases and its rejected alternative definitions, and the other chapters report an excluded case only in one sentence for a stated definition and do not report the rejected alternative definitions. An excluded case is a case that the definition excludes. A rejected alternative definition is a definition that the docstring names as considered and not adopted.
+We use the term \emph{corresponding informal concept} for the concept of economics, law, or accounting that a declaration models, as its docstring states that concept.
+Each definition's docstring records its excluded cases and rejected alternative definitions.
+The other chapters report an excluded case only in one sentence for a stated definition and do not report the rejected alternative definitions.
+An excluded case is a case that the definition excludes.
+A rejected alternative definition is a definition that the docstring names as considered and not adopted.
 
 A paragraph of a docstring may open with a head, and the block \texttt{HEADING} of \texttt{docs/baseline.md} lists the forms of the heads that the ledger verifier recognizes, with the rule that requires each head.
 
-The heads for theorems carry the following rules, which we render from their ledger entries in our translation. The rule T-2 (CF-60) requires that every theorem state what must be observed for the proposition to be false, and we call that paragraph the \emph{falsification condition} of the theorem. The rule T-4 (CF-62) requires that every assumption stand in the statement of the theorem, and T-5 (CF-63) requires that an assumption added to make a proof pass be recorded with its excluded case. The rule T-6 (CF-64) requires the existential form when a constraint at the level of the system does not determine the state of each node. The rule T-3 (CF-61) classifies a proposition that follows by unfolding definitions as an auxiliary lemma and removes it from the list of contributions. A theorem that its T-3 classification keeps on that list is a contribution. The chapters state each contribution and each definition that its type uses, and appendix C (\cref{ch:catalog}) lists the other definitions that the chapters explain.
+The heads for theorems carry the following rules, which we render from their ledger entries in our translation.
+The rule T-2 (CF-60) requires that every theorem state what must be observed for the proposition to be false, and we call that paragraph the \emph{falsification condition} of the theorem.
+Rule T-4 (CF-62) requires that every assumption appear in the theorem statement, and T-5 (CF-63) requires that any assumption added to make a proof pass be recorded with its excluded case.
+The rule T-6 (CF-64) requires existential form when a system-level constraint does not determine each node's state.
+The rule T-3 (CF-61) classifies a proposition that follows by unfolding definitions as an auxiliary lemma and removes it from the contribution list.
+A theorem that its T-3 classification keeps on that list counts as a contribution.
+The chapters state each contribution and the definitions its type uses, and appendix C (\cref{ch:catalog}) lists the other definitions the chapters explain.
 
-In our translation of its ledger entry, the rule T-7 (CF-5175) requires a judgment paragraph when a declaration of a formal layer or its docstring rests on an auxiliary claim, a claim whose truth depends on the state of the world. \Cref{ch:auxiliary} reports the notebooks that measure these claims. No docstring of the files of this chapter carries a judgment paragraph.
+In our translation of its ledger entry, the rule T-7 (CF-5175) requires a judgment paragraph when a declaration of a formal layer or its docstring rests on an auxiliary claim, a claim whose truth depends on the state of the world.
+\Cref{ch:auxiliary} reports the notebooks that measure these claims.
+No docstring in this chapter's files includes a judgment paragraph.
 
-The heads for partitions carry the rules of the glossary layer, which we render from their ledger entries in our translation. The rule V-5 (CF-79) forbids a partition of two concepts whose measurement correspondences do not differ, G-1 (CF-108) treats two quantities measured by different methods as different concepts, and G-2 (CF-109) forbids a partition of what the same data measure. The rule V-7 (CF-81) states that the formal layers do not prove the completeness of a partition, so a docstring either names the consequence from which the completeness follows or states that the completeness is not claimed. The rule V-8 (CF-1112) requires, for each partition that the block \texttt{EXCL} of \texttt{docs/baseline.md} lists, one paragraph that states whether every pair of its parts is exclusive, and the glossary layer then registers an exclusion for each exclusive pair.
+The partition heads carry the glossary layer rules, which we render from their ledger entries in our translation.
+Rule V-5 (CF-79) forbids partitioning two concepts whose measurement correspondences do not differ, G-1 (CF-108) treats two quantities measured by different methods as different concepts, and G-2 (CF-109) forbids partitioning what the same data measure.
+Rule V-7 (CF-81) states that the formal layers do not prove a partition's completeness, so a docstring either names the consequence from which completeness follows or states that completeness is not claimed.
+The rule V-8 (CF-1112) requires, for each partition that the block \texttt{EXCL} of \texttt{docs/baseline.md} lists, one paragraph that states whether every pair of its parts is exclusive, and the glossary layer then registers an exclusion for each exclusive pair.
 
-In our translation of section 5 of \texttt{docs/baseline.md}, for the declarations whose ledger marker names CF-1712 or a later entry, the ledger verifier requires that each paragraph of excluded cases end with provenance lines, and a provenance line names a section of an extraction record and quotes a phrase of that section. This paper cites such a work through its entry in the bibliography, whose field \texttt{extraction} names the extraction record.
+In our translation of section 5 of \texttt{docs/baseline.md}, for the declarations whose ledger marker names CF-1712 or a later entry, the ledger verifier requires that each paragraph of excluded cases end with provenance lines, and a provenance line names a section of an extraction record and quotes a phrase of that section.
+This paper cites such a work through its bibliography entry, where the \texttt{extraction} field names the extraction record.
 
-\subsection{The ledger}
-\label{sec:framework:ledger}
+\subsection{The ledger}\label{sec:framework:ledger}
 
-The ledger in \texttt{docs/decisions/} records the rulings of the project with their reasons and the evidence for them. The ledger consists of the registers \texttt{decisions}, \texttt{deferred}, \texttt{rejected} and \texttt{retirements}, and \texttt{docs/\allowbreak{}decisions/\allowbreak{}SPEC.md} holds the schema of the registers and the list of the checks of the ledger verifier. In our translation of section 1 of \texttt{SPEC.md}, the register \texttt{decisions} holds the rules, the settled decisions and the findings of reading; the register \texttt{deferred} holds the definitional holes and the open questions of exploration; the register \texttt{rejected} holds the rejected candidate definitions; and the register \texttt{retirements} holds the retirements.
+The ledger in \texttt{docs/decisions/} records the project's rulings, along with their reasons and supporting evidence.
+The ledger consists of the registers \texttt{decisions}, \texttt{deferred}, \texttt{rejected}, and \texttt{retirements}, and \texttt{docs/\allowbreak{}decisions/\allowbreak{}SPEC.md} holds the register schema and the list of ledger-verifier checks.
+In our translation of section 1 of \texttt{SPEC.md}, the register \texttt{decisions} holds the rules, the settled decisions and the findings of reading; the register \texttt{deferred} holds the definitional holes and the open questions of exploration; the register \texttt{rejected} holds the rejected candidate definitions; and the register \texttt{retirements} holds the retirements.
 
-In our translation of sections 1 and 3 of \texttt{SPEC.md}, the schema is as follows. Every entry carries an ID of the form CF-\textless n\textgreater. Every entry also carries the fields \texttt{origin}, \texttt{statement}, \texttt{basis} and \texttt{related}. The origin field of a ledger entry names the arc and the phase in which the decision session wrote the entry. The field \texttt{related} lists other entries. An entry of \texttt{decisions} also carries the field \texttt{layer}, which names the layer of the decision or the value \texttt{meta} for a decision that no layer bounds, and optionally the field \texttt{names}, which lists the rule IDs that the entry establishes. An entry of \texttt{deferred} carries the fields \texttt{layer} and \texttt{reopen\_when}. An entry of \texttt{retirements} carries the field \texttt{target}, which names the entry that the retirement withdraws, the field \texttt{reason}, and the field \texttt{replaced\_by}, which names the entry that replaces the target or is null.
+In our translation of sections 1 and 3 of \texttt{SPEC.md}, the schema is as follows.
+Every entry carries an ID of the form CF-\textless{}n\textgreater{}.
+Each entry also includes the fields \texttt{origin}, \texttt{statement}, \texttt{basis}, and \texttt{related}.
+The origin field of a ledger entry names the arc and the phase in which the decision session wrote the entry.
+The field \texttt{related} lists other entries.
+An entry of \texttt{decisions} also carries the field \texttt{layer}, which names the layer of the decision or the value \texttt{meta} for a decision that no layer bounds, and optionally the field \texttt{names}, which lists the rule IDs that the entry establishes.
+An entry of \texttt{deferred} carries the fields \texttt{layer} and \texttt{reopen\_when}.
+An entry of \texttt{retirements} carries the field \texttt{target}, which names the entry the retirement withdraws; the field \texttt{reason}; and the field \texttt{replaced\_by}, which names the entry that replaces the target or is null.
 
-In our translation of its ledger entry, the rule R-9 (CF-70) forbids any change to an entry once the entry is written. A retirement withdraws an entry by adding a new entry to the register \texttt{retirements}, and it leaves the withdrawn entry in place. The ledger stores no status: an entry is live as long as no retirement targets it. We call the comment of the form \texttt{-{}- DD:CF-\textless n\textgreater} before a declaration the \emph{ledger marker} of the declaration, and the entry that it names is the entry that produced the declaration.
+In our translation of its ledger entry, rule R-9 (CF-70) forbids changing an entry once it is written.
+A retirement withdraws an entry by adding a new entry to the register \texttt{retirements}, leaving the withdrawn entry in place.
+The ledger stores no status: an entry is live as long as no retirement targets it.
+We call the comment of the form \texttt{-{}- DD:CF-\textless n\textgreater} before a declaration the \emph{ledger marker} of the declaration, and the entry that it names is the entry that produced the declaration.
 
-The work proceeds in arcs, and each arc consists of phases. The file \texttt{docs/arcs.json} holds, for each arc, the names of its phases, the holes that the arc must resolve and, in the field \texttt{cq}, the items of CQ-fin that the arc takes up. A phase is named \textless arc\textgreater-\textless n\textgreater, as in claim-6. The decision session, the session that decides the rulings and commits to the branch main, writes every entry of the ledger, and \cref{ch:ai} states which parts of the work AI tools carried out.
+The work proceeds in arcs, each of which consists of phases.
+The file \texttt{docs/arcs.json} lists, for each arc, its phase names, the holes the arc must resolve, and, in the field \texttt{cq}, the items of CQ-fin the arc takes up.
+A phase is named \textless{}arc\textgreater{}-\textless{}n\textgreater{}, as in claim-6.
+The decision session, the session that decides the rulings and commits to the branch main, writes every entry of the ledger, and \cref{ch:ai} states which parts of the work AI tools carried out.
 
-\subsection{Definitional holes}
-\label{sec:framework:holes}
+\subsection{Definitional holes}\label{sec:framework:holes}
 
-A definitional hole is a point where formalization stops because a needed definition does not exist. In our translation of its ledger entry, the rule P-1 (CF-24) makes the exposure of definitional holes the main purpose of the project. A statement that cannot be proved is therefore an output of the formalization and not an error, and this paper reports such a statement together with the hole that blocks it.
+A definitional hole is a point where formalization stops because a needed definition does not exist.
+In our translation of its ledger entry, rule P-1 (CF-24) makes exposing definitional holes the project's main purpose.
+A statement that cannot be proved is therefore an output of the formalization, not an error, and this paper reports such a statement along with the hole that blocks it.
 
 The field \texttt{reopen\_when} of an entry of \texttt{deferred} holds its reopen trigger, the condition under which the item is taken up again, and the field may be null.
 
-In our translation of section 0.3 of \texttt{SPEC.md}, a hole ends when the decision session writes a new entry of \texttt{decisions}, which we say resolves the hole, and a retirement whose field \texttt{target} names the hole, and the entry of the hole stays in the register \texttt{deferred}. The field \texttt{replaced\_by} of the retirement names the entry that resolves the hole, or it is null when the retirement itself records the disposition.
+In our translation of section 0.3 of \texttt{SPEC.md}, a hole ends when the decision session writes a new entry of \texttt{decisions}, which we say resolves the hole, and a retirement whose field \texttt{target} names the hole, and the entry of the hole stays in the register \texttt{deferred}.
+The retirement's \texttt{replaced\_by} field names the entry that resolves the hole, or is null when the retirement itself records the disposition.
 
-The definitional holes of a Lean file are the entries of \texttt{deferred} whose field \texttt{layer} is not \texttt{meta} and which a docstring of the file names, together with the entries of \texttt{deferred} of the same layers whose field \texttt{related} names an entry that a ledger marker of the file names. \Cref{ch:holes} explains the method of holes, and it lists the holes that no file of the other chapters reaches.
+The definitional holes of a Lean file are the entries of \texttt{deferred} whose field \texttt{layer} is not \texttt{meta} and which a docstring of the file names, together with the entries of \texttt{deferred} of the same layers whose field \texttt{related} names an entry that a ledger marker of the file names.
+\Cref{ch:holes} explains the method of holes and lists the holes that no file in the other chapters reaches.
 
-The formalization reaches its end when each item of CQ-fin has a definition of what the item stands on. An item whose measurand is not yet defined is in the definition gap, and such an item is itself a hole.
+The formalization ends when each item of CQ-fin has a definition of what it stands on.
+An item whose measurand is not yet defined is in the definition gap, and such an item is itself a hole.
 
-\section{The glossary layer}
-\label{sec:framework:glossary}
+\section{The glossary layer}\label{sec:framework:glossary}
 
-The glossary layer names the concepts that the formal layers define and records how these concepts relate, and it gives no concept a property. The file \texttt{CrisisFramework/\allowbreak{}Glossary/\allowbreak{}Core.lean} holds the whole layer: the type of concepts, the type of tags for measurement sources, the type of relations and the list of registered relations.
+The glossary layer names the concepts the formal layers define, records how these concepts relate, and gives no concept a property.
+The file \texttt{CrisisFramework/\allowbreak{}Glossary/\allowbreak{}Core.lean} holds the whole layer: the type of concepts, the type of tags for measurement sources, the type of relations and the list of registered relations.
 
-The type \lean{CrisisFramework.Glossary.Concept} has 149 constructors, and the controlled vocabulary of this paper names each concept by the words of its constructor, so that \texttt{decisionUnit} gives ``decision unit'' and \texttt{constraintLiabilityCap} gives ``constraint liability cap''. The type \lean{CrisisFramework.Glossary.SourceTag} has 13 constructors, and we call each of them a \emph{source tag}: the name of a kind of publication or of data from which a concept can be measured. The rule V-2 (CF-77) limits the relations to the constructors of \lean{CrisisFramework.Glossary.ConceptRel}. The list \lean{CrisisFramework.Glossary.registry} has 140 elements (51 refinements, 40 exclusions, 15 partitions and 34 measurement correspondences), and its docstring states, in our translation, that the glossary layer does not register crisis, because registration requires that a work establish the concept in its own wording, and the works of the bundle establish runs, failures and amplification in their own wording and do not establish crisis.
+The type \lean{CrisisFramework.Glossary.Concept} has 149 constructors, and the controlled vocabulary of this paper names each concept by the words of its constructor, so that \texttt{decisionUnit} gives ``decision unit'' and \texttt{constraintLiabilityCap} gives ``constraint liability cap''.
+The type \lean{CrisisFramework.Glossary.SourceTag} has 13 constructors, and we call each of them a \emph{source tag}: the name of a kind of publication or of data from which a concept can be measured.
+The rule V-2 (CF-77) limits the relations to the constructors of \lean{CrisisFramework.Glossary.ConceptRel}.
+The list \lean{CrisisFramework.Glossary.registry} has 140 elements (51 refinements, 40 exclusions, 15 partitions, and 34 measurement correspondences), and its docstring states, in our translation, that the glossary layer does not register crisis, because registration requires a work to establish the concept in its own wording, and the works in the bundle establish runs, failures, and amplification in their own wording and do not establish crisis.
 
-\section{Constraints, node states and the inputs of the constraint liability cap}
-\label{sec:framework:constraint}
+\section{Constraints, node states and the inputs of the constraint liability cap}\label{sec:framework:constraint}
 
-Under J-1 (CF-122), a node is a decision unit, and \cref{ch:nodes} explains the decision unit. This section explains how the file \texttt{CrisisFramework/\allowbreak{}Definition/\allowbreak{}Constraint.lean} models the constraint and the state of a node at a point in time.
+Under J-1 (CF-122), a node is a decision unit; \cref{ch:nodes} explains the decision unit.
+This section explains how the file \texttt{CrisisFramework/\allowbreak{}Definition/\allowbreak{}Constraint.lean} models the constraint and the state of a node at a point in time.
 
-\subsection{The constraint and the node state}
-\label{sec:framework:nodestate}
+\subsection{The constraint and the node state}\label{sec:framework:nodestate}
 
-\begin{definition}[\lean{CrisisFramework.Definition.Constraint}]
+\begin{definition}[\lean{CrisisFramework.Definition.Constraint}]%
 \label{decl:CrisisFramework.Definition.Constraint}
 For types \texttt{Num}, \texttt{Currency} and \texttt{Asset}, \texttt{Constraint Num Currency Asset} is the structure with the fields \texttt{liabilityCap : Currency → Num} and \texttt{assetEligible : Asset → Bool}.
 \end{definition}
 
-In our translation, the docstring gives the corresponding informal concept as the limit of what a node can do, which is the pair of the constraint liability cap and the constraint asset eligibility. The field \texttt{liabilityCap} takes a separate value for each currency. The field \texttt{assetEligible} states whether the node may hold an asset, and its value is computed (C-3). The structure abstracts the number type as \texttt{Num}, because the definition layer names no concrete number system. In our translation, the docstring excludes the case in which banks responded after 2008 with large increases of their capital, because the structure treats equity as exogenous, and the docstring cites no work for this case.
+In our translation, the docstring gives the corresponding informal concept as the limit on what a node can do: the pair of the constraint liability cap and the constraint asset eligibility.
+The field \texttt{liabilityCap} takes a separate value for each currency.
+The field \texttt{assetEligible} states whether the node may hold an asset, and its value is computed (C-3).
+The structure abstracts the number type as \texttt{Num}, because the definition layer names no concrete number system.
+In our translation, the docstring excludes the case in which banks responded after 2008 with large capital increases, because the structure treats equity as exogenous, and the docstring cites no work for this case.
 
 In our translation, the docstrings of two further declarations give their corresponding informal concepts as follows: \lean{CrisisFramework.Definition.NodeState}, which gives each node one constraint, the determinants of the capacity of the balance sheet that one decision unit has at a point in time; and \lean{CrisisFramework.Definition.NodeStateAssignment}, whether a party has, at the time, the determinants of the capacity of its balance sheet and, if it has them, what they are.
 
-The accounting layer instantiates \texttt{Num} with $\mathbb{Z}$. Its definition \lean{CrisisFramework.Accounting.creditSupply} multiplies a cap by equity, and the definitions \lean{CrisisFramework.Accounting.meetsLiabilityCapAmount} and \lean{CrisisFramework.Accounting.debtCapacityHeadroom} compare that product with the total of liabilities. These definitions of the liability side of the accounting layer therefore take as inputs the integers for equity, for the total of liabilities and for the cap.
+The accounting layer instantiates \texttt{Num} with $\mathbb{Z}$.
+Its definition \lean{CrisisFramework.Accounting.creditSupply} multiplies a cap by equity, and the definitions \lean{CrisisFramework.Accounting.meetsLiabilityCapAmount} and \lean{CrisisFramework.Accounting.debtCapacityHeadroom} compare that product with the total of liabilities.
+These definitions of the liability side of the accounting layer therefore take the integers for equity, total liabilities, and the cap as inputs.
 
-\subsection{The disclosure channels for the inputs of the constraint liability cap}
-\label{sec:framework:inputchannel}
+\subsection{The disclosure channels for the inputs of the constraint liability cap}\label{sec:framework:inputchannel}
 
-The file \texttt{CrisisFramework/\allowbreak{}Observation/\allowbreak{}ConstraintInputChannel.lean} asks which disclosures give those inputs. We use the term \emph{disclosure channel} for a structure of the observation layer whose Boolean fields record what one disclosure norm or one system of publication gives for a concept, and for a value of such a structure. We also write \emph{channel} alone for a disclosure channel, and the paper uses the word in no other sense. In our translation, the header of the file states that the output of the file is not a missing source but a missing mapping: each input is read somewhere, no channel gives all of them together, and so the defect is no gap of data but a place where the observation layer has no combined mapping. In our translation, the docstrings of the fields of \lean{CrisisFramework.Observation.ConstraintInputChannel} state that \texttt{resolvesEquity} is true when the channel gives the equity of the entity, that \texttt{resolvesLiabilityTotal} is true when the channel gives the total of the liabilities of the entity, and that \texttt{resolvesLiabilityCap} is true when the channel gives the cap of the liability side of the constraint.
+The file \texttt{CrisisFramework/\allowbreak{}Observation/\allowbreak{}ConstraintInputChannel.lean} asks which disclosures give those inputs.
+We use the term \emph{disclosure channel} for a structure of the observation layer whose Boolean fields record what one disclosure norm or one system of publication gives for a concept, and for a value of such a structure.
+We also write \emph{channel} alone for a disclosure channel, and the paper uses the word in no other sense.
+In our translation, the header of the file states that the output of the file is not a missing source but a missing mapping: each input is read somewhere, no channel gives all of them together, and so the defect is no gap of data but a place where the observation layer has no combined mapping.
+In our translation, the docstrings of the fields of \lean{CrisisFramework.Observation.ConstraintInputChannel} state that \texttt{resolvesEquity} is true when the channel gives the equity of the entity, that \texttt{resolvesLiabilityTotal} is true when the channel gives the total of the liabilities of the entity, and that \texttt{resolvesLiabilityCap} is true when the channel gives the cap of the liability side of the constraint.
 
-\begin{definition}[\lean{CrisisFramework.Observation.ConstraintInputChannel.noSource}]
+\begin{definition}[\lean{CrisisFramework.Observation.ConstraintInputChannel.noSource}]%
 \label{decl:CrisisFramework.Observation.ConstraintInputChannel.noSource}
 \texttt{ConstraintInputChannel.noSource} is the channel whose fields \texttt{resolvesEquity}, \texttt{resolvesLiabilityTotal} and \texttt{resolvesLiabilityCap} are all \texttt{false}.
 \end{definition}
 
-\begin{definition}[\lean{CrisisFramework.Observation.ConstraintInputChannel.answersConstraintInputs}]
+\begin{definition}[\lean{CrisisFramework.Observation.ConstraintInputChannel.answersConstraintInputs}]%
 \label{decl:CrisisFramework.Observation.ConstraintInputChannel.answersConstraintInputs}
 For a channel \texttt{ch : ConstraintInputChannel}, \texttt{ch.answersConstraintInputs} is the Boolean conjunction \texttt{ch.resolvesEquity \&\& ch.resolvesLiabilityTotal \&\& ch.resolvesLiabilityCap}.
 \end{definition}
 
 In our translation, the docstring excludes the case in which the cap is computed differently in each jurisdiction, as a stablecoin issuer states in its risk factors \parencite{stablecoin-issuer-disclosure}.
 
-\begin{definition}[\lean{CrisisFramework.Observation.financialStatementConstraintChannel}]
+\begin{definition}[\lean{CrisisFramework.Observation.financialStatementConstraintChannel}]%
 \label{decl:CrisisFramework.Observation.financialStatementConstraintChannel}
 \texttt{financialStatementConstraintChannel} is the channel whose field \texttt{resolvesEquity} is \texttt{true}, whose field \texttt{resolvesLiabilityTotal} is \texttt{true} and whose field \texttt{resolvesLiabilityCap} is \texttt{false}.
 \end{definition}
 
-In our translation, the docstring excludes the arrangement in which liabilities payable on demand make up almost all of the total of liabilities, as in the current liabilities of a stablecoin issuer \parencite{stablecoin-issuer-disclosure}.
+In our translation, the docstring excludes the arrangement in which liabilities payable on demand make up almost all total liabilities, as in a stablecoin issuer's current liabilities \parencite{stablecoin-issuer-disclosure}.
 
-\begin{definition}[\lean{CrisisFramework.Observation.prudentialNormConstraintChannel}]
+\begin{definition}[\lean{CrisisFramework.Observation.prudentialNormConstraintChannel}]%
 \label{decl:CrisisFramework.Observation.prudentialNormConstraintChannel}
 \texttt{prudentialNormConstraintChannel} is the channel whose field \texttt{resolvesEquity} is \texttt{false}, whose field \texttt{resolvesLiabilityTotal} is \texttt{false} and whose field \texttt{resolvesLiabilityCap} is \texttt{true}.
 \end{definition}
 
-In our translation, the docstring excludes the case in which a central bank states that it is not bound by a list that it has published, as the list of eligible collateral of the Bank of England states \parencite{boe-2026-level-b}.
+In our translation, the docstring excludes the case in which a central bank states it is not bound by a list that it has published, as the Bank of England's list of eligible collateral states \parencite{boe-2026-level-b}.
 
-\begin{theorem}[\lean{CrisisFramework.Observation.constraintInputs_split_across_channels}]
+\begin{theorem}[\lean{CrisisFramework.Observation.constraintInputs_split_across_channels}]%
 \label{decl:CrisisFramework.Observation.constraintInputs_split_across_channels}
 The following equations hold together.
 \begin{enumerate}
@@ -172,52 +241,60 @@ The following equations hold together.
 \end{enumerate}
 \end{theorem}
 
-The theorem has no hypothesis, and its statement is the conjunction of the equations. The proof gives each equation by \texttt{rfl}, so each equation holds by unfolding the definitions of the channels and of the judgment. In our translation, the docstring states the theorem as follows: the inputs are split across two channels, and no channel gives all of them. The docstring gives the falsification condition: the channel of financial statements would give the cap that binds the entity as a value, or the articles of a supervisory norm would give the equity and the total of liabilities of each entity, or a further channel would give all the inputs together.
+The theorem has no hypothesis, and its statement is the conjunction of the equations.
+The proof gives each equation by \texttt{rfl}, so each equation holds by unfolding the definitions of the channels and of the judgment.
+In our translation, the docstring states the theorem as follows: the inputs are split across two channels, and no channel gives all of them.
+The docstring gives the falsification condition: the financial statements channel would give the cap that binds the entity as a value, the articles of a supervisory norm would give the equity and total liabilities of each entity, or a further channel would give all the inputs together.
 
-In our translation, the T-3 classification of the docstring states that the theorem is not an auxiliary lemma. The conjunction of the equations separates a missing source from a missing mapping, so the classification keeps the theorem on the list of contributions.
+In our translation, the T-3 classification of the docstring states that the theorem is not an auxiliary lemma.
+The conjunction of the equations separates a missing source from a missing mapping, so the classification keeps the theorem on the list of contributions.
 
-\section{The competency questions of CQ-fin}
-\label{sec:framework:cqfin}
+\section{The competency questions of CQ-fin}\label{sec:framework:cqfin}
 
-A competency question is a question about the world that the observation layer states as a declaration, and its answer is a value or a truth that data give. In our translation, the decision CF-571 states that CQ-fin is the list of competency questions that this project set up and fixes its items together with their wording and their answer types.
+A competency question is a question about the world that the observation layer states as a declaration, and its answer is a value or a truth that data give.
+In our translation, the decision CF-571 states that CQ-fin is the list of competency questions this project set up and fixes its items together with their wording and their answer types.
 
-Section 6 of \texttt{docs/baseline.md} fixes the signature and the docstring of each item. The block \texttt{CQFIN} of that file lists 13 items. In our translation, section 6 of \texttt{docs/baseline.md} states that after the fixing a change enters only as a new item, as a new element of an enumeration that an answer takes as a function, or as a finer division of the reasons why an answer is undetermined.
+Section 6 of \texttt{docs/baseline.md} fixes the signature and the docstring of each item.
+The \texttt{CQFIN} block in that file lists 13 items.
+In our translation, section 6 of \texttt{docs/baseline.md} states that after fixing, a change enters only as a new item, as a new element of an enumeration that an answer takes as a function, or as a finer division of the reasons why an answer is undetermined.
 
-\subsection{The answer types}
-\label{sec:framework:answertypes}
+\subsection{The answer types}\label{sec:framework:answertypes}
 
 In our translation, the docstrings of the constructors of \lean{CrisisFramework.Observation.UndeterminedReason} give the following reasons why a question cannot be answered: for \texttt{noMeasurementSource}, what must be measured is defined, but nothing gives it; for \texttt{legalTextAmbiguous}, the legal wording exists, but what it cuts cannot be read in one way; for \texttt{counterfactualUnevaluated}, the answer requires the value of a world that did not occur; for \texttt{structureLacksTarget}, what must be measured is defined, but no object of the formal layers holds it; for \texttt{determinationOutOfScope}, the value can be seen in data, but its determination belongs to the dynamics layer; and for \texttt{attributionNotUnique}, what must be measured is defined and data exist, but the value is not unique.
 
-\begin{definition}[\lean{CrisisFramework.Observation.ObservedTruth}]
+\begin{definition}[\lean{CrisisFramework.Observation.ObservedTruth}]%
 \label{decl:CrisisFramework.Observation.ObservedTruth}
 \texttt{ObservedTruth} is the inductive type with the constructors \texttt{holds}, \texttt{fails} and \texttt{undetermined (reason : UndeterminedReason)}, and it derives \texttt{DecidableEq} and \texttt{Repr}.
 \end{definition}
 
-In our translation, the docstring excludes the case of the taper tantrum of 2013, in which the strength of the pressure to sell the government bonds of emerging economies was a matter of degree.
+In our translation, the docstring excludes the 2013 taper tantrum, in which the strength of the pressure to sell the government bonds of emerging economies was a matter of degree.
 
-\begin{definition}[\lean{CrisisFramework.Observation.ObservedValue}]
+\begin{definition}[\lean{CrisisFramework.Observation.ObservedValue}]%
 \label{decl:CrisisFramework.Observation.ObservedValue}
 For a type \texttt{Amount}, \texttt{ObservedValue Amount} is the inductive type with the constructors \texttt{value (a : Amount)} and \texttt{undetermined (reason : UndeterminedReason)}, and it derives \texttt{DecidableEq} and \texttt{Repr}.
 \end{definition}
 
 In our translation, the docstring excludes the outstanding amount of foreign exchange swaps in the period after 2008 in which the cross-currency basis stayed wide.
 
-\begin{definition}[\lean{CrisisFramework.Observation.RepaymentOutcome}]
+\begin{definition}[\lean{CrisisFramework.Observation.RepaymentOutcome}]%
 \label{decl:CrisisFramework.Observation.RepaymentOutcome}
 \texttt{RepaymentOutcome} is the inductive type with the constructors \texttt{noFailure (balanceSheetReduced : ObservedTruth)}, \texttt{failure (solvencyConditionHeld : ObservedTruth)} and \texttt{undetermined (reason : UndeterminedReason)}, and it derives \texttt{DecidableEq} and \texttt{Repr}.
 \end{definition}
 
-In our translation, the docstring gives the corresponding informal concept as whether a repayment failed between two times; if it failed, whether the solvency condition held, and if it did not fail, whether the entity adjusted by reducing its balance sheet. A failure under which the solvency condition held is illiquidity. The docstring excludes the case of September 2008, in which the recovery rates on the bonds of Lehman Brothers differed widely between senior and subordinated bonds.
+In our translation, the docstring gives the corresponding informal concept as whether a repayment failed between two times; if it failed, whether the solvency condition held, and if it did not fail, whether the entity adjusted by reducing its balance sheet.
+A failure with the solvency condition holding is illiquidity.
+The docstring excludes the case of September 2008, in which the recovery rates on the bonds of Lehman Brothers differed widely between senior and subordinated bonds.
 
-\subsection{The items}
-\label{sec:framework:items}
+\subsection{The items}\label{sec:framework:items}
 
-Each item of CQ-fin is a structure in the namespace \texttt{CrisisFramework.Observation.CQ} whose only field is the function \texttt{answer}. We call a declaration of the observation layer that builds a value of the structure of an item an \emph{answer assembly} of the item, and \cref{tab:framework:cqfin} names the answer assemblies and the chapters that explain them.
+Each item of CQ-fin is a structure in the namespace \texttt{CrisisFramework.Observation.CQ} whose only field is the function \texttt{answer}.
+We call a declaration of the observation layer that builds a value of the structure of an item an \emph{answer assembly} of the item, and \cref{tab:framework:cqfin} names the answer assemblies and the chapters that explain them.
 
 \begin{table}
 \centering
 \footnotesize
-\caption{The items of CQ-fin at the commit that \cref{sec:framework:method} names, with the arcs whose field \texttt{cq} in \texttt{docs/arcs.json} names the item, the answer assemblies and the chapter that explains each answer assembly. For CQ-fin-11, no declaration of the observation layer builds a value of the structure at that commit.}
+\caption{The items of CQ-fin at the commit that \cref{sec:framework:method} names, with the arcs whose field \texttt{cq} in \texttt{docs/arcs.json} names the item, the answer assemblies, and the chapter that explains each answer assembly.
+For CQ-fin-11, no declaration of the observation layer builds a value of the structure at that commit.}%
 \label{tab:framework:cqfin}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}p{0.1\textwidth}p{0.29\textwidth}p{0.12\textwidth}p{0.31\textwidth}p{0.1\textwidth}@{}}
@@ -241,16 +318,17 @@ CQ-fin-13 & \texttt{DebtAssetCurrencyPairing} & funding & \texttt{debtAssetCurre
 \end{tabular}
 \end{table}
 
-\Cref{ch:conclusion} states which items of CQ-fin stay in the definition gap.
+\Cref{ch:conclusion} states which CQ-fin items remain in the definition gap.
 
-\section{Definitional holes of the files of this chapter}
-\label{sec:framework:fileholes}
+\section{Definitional holes of the files of this chapter}\label{sec:framework:fileholes}
 
-This section names the definitional holes of the files of this chapter under the definition of \cref{sec:framework:holes}. The files \texttt{CrisisFramework/\allowbreak{}Glossary/\allowbreak{}Core.lean} and \texttt{CrisisFramework/\allowbreak{}Observation/\allowbreak{}ConstraintInputChannel.lean} have no definitional hole. The statements and the reasons are our translations.
+This section names the definitional holes in this chapter's files under the definition in \cref{sec:framework:holes}.
+The files \texttt{CrisisFramework/\allowbreak{}Glossary/\allowbreak{}Core.lean} and \texttt{CrisisFramework/\allowbreak{}Observation/\allowbreak{}ConstraintInputChannel.lean} have no definitional hole.
+The statements and the reasons are our translations.
 \begin{description}
 \item[CF-5220] The accounting framework of debt capacity of E-04, which \textcite{aramonte-schrimpf-shin-2023} set out, was missing; the retirement CF-5305 ended the hole with the decision CF-5299, which builds that system in \texttt{CrisisFramework/\allowbreak{}Accounting/\allowbreak{}DebtCapacitySystem.lean} (\cref{ch:collateral}).
-\item[CF-697] A place that separates whether a value of an answer is a measurement or an estimate was missing; the retirement CF-4520 ended the hole without a replacement, because the constructor \texttt{mixedSeries} of \lean{CrisisFramework.Observation.MeasurementProvenance} (\cref{ch:currency}) builds that place.
+\item[CF-697] A place that separates whether an answer's value is a measurement or an estimate was missing; the retirement CF-4520 ended the hole without a replacement, because the constructor \texttt{mixedSeries} of \lean{CrisisFramework.Observation.MeasurementProvenance} (\cref{ch:currency}) builds that place.
 \item[CF-698] The amount of a letter of credit as one number, which the answer of CQ-fin-2 takes, was missing; the retirement CF-4738 ended the hole without a replacement, because the field of the channel on whose reading that answer stands fixes the number (\cref{ch:tradefinance}).
 \item[CF-5110] The disposition that brings the answer type of CQ-fin-9 into agreement with the judgment that separates the two branches of failure by the solvency of the entity in a world without a run \parencite{morris-shin-2016} was missing; the retirement CF-5196 ended the hole with the decision CF-5166, which places a judgment paragraph in \lean{CrisisFramework.Observation.repaymentAndAdjustmentFrom} (\cref{ch:hierarchy}).
-\item[CF-5154] A field that asks whether a channel covers the currencies that the answer assembly of CQ-fin-13 asks was missing; the retirement CF-5198 ended the hole with the decision CF-5167, which narrows the claim of \lean{CrisisFramework.Observation.debtAssetCurrencyPairingVia} to the pairs of currencies that the channel reports separately (\cref{ch:currency}).
+\item[CF-5154] A field asking whether a channel covers the currencies the answer assembly of CQ-fin-13 asks for was missing; the retirement CF-5198 ended the hole with the decision CF-5167, which narrows the claim of \lean{CrisisFramework.Observation.debtAssetCurrencyPairingVia} to the pairs of currencies that the channel reports separately (\cref{ch:currency}).
 \end{description}

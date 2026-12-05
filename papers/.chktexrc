@@ -1,0 +1,7 @@
+VerbEnvir { Verbatim leancode }
+WipeArg
+{
+    \texttt:{} \lean:{} \parencite:[][]{} \textcite:[][]{} \Textcite:[][]{} \Parencite:[][]{}
+    \directlua:{} \catentry:{}{} \catfile:{}{}
+}
+NumDash = { 1 2 }

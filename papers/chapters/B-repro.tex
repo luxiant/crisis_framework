@@ -1,62 +1,81 @@
 % This file holds appendix B of the paper, "Reproducibility".
 %
-% No file is assigned to this appendix. The appendix draws on lean-toolchain,
-% lakefile.toml, lake-manifest.json, scripts/verify.sh, docs/baseline.md and
-% notebooks/requirements.txt.
+% No file is assigned to this appendix.
+% The appendix draws on lean-toolchain, lakefile.toml, lake-manifest.json, scripts/verify.sh, docs/baseline.md and notebooks/requirements.txt.
 
-\chapter{Reproducibility}
-\label{ch:repro}
+% The directives below switch off the checks of chktex that report no defect in this file: 46 (the dollar signs of inline formulas).
+% chktex-file 46
 
-This appendix states how a reader can check the formalization, build this paper, run the notebooks, and compute again each count and value that the paper reports. Each command runs at the root of a clone of the repository unless the text says otherwise.
+\chapter{Reproducibility}\label{ch:repro}
 
-\section{Software}
-\label{sec:repro:software}
+This appendix states how a reader can check the formalization, build this paper, run the notebooks, and recompute each count and value the paper reports.
+Each command runs at the root of a clone of the repository unless the text says otherwise.
 
-The file \texttt{lean-toolchain} pins the version of Lean, and the files \texttt{lakefile.toml} and \texttt{lake-manifest.json} pin the version of Mathlib and of the packages that Mathlib requires. At commit \leancommit, \texttt{lean-toolchain} names Lean 4.32.2, and \texttt{lake-manifest.json} resolves the tag v4.32.2 of Mathlib, which \texttt{lakefile.toml} names, to the commit 905b95818eb3 of Mathlib. The programs in \texttt{scripts/} import no package outside the standard library of Python, and the decision sessions ran them with Python 3.13. The notebooks run on Python 3.13 with the packages that \texttt{notebooks/requirements.txt} pins. The paper builds with LuaLaTeX, Biber and Latexmk.
+\section{Software}\label{sec:repro:software}
 
-\section{Checking the formalization}
-\label{sec:repro:check}
+The file \texttt{lean-toolchain} pins the version of Lean, and the files \texttt{lakefile.toml} and \texttt{lake-manifest.json} pin the version of Mathlib and of the packages that Mathlib requires.
+At commit \leancommit, \texttt{lean-toolchain} names Lean 4.32.2, and \texttt{lake-manifest.json} resolves the tag v4.32.2 of Mathlib, which \texttt{lakefile.toml} names, to the commit 905b95818eb3 of Mathlib.
+The programs in \texttt{scripts/} import no packages outside the standard Python library, with one exception: \texttt{scripts/bp\_axes.py} imports Playwright, when it is installed, to check the rendering of a generated HTML page, and no command of this appendix runs that program.
+The decision sessions ran the programs with Python 3.13.
+The notebooks run on Python 3.13 with the packages that \texttt{notebooks/requirements.txt} pins.
+The paper builds with LuaLaTeX, Biber, and Latexmk.
 
-The following commands fetch the compiled files of Mathlib, build the library and run the full verification.
+\section{Checking the formalization}\label{sec:repro:check}
+
+The following commands fetch Mathlib's compiled files, build the library, and run the full verification.
 \begin{Verbatim}[fontsize=\small]
 lake exe cache get
 lake build
 bash scripts/verify.sh
 \end{Verbatim}
-The command \texttt{lake build} compiles each file of \texttt{CrisisFramework/}, and the Lean kernel checks each declaration as Lean compiles it. The script \texttt{scripts/verify.sh} deletes the compiled files of the project, builds the library again and runs the steps that \texttt{scripts/vrun.py} lists. Those steps check the source for forbidden constructs, compare the axioms on which each declaration depends with the axiom baselines of \texttt{docs/baseline.md}, negate the conclusion of each top-level theorem and confirm that its proof then fails, and run the ledger verifier \texttt{scripts/check\_wiki.py}, whose checks \texttt{docs/decisions/SPEC.md} lists. The script ends with a nonzero exit status when a step fails. CI runs the same script on GitHub Actions for each push to the repository, as the workflow \texttt{.github/workflows/verify.yml} states.
+The command \texttt{lake build} compiles each file of \texttt{CrisisFramework/}, and the Lean kernel checks each declaration as Lean compiles it.
+The script \texttt{scripts/verify.sh} deletes the project's compiled files, rebuilds the library, and runs the steps listed in \texttt{scripts/vrun.py}.
+Those steps check the source for forbidden constructs, compare the axioms on which each declaration depends with the axiom baselines of \texttt{docs/baseline.md}, negate the conclusion of each top-level theorem and confirm that its proof then fails, and run the ledger verifier \texttt{scripts/check\_wiki.py}, whose checks \texttt{docs/decisions/SPEC.md} lists.
+The script ends with a nonzero exit status when a step fails.
+CI runs the same script on GitHub Actions for each push to the repository, as the workflow \texttt{.github/workflows/verify.yml} states.
 
-\section{Building the paper}
-\label{sec:repro:paper}
+\section{Building the paper}\label{sec:repro:paper}
 
-The following commands build this paper and check that each Lean file, each notebook task directory and the data manifest has exactly one assigned chapter.
+The following commands build this paper and check that each Lean file, each notebook task directory, and the data manifest has exactly one assigned chapter.
 \begin{Verbatim}[fontsize=\small]
 cd papers && latexmk -lualatex -outdir=build main.tex
 python3 scripts/chapters.py
 \end{Verbatim}
-The first command writes the PDF to \texttt{papers/build/main.pdf}. Some entries of the bibliography carry Korean text, so the build needs a font with Hangul, and the preamble of \texttt{papers/main.tex} names the fonts that it tries.
+The first command writes the PDF to \texttt{papers/build/main.pdf}.
+Some bibliography entries include Korean text, so the build needs a font with Hangul, and the preamble of \texttt{papers/main.tex} lists the fonts it tries.
 
-\section{Notebooks and data}
-\label{sec:repro:notebooks}
+\section{Notebooks and data}\label{sec:repro:notebooks}
 
-The data manifest \texttt{data/manifest.json} gives, for each dataset, its issuer, its series, its vintage, the name of its file and the sha256 digest of that file. The repository does not hold the raw files. A reader obtains each file from its issuer, as the manifest describes it, and places it in \texttt{data/raw/}. A notebook reads a raw file only through the function \texttt{load} of \texttt{notebooks/lib/manifest.py}, which stops when the digest of the file differs from the digest in the manifest. The bibliography holds one entry of type \texttt{@dataset} for each entry of the manifest.
+The data manifest \texttt{data/manifest.json} lists, for each dataset, its issuer, series, vintage, file name, and the file's sha256 digest.
+The repository does not hold the raw files.
+A reader obtains each file from its issuer, as the manifest describes it, and places it in \texttt{data/raw/}.
+A notebook reads a raw file only through the function \texttt{load} of \texttt{notebooks/lib/manifest.py}, which stops when the digest of the file differs from the digest in the manifest.
+The bibliography holds one entry of type \texttt{@dataset} for each entry of the manifest.
 
-Each notebook in the repository holds the outputs of one run from top to bottom in a fresh kernel. The following commands install the pinned packages in a virtual environment and run one notebook again in place.
+Each notebook in the repository holds the outputs of one run from top to bottom in a fresh kernel.
+The following commands install the pinned packages in a virtual environment and run one notebook again in place.
 \begin{Verbatim}[fontsize=\small]
 python3.13 -m venv .venv && . .venv/bin/activate
 pip install -r notebooks/requirements.txt
 jupyter nbconvert --to notebook --execute --inplace <path of the notebook>
 \end{Verbatim}
 
-\section{Counts and values of the paper}
-\label{sec:repro:numbers}
+\section{Counts and values of the paper}\label{sec:repro:numbers}
 
-Each count and each value in this paper comes from one of five sources: a program of this repository, a command of one line, a line of a docstring or of an extraction record, the output of a notebook, or a cited work. Chapters 1 to 13 take their counts and values at commit e5e15d9, and \cref{ch:ai} takes its counts at commit 0202eb7.
+Each count and value in this paper comes from one of five sources: a program in this repository, a one-line command, a line of a docstring or of an extraction record, a notebook output, or a cited work.
+Chapters 1 to 13 take their counts and values at commit e5e15d9, and \cref{ch:ai} takes its counts at commit 0202eb7.
 
-\paragraph{The program \texttt{scripts/paper\_numbers.py}.} This program computes the counts that need more than one line of code. It reads each file of the commit that its argument names through git, so the state of the working tree does not affect its output. The command
+\paragraph{The program \texttt{scripts/paper\_numbers.py}.}
+This program computes the counts that need more than one line of code.
+It reads each file of the commit that its argument names through git, so the state of the working tree does not affect its output.
+The command
 \begin{Verbatim}[fontsize=\small]
 python3 scripts/paper_numbers.py all --commit e5e15d9
 \end{Verbatim}
-prints the output of each of its sections, and the name of one section in place of \texttt{all} prints that section alone. \Cref{tab:repro:sections} lists the sections and the parts of the paper that take their counts from each. The command \texttt{python3 scripts/paper\_numbers.py selftest} runs the negative controls of the program. They build a small repository, change one input for each section, and confirm that the output of the section changes.
+prints the output of each of its sections, and the name of one section in place of \texttt{all} prints that section alone.
+\Cref{tab:repro:sections} lists the sections and the parts of the paper that take their counts from each.
+The command \texttt{python3 scripts/paper\_numbers.py selftest} runs the negative controls of the program.
+They build a small repository, change one input for each section, and confirm that the section output changes.
 
 \begin{table}[ht]
 \centering
@@ -64,7 +83,7 @@ prints the output of each of its sections, and the name of one section in place 
 \toprule
 Section & Counts of the paper \\
 \midrule
-\texttt{ledger} & the sizes of the registers, the layers, reopen triggers, endings and replacement chains of the deferred items, and the counts by arc (\cref{ch:holes}) \\
+\texttt{ledger} & the sizes of the registers, the layers, reopen triggers, endings, and replacement chains of the deferred items, and the counts by arc (\cref{ch:holes}) \\
 \texttt{reach} & the holes that the assigned files of each of chapters 2 to 10 reach, and the holes that no assigned file reaches (\cref{ch:holes,ch:conclusion}) \\
 \texttt{cqfin} & the dispositions of each item of CQ-fin (\cref{ch:holes}) \\
 \texttt{chainends} & the deferred items and the registers in which their replacement chains end (\cref{ch:conclusion}) \\
@@ -72,11 +91,13 @@ Section & Counts of the paper \\
 \texttt{trailers} & the commits by the name of the model in their co-author trailer (\cref{ch:ai}), run with \texttt{--commit} 0202eb7 \\
 \bottomrule
 \end{tabular}
-\caption{Sections of the program \texttt{scripts/paper\_numbers.py} and the parts of the paper that take their counts from each section.}
+\caption{Sections of the program \texttt{scripts/paper\_numbers.py} and the parts of the paper that take their counts from each section.}%
 \label{tab:repro:sections}
 \end{table}
 
-\paragraph{Commands of one line.} The following commands give the remaining counts, with \texttt{C=e5e15d9}. The first four give the counts of the glossary layer in \cref{ch:framework}, and the last command gives the number of items of CQ-fin in \cref{ch:intro,ch:framework,ch:conclusion}.
+\paragraph{Commands of one line.}
+The following commands give the remaining counts, with \texttt{C=e5e15d9}.
+The first four give the counts of the glossary layer in \cref{ch:framework}, and the last command gives the number of items of CQ-fin in \cref{ch:intro,ch:framework,ch:conclusion}.
 \begin{Verbatim}[fontsize=\small]
 git show $C:CrisisFramework/Glossary/Core.lean \
   | sed -n '/^inductive Concept where/,/deriving/p' | grep -cE '^\s*\| '
@@ -101,9 +122,14 @@ git show $C:CrisisFramework/Definition/AssetComposition.lean \
 git show $C:CrisisFramework/Observation/AssetCompositionChannel.lean \
   | sed -n '/^def assetCompositionChannels/,/\]/p' | grep -c 'Channel$\|Channel \]'
 \end{Verbatim}
-The command \texttt{git show \$C:docs/decisions/decisions.json} prints the register of rulings, and \cref{ch:hierarchy} takes its counts of attempts, negations and amounts from the field \texttt{basis} of the entry CF-1414 there. The same chapter takes its counts of buckets, regimes, fields, parts, items, tiers and theorems from the field \texttt{reason} of the retirements CF-1399, CF-2445, CF-3134, CF-1398 and CF-1688 in \texttt{docs/decisions/retirements.json}. A count of items that the same passage names one by one needs no command.
+The command \texttt{git show \$C:docs/decisions/decisions.json} prints the register of rulings, and \cref{ch:hierarchy} takes its counts of attempts, negations and amounts from the field \texttt{basis} of the entry CF-1414 there.
+The same chapter takes its counts of buckets, regimes, fields, parts, items, tiers and theorems from the field \texttt{reason} of the retirements CF-1399, CF-2445, CF-3134, CF-1398 and CF-1688 in \texttt{docs/decisions/retirements.json}.
+A count of items that the same passage names one by one needs no command.
 
-\paragraph{Lines of docstrings and extraction records.} A value that a chapter takes from a docstring or from an extraction record stands in the lines of the file that \cref{tab:repro:lines} gives. The command \texttt{git show e5e15d9:<file> | sed -n '<lines>p'} prints those lines. The lines are in Korean, and the chapter gives the value in our translation.
+\paragraph{Lines of docstrings and extraction records.}
+A value that a chapter takes from a docstring or from an extraction record stands in the lines of the file that \cref{tab:repro:lines} gives.
+The command \texttt{git show e5e15d9:<file> | sed -n '<lines>p'} prints those lines.
+The lines are in Korean, and the chapter gives the value in our translation.
 
 \begin{table}[ht]
 \centering
@@ -144,10 +170,16 @@ every half year & \texttt{Accounting/\allowbreak CapitalAdjustment.lean} & 152 \
 2013 & \texttt{Definition/\allowbreak Designation.lean} & 173 \\
 \bottomrule
 \end{tabular}
-\caption{Values that chapters take from docstrings and extraction records, with the file and the lines that state each value at commit e5e15d9. A path that begins with the name of a layer is a path under \texttt{CrisisFramework/}.}
+\caption{Values that chapters take from docstrings and extraction records, with the file and the lines that state each value at commit e5e15d9.
+A path that begins with the name of a layer is a path under \texttt{CrisisFramework/}.}%
 \label{tab:repro:lines}
 \end{table}
 
-\paragraph{Outputs of the notebooks.} \Cref{ch:auxiliary} takes each value that a notebook computes from the executed output of that notebook in the repository. Where the chapter names the code cell, it names the cell by its execution count. The inputs of those outputs are the raw files that the data manifest names and the packages that \texttt{notebooks/requirements.txt} pins.
+\paragraph{Outputs of the notebooks.}
+\Cref{ch:auxiliary} takes each value that a notebook computes from the executed output of that notebook in the repository.
+Where the chapter names the code cell, it names the cell by its execution count.
+The inputs of those outputs are the raw files that the data manifest names and the packages that \texttt{notebooks/requirements.txt} pins.
 
-\paragraph{Literals of Lean statements and values of cited works.} A literal inside the statement of a declaration, such as \texttt{0} or \texttt{t + 1}, comes from the Lean statement of the declaration at commit \leancommit, which the chapter names. A value that a cited work states, such as a year or a deadline, comes from that work as its extraction record reports it.
+\paragraph{Literals of Lean statements and values of cited works.}
+A literal inside the statement of a declaration, such as \texttt{0} or \texttt{t + 1}, comes from the Lean statement of the declaration at commit \leancommit, which the chapter names.
+A value that a cited work states, such as a year or a deadline, comes from that work as its extraction record reports it.

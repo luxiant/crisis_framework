@@ -1,131 +1,112 @@
 % This file holds chapter 12 of the paper, "Definitional holes".
 %
-% No file is assigned to this chapter. The chapter draws on the registers
-% deferred and retirements of the ledger in docs/decisions/ and on the field
-% holes of docs/arcs.json.
+% No file is assigned to this chapter.
+% The chapter draws on the registers deferred and retirements of the ledger in docs/decisions/ and on the field holes of docs/arcs.json.
 
-\chapter{Definitional holes}
-\label{ch:holes}
+% The directives below switch off the checks of chktex that report no defect in this file: 38 (a full stop before closing quotation marks) and 46 (the dollar signs of inline formulas).
+% chktex-file 38
+% chktex-file 46
 
-% The opening paragraphs state the question of the chapter, the items of CQ-fin that it reports
-% on and the order of its sections.
+\chapter{Definitional holes}\label{ch:holes}
 
-The rule P-1 of the project sets the main purpose of the formalization in CrisisFramework/: to
-expose definitional holes. A definitional hole is a point where formalization stops because a needed
-definition does not exist. This chapter answers two questions. The first question asks how the
-ledger in docs/decisions/ records a hole, passes it from one unit of work to the next and ends it.
-The second question asks which holes the formalization exposed, which arcs took them up, and how the
-ledger ended each of them.
+% The opening paragraphs state the question of the chapter, the items of CQ-fin that it reports on and the order of its sections.
+
+The rule P-1 of the project sets the main purpose of the formalization in CrisisFramework/: to expose definitional holes.
+A definitional hole is a point where formalization stops because a needed definition does not exist.
+This chapter answers two questions.
+The first question asks how the ledger in docs/decisions/ records a hole, passes it from one unit of work to the next, and ends it.
+The second question asks which holes the formalization exposed, which arcs took them up, and how the ledger ended each of them.
 
 No file is assigned to this chapter, so the chapter defines and answers no item of CQ-fin itself.
-The chapter reports instead, for each item of CQ-fin, whether the item has a definition of what it
-stands on or stays in the definition gap. That report decides whether the formalization reached the
-end that the ledger sets for it.
+Instead, the chapter reports, for each CQ-fin item, whether it has a definition of what it stands on or remains in the definition gap.
+That report decides whether the formalization reached the end that the ledger sets for it.
 
-The ledger, docs/arcs.json and docs/decisions/SPEC.md, which defines the schema of the ledger, are
-written in Korean. Where this chapter reports what a ledger entry, a field of docs/arcs.json or a
-passage of docs/decisions/SPEC.md states, the English text is our translation. Each count in this
-chapter is the output of a command run on the repository at the commit e5e15d9, and \cref{ch:repro}
-lists the commands.
+The ledger, docs/arcs.json, and docs/decisions/SPEC.md, which defines the ledger schema, are written in Korean.
+Where this chapter reports what a ledger entry, a field of docs/arcs.json, or a passage of docs/decisions/SPEC.md states, the English text is our translation.
+Each count in this chapter is the output of a command run on the repository at commit e5e15d9, and \cref{ch:repro} lists the commands.
 
-\Cref{sec:holes:method} explains the method and the four registers of the ledger.
-\Cref{sec:holes:counts} counts the deferred items by layer, by reopen trigger, by arc and by the way
-in which their retirements ended them. \Cref{sec:holes:reached} gives, for each of chapters 2 to 10,
-the number of holes that its assigned files reach. \Cref{sec:holes:unreached} lists each hole that
-no assigned file reaches. \Cref{sec:holes:meta} reports the deferred items of the layer
-\texttt{meta}. \Cref{sec:holes:cqfin} reports the disposition of each item of CQ-fin.
+\Cref{sec:holes:method} explains the method and the ledger's four registers.
+\Cref{sec:holes:counts} counts deferred items by layer, reopen trigger, arc, and how their retirements ended them.
+\Cref{sec:holes:reached} gives, for each of chapters 2 to 10, the number of holes that its assigned files reach.
+\Cref{sec:holes:unreached} lists each hole that no assigned file reaches.
+\Cref{sec:holes:meta} reports the deferred items of the layer \texttt{meta}.
+\Cref{sec:holes:cqfin} reports the disposition of each CQ-fin item.
 
-\section{The method and the ledger}
-\label{sec:holes:method}
+\section{The method and the ledger}\label{sec:holes:method}
 
-The ledger entry CF-24 holds the rule P-1. When a definition that a statement needs does not exist,
-the formalization does not change the statement until a proof goes through. The decision session
-records the missing definition as a hole in the ledger, and a statement that cannot be proved
-becomes an output of the formalization together with the hole that blocks it.
+The ledger entry CF-24 holds the rule P-1.
+When a definition that a statement needs does not exist, the formalization does not change the statement until a proof goes through.
+The decision session records the missing definition as a hole in the ledger, and a statement that cannot be proved becomes an output of the formalization together with the hole that blocks it.
 
-The ledger consists of four registers. Each register is a JSON file in docs/decisions/, and
-docs/decisions/SPEC.md defines the fields of each register.
+The ledger consists of four registers.
+Each register is a JSON file in docs/decisions/, and docs/decisions/SPEC.md defines the fields of each register.
 \begin{description}
 \item[decisions.json] holds the decisions.
-\item[deferred.json] holds the definitional holes and the open questions of the research. An entry
-of this register is a deferred item, as \cref{ch:intro} defines the term.
-\item[rejected.json] holds the rejected candidates: definitions that were considered and not
-adopted.
+\item[deferred.json] holds the definitional holes and the open research questions.
+An entry in this register is a deferred item, as \cref{ch:intro} defines the term.
+\item[rejected.json] holds the rejected candidates: definitions considered but not adopted.
 \item[retirements.json] holds the retirements.
 \end{description}
-The register decisions.json holds 3745 entries, deferred.json holds 292, rejected.json holds 961 and
-retirements.json holds 405.
+The register decisions.json holds 3745 entries; deferred.json holds 292; rejected.json holds 961; and retirements.json holds 405.
 
-Every entry carries the same common fields. The field \texttt{origin} of a ledger entry names the
-arc and the phase in which the entry was written. The field \texttt{statement} states in one
-sentence what the entry settles, and the field \texttt{related} lists other entries that it refers
-to.
+Every entry carries the same common fields.
+The \texttt{origin} field of a ledger entry names the arc and phase where the entry was written.
+The \texttt{statement} field states in one sentence what the entry settles, and the \texttt{related} field lists other entries it refers to.
 
-The ledger is append-only. Once an entry is written, no field of it changes. The decision session
-withdraws an entry only by writing a retirement that names the entry, and the withdrawn entry stays
-in its register. An entry is live, in the sense of \cref{ch:framework}, when no retirement names it
-as its target.
+The ledger is append-only.
+Once an entry is written, no field of it changes.
+The decision session withdraws an entry only by writing a retirement that names it, and the withdrawn entry remains in its register.
+An entry is live, in the sense of \cref{ch:framework}, when no retirement names it as its target.
 
-The field \texttt{layer} names the layer to which a deferred item belongs. The values other than
-\texttt{meta} name formal layers, and the value \texttt{meta} marks an item that no layer confines,
-such as a coverage gap of a check or an open question about the rules.
+The field \texttt{layer} names the layer to which a deferred item belongs.
+Values other than \texttt{meta} name formal layers, and \texttt{meta} marks an item that no layer confines, such as a check coverage gap or an open question about the rules.
 
-The field \texttt{reopen\_when} holds the reopen trigger of a deferred item, which states the
-condition under which the item is taken up again. The trigger is either the value \texttt{null} or
-an object with the fields \texttt{kind}, \texttt{ref} and \texttt{what}. We say that a reopen
-trigger \emph{fires} when its condition holds. The field \texttt{kind} takes one of the values
-below, and each value fixes what the field \texttt{ref} holds.
+The field \texttt{reopen\_when} holds the reopen trigger for a deferred item, which states the condition under which the item is taken up again.
+The trigger is either the value \texttt{null} or an object with the fields \texttt{kind}, \texttt{ref} and \texttt{what}.
+We say that a reopen trigger \emph{fires} when its condition holds.
+The field \texttt{kind} takes one of the values below, and each value fixes what the field \texttt{ref} holds.
 \begin{description}
-\item[\texttt{artifact}] The field \texttt{ref} holds a path in the repository, and the trigger
-fires when that file exists.
-\item[\texttt{extraction}] The field \texttt{ref} holds the number of an extraction record or names
-a work, and the trigger fires when docs/extractions/ holds an extraction record of that work.
-\item[\texttt{arc\_phase}] The field \texttt{ref} holds the name of an arc, and the trigger fires
-when that arc opens.
-\item[\texttt{blocking}] The field \texttt{ref} holds the name of the arc that will write the
-statement that needs the definition. In our translation of docs/decisions/SPEC.md, a blocking
-trigger ``sleeps while work proceeds without the definition, and wakes when a statement that
-requires it is actually blocked.''
+\item[\texttt{artifact}] The field \texttt{ref} holds a repository path, and the trigger fires when that file exists.
+\item[\texttt{extraction}] The field \texttt{ref} holds the number of an extraction record or names a work, and the trigger fires when docs/extractions/ holds an extraction record of that work.
+\item[\texttt{arc\_phase}] The field \texttt{ref} holds the name of an arc, and the trigger fires when that arc opens.
+\item[\texttt{blocking}] The field \texttt{ref} holds the name of the arc that will write the statement that needs the definition.
+In our translation of docs/decisions/SPEC.md, a blocking trigger ``sleeps while work proceeds without the definition, and wakes when a statement that requires it is actually blocked.''
 \end{description}
-A deferred item may carry \texttt{null} as its reopen trigger, and the ledger verifier then reports
-the item in a count.
+A deferred item may carry \texttt{null} as its reopen trigger, and the ledger verifier then reports the item in a count.
 
-The field \texttt{target} of a retirement names the entry that the retirement withdraws. The field
-\texttt{reason} states, in our translation of docs/decisions/SPEC.md, ``what failure the entry was
-set up to catch and why that frame broke''; for a deferred item, the reason states why the hole
-ends. The field \texttt{replaced\_by} names the entry that replaces the target, or it holds
-\texttt{null} when no entry replaces it. A target has at most one retirement.
+The \texttt{target} field of a retirement names the entry the retirement withdraws.
+The field \texttt{reason} states, in our translation of docs/decisions/SPEC.md, ``what failure the entry was set up to catch and why that frame broke''; for a deferred item, the reason states why the hole ends.
+The \texttt{replaced\_by} field names the entry that replaces the target, or holds \texttt{null} when no entry replaces it.
+A target has at most one retirement.
 
-The field \texttt{replaced\_by} of a retirement whose target is a deferred item names a decision, a
-deferred item or a rejected candidate, or it names no entry. A decision as replacement states the
-definition or the answer that ends the hole. A deferred item as replacement states a hole that
-remains after the retirement. A rejected candidate as replacement records that the definition which
-the hole asked for was considered and rejected. A retirement without replacement ends the hole and
-states its grounds in the field \texttt{reason} alone. We call a sequence of deferred items in which
-the retirement of each item names the next item as its replacement a \emph{replacement chain}.
+The field \texttt{replaced\_by} of a retirement whose target is a deferred item names a decision, a deferred item, or a rejected candidate, or it names no entry.
+A decision as replacement states the definition or the answer that ends the hole.
+A deferred item as replacement states a hole that remains after the retirement.
+When the reason of such a retirement states that the retirement resolves part of what the hole asked and leaves the rest to the replacement, we say that the hole is \emph{partly resolved}.
+A rejected candidate as replacement records that the definition which the hole asked for was considered and rejected.
+A retirement without replacement ends the hole and states its grounds solely in the \texttt{reason} field.
+We call a sequence of deferred items in which the retirement of each item names the next item as its replacement a \emph{replacement chain}.
 
-docs/arcs.json divides the work into arcs and each arc into phases. Each arc carries a
-discriminator, which is the single question that bounds the arc, a status and the field
-\texttt{holes}. The field \texttt{holes} of an arc lists the deferred items that the arc attaches.
-In our translation of docs/decisions/SPEC.md, these are ``not the holes that the arc produced but
-the holes that the arc must resolve.''
+docs/arcs.json divides the work into arcs and each arc into phases.
+Each arc carries a discriminator, which is the single question that bounds the arc, a status, and the field \texttt{holes}.
+The field \texttt{holes} of an arc lists the deferred items that the arc attaches.
+In our translation of docs/decisions/SPEC.md, these are ``not the holes that the arc produced but the holes that the arc must resolve.''
 
-\section{Counts of deferred items}
-\label{sec:holes:counts}
+\section{Counts of deferred items}\label{sec:holes:counts}
 
-The register deferred.json holds 292 deferred items. Each of them is the target of a retirement, so
-no deferred item is live at the commit e5e15d9. Of the 405 retirements, 292 withdraw deferred items,
-69 withdraw decisions and 44 withdraw rejected candidates.
+The register deferred.json holds 292 deferred items.
+Each is the target of a retirement, so no deferred item is live at commit e5e15d9.
+Of the 405 retirements, 292 withdraw deferred items, 69 withdraw decisions, and 44 withdraw rejected candidates.
 
-\Cref{tab:holes:layers} counts the deferred items by the field \texttt{layer}. The 203 items whose
-layer is not \texttt{meta} are the holes of the formal layers. No deferred item belongs to the
-dynamics layer. The last column counts the items that the field \texttt{holes} of no arc lists.
+\Cref{tab:holes:layers} counts the deferred items by the field \texttt{layer}.
+The 203 items whose layer is not \texttt{meta} are the holes of the formal layers.
+No deferred item belongs to the dynamics layer.
+The last column counts the items that the \texttt{holes} field of no arc lists.
 
 \begin{table}[ht]
 \centering
-\caption{Deferred items by the field \texttt{layer}, with the number of them that no arc of
-docs/arcs.json attaches. Source: docs/decisions/deferred.json and docs/arcs.json at the commit
-e5e15d9.}
+\caption{Deferred items by the field \texttt{layer}, with the number of them that no arc of docs/arcs.json attaches.
+Source: docs/decisions/deferred.json and docs/arcs.json at the commit e5e15d9.}%
 \label{tab:holes:layers}
 \begin{tabular}{lrr}
 \toprule
@@ -147,9 +128,8 @@ All layers&292&29 \\
 
 \begin{table}[ht]
 \centering
-\caption{Deferred items by the field \texttt{kind} of their reopen trigger, for the layer
-\texttt{meta} and for the other layers. Source: docs/decisions/deferred.json at the commit
-e5e15d9.}
+\caption{Deferred items by the field \texttt{kind} of their reopen trigger, for the layer \texttt{meta} and for the other layers.
+Source: docs/decisions/deferred.json at the commit e5e15d9.}%
 \label{tab:holes:triggers}
 \begin{tabular}{lrrr}
 \toprule
@@ -166,16 +146,13 @@ All kinds&89&203&292 \\
 \end{tabular}
 \end{table}
 
-The fields \texttt{holes} of the arcs list 263 identifiers, no deferred item appears in the field of
-two arcs, and each listed identifier names an entry of deferred.json.
+The \texttt{holes} fields of the arcs list 263 identifiers; no deferred item appears in the field of two arcs, and each listed identifier names an entry in deferred.json.
 
 \begin{table}[ht]
 \centering
 \small
-\caption{Deferred items by arc: the items that phases of the arc wrote, the items that the field
-\texttt{holes} of the arc attaches, and the items whose retirements phases of the arc wrote, each
-with the number that belongs to the layer \texttt{meta}. Source: docs/decisions/deferred.json,
-docs/decisions/retirements.json and docs/arcs.json at the commit e5e15d9.}
+\caption{Deferred items by arc: items that phases of the arc wrote, items that the arc's \texttt{holes} field attaches, and items whose retirements phases of the arc wrote, each with the number that belongs to the \texttt{meta} layer.
+Source: docs/decisions/deferred.json, docs/decisions/retirements.json and docs/arcs.json at the commit e5e15d9.}%
 \label{tab:holes:arcs}
 \begin{tabular}{llrrrrr}
 \toprule
@@ -210,25 +187,21 @@ All arcs&&292&89&263&79&292 \\
 \end{tabular}
 \end{table}
 
-\Cref{tab:holes:arcs} separates two kinds of arcs. The arcs \texttt{claim} to \texttt{funding} have
-a domain discriminator, and they wrote most of the holes of the formal layers as their phases met
-missing definitions. The arcs \texttt{housekeeper1}, \texttt{bypass1} and \texttt{structure1} attach
-many more deferred items than their phases wrote, because their discriminators select items that
-other arcs left.
+\Cref{tab:holes:arcs} separates two kinds of arcs.
+The arcs \texttt{claim} to \texttt{funding} have a domain discriminator, and they wrote most of the holes of the formal layers as their phases met missing definitions.
+The arcs \texttt{housekeeper1}, \texttt{bypass1}, and \texttt{structure1} attach many more deferred items than their phases wrote because their discriminators select items other arcs left.
 
-The fields \texttt{holes} attach 263 of the 292 deferred items, so 29 deferred items are attached by
-no arc. Each of the 29 has a retirement, so none of them is left without an arc that ended it.
+The \texttt{holes} fields attach 263 of the 292 deferred items, so no arc attaches the remaining 29.
+Each of the 29 has a retirement, so none of them is left without an arc that ended it.
 
-\Cref{tab:holes:endings} counts the deferred items by the register of the entry that the field
-\texttt{replaced\_by} of their retirement names. Of the 113 retirements without replacement, 108
-hold the value \texttt{null} and 5 do not carry the field.
+\Cref{tab:holes:endings} counts the deferred items by the register of the entry named in the \texttt{replaced\_by} field of their retirement.
+Of the 113 retirements without replacement, 108 have the value \texttt{null}, and 5 lack the field.
 
 \begin{table}[ht]
 \centering
-\caption{Deferred items by the register of the entry that the field \texttt{replaced\_by} of their
-retirement names, for the layer \texttt{meta} and for the other layers. ``None'' counts the
-retirements whose field holds \texttt{null} or is absent. Source: docs/decisions/ at the commit
-e5e15d9.}
+\caption{Deferred items by the register of the entry that the field \texttt{replaced\_by} of their retirement names, for the layer \texttt{meta} and for the other layers.
+``None'' counts the retirements whose field holds \texttt{null} or is absent.
+Source: docs/decisions/ at the commit e5e15d9.}%
 \label{tab:holes:endings}
 \begin{tabular}{lrrr}
 \toprule
@@ -244,40 +217,34 @@ All&89&203&292 \\
 \end{tabular}
 \end{table}
 
-A retirement whose replacement is a deferred item does not end the definitional problem; it passes
-the remainder to a new item. Following each replacement chain to its last item gives the way in
-which the ledger finally ended each deferred item. For 140 deferred items, the replacement chain
-that runs from the item ends in a decision; for 1 it ends in a rejected candidate; and for the other
-151 it ends in a retirement without replacement. The longest chain runs through 7 replacements:
-CF-1844, CF-1954, CF-3964, CF-4166, CF-4598, CF-4751, CF-4819 and CF-4854, whose retirement names
-the decision CF-4896. Of the 90 replacements by a deferred item, 26 move the remainder to another
-layer.
+A retirement whose replacement is a deferred item does not end the definitional problem; it passes the remainder to a new item.
+Following each replacement chain to its last item gives the way in which the ledger finally ended each deferred item.
+For 140 deferred items, the replacement chain that runs from the item ends in a decision; for 1, it ends in a rejected candidate; and for the other 151, it ends in a retirement without replacement.
+The longest chain runs through 7 replacements: CF-1844, CF-1954, CF-3964, CF-4166, CF-4598, CF-4751, CF-4819 and CF-4854, whose retirement names the decision CF-4896.
+Of the 90 replacements by a deferred item, 26 move the remainder to another layer.
 
-The reasons of the retirements without replacement fall into several groups. In some, a phase built
-the missing structure, as in CF-3813. In some, what remains after a phase built the structure is a
-lack of published data rather than of a definition. The ledger calls that state a data gap, which
-\cref{ch:hierarchy} defines, and the retirement CF-4613 states it. In some, the reading of an
-extraction record answered the question, as in CF-4735. In some, the procedure that the item
-concerned was withdrawn, as in CF-4679. In others, the item duplicated another item, as in CF-4791.
+The reasons for the retirements without replacement fall into several groups.
+In some, a phase built the missing structure, as in CF-3813.
+In some, what remains after a phase built the structure is a lack of published data rather than a lack of a definition.
+The ledger calls that state a data gap, which \cref{ch:hierarchy} defines, and the retirement CF-4613 states it.
+In some cases, reading an extraction record answered the question, as in CF-4735.
+In some, the procedure that the item concerned was withdrawn, as in CF-4679.
+In others, the item duplicated another item, as in CF-4791.
 
-\section{Holes that the assigned files reach}
-\label{sec:holes:reached}
+\section{Holes that the assigned files reach}\label{sec:holes:reached}
 
-\Cref{sec:framework:holes} defines the holes of an assigned file of chapters 2 to 10. The last
-section of each of those chapters names the holes of its assigned files, states the missing
-definition of each and states how the ledger ended it, so this chapter does not explain those holes
-again. The chapters 2 to 10 name 146 Lean files in their assignment lines. \Cref{tab:holes:reached}
-gives, for each chapter, the number of holes that its assigned files reach. Some holes are reached
-by the files of more than one chapter, and 9 holes are reached in this way. The assigned files
-therefore reach 101 of the 203 holes of the formal layers, and the other 102 holes are reached by no
-assigned file.
+\Cref{sec:framework:holes} defines the holes of an assigned file of chapters 2 to 10.
+The last section of each of those chapters names the holes of its assigned files, states the missing definition of each, and states how the ledger ended it, so this chapter does not explain those holes again.
+Chapters 2 to 10 name 146 Lean files in their assignment lines.
+\Cref{tab:holes:reached} gives, for each chapter, how many holes its assigned files reach.
+Some holes are reached by files from more than one chapter, and 9 holes are reached this way.
+The assigned files therefore reach 101 of the 203 holes of the formal layers, and no assigned file reaches the other 102 holes.
 
 \begin{table}[ht]
 \centering
-\caption{Holes of the formal layers that the assigned files of each of chapters 2 to 10 reach, as
-\cref{sec:framework:holes} defines them. A hole that files of two chapters reach counts in both rows. Source:
-the assignment lines of papers/chapters/, the Lean files that they name and
-docs/decisions/deferred.json at the commit e5e15d9.}
+\caption{Holes of the formal layers that the assigned files of each of chapters 2 to 10 reach, as \cref{sec:framework:holes} defines them.
+A hole that files of two chapters reach counts in both rows.
+Source: the assignment lines of papers/chapters/, the Lean files that they name, and docs/decisions/deferred.json at the commit e5e15d9.}%
 \label{tab:holes:reached}
 \begin{tabular}{lr}
 \toprule
@@ -298,154 +265,103 @@ Chapters 2 to 10, each hole counted once&101 \\
 \end{tabular}
 \end{table}
 
-\section{Holes that no assigned file reaches}
-\label{sec:holes:unreached}
+\section{Holes that no assigned file reaches}\label{sec:holes:unreached}
 
-This section lists each of the 102 holes of the formal layers that no assigned file of chapters 2 to
-10 reaches: 43 of the definition layer, 29 of the accounting layer, 22 of the observation layer and
-8 of the glossary layer. Each item gives the ledger ID of the hole and its statement, which names
-the missing definition, in our translation and in brief. The item then states how the ledger ended
-the hole: the grounds that the field \texttt{reason} of its retirement gives, in brief, and the
-entry that its field \texttt{replaced\_by} names. An item that names no entry ends without
-replacement. When the replacement is a hole that an assigned file reaches, the item names the
-chapter that explains how the replacement ended. For 22 of the 102 holes, the replacement chain that
-runs from the hole leads to a hole that an assigned file reaches.
+This section lists each of the 102 holes of the formal layers that no assigned file of chapters 2 to 10 reaches: 43 of the definition layer, 29 of the accounting layer, 22 of the observation layer, and 8 of the glossary layer.
+Each item gives the ledger ID of the hole and its statement, which names the missing definition, in our translation and in brief.
+The item then states how the ledger ended the hole: the grounds the \texttt{reason} field of its retirement gives, in brief, and the entry its \texttt{replaced\_by} field names.
+An item that names no entry ends without replacement.
+When the replacement is a hole that an assigned file reaches, the item names the chapter that explains how the replacement ended.
+For 22 of the 102 holes, the replacement chain that runs from the hole leads to a hole that an assigned file reaches.
 \begin{description}
-\item[CF-634] A trigger whose firing depends on the procedural history of the examiner; half
-resolved, replaced by CF-3993 (\cref{ch:tradefinance}).
-\item[CF-636] What aggregation does to net positions; half resolved, replaced by CF-3899
-(\cref{ch:claims}).
-\item[CF-665] Linked claims judged under different standards; half resolved, replaced by CF-4028
-(\cref{ch:tradefinance}).
+\item[CF-634] A trigger whose firing depends on the procedural history of the examiner; partly resolved, replaced by CF-3993 (\cref{ch:tradefinance}).
+\item[CF-636] What aggregation does to net positions; partly resolved, replaced by CF-3899 (\cref{ch:claims}).
+\item[CF-665] Linked claims judged under different standards; partly resolved, replaced by CF-4028 (\cref{ch:tradefinance}).
 \item[CF-730] A definition that holds an equity claim; ended by the decision CF-957.
 \item[CF-734] A claim denominated in a basket of currencies; replaced by CF-2694.
-\item[CF-738] A common unit for source collateral and the parties of the structure; replaced by
-CF-834.
-\item[CF-788] A measurement correspondence for the partition of collateral; ended by the decision
-CF-837.
-\item[CF-824] The ownership of external assets; ended by the decision CF-958, with a new hole for
-the size of the unused capacity.
+\item[CF-738] A common unit for source collateral and the parties of the structure; replaced by CF-834.
+\item[CF-788] A measurement correspondence for the partition of collateral; ended by the decision CF-837.
+\item[CF-824] Ownership of external assets; ended by the decision CF-958, with a new hole for the size of the unused capacity.
 \item[CF-833] The gross amount of FX swaps from published figures; written again as CF-4165.
-\item[CF-834] A split by principal of the sources of source collateral; a data gap, ended by the
-decision CF-1593.
+\item[CF-834] A split by principal of the sources of source collateral; a data gap, ended by the decision CF-1593.
 \item[CF-835] Outright delivery in the collateral chain; a phase built the transfer by sale.
 \item[CF-1006] A disposition of a third party that cuts off a secured party; replaced by CF-1597.
-\item[CF-1124] An edge from the currency mismatch of a nonfinancial entity to the constraint of a
-financial entity; replaced by CF-2934.
-\item[CF-1182] Discretion of regulators over the par promise strength; ended by the decision
-CF-4251.
+\item[CF-1124] An edge from the currency mismatch of a nonfinancial entity to the constraint of a financial entity; replaced by CF-2934.
+\item[CF-1182] Discretion of regulators over the par promise strength; ended by the decision CF-4251.
 \item[CF-1188] The difference between economic capital and equity; ended by the decision CF-2187.
 \item[CF-1189] The clock of the decisions of a node; replaced by CF-1595.
-\item[CF-1190] An edge type for the exchange of currencies between central banks; a phase built the
-agreement.
-\item[CF-1274] Whether the paths of failure are separate concepts; replaced by the rejected
-candidate CF-4899.
+\item[CF-1190] An edge type for exchanging currencies between central banks; a phase built the agreement.
+\item[CF-1274] Whether the paths of failure are separate concepts; replaced by the rejected candidate CF-4899.
 \item[CF-1293] A means to read the total of short-term liabilities; ended by the decision CF-1746.
-\item[CF-1294] An index of the backing of the central bank by node; ended by the decision CF-1622.
-\item[CF-1295] A criterion for collateral that contains assets that the provider originated;
-replaced by CF-1598.
+\item[CF-1294] An index of the central bank's backing by node; ended by the decision CF-1622.
+\item[CF-1295] A criterion for collateral that contains assets that the provider originated; replaced by CF-1598.
 \item[CF-1296] Weights and limits for money assets of different strengths; replaced by CF-2443.
-\item[CF-1297] A link from the position in the hierarchy to the balance-sheet constraint; ended by
-the decision CF-1884, with the new hole CF-1950.
-\item[CF-1298] Whether the cells of a disclosure channel differ by the kind of node; ended by the
-decision CF-1896.
+\item[CF-1297] A link from the position in the hierarchy to the balance-sheet constraint; ended by the decision CF-1884, with the new hole CF-1950.
+\item[CF-1298] Whether the cells of a disclosure channel differ by the kind of node; ended by the decision CF-1896.
 \item[CF-1404] The assembly of the answer to CQ-fin-9; ended by the decision CF-2008.
-\item[CF-1594] The relative position of two instruments in one category; what separates equal ranks
-lies outside the order.
+\item[CF-1594] The relative position of two instruments in one category; what separates equal ranks lies outside the order.
 \item[CF-1595] The same as CF-1189; a phase built the decision unit.
 \item[CF-1596] How much of the asset each pledge requires; a phase built a judgment for each pledge.
 \item[CF-1597] The same as CF-1006; a phase built the disposition as a predicate.
 \item[CF-1598] The same as CF-1295; replaced by CF-3846 (\cref{ch:collateral}).
 \item[CF-1681] Time in the map of access for each tier of emergency funding; replaced by CF-1953.
-\item[CF-1682] The terms of eligibility for central bank facilities; read in E-78
-\parencite{boe-smf-participation-terms}.
+\item[CF-1682] The terms of eligibility for central bank facilities; read in E-78 \parencite{boe-smf-participation-terms}.
 \item[CF-1683] Access to the lender of last resort that depends on capital; replaced by CF-2098.
 \item[CF-1684] The relation of the two puts to the par promise strength; replaced by CF-1956.
 \item[CF-1685] The separation of entities of equal rank; theorems characterize equal rank.
-\item[CF-1839] The relation between the claim of the ultimate creditor and the equivalence to retail
-outflow; the relation is an overlap.
+\item[CF-1839] The relation between the ultimate creditor claim and equivalence to retail outflow; the relation is an overlap.
 \item[CF-1840] Whether a currency is the domestic currency of a node; a phase built that predicate.
-\item[CF-1841] Grounds for the cells of the original table that name no holder; E-81
-\parencite{bok-2026-money-and-liquidity,bok-2026q2-flow-of-funds-summary,bok-ecos-flow-of-funds-detail}
-shows that the instrument assigns them.
-\item[CF-1842] The difference by jurisdiction in the split into maturity buckets; measured in E-76
-\parencite{eba-2021-maturity-ladder,frb-fr2052a-instructions}.
+\item[CF-1841] Grounds for the cells of the original table that name no holder; E-81 \parencite{bok-2026-money-and-liquidity,bok-2026q2-flow-of-funds-summary,bok-ecos-flow-of-funds-detail} shows that the instrument assigns them.
+\item[CF-1842] The difference by jurisdiction in the split into maturity buckets; measured in E-76 \parencite{eba-2021-maturity-ladder,frb-fr2052a-instructions}.
 \item[CF-1843] An adjustment of the composition of liabilities alone; ended by the decision CF-1890.
-\item[CF-1844] An index of the two forms of funding failure; replaced by CF-1954, the start of the
-longest replacement chain.
-\item[CF-1845] The choice of regime for measuring capital; ended by the decision CF-1893, with the
-new hole CF-1952.
+\item[CF-1844] An index of the two forms of funding failure; replaced by CF-1954, the start of the longest replacement chain.
+\item[CF-1845] The choice of regime for measuring capital; ended by the decision CF-1893, with the new hole CF-1952.
 \item[CF-1846] A means to read whether a holder has access to market funding; replaced by CF-1955.
 \item[CF-1950] The ultimacy of the creditor against the order of the hierarchy; replaced by CF-2099.
-\item[CF-1951] Adjustments of all components or of the composition of assets alone; ended by the
-decision CF-2006, with the hole CF-2100.
+\item[CF-1951] Adjustments of all components or of the composition of assets alone; ended by the decision CF-2006, with the hole CF-2100.
 \item[CF-1952] The regulatory measures in the chain of capital; replaced by CF-2101.
 \item[CF-1953] Time in the access to liquidity puts; replaced by CF-3963 (\cref{ch:currency}).
-\item[CF-1954] The same as CF-1844; half resolved, replaced by CF-3964 (\cref{ch:currency}).
+\item[CF-1954] The same as CF-1844; partly resolved, replaced by CF-3964 (\cref{ch:currency}).
 \item[CF-1955] The same as CF-1846; a phase built the predicate.
-\item[CF-1956] A function from the two puts to the par promise strength; V-1 excludes it from the
-glossary layer.
+\item[CF-1956] A function from the two puts to the par promise strength; V-1 excludes it from the glossary layer.
 \item[CF-2097] Recorded values of assets by eligibility; a phase added a cell.
-\item[CF-2098] A link from the position in the hierarchy to the limit and the eligibility of the
-constraint; replaced by CF-3097.
-\item[CF-2099] A map from sectors to entities; resolved in part, replaced by CF-2312.
+\item[CF-2098] A link from the position in the hierarchy to the constraint's limit and eligibility; replaced by CF-3097.
+\item[CF-2099] A map from sectors to entities; partly resolved, replaced by CF-2312.
 \item[CF-2100] An adjustment of the composition of assets alone; a phase built it.
 \item[CF-2101] Risk-weighted assets as an object; replaced by CF-2211.
 \item[CF-2161] The constraint of the solvency axis; ended by the decision CF-2190.
-\item[CF-2162] Channel cells for the inputs of the constraint; a phase built that channel.
-\item[CF-2211] Regulatory capital in the chain of capital; the map of capital adjustment links the
-two.
-\item[CF-2212] The break of the equivalence of \textcite{pozsar-2015}; replaced by CF-3727
-(\cref{ch:holders}).
+\item[CF-2162] Channel cells for the constraint inputs; a phase built that channel.
+\item[CF-2211] Regulatory capital in the chain of capital; the capital-adjustment map links the two.
+\item[CF-2212] The break of the equivalence of \textcite{pozsar-2015}; replaced by CF-3727 (\cref{ch:holders}).
 \item[CF-2311] Time in the assignment of holder sectors; a phase made it a family indexed by time.
-\item[CF-2312] Sectors of the international manual that the holder sectors lack; replaced by
-CF-3702.
+\item[CF-2312] Sectors of the international manual that the holder sectors lack; replaced by CF-3702.
 \item[CF-2443] A place that collects which limit applies to which category; a phase built it.
-\item[CF-2694] A basket claim without currency conversion; replaced by CF-3131 of the layer
-\texttt{meta}.
-\item[CF-2789] An arc for an item of CQ-fin that no arc answered; the arc \texttt{funding} took
-CQ-fin-13.
-\item[CF-2934] A link from the repayment failure of a debtor to the constraint of its creditor; half
-resolved, replaced by CF-3944 (\cref{ch:claims}).
-\item[CF-2977] The distinction between a standing swap agreement and a transaction in the glossary
-layer; replaced by CF-3098.
+\item[CF-2694] A basket claim without currency conversion; replaced by CF-3131 of the layer \texttt{meta}.
+\item[CF-2789] An arc for a CQ-fin item that no arc answered; the arc \texttt{funding} took CQ-fin-13.
+\item[CF-2934] A link from the repayment failure of a debtor to the constraint of its creditor; partly resolved, replaced by CF-3944 (\cref{ch:claims}).
+\item[CF-2977] The distinction between a standing swap agreement and a transaction in the glossary layer; replaced by CF-3098.
 \item[CF-2978] The form of the template for reserves data; replaced by CF-3850.
-\item[CF-2979] The attribution of exchange rate risk in a central bank swap; replaced by CF-3132 of
-the layer \texttt{meta}.
-\item[CF-3007] Specifications in the observation layer for two objects of the definition layer;
-replaced by CF-3133 of the layer \texttt{meta}.
-\item[CF-3097] The enforcer in the link to the public put; replaced by CF-3900
-(\cref{ch:collateral}).
-\item[CF-3098] An inequality between the limit of a standing agreement and its transactions; each
-place stands.
+\item[CF-2979] The attribution of exchange rate risk in a central bank swap; replaced by CF-3132 of the layer \texttt{meta}.
+\item[CF-3007] Specifications in the observation layer for two objects in the definition layer; replaced by CF-3133 in layer \texttt{meta}.
+\item[CF-3097] The enforcer in the link to the public put; replaced by CF-3900 (\cref{ch:collateral}).
+\item[CF-3098] An inequality between the limit of a standing agreement and its transactions; each place stands.
 \item[CF-3688] An argument of risk measurement for the constraint; CF-4169 holds that map.
-\item[CF-3702] The ultimacy of the claims of general government and nonprofit institutions serving
-households; replaced by CF-4749.
-\item[CF-3849] The official comments on the survival of a security interest; E-66
-\parencite{ali-ulc-ucc,sc-house-bill-4161} settles Article 9, replaced by CF-4750.
-\item[CF-3850] The same as CF-2978; the cells rest on the form in E-79
-\parencite{imf-reserves-data-template}.
-\item[CF-4164] A channel of whom the sanctions in force cut off; replaced by CF-4442
-(\cref{ch:sanctions}).
-\item[CF-4165] The same as CF-833; the method of \textcite{borio-mccauley-mcguire-2017} understates
-the gross position, replaced by CF-4498.
-\item[CF-4166] An identity for the two forms of funding failure; replaced by CF-4598
-(\cref{ch:currency}).
-\item[CF-4167] The amount of an obligation by preclusion; it is the amount of the presentation
-\parencite{ucp600}.
+\item[CF-3702] The ultimacy of the claims of general government and nonprofit institutions serving households; replaced by CF-4749.
+\item[CF-3849] The official comments on the survival of a security interest; E-66 \parencite{ali-ulc-ucc,sc-house-bill-4161} settles Article 9, replaced by CF-4750.
+\item[CF-3850] The same as CF-2978; the cells rest on the form in E-79 \parencite{imf-reserves-data-template}.
+\item[CF-4164] A channel of whom the sanctions in force cut off; replaced by CF-4442 (\cref{ch:sanctions}).
+\item[CF-4165] The same as CF-833; the method of \textcite{borio-mccauley-mcguire-2017} understates the gross position, replaced by CF-4498.
+\item[CF-4166] An identity for the two forms of funding failure; replaced by CF-4598 (\cref{ch:currency}).
+\item[CF-4167] The amount of an obligation by preclusion; it is the amount of the presentation \parencite{ucp600}.
 \item[CF-4168] Net assets other than claims; ended by the decision CF-5258.
 \item[CF-4169] A map from measured risk to the liability-side limit; ended by the decision CF-5298.
 \item[CF-4170] A set of nodes that changes over time; ended by the decision CF-5242.
 \item[CF-4171] The composition of several claims in one network; ended by the decision CF-5260.
-\item[CF-4351] Aggregation for the reach of a designated entity; E-85
-\parencite{ec-2023-circumvention-guidance,cjeu-2011-afrasiabi,cjeu-2026-em-system} narrows it,
-replaced by CF-4779 (\cref{ch:sanctions}).
-\item[CF-4495] An apparent currency mismatch that net recording creates and gross recording removes;
-a judgment from cells and a data gap.
+\item[CF-4351] Aggregation for the reach of a designated entity; E-85 \parencite{ec-2023-circumvention-guidance,cjeu-2011-afrasiabi,cjeu-2026-em-system} narrows it, replaced by CF-4779 (\cref{ch:sanctions}).
+\item[CF-4495] An apparent currency mismatch that net recording creates and gross recording removes; a judgment from cells and a data gap.
 \item[CF-4496] An index of the underwriting commitment; replaced by CF-4548.
 \item[CF-4497] An identity across nodes for a funding failure; such identities stand.
-\item[CF-4498] The assumptions of the reconstruction of funding across currencies; fields of a
-structure and a data gap.
+\item[CF-4498] The assumptions of reconstructing funding across currencies; fields of a structure and a data gap.
 \item[CF-4499] The split of speculation from hedging; cells, a theorem and a data gap.
 \item[CF-4500] The amount of unsubscribed shares of a rights offering; a data gap.
 \item[CF-4501] An empty section of the disclosure form; judgments and a data gap.
@@ -453,42 +369,27 @@ structure and a data gap.
 \item[CF-4516] The direction of a known bias; the biased series drops out.
 \item[CF-4548] An issue without a commitment that does not become an asset; a phase built it.
 \item[CF-4549] An index of the commitment in a rollover failure; a phase built it.
-\item[CF-4749] A design for the ultimacy of the same claims as CF-3702; ended by the decision
-CF-4925.
-\item[CF-4750] The relation between possession and the right to recover goods; E-91
-\parencite{ali-nccusl-article-1-comments,maine-2009-ld-1403,maine-ld-2245,dc-code-title-28,peb-2025-commentary-32,goodstein-wolk-2025}
-reads them as separate branches.
-\item[CF-4819] A publication of unsold tranches by node; E-95
-\parencite{citigroup-2007-subprime-exposure,merrill-2007-q3-earnings,merrill-2007-q3-10q,psi-2011-wall-street}
-gives none, replaced by CF-4854 (\cref{ch:currency}).
-\item[CF-4820] Whether a freeze multiplies shares along a chain and adds paths; E-94
-\parencite{ofac-2014-50-percent-guidance,ofac-50-percent-faqs,bis-commerce-2025-affiliates-rule,bis-commerce-2025-affiliates-suspension,bis-commerce-2026-affiliates-extension,uk-si-2019-855,ofsi-2026-general-guidance}
-adds paths without multiplying, replaced by CF-4846 (\cref{ch:sanctions}).
-\item[CF-5351] The pledgeable share at contract against liquidity at a shock; E-48
-\parencite{di-iasio-pozsar-2015,di-iasio-pozsar-2017} and a new file, with the new hole CF-5363
-(\cref{ch:collateral}).
-\item[CF-5352] Leverage and insurance that compete for pledgeable income; E-133
-\parencite{holmstrom-tirole-1998,holmstrom-tirole-2010,tirole-2006} and a new file, ended by the
-decision CF-5360.
-\item[CF-5353] A split of regulatory capital in the glossary layer; the Basel Framework
-\parencite{bcbs-2026-basel-framework} names the numerator, ended by the decision CF-5298.
+\item[CF-4749] A design for the ultimacy of the same claims as CF-3702; ended by the decision CF-4925.
+\item[CF-4750] The relation between possession and the right to recover goods; E-91 \parencite{ali-nccusl-article-1-comments,maine-2009-ld-1403,maine-ld-2245,dc-code-title-28,peb-2025-commentary-32,goodstein-wolk-2025} reads them as separate branches.
+\item[CF-4819] A publication of unsold tranches by node; E-95 \parencite{citigroup-2007-subprime-exposure,merrill-2007-q3-earnings,merrill-2007-q3-10q,psi-2011-wall-street} gives none, replaced by CF-4854 (\cref{ch:currency}).
+\item[CF-4820] Whether a freeze multiplies shares along a chain and adds paths; E-94 \parencite{ofac-2014-50-percent-guidance,ofac-50-percent-faqs,bis-commerce-2025-affiliates-rule,bis-commerce-2025-affiliates-suspension,bis-commerce-2026-affiliates-extension,uk-si-2019-855,ofsi-2026-general-guidance} adds paths without multiplying, replaced by CF-4846 (\cref{ch:sanctions}).
+\item[CF-5351] The pledgeable share at contract against liquidity at a shock; E-48 \parencite{di-iasio-pozsar-2015,di-iasio-pozsar-2017} and a new file, with the new hole CF-5363 (\cref{ch:collateral}).
+\item[CF-5352] Leverage and insurance that compete for pledgeable income; E-133 \parencite{holmstrom-tirole-1998,holmstrom-tirole-2010,tirole-2006} and a new file, ended by the decision CF-5360.
+\item[CF-5353] A split of regulatory capital in the glossary layer; the Basel Framework \parencite{bcbs-2026-basel-framework} names the numerator, ended by the decision CF-5298.
 \end{description}
 
-\section{Deferred items of the layer \texttt{meta}}
-\label{sec:holes:meta}
+\section{Deferred items of the layer \texttt{meta}}\label{sec:holes:meta}
 
-The register deferred.json holds 89 deferred items whose field \texttt{layer} is \texttt{meta}. The
-items defer work that no formal layer confines: open questions of the research that predate the
-formal layers, coverage gaps of the checks and of the verification facility, revisions of the rules
-and of the schema of the ledger, and the bookkeeping of arcs and holes. \Cref{tab:holes:meta} counts
-them by the arc whose phase wrote them and by the kind of their reopen trigger.
+The register deferred.json holds 89 deferred items whose field \texttt{layer} is \texttt{meta}.
+The items defer work that no formal layer confines: open research questions that predate the formal layers, coverage gaps in the checks and the verification facility, revisions to the rules and the ledger schema, and the bookkeeping of arcs and holes.
+\Cref{tab:holes:meta} counts them by the arc whose phase wrote them and by the kind of their reopen trigger.
 
 \begin{table}[ht]
 \centering
 \small
-\caption{Deferred items of the layer \texttt{meta} by the arc whose phase wrote them and by the
-field \texttt{kind} of their reopen trigger. Arcs that wrote no such item are omitted. Source:
-docs/decisions/deferred.json at the commit e5e15d9.}
+\caption{Deferred items of the layer \texttt{meta} by the arc whose phase wrote them and by the field \texttt{kind} of their reopen trigger.
+Arcs that wrote no such item are omitted.
+Source: docs/decisions/deferred.json at the commit e5e15d9.}%
 \label{tab:holes:meta}
 \begin{tabular}{lrrrrrr}
 \toprule
@@ -515,43 +416,35 @@ All arcs&19&4&18&1&47&89 \\
 \end{tabular}
 \end{table}
 
-The 33 items of the arc \texttt{charter} are the open questions that the phase \texttt{charter-6}
-carried into the ledger when it wrote its first entries. Of the 89 items, 47 carry \texttt{null} as
-their reopen trigger; the ledger calls such an item a deferred item whose trigger cannot be written.
-The ledger entry CF-4200 of the phase \texttt{sanction-1} sets how such items are taken up: when an
-arc opens, it selects by its discriminator the live items that no trigger selects. The ledger entry
-CF-4665 records that the arc \texttt{housekeeper1} selected its holes in that way from all live
-deferred items.
+The 33 items of the arc \texttt{charter} are the open questions that the phase \texttt{charter-6} carried into the ledger when it wrote its first entries.
+Of the 89 items, 47 have \texttt{null} as their reopen trigger; the ledger calls such an item a deferred item whose trigger cannot be written.
+The ledger entry CF-4200 in phase \texttt{sanction-1} sets how such items are taken up: when an arc opens, it selects, by discriminator, the live items that no trigger selects.
+The ledger entry CF-4665 records that the arc \texttt{housekeeper1} selected its holes in that way from all live deferred items.
 
-\section{CQ-fin and the definition gap}
-\label{sec:holes:cqfin}
+\section{CQ-fin and the definition gap}\label{sec:holes:cqfin}
 
-The ledger entry CF-117 sets the end of the formalization. In our translation it states: ``The end
-condition of the project is that all of CQ-fin leaves the definition gap. An item that remains in
-the definition gap at the end is recorded as a hole, and it too counts as an output.'' An item is in
-the definition gap while the quantity or the truth that it asks for has no definition in the formal
-layers. The ledger entry CF-1347 adds that an item whose answer splits by an argument leaves the
-definition gap only when it leaves the gap for every value of that argument.
+The ledger entry CF-117 sets the end of the formalization.
+In our translation, it states: ``The end condition of the project is that all of CQ-fin leaves the definition gap.
+An item that remains in the definition gap at the end is recorded as a hole, and it too counts as an output.''
+An item is in the definition gap while the quantity or the truth that it asks for has no definition in the formal layers.
+The ledger entry CF-1347 adds that an item whose answer splits by an argument leaves the definition gap only when it leaves the gap for every value of that argument.
 
-The CQFIN block of docs/baseline.md fixes 13 items of CQ-fin, and \cref{ch:framework} lists them. A decision records its disposition of an item in the
-field \texttt{cq\_disposition}, with the kind \texttt{cleared} when the item leaves the definition
-gap and the kind \texttt{hole} when it stays there and becomes a hole. The ledger entry CF-597
-limits the kinds to these two, because the end condition of the project admits only those two
-outcomes.
+The CQFIN block of docs/baseline.md fixes 13 items of CQ-fin, and \cref{ch:framework} lists them.
+A decision records an item's disposition in the field \texttt{cq\_disposition}, with the kind \texttt{cleared} when the item leaves the definition gap and the kind \texttt{hole} when it stays there and becomes a hole.
+The ledger entry CF-597 limits the kinds to these two because the project's end condition admits only those two outcomes.
 
-An item may carry several dispositions, written in different phases. A later disposition does not
-retire an earlier one when the earlier one was true at its time, as the ledger entry CF-4438 states.
+An item may carry several dispositions, written in different phases.
+A later disposition does not retire an earlier one when the earlier one was true at its time, as the ledger entry CF-4438 states.
 We therefore take the latest live disposition of an item as the disposition that holds for it.
-\Cref{tab:holes:cqfin} lists the dispositions of each item and the latest live one.
+\Cref{tab:holes:cqfin} lists each item's dispositions and the latest live one.
 
 \begin{table}[ht]
 \centering
 \small
-\caption{Dispositions of the items of CQ-fin in the field \texttt{cq\_disposition} of
-docs/decisions/decisions.json, in the order in which they were written, with the phase of each. A
-dagger marks a disposition that a retirement withdrew. The last column gives the latest live
-disposition. Source: docs/decisions/ and the CQFIN block of docs/baseline.md at the commit
-e5e15d9.}
+\caption{Dispositions of the items of CQ-fin in the field \texttt{cq\_disposition} of docs/decisions/decisions.json, in the order in which they were written, with the phase of each.
+A dagger marks a disposition that a retirement withdrew.
+The last column gives the latest live disposition.
+Source: docs/decisions/ and the CQFIN block of docs/baseline.md at the commit e5e15d9.}%
 \label{tab:holes:cqfin}
 \begin{tabular}{lp{6.2cm}l}
 \toprule
@@ -580,25 +473,17 @@ CQ-fin-13&CF-4537 \texttt{cleared} (\texttt{funding-4})&\texttt{cleared} \\
 \end{tabular}
 \end{table}
 
-For each of the 13 items, the latest live disposition has the kind \texttt{cleared}. Each item
-therefore has, by the record of the ledger, a definition of what it stands on, and no item stays in
-the definition gap. Where a disposition states what remains after an item leaves the gap, the
-remainder is a matter of data or of scope and not of definition.
+For each of the 13 items, the latest live disposition is \texttt{cleared}.
+Each item therefore has, by the ledger record, a definition of what it stands on, and no item stays in the definition gap.
+Where a disposition states what remains after an item leaves the gap, the remainder is a matter of data or scope, not definition.
 \begin{description}
-\item[CQ-fin-8] The answer splits by whether the two entities have equal rank, so under CF-1347 the
-item leaves the gap only when both kinds of pairs leave it. The decision CF-4922 states that the
-pairs of equal rank left the gap, and what separates equal ranks lies outside this order and is a
-boundary of the structure rather than a hole. The decision CF-4971 states that the pairs of unequal
-rank left the gap and that their remainder is an absence of a source.
-\item[CQ-fin-10] The decision CF-852 states that the first value of the answer is a data gap, and
-that the second value has no place in the structure. The decision CF-982 states that the reason for
-the second value changed from a deficiency of the structure to a boundary of scope: the value of the
-physical stock needs a price, whose determination lies in the dynamics layer, outside the scope of
-the project.
+\item[CQ-fin-8] The answer splits by whether the two entities have equal rank, so under CF-1347 the item leaves the gap only when both kinds of pairs leave it.
+The decision CF-4922 states that equal-rank pairs left the gap, and what separates equal ranks lies outside this order as a boundary of the structure rather than a hole.
+The decision CF-4971 states that unequal-rank pairs left the gap, and that their remainder is the absence of a source.
+\item[CQ-fin-10] The decision CF-852 states that the first answer value is a data gap, and that the second value has no place in the structure.
+The decision CF-982 states that the reason for the second value changed from a structural deficiency to a scope boundary: the physical stock value needs a price, whose determination lies in the dynamics layer, outside the scope of the project.
 \end{description}
 
-By the dispositions in the ledger at the commit e5e15d9, each item has left the definition gap, and
-every deferred item of the ledger has a retirement, so no hole of the formal layers is live. We
-conclude from these dispositions that the formalization meets the end condition of CF-117 at that
-commit. The holes that the formalization exposed on the way are its outputs, and
-\cref{sec:holes:reached,sec:holes:unreached} account for each of them.
+By the dispositions in the ledger at commit e5e15d9, each item has left the definition gap, and every deferred item of the ledger has a retirement, so no hole of the formal layers is live.
+From these dispositions, we conclude that the formalization meets the CF-117 end condition at that commit.
+The holes that the formalization exposed on the way are its outputs, and \cref{sec:holes:reached,sec:holes:unreached} account for each of them.

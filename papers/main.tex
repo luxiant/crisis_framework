@@ -1,14 +1,17 @@
-% This file is the main file of the paper. It holds the preamble and includes each chapter
-% file of papers/chapters/ in the order of the paper. README.md of this
-% directory states how to build the paper.
+% This file is the main file of the paper.
+% It holds the preamble and includes each chapter file of papers/chapters/ in the order of the paper.
+% README.md of this directory states how to build the paper.
+% The directives below switch off the checks of chktex that report no defect in the expl3 code and the Lua code of this file.
+% chktex-file 1
+% chktex-file 18
+% chktex-file 26
+% chktex-file 36
 \documentclass[11pt,a4paper]{report}
 
 \usepackage{fontspec}
 \usepackage{unicode-math}
-% Some entries of the bibliography carry Korean text, and Latin Modern Roman, the main font,
-% has no Hangul. The preamble therefore takes the first installed font of the list below as
-% a fallback of the main font, and the build continues with a warning when none of the fonts
-% is installed.
+% Some entries of the bibliography carry Korean text, and Latin Modern Roman, the main font, has no Hangul.
+% The preamble therefore takes the first installed font of the list below as a fallback of the main font, and the build continues with a warning when none of the fonts is installed.
 \ExplSyntaxOn
 \tl_new:N \l__paper_hangul_tl
 \clist_map_inline:nn
@@ -32,15 +35,11 @@
 \usepackage[hidelinks,hypertexnames=false]{hyperref}
 \usepackage{cleveref}
 
-% LuaLaTeX breaks a line of text only at a space or at a hyphenation point, and the full name of
-% a Lean declaration or a path in the monospaced font holds neither. TeX also breaks an inline
-% formula only after a relation or a binary operation, and a Lean expression in a formula applies
-% a function by a space. The function below adds break points that the line breaker takes only
-% when a line has no better break: in a monospaced name, also inside an inline formula, after a
-% full stop or a low line and between a lowercase letter or a digit and an uppercase letter; in a
-% path after a slash; and in an inline formula before a space. A line that ends at such a point
-% keeps its spaces and leaves the rest of the line empty. The function adds no character, so the
-% printed names, paths and formulas do not change.
+% LuaLaTeX breaks a line of text only at a space or at a hyphenation point, and the full name of a Lean declaration or a path in the monospaced font holds neither.
+% TeX also breaks an inline formula only after a relation or a binary operation, and a Lean expression in a formula applies a function by a space.
+% The function below adds break points that the line breaker takes only when a line has no better break: in a monospaced name, also inside an inline formula, after a full stop or a low line and between a lowercase letter or a digit and an uppercase letter; in a path after a slash; and in an inline formula before a space.
+% A line that ends at such a point keeps its spaces and leaves the rest of the line empty.
+% The function adds no character, so the printed names, paths and formulas do not change.
 \directlua{
   local glyph_id = node.id("glyph")
   local glue_id = node.id("glue")
@@ -132,26 +131,23 @@
   end
   luatexbase.add_to_callback("pre_linebreak_filter", leanbreak, "paper.leanbreak")
 }
-% Some paragraphs hold long names and still find no break within the normal tolerance. The line
-% breaker then spreads the remaining space over the line instead of letting it run into the
-% margin.
+% Some paragraphs hold long names and still find no break within the normal tolerance.
+% The line breaker then spreads the remaining space over the line instead of letting it run into the margin.
 \setlength{\emergencystretch}{3em}
 % The command \lean typesets the full name of a Lean declaration.
 \newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
 % The environment leancode typesets Lean source copied from CrisisFramework/.
 \DefineVerbatimEnvironment{leancode}{Verbatim}{fontsize=\small}
-% The LaTeX environments definition and theorem state a Lean declaration, and they share one
-% counter in each chapter. papers/README.md states how a chapter uses them.
+% The LaTeX environments definition and theorem state a Lean declaration, and they share one counter in each chapter.
+% papers/README.md states how a chapter uses them.
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}[chapter]
 \theoremstyle{plain}
 \newtheorem{theorem}[definition]{Theorem}
 \crefname{definition}{Definition}{Definitions}
 \crefname{theorem}{Theorem}{Theorems}
-% Appendix C lists the definitions that the chapters explain without stating them. The command
-% \catfile opens the group of one Lean file and names the chapter that explains it, and the command
-% \catentry gives one entry: it steps the counter catalogentry, prints the Lean keyword and the
-% full name of the declaration, and carries the label decl:<full name>, so \cref prints the entry.
+% Appendix C lists the definitions that the chapters explain without stating them.
+% The command \catfile opens the group of one Lean file and names the chapter that explains it, and the command \catentry gives one entry: it steps the counter catalogentry, prints the Lean keyword and the full name of the declaration, and carries the label decl:<full name>, so \cref prints the entry.
 \newcounter{catalogentry}[chapter]
 \renewcommand{\thecatalogentry}{\thechapter.\arabic{catalogentry}}
 \crefname{catalogentry}{entry}{entries}
@@ -159,15 +155,14 @@
 \newcommand{\catfile}[2]{\par\smallskip\noindent{\small\texttt{#1} (#2)\par}\nopagebreak}
 \newcommand{\catentry}[2]{{\small\noindent\hangindent=7.5em\hangafter=1\refstepcounter{catalogentry}%
   \label{decl:#2}\makebox[3em][l]{\thecatalogentry}\makebox[4.5em][l]{#1}\lean{#2}\par}}
-% The command \leancommit prints the commit of this repository at which CI checked every Lean
-% declaration that the paper names. The decision session sets its value again before a
-% release.
+% The command \leancommit prints the commit of this repository at which CI checked every Lean declaration that the paper names.
+% The decision session sets its value again before a release.
 \newcommand{\leancommit}{\texttt{74e507bfd48a}}
 
 \title{Financial Crisis Mechanisms in Lean 4: Collateral, Debt Capacity, and Definitional Holes}
-\author{luxiant\thanks{AI tools took part in the formalization that this paper reports and in the drafting of
-  its text. \Cref{ch:ai} states which tools took part, which tasks the author delegated to them and
-  which tasks the author kept, and how their outputs were checked.}}
+\author{Theodore Salix\thanks{%
+  AI tools took part in the formalization that this paper reports and in the drafting of its text.
+  \Cref{ch:ai} states which tools took part, which tasks the author delegated to them and which tasks the author kept, and how their outputs were checked.}}
 \date{}
 
 \begin{document}
@@ -196,7 +191,6 @@
 \include{chapters/B-repro}
 \include{chapters/C-catalog}
 
-% The entries of the bibliography hold long titles, series keys and addresses, so the
-% bibliography sets loose lines instead of lines that run into the margin.
+% The entries of the bibliography hold long titles, series keys and addresses, so the bibliography sets loose lines instead of lines that run into the margin.
 {\sloppy\printbibliography}
 \end{document}

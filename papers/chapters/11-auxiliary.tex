@@ -1,15 +1,11 @@
 % This file holds chapter 11 of the paper, "Auxiliary claims and their measurement".
 %
 % The assignment lines below name the files that this chapter explains.
-% Each tracked Lean file of CrisisFramework/, each notebook task
-% directory of notebooks/ and the data manifest is assigned to exactly one
-% chapter or appendix. Another chapter refers to their declarations and
-% outputs with \cref and does not explain them again. The facility
-% scripts/chapters.py checks the assignment.
+% Each tracked Lean file of CrisisFramework/, each notebook task directory of notebooks/ and the data manifest is assigned to exactly one chapter or appendix.
+% Another chapter refers to their declarations and outputs with \cref and does not explain them again.
+% The facility scripts/chapters.py checks the assignment.
 %
-% This chapter also refers to the judgment paragraphs of declarations that
-% other chapters explain, and each notebook names its claim in its first
-% Markdown cell.
+% This chapter also refers to the judgment paragraphs of declarations that other chapters explain, and each notebook names its claim in its first Markdown cell.
 %
 % assigned: notebooks/t01-money-hierarchy/
 % assigned: notebooks/t02-leverage-cycle/
@@ -19,51 +15,99 @@
 % assigned: notebooks/t06-deposit-withdrawal/
 % assigned: data/manifest.json
 
-\chapter{Auxiliary claims and their measurement}
-\label{ch:auxiliary}
+% The directives below switch off the checks of chktex that report no defect in this file: 21 (commands inside formulas and inside the heads of tables) and 46 (the dollar signs of inline formulas).
+% chktex-file 21
+% chktex-file 46
 
-This chapter answers two questions. The first asks how the judgment paragraphs of the formal layers grade those claims of the declarations whose truth depends on the state of the world, and the second asks what published data show where a notebook of \texttt{notebooks/} measures a factor of such a claim. We call such a claim an \emph{auxiliary claim}, and the rule T-7 requires that the docstring of the declaration that makes it carry a judgment paragraph. Each topical chapter names the auxiliary claims of its files with their grades and refers to this chapter.
+\chapter{Auxiliary claims and their measurement}\label{ch:auxiliary}
 
-The assigned files of this chapter are the six notebook task directories \texttt{notebooks/\allowbreak{}t01-money-hierarchy/} to \texttt{notebooks/\allowbreak{}t06-deposit-withdrawal/} and the data manifest \texttt{data/\allowbreak{}manifest.json}. These files hold no Lean declaration, so they define no item of CQ-fin and answer none.
+This chapter answers two questions.
+The first asks how the judgment paragraphs of the formal layers grade those claims in declarations whose truth depends on the state of the world, and the second asks what published data show where a notebook in \texttt{notebooks/} measures a factor of such a claim.
+We call such a claim an \emph{auxiliary claim}, and rule T-7 requires the docstring of the declaration that makes it to include a judgment paragraph.
+Each topical chapter names the auxiliary claims of its files with their grades and refers to this chapter.
 
-\Cref{sec:auxiliary:rule} defines an auxiliary claim, the grades and the bypasses of an unmeasurable factor, following the ledger entries that set them. \Cref{sec:auxiliary:paragraphs} lists every judgment paragraph of \texttt{CrisisFramework/}. \Cref{sec:auxiliary:manifest} explains the data manifest and the function through which each notebook reads data. \Cref{sec:auxiliary:money-hierarchy,sec:auxiliary:leverage-cycle,sec:auxiliary:currency-funding,sec:auxiliary:swap-onlending,sec:auxiliary:collateral-eligibility,sec:auxiliary:deposit-withdrawal} explain the six notebooks in the order of their task IDs. \Cref{sec:auxiliary:holes} states that the assigned files of this chapter have no definitional holes.
+The assigned files of this chapter are the six notebook task directories \texttt{notebooks/\allowbreak{}t01-money-hierarchy/} to \texttt{notebooks/\allowbreak{}t06-deposit-withdrawal/} and the data manifest \texttt{data/\allowbreak{}manifest.json}.
+These files contain no Lean declaration, so they define no CQ-fin item and answer none.
 
-\section{Auxiliary claims and judgment paragraphs}
-\label{sec:auxiliary:rule}
+\Cref{sec:auxiliary:rule} defines an auxiliary claim, the grades and the bypasses of an unmeasurable factor, following the ledger entries that set them.
+\Cref{sec:auxiliary:paragraphs} lists every judgment paragraph of \texttt{CrisisFramework/}.
+\Cref{sec:auxiliary:manifest} explains the data manifest and the function through which each notebook reads data.
+\Cref{sec:auxiliary:money-hierarchy,sec:auxiliary:leverage-cycle,sec:auxiliary:currency-funding,sec:auxiliary:swap-onlending,sec:auxiliary:collateral-eligibility,sec:auxiliary:deposit-withdrawal} explain the six notebooks in the order of their task IDs.
+\Cref{sec:auxiliary:holes} states that the assigned files of this chapter have no definitional holes.
 
-The ledger entry CF-4960 defines an auxiliary claim. In our translation of that entry, an auxiliary claim is a claim that a declaration of a formal layer or its docstring makes and that meets the following conditions: it does not follow from unfolding definitions or from an accounting identity, the section of the work that its provenance names does not state it as it stands, and its truth depends on the state of the world. In our translation, the same entry names the places where an auxiliary claim stands, and we call each of them the \emph{site} of the claim.
+\section{Auxiliary claims and judgment paragraphs}\label{sec:auxiliary:rule}
 
-The ledger entry CF-4961 makes the judgment factor by factor. In our translation, the judgment first divides the claim into the factors on which its truth rests and gives each factor one of the following grades. A factor is a \emph{published measurement} when statistics, disclosures or normative texts that anyone can obtain give the quantity directly, and a \emph{restricted measurement} when only data whose recipients are limited, such as supervisors or the parties to a contract, give it directly. A factor is a \emph{proxy estimate} when no data give the quantity directly but prices, aggregates or the disclosures of other entities allow an estimate of it. A factor is \emph{unmeasurable} when no data give the quantity, and the judgment names the reason as a constructor of \lean{CrisisFramework.Observation.UndeterminedReason}, the type of reasons for an undetermined answer that \cref{ch:framework} explains. The grade of a claim that rests on several factors is the \emph{combination}, which is the lowest grade among the factors in the order published measurement, restricted measurement, proxy estimate and unmeasurable.
+The ledger entry CF-4960 defines an auxiliary claim.
+In our translation of that entry, an auxiliary claim is a claim that a declaration of a formal layer or its docstring makes and that meets the following conditions: it does not follow from unfolding definitions or from an accounting identity, the section of the work that its provenance names does not state it as it stands, and its truth depends on the state of the world.
+In our translation, the same entry names the places where an auxiliary claim stands, and we call each of them the \emph{site} of the claim.
 
-A judgment whose combination is unmeasurable either bypasses each unmeasurable factor or issues a new definitional hole for it, as the ledger entry CF-4965 requires. We use the term \emph{bypass} for an argument, of one of the forms that the ledger entry CF-4873 lists, that removes an unmeasurable factor from the claim, and the \emph{combination after the bypass} is the lowest grade among the factors that remain. In our translation of CF-4873, a \emph{characterization} proves a theorem that states exactly what a structure separates and what it cannot separate. A bypass \emph{outside the question} shows that no answer path of a competency question and no use of a declaration needs the distinction that the factor asks for. An \emph{exogenous input} receives the missing value as an input or as a parameter of a regime, and the observation layer registers that no source gives it. An \emph{absorption by an existing rule} shows that a rule already in force decides the case. A bypass \emph{out of scope} shows that the lack is a data gap or a gap in the sources that the project has obtained, and not a definition gap. An \emph{assertion at the place of use} states the property as a condition at the place where the declaration is used, or narrows the claim to the range that can be measured. No judgment paragraph of \texttt{CrisisFramework/} issues a new definitional hole, and none uses the forms exogenous input or absorption by an existing rule.
+The ledger entry CF-4961 makes the judgment factor by factor.
+In our translation, the judgment first divides the claim into the factors on which its truth rests and gives each factor one of the following grades.
+A factor is a \emph{published measurement} when statistics, disclosures, or normative texts that anyone can obtain give the quantity directly, and a \emph{restricted measurement} when only data whose recipients are limited, such as supervisors or the parties to a contract, give it directly.
+A factor is a \emph{proxy estimate} when no data give the quantity directly, but prices, aggregates, or disclosures from other entities allow an estimate.
+A factor is \emph{unmeasurable} when no data give the quantity, and the judgment names the reason as a constructor of \lean{CrisisFramework.Observation.UndeterminedReason}, the type of reasons for an undetermined answer that \cref{ch:framework} explains.
+The grade of a claim that rests on several factors is the \emph{combination}, the lowest grade among the factors in the order published measurement, restricted measurement, proxy estimate, and unmeasurable.
 
-In the phase \texttt{paper-1}, the decision session wrote six notebooks and ran each of them from top to bottom in a fresh Jupyter kernel. In our translation, its closure document \texttt{docs/\allowbreak{}phases/\allowbreak{}paper-1-closure.md} states that no notebook output changes the grade of a factor, because no notebook reaches both the quantity and the granularity that a factor asks for.
+A judgment whose combination is unmeasurable either bypasses each unmeasurable factor or issues a new definitional hole for it, as the ledger entry CF-4965 requires.
+We use the term \emph{bypass} for an argument, of one of the forms the ledger entry CF-4873 lists, that removes an unmeasurable factor from the claim; the \emph{combination after the bypass} is the lowest grade among the remaining factors.
+In our translation of CF-4873, a \emph{characterization} proves a theorem that states exactly what a structure separates and what it cannot separate.
+A bypass \emph{outside the question} shows that no answer path in a competency question, and no use of a declaration, needs the distinction the factor asks for.
+An \emph{exogenous input} receives the missing value as an input or as a regime parameter, and the observation layer registers that no source provides it.
+An \emph{absorption by an existing rule} shows that a rule already in force decides the case.
+A bypass \emph{out of scope} shows that the lack is a data gap or a gap in the sources that the project has obtained, and not a definition gap.
+An \emph{assertion at the place of use} states the property as a condition at the place where the declaration is used, or narrows the claim to the range that can be measured.
+No judgment paragraph in \texttt{CrisisFramework/} issues a new definitional hole, and none uses the forms exogenous input or absorption by an existing rule.
+
+In phase \texttt{paper-1}, the decision session wrote six notebooks and ran each from top to bottom in a fresh Jupyter kernel.
+In our translation, its closure document \texttt{docs/\allowbreak{}phases/\allowbreak{}paper-1-closure.md} states that no notebook output changes a factor's grade, because no notebook reaches both the quantity and granularity a factor requires.
 
 A notebook \emph{tests} an auxiliary claim when its first Markdown cell names the declaration whose judgment paragraph states the claim.
 
-\section{The judgment paragraphs of the formal layers}
-\label{sec:auxiliary:paragraphs}
+\section{The judgment paragraphs of the formal layers}\label{sec:auxiliary:paragraphs}
 
-This section lists the 33 judgment paragraphs of \texttt{CrisisFramework/}, grouped by the assigned chapter of the file that holds the declaration, in the order of the chapters. Each item names the declaration and gives, in our translation of the Korean paragraph, the auxiliary claim and its factors. Each item then states the grade of each factor and of the combination, the bypasses and the combination after them, the ledger entry that receives the judgment, and the notebook that tests the claim. In the sense of \cref{sec:auxiliary:rule}, the notebooks test 11 of the judgment paragraphs.
+This section lists the 33 judgment paragraphs of \texttt{CrisisFramework/}, grouped by the assigned chapter of the file that holds the declaration, in the order of the chapters.
+Each item names the declaration and, in our translation of the Korean paragraph, gives the auxiliary claim and its factors.
+Each item then states the grade of each factor and of the combination, the bypasses and the combination after them, the ledger entry that receives the judgment, and the notebook that tests the claim.
+In the sense of \cref{sec:auxiliary:rule}, the notebooks test 11 of the judgment paragraphs.
 
 \subsection{Nodes, decision units and networks}
 
 The following declarations belong to files that \cref{ch:nodes} explains.
 
 \begin{itemize}
-\item \lean{CrisisFramework.Definition.DecisionUnit}. Claim: that each actual decision unit carries exactly one of the mandates that its source distinguishes. Factors: (1) the boundary of a decision, unmeasurable (\texttt{noMeasurementSource}), bypassed as outside the question; (2) the purpose of a unit whose mandate public documents fix, a published measurement; (3) the purpose of a unit whose mandate only supervisory reports or documents between the parties fix, a restricted measurement; (4) the holders outside the classes of the source and the holders that move the shares of several mandates by one decision, unmeasurable (\texttt{attributionNotUnique}), bypassed by a characterization. Combination: unmeasurable; after the bypasses, a restricted measurement. Ledger entry: CF-5004. Notebook: none.
+\item \lean{CrisisFramework.Definition.DecisionUnit}.
+Claim: that each actual decision unit carries exactly one of the mandates that its source distinguishes.
+Factors: (1) the boundary of a decision, unmeasurable (\texttt{noMeasurementSource}), bypassed as outside the question; (2) the purpose of a unit whose mandate public documents fix, a published measurement; (3) the purpose of a unit whose mandate only supervisory reports or documents between the parties fix, a restricted measurement; (4) the holders outside the classes of the source and the holders that move the shares of several mandates by one decision, unmeasurable (\texttt{attributionNotUnique}), bypassed by a characterization.
+Combination: unmeasurable; after the bypasses, a restricted measurement.
+Ledger entry: CF-5004.
+Notebook: none.
 
-\item \lean{CrisisFramework.Accounting.eventOf}. Claim: that the two branches of failure that this map separates by the total assets and the total liabilities of the period are the insolvency component and the illiquidity component of \textcite{morris-shin-2016}. Factors: (1) the values of total assets and total liabilities that the balance sheet of the period states, a published measurement; (2) whether the total assets include the realized return of the risky asset that the solvency condition of the work uses, unmeasurable (\texttt{noMeasurementSource}), bypassed by characterization; (3) whether the two totals carry no damage from the run, unmeasurable (\texttt{counterfactualUnevaluated}), bypassed by characterization. Combination: unmeasurable; after the bypasses, a published measurement. Ledger entry: CF-5111. Notebook: none.
+\item \lean{CrisisFramework.Accounting.eventOf}.
+Claim: that the two branches of failure this map separates by total assets and total liabilities for the period are the insolvency and illiquidity components of \textcite{morris-shin-2016}.
+Factors: (1) the values of total assets and total liabilities that the balance sheet of the period states, a published measurement; (2) whether the total assets include the realized return of the risky asset that the solvency condition of the work uses, unmeasurable (\texttt{noMeasurementSource}), bypassed by characterization; (3) whether the two totals carry no damage from the run, unmeasurable (\texttt{counterfactualUnevaluated}), bypassed by characterization.
+Combination: unmeasurable; after the bypasses, a published measurement.
+Ledger entry: CF-5111.
+Notebook: none.
 
-\item \lean{CrisisFramework.Accounting.exists_exposureRaisesAggregate}. Claim: that the part of a claim above the collateral reaches the equity of the survivor and reduces the new debt that the leverage cap allows, and that a node that cannot pay its obligations from its cash-like assets and that new debt is counted in the aggregate. Factors: (1) the part of the claims on an obligor in a bankruptcy case above the collateral of that obligor, a published measurement; (2) the exposure to each other counterparty net of collateral and credit protection, a restricted measurement; (3) the amount and the timing of the part that reaches equity, unmeasurable (\texttt{noMeasurementSource}), bypassed by a characterization; (4) that the leverage cap always applies and that its equity is read in the same series as the equity of debt capacity, a published measurement; (5) the cash-like assets available for payment in the period, a proxy estimate. Combination: unmeasurable; after the bypass, a proxy estimate. Ledger entry: CF-5111. Notebook: none.
+\item \lean{CrisisFramework.Accounting.exists_exposureRaisesAggregate}.
+Claim: that the part of a claim above the collateral reaches the equity of the survivor and reduces the new debt that the leverage cap allows, and that a node that cannot pay its obligations from its cash-like assets and that new debt is counted in the aggregate.
+Factors: (1) the part of the claims on an obligor in a bankruptcy case above the collateral of that obligor, a published measurement; (2) the exposure to each other counterparty net of collateral and credit protection, a restricted measurement; (3) the amount and the timing of the part that reaches equity, unmeasurable (\texttt{noMeasurementSource}), bypassed by a characterization; (4) that the leverage cap always applies and that its equity is read in the same series as the equity of debt capacity, a published measurement; (5) the cash-like assets available for payment in the period, a proxy estimate.
+Combination: unmeasurable; after the bypass, a proxy estimate.
+Ledger entry: CF-5111.
+Notebook: none.
 \end{itemize}
 
 \subsection{Claims, triggers and losses}
 
-The following declaration belongs to a file that \cref{ch:claims} explains.
+The following declaration belongs to a file explained in \cref{ch:claims}.
 
 \begin{itemize}
-\item \lean{CrisisFramework.Accounting.debtCapacityHeadroom_reached_between_of_le_survivorLoss}. Claim: that, in a repayment failure, the part above the collateral of the obligor is subtracted, at that amount, from the equity on which the debt capacity of the surviving side stands. Factors: (1) the part of the claims on an obligor in a bankruptcy case above its collateral, a published measurement; (2) the exposure to each other counterparty net of collateral and credit protection, a restricted measurement; (3) the amount and the timing of the part that reaches equity, unmeasurable (\texttt{noMeasurementSource}), bypassed by a characterization; (4) that this equity is read in the same series as the equity of debt capacity, a published measurement. Combination: unmeasurable; after the bypass, a restricted measurement. Ledger entry: CF-5076. Notebook: none.
+\item \lean{CrisisFramework.Accounting.debtCapacityHeadroom_reached_between_of_le_survivorLoss}.
+Claim: that, in a repayment failure, the part above the collateral of the obligor is subtracted, at that amount, from the equity on which the debt capacity of the surviving side stands.
+Factors: (1) the part of the claims on an obligor in a bankruptcy case above its collateral, a published measurement; (2) the exposure to each other counterparty net of collateral and credit protection, a restricted measurement; (3) the amount and the timing of the part that reaches equity, unmeasurable (\texttt{noMeasurementSource}), bypassed by a characterization; (4) that this equity is read in the same series as the equity of debt capacity, a published measurement.
+Combination: unmeasurable; after the bypass, a restricted measurement.
+Ledger entry: CF-5076.
+Notebook: none.
 \end{itemize}
 
 \subsection{Collateral and debt capacity}
@@ -71,11 +115,26 @@ The following declaration belongs to a file that \cref{ch:claims} explains.
 The following declarations belong to files that \cref{ch:collateral} explains.
 
 \begin{itemize}
-\item \lean{CrisisFramework.Accounting.effectiveFundingLimit}. Claim: that the amount version of the collateral capacity and the room left in the debt capacity give upper bounds on funding on separate axes, and that the smaller of the two is the limit that actually binds. Factors: (1) that a liability-side cap exists, a published measurement; (2) the carrying amount of holdings that are not pledged as collateral, a published measurement; (3) the eligibility of those holdings, a restricted measurement; (4) that the value that the central bank assigns to collateral does not exceed its carrying amount, a published measurement; (5) that the value that private lenders assign to collateral does not exceed its carrying amount, a restricted measurement; (6) that new funding requires collateral, unmeasurable (\texttt{counterfactualUnevaluated}), bypassed by a characterization; (7) that funding actually reaches the smaller bound, a restricted measurement. Combination: unmeasurable; after the bypass, a restricted measurement. Ledger entry: CF-5301. Notebook: \cref{sec:auxiliary:leverage-cycle}.
+\item \lean{CrisisFramework.Accounting.effectiveFundingLimit}.
+Claim: that the amount version of the collateral capacity and the room left in the debt capacity give upper bounds on funding on separate axes, and that the smaller of the two is the limit that actually binds.
+Factors: (1) that a liability-side cap exists, a published measurement; (2) the carrying amount of holdings that are not pledged as collateral, a published measurement; (3) the eligibility of those holdings, a restricted measurement; (4) that the value that the central bank assigns to collateral does not exceed its carrying amount, a published measurement; (5) that the value that private lenders assign to collateral does not exceed its carrying amount, a restricted measurement; (6) that new funding requires collateral, unmeasurable (\texttt{counterfactualUnevaluated}), bypassed by a characterization; (7) that funding actually reaches the smaller bound, a restricted measurement.
+Combination: unmeasurable; after the bypass, a restricted measurement.
+Ledger entry: CF-5301.
+Notebook: \cref{sec:auxiliary:leverage-cycle}.
 
-\item \lean{CrisisFramework.Accounting.effectiveFundingLimit_le_of_hierarchy_above}. Claim: that the constraint of the entity that stands higher in the hierarchy is not smaller in its liability-side limit and not narrower in its asset-side eligibility. Factors: (1) that the liability-side limit of the higher entity is not smaller, unmeasurable (\texttt{noMeasurementSource}), bypassed by a characterization; (2) that the asset-side eligibility of the higher entity contains that of the lower entity, unmeasurable (\texttt{noMeasurementSource}), bypassed by a characterization; (3) the inputs of the two bounds, a restricted measurement. Combination: unmeasurable; after the bypasses, a restricted measurement. Ledger entry: CF-4982. Notebook: none.
+\item \lean{CrisisFramework.Accounting.effectiveFundingLimit_le_of_hierarchy_above}.
+Claim: that the constraint of the entity that stands higher in the hierarchy is not smaller in its liability-side limit and not narrower in its asset-side eligibility, so that the theorem becomes the upper-bound version of the fourth clause of the foundational thesis, under which the nodes at the top do not default but adjust.
+Factors: (1) that the liability-side limit of the higher entity is not smaller, unmeasurable (\texttt{noMeasurementSource}), bypassed by a characterization; (2) that the asset-side eligibility of the higher entity contains that of the lower entity, unmeasurable (\texttt{noMeasurementSource}), bypassed by a characterization; (3) the inputs of the two bounds, a restricted measurement.
+Combination: unmeasurable; after the bypasses, a restricted measurement.
+Ledger entry: CF-4982.
+Notebook: none.
 
-\item \lean{CrisisFramework.Accounting.collateralCapacityOf_le_of_assetEligible_imp}. Claim: that the collateral capacity of an entity does not fall when a central bank widens its eligible collateral. Factors: (1) that the asset-side eligibility of the constraint of the entity follows the eligible collateral of the central bank, unmeasurable (\texttt{noMeasurementSource}), bypassed by a characterization; (2) that a published widening of eligibility becomes actual acceptance, a proxy estimate. Combination: unmeasurable; after the bypass, a proxy estimate. Ledger entry: CF-4986. Notebook: \cref{sec:auxiliary:collateral-eligibility}.
+\item \lean{CrisisFramework.Accounting.collateralCapacityOf_le_of_assetEligible_imp}.
+Claim: that the collateral capacity of an entity does not fall when a central bank widens its eligible collateral.
+Factors: (1) that the asset-side eligibility of the constraint of the entity follows the eligible collateral of the central bank, unmeasurable (\texttt{noMeasurementSource}), bypassed by a characterization; (2) that a published widening of eligibility becomes actual acceptance, a proxy estimate.
+Combination: unmeasurable; after the bypass, a proxy estimate.
+Ledger entry: CF-4986.
+Notebook: \cref{sec:auxiliary:collateral-eligibility}.
 \end{itemize}
 
 \subsection{The hierarchy}
@@ -83,19 +142,55 @@ The following declarations belong to files that \cref{ch:collateral} explains.
 The following declarations belong to files that \cref{ch:hierarchy} explains.
 
 \begin{itemize}
-\item \lean{CrisisFramework.Accounting.liabilityTotalBelowOf}. Claim: that the money asset map places nonbank holders below banks and all banks at one level, so that this total gathers the liabilities to holders outside the bank sector and the total of its complement gathers the liabilities to the bank sector and above. Factors: (1) that the money asset of a nonbank holder is weaker than that of a bank, unmeasurable (\texttt{noMeasurementSource}), bypassed by a characterization; (2) that the money assets of all banks are equally strong, unmeasurable (\texttt{noMeasurementSource}), bypassed by a characterization; (3) the liabilities of the bank sector divided by holding sector, a published measurement. Combination: unmeasurable; after the bypasses, a published measurement. Ledger entry: CF-4982. Notebook: \cref{sec:auxiliary:money-hierarchy}.
+\item \lean{CrisisFramework.Accounting.liabilityTotalBelowOf}.
+Claim: that the money asset map places nonbank holders below banks and all banks at one level, so this total gathers the liabilities to holders outside the bank sector and the total of its complement gathers the liabilities to the bank sector and above.
+Factors: (1) that the money asset of a nonbank holder is weaker than that of a bank, unmeasurable (\texttt{noMeasurementSource}), bypassed by a characterization; (2) that the money assets of all banks are equally strong, unmeasurable (\texttt{noMeasurementSource}), bypassed by a characterization; (3) the liabilities of the bank sector divided by holding sector, a published measurement.
+Combination: unmeasurable; after the bypasses, a published measurement.
+Ledger entry: CF-4982.
+Notebook: \cref{sec:auxiliary:money-hierarchy}.
 
-\item \lean{CrisisFramework.Accounting.liabilityTotalNotBelowOf_lt_of_liabilityCap_lt}. Claim: that the two assumptions of the theorem, that the constraint binds at two dates and that the total below stays equal, capture in reality the phase that \textcite{shin-shin-2010} describe. Factors: (1) that total liabilities equal the cap times equity at both dates, unmeasurable (\texttt{noMeasurementSource}), bypassed by characterization; (2) that the total below is equal at both dates, unmeasurable (\texttt{noMeasurementSource}), bypassed by a characterization; (3) total liabilities, a published measurement. Combination: unmeasurable; after the bypasses, a published measurement. Ledger entry: CF-4982. Notebook: none.
+\item \lean{CrisisFramework.Accounting.liabilityTotalNotBelowOf_lt_of_liabilityCap_lt}.
+Claim: that the two assumptions of the theorem, that the constraint binds at two dates and that the total below stays equal, capture in reality the phase that \textcite{shin-shin-2010} describe.
+Factors: (1) that total liabilities equal the cap times equity at both dates, unmeasurable (\texttt{noMeasurementSource}), bypassed by characterization; (2) that the total below is equal at both dates, unmeasurable (\texttt{noMeasurementSource}), bypassed by a characterization; (3) total liabilities, a published measurement.
+Combination: unmeasurable; after the bypasses, a published measurement.
+Ledger entry: CF-4982.
+Notebook: none.
 
-\item \lean{CrisisFramework.Accounting.bookCapitalOf}. Claim: that common equity, preferred stock and subordinated debt can be read separately in different lines of the body of financial statements and of their notes. Factors, each as a published measurement: (1) common equity; (2) preferred stock; (3) subordinated debt; (4) the boundary between these components. Combination: a published measurement. Ledger entry: CF-4966. Notebook: none.
+\item \lean{CrisisFramework.Accounting.bookCapitalOf}.
+Claim: that common equity, preferred stock, and subordinated debt can be read separately in different lines in the body of the financial statements and their notes, so that the disclosures hold the material from which a regime chooses its scope.
+Factors, each as a published measurement: (1) common equity; (2) preferred stock; (3) subordinated debt; (4) the boundary between these components.
+Combination: a published measurement.
+Ledger entry: CF-4966.
+Notebook: none.
 
-\item \lean{CrisisFramework.Accounting.shortTermLiabilityOf}. Claim: that the form of this total, which cuts the maturities of liabilities at one horizon by their expiry, equals the index of the contractual maturity mismatch metric of supervisory norms and differs from the line by which the liquidity coverage ratio divides its stress window, and that finer maturity buckets, which supervisory reports receive in separate cells, are the difference of totals cut at two horizons. Factors: (1) the window of the liquidity coverage ratio, a published measurement; (2) the cells of the finer buckets, a restricted measurement. Combination: a restricted measurement. Ledger entry: CF-4970. Notebook: none.
+\item \lean{CrisisFramework.Accounting.shortTermLiabilityOf}.
+Claim: that the form of this total, which cuts the maturities of liabilities at one horizon by their expiry, equals the index of the contractual maturity mismatch metric of supervisory norms and differs from the line by which the liquidity coverage ratio divides its stress window, and that finer maturity buckets, which supervisory reports receive in separate cells, are the difference of totals cut at two horizons.
+Factors: (1) the window of the liquidity coverage ratio, a published measurement; (2) the cells of the finer buckets, a restricted measurement.
+Combination: a restricted measurement.
+Ledger entry: CF-4970.
+Notebook: none.
 
-\item \lean{CrisisFramework.Accounting.shortTermLiabilityOf_le_liabilityTotalOf}. Claim: that the amount withdrawn, which the judgment of withdrawal coverage receives, comes from the short-term liability total. Factors: (1) the measurement of the short-term liability total, a restricted measurement; (2) that the withdrawals of a period do not come from liabilities whose contractual maturity lies beyond the horizon, unmeasurable (\texttt{noMeasurementSource}), bypassed by a characterization. Combination: unmeasurable; after the bypass, a restricted measurement. Ledger entry: CF-4970. Notebook: \cref{sec:auxiliary:deposit-withdrawal}.
+\item \lean{CrisisFramework.Accounting.shortTermLiabilityOf_le_liabilityTotalOf}.
+Claim: that the amount withdrawn, which the judgment of withdrawal coverage receives, comes from the short-term liability total, so that the inequality of the theorem links the arguments of the solvency judgment and of the judgment of withdrawal coverage.
+Factors: (1) the measurement of the short-term liability total, a restricted measurement; (2) that the withdrawals of a period do not come from liabilities whose contractual maturity lies beyond the horizon, unmeasurable (\texttt{noMeasurementSource}), bypassed by a characterization.
+Combination: unmeasurable; after the bypass, a restricted measurement.
+Ledger entry: CF-4970.
+Notebook: \cref{sec:auxiliary:deposit-withdrawal}.
 
-\item \lean{CrisisFramework.Accounting.exists_upperAdjustsLowerFails}. Claim: that a configuration occurs in reality in which, of two entities strictly separated in the hierarchy, the upper entity survives by adjustment and the lower entity fails in repayment, and that this configuration is what the fourth clause of the foundational thesis describes. Factors: (1) that the strengths of the money assets that the two entities hold separate them strictly in the hierarchy, unmeasurable (\texttt{noMeasurementSource}), bypassed by a characterization; (2) that the lower entity paid less than the amount due in the period, unmeasurable (\texttt{noMeasurementSource}), bypassed as out of scope; (3) that the upper entity paid all that it owed, unmeasurable (\texttt{noMeasurementSource}), bypassed as out of scope; (4) that the total assets of the upper entity fell in the period, a published measurement; (5) that the upper entity stayed solvent in each currency at both dates, unmeasurable (\texttt{noMeasurementSource}), bypassed as out of scope. Combination: unmeasurable; after the bypasses, a published measurement. Ledger entry: CF-4970. Notebook: \cref{sec:auxiliary:money-hierarchy}.
+\item \lean{CrisisFramework.Accounting.exists_upperAdjustsLowerFails}.
+Claim: that a configuration occurs in reality in which, of two entities strictly separated in the hierarchy, the upper entity survives by adjustment and the lower entity fails in repayment, and this configuration is what the fourth clause of the foundational thesis describes.
+Factors: (1) that the strengths of the money assets that the two entities hold separate them strictly in the hierarchy, unmeasurable (\texttt{noMeasurementSource}), bypassed by a characterization; (2) that the lower entity paid less than the amount due in the period, unmeasurable (\texttt{noMeasurementSource}), bypassed as out of scope; (3) that the upper entity paid all that it owed, unmeasurable (\texttt{noMeasurementSource}), bypassed as out of scope; (4) that the total assets of the upper entity fell in the period, a published measurement; (5) that the upper entity stayed solvent in each currency at both dates, unmeasurable (\texttt{noMeasurementSource}), bypassed as out of scope.
+Combination: unmeasurable; after the bypasses, a published measurement.
+Ledger entry: CF-4970.
+Notebook: \cref{sec:auxiliary:money-hierarchy}.
 
-\item \lean{CrisisFramework.Observation.repaymentAndAdjustmentFrom}. Claim: that the solvency judgment that this assembly receives measures the solvency condition that separates the two branches of failure in \textcite{morris-shin-2016}. Factors: the same factors as the paragraph of \lean{CrisisFramework.Accounting.eventOf} (\cref{decl:CrisisFramework.Accounting.eventOf}): (1) the stated values of total assets and total liabilities, a published measurement; (2) whether total assets include the realized return of the risky asset, unmeasurable (\texttt{noMeasurementSource}); (3) whether the totals carry no damage from the run, unmeasurable (\texttt{counterfactualUnevaluated}). Bypasses: factors 2 and 3 by the same characterizations as that paragraph. Combination: unmeasurable; after the bypasses, a published measurement. Ledger entry: CF-5166. Notebook: none.
+\item \lean{CrisisFramework.Observation.repaymentAndAdjustmentFrom}.
+Claim: that the solvency judgment that this assembly receives measures the solvency condition that separates the two branches of failure in \textcite{morris-shin-2016}.
+Factors: the same factors as the paragraph of \lean{CrisisFramework.Accounting.eventOf} (\cref{decl:CrisisFramework.Accounting.eventOf}): (1) the stated values of total assets and total liabilities, a published measurement; (2) whether total assets include the realized return of the risky asset, unmeasurable (\texttt{noMeasurementSource}); (3) whether the totals carry no damage from the run, unmeasurable (\texttt{counterfactualUnevaluated}).
+Bypasses: factors 2 and 3 by the same characterizations as that paragraph.
+Combination: unmeasurable; after the bypasses, a published measurement.
+Ledger entry: CF-5166.
+Notebook: none.
 \end{itemize}
 
 \subsection{Currencies and funding}
@@ -103,23 +198,68 @@ The following declarations belong to files that \cref{ch:hierarchy} explains.
 The following declarations belong to files that \cref{ch:currency} explains.
 
 \begin{itemize}
-\item \lean{CrisisFramework.Definition.globalCurrencyStandingFamily}. Claim: that this assignment gives the actual reach of the dollar and the euro, where the leading currency of a role is the currency with the largest share of use in that role after the domestic use inside each issuing area is removed. Factors: (1) that both currencies are used outside their issuing areas in the role of debt denomination, a published measurement; (2) that the dollar leads in the role of official reserves, a published measurement; (3) that the dollar leads in the role of trade invoicing, a proxy estimate; (4) that the euro does not lead in the role of official reserves, a published measurement; (5) that the euro does not lead in the role of trade invoicing, a proxy estimate. Combination: a proxy estimate. Ledger entry: CF-5171. Notebook: \cref{sec:auxiliary:currency-funding}.
+\item \lean{CrisisFramework.Definition.globalCurrencyStandingFamily}.
+Claim: that this assignment captures the actual reach of the dollar and the euro, where the leading currency in a role is the currency with the largest share of use in that role after removing domestic use within each issuing area.
+Factors: (1) that both currencies are used outside their issuing areas in the role of debt denomination, a published measurement; (2) that the dollar leads in the role of official reserves, a published measurement; (3) that the dollar leads in the role of trade invoicing, a proxy estimate; (4) that the euro does not lead in the role of official reserves, a published measurement; (5) that the euro does not lead in the role of trade invoicing, a proxy estimate.
+Combination: a proxy estimate.
+Ledger entry: CF-5171.
+Notebook: \cref{sec:auxiliary:currency-funding}.
 
-\item \lean{CrisisFramework.Definition.CurrencyStanding.coverCandidate}. Claim: that, under stress, the currency that covers an obligation must be as broad as the currency of the obligation on both the funding axis and the reserve axis. Factors: (1) that the path that converts funding in a narrow currency into a broad currency is blocked under stress, a proxy estimate, because the cross-currency basis gives the blockage as a daily price for each currency \parencite{avdjiev-du-koch-shin-2017}, under the premise that the price stands in for the blocked quantity; (2) that the reserve axis separates the blockage apart from the funding axis, unmeasurable (\texttt{noMeasurementSource}), bypassed by a characterization. Combination: unmeasurable; after the bypass, a proxy estimate. Ledger entry: CF-5010. Notebook: \cref{sec:auxiliary:currency-funding}.
+\item \lean{CrisisFramework.Definition.CurrencyStanding.coverCandidate}.
+Claim: that, under stress, the currency that covers an obligation must be as broad as the currency of the obligation on both the funding axis and the reserve axis.
+Factors: (1) that the path that converts funding in a narrow currency into a broad currency is blocked under stress, a proxy estimate, because the cross-currency basis gives the blockage as a daily price for each currency \parencite{avdjiev-du-koch-shin-2017}, under the premise that the price stands in for the blocked quantity; (2) that the reserve axis separates the blockage apart from the funding axis, unmeasurable (\texttt{noMeasurementSource}), bypassed by a characterization.
+Combination: unmeasurable; after the bypass, a proxy estimate.
+Ledger entry: CF-5010.
+Notebook: \cref{sec:auxiliary:currency-funding}.
 
-\item \lean{CrisisFramework.Definition.PublicPutAccess.ofDomestic}. Claim: that an entity whose emergency funding tier reaches the public liquidity put reaches the lending facility of the central bank in its domestic currency. Factors: (1) that the entity meets the counterparty eligibility of the central bank of the jurisdiction where it is located, a proxy estimate; (2) that the lending facility of that central bank stands in its own currency and that establishments in its jurisdiction reach it, a published measurement; (3) that an eligible entity actually reaches the facility, a proxy estimate. Combination: a proxy estimate. Ledger entry: CF-5018. Notebook: none, and the notebook of \cref{sec:auxiliary:swap-onlending} refers to the paragraph where it reads operations without bidders.
+\item \lean{CrisisFramework.Definition.PublicPutAccess.ofDomestic}.
+Claim: that an entity whose emergency funding tier reaches the public liquidity put reaches the lending facility of the central bank in its domestic currency.
+Factors: (1) that the entity meets the counterparty eligibility of the central bank of the jurisdiction where it is located, a proxy estimate; (2) that the lending facility of that central bank stands in its own currency and that establishments in its jurisdiction reach it, a published measurement; (3) that an eligible entity actually reaches the facility, a proxy estimate.
+Combination: a proxy estimate.
+Ledger entry: CF-5018.
+Notebook: none; the notebook for \cref{sec:auxiliary:swap-onlending} refers to the paragraph where it reads operations without bidders.
 
-\item \lean{CrisisFramework.Definition.PublicPutAccess.ofDomesticAndSwap}. Claim: that an entity whose emergency funding tier reaches the public liquidity put, and which falls within the onlending of a foreign currency that a central bank swap line supplies, reaches the public supply of that currency. Factors: (1) that the entity meets the counterparty eligibility of the receiving central bank, a proxy estimate; (2) that the counterparties and the supplied currency of each swap line are published, a published measurement; (3) that the receiving central bank sets and publishes the terms of the onlending and the eligible institutions, which are its domestic counterparties, a published measurement; (4) that an eligible entity actually reaches the onlending, a proxy estimate. Combination: a proxy estimate. Ledger entry: CF-5018. Notebook: \cref{sec:auxiliary:swap-onlending}.
+\item \lean{CrisisFramework.Definition.PublicPutAccess.ofDomesticAndSwap}.
+Claim: that an entity whose emergency funding tier reaches the public liquidity put, and which falls within the onlending of a foreign currency that a central bank swap line supplies, reaches the public supply of that currency.
+Factors: (1) that the entity meets the counterparty eligibility of the receiving central bank, a proxy estimate; (2) that the counterparties and the supplied currency of each swap line are published, a published measurement; (3) that the receiving central bank sets and publishes the terms of the onlending and the eligible institutions, which are its domestic counterparties, a published measurement; (4) that an eligible entity actually reaches the onlending, a proxy estimate.
+Combination: a proxy estimate.
+Ledger entry: CF-5018.
+Notebook: \cref{sec:auxiliary:swap-onlending}.
 
-\item \lean{CrisisFramework.Definition.FundingFailureIncidence}. Claim: that funding across currencies can break in one currency while it stands in another. Factor: whether funding in another currency stands at a time when funding in one currency is blocked, a published measurement. Combination: a published measurement. Ledger entry: CF-5155. Notebook: \cref{sec:auxiliary:currency-funding}.
+\item \lean{CrisisFramework.Definition.FundingFailureIncidence}.
+Claim: that funding across currencies can break in one currency while it stands in another.
+Factor: whether funding in another currency stands at a time when funding in one currency is blocked, a published measurement.
+Combination: a published measurement.
+Ledger entry: CF-5155.
+Notebook: \cref{sec:auxiliary:currency-funding}.
 
-\item \lean{CrisisFramework.Accounting.constraintWithPublicPut}. Claim: that the liability cap of an entity that reaches the public liquidity put widens by the lending of the central bank in that currency, and that its asset eligibility widens by the collateral that the central bank accepts. Factors, each as a proxy estimate: (1) that the entity meets the counterparty eligibility of the central bank where it is located; (2) that an eligible entity actually reaches the facility; (3) that the lending of the central bank raises the liability-side cap; (4) that published eligible collateral is accepted. Combination: a proxy estimate. Ledger entry: CF-5018. Notebook: \cref{sec:auxiliary:collateral-eligibility}.
+\item \lean{CrisisFramework.Accounting.constraintWithPublicPut}.
+Claim: that the liability cap of an entity that reaches the public liquidity put widens by the central bank's lending in that currency, and its asset eligibility widens by the collateral the central bank accepts.
+Factors, each as a proxy estimate: (1) that the entity meets the counterparty eligibility of the central bank where it is located; (2) that an eligible entity actually reaches the facility; (3) that the lending of the central bank raises the liability-side cap; (4) that published eligible collateral is accepted.
+Combination: a proxy estimate.
+Ledger entry: CF-5018.
+Notebook: \cref{sec:auxiliary:collateral-eligibility}.
 
-\item \lean{CrisisFramework.Accounting.fundingLinkMismatchSize}. Claim: that, in a pair of currencies where a funding link stands, the liability total in the liability currency and the asset total in the asset currency are the size of the currency mismatch. Factors: (1) that the liability funded the asset, together with its share, unmeasurable (\texttt{attributionNotUnique}), bypassed as outside the question; (2) the balance of liabilities in the liability currency at the granularity of an entity, a restricted measurement; (3) the balance of assets in the asset currency at the granularity of an entity, a restricted measurement. Combination: unmeasurable; after the bypass, a restricted measurement. Ledger entry: CF-5151. Notebook: \cref{sec:auxiliary:currency-funding}.
+\item \lean{CrisisFramework.Accounting.fundingLinkMismatchSize}.
+Claim: that in a pair of currencies with a funding link, the liability total in the liability currency and the asset total in the asset currency are the size of the currency mismatch.
+Factors: (1) that the liability funded the asset, together with its share, unmeasurable (\texttt{attributionNotUnique}), bypassed as outside the question; (2) the balance of liabilities in the liability currency at the granularity of an entity, a restricted measurement; (3) the balance of assets in the asset currency at the granularity of an entity, a restricted measurement.
+Combination: unmeasurable; after the bypass, a restricted measurement.
+Ledger entry: CF-5151.
+Notebook: \cref{sec:auxiliary:currency-funding}.
 
-\item \lean{CrisisFramework.Accounting.failsRepayment_eq_true_of_carryingCurrency_ne}. Claim: that the repayment failure judgment in a currency being true for an entity whose eligible collateral is all carried in other currencies is the place where the edge of the definition layer, by which the transmission of a currency mismatch raises the possibility of repayment failure, reaches that judgment. Factors: (1) whether a supervisory constraint matches liquidity limits currency by currency, a published measurement; (2) whether lenders accept collateral in another currency for a loan in the currency, a published measurement; (3) whether the path to obtain the currency by pledging collateral or selling assets in another currency was open at the time, unmeasurable (\texttt{counterfactualUnevaluated}), bypassed by characterization. Combination: unmeasurable; after the bypass, a published measurement. Ledger entry: CF-5151. Notebook: none.
+\item \lean{CrisisFramework.Accounting.failsRepayment_eq_true_of_carryingCurrency_ne}.
+Claim: that the repayment failure judgment in a currency being true for an entity whose eligible collateral is all carried in other currencies is the place where the edge of the definition layer, by which the transmission of a currency mismatch raises the possibility of repayment failure, reaches that judgment.
+Factors: (1) whether a supervisory constraint matches liquidity limits currency by currency, a published measurement; (2) whether lenders accept collateral in another currency for a loan in the currency, a published measurement; (3) whether the path to obtain the currency by pledging collateral or selling assets in another currency was open at the time, unmeasurable (\texttt{counterfactualUnevaluated}), bypassed by characterization.
+Combination: unmeasurable; after the bypass, a published measurement.
+Ledger entry: CF-5151.
+Notebook: none.
 
-\item \lean{CrisisFramework.Observation.debtAssetCurrencyPairingVia}. Claim: that the two balances that this assembly returns are the liability balance and the asset balance of the requested pair of currencies. Factors: (1) the balance of liabilities in the liability currency at the granularity of an entity, a restricted measurement; (2) the balance of assets in the asset currency at the granularity of an entity, a restricted measurement; (3) whether the official channels of the list separate the requested currency, unmeasurable (\texttt{structureLacksTarget}), bypassed by characterization and by an assertion at the place of use. Combination: unmeasurable; after the bypasses, a restricted measurement. Ledger entry: CF-5167. Notebook: none.
+\item \lean{CrisisFramework.Observation.debtAssetCurrencyPairingVia}.
+Claim: that this assembly returns the liability and asset balances for the requested currency pair.
+Factors: (1) the balance of liabilities in the liability currency at the granularity of an entity, a restricted measurement; (2) the balance of assets in the asset currency at the granularity of an entity, a restricted measurement; (3) whether the official channels of the list separate the requested currency, unmeasurable (\texttt{structureLacksTarget}), bypassed by characterization and by an assertion at the place of use.
+Combination: unmeasurable; after the bypasses, a restricted measurement.
+Ledger entry: CF-5167.
+Notebook: none.
 \end{itemize}
 
 \subsection{Holder mandates and capital regulation}
@@ -127,63 +267,131 @@ The following declarations belong to files that \cref{ch:currency} explains.
 The following declarations belong to files that \cref{ch:holders} explains.
 
 \begin{itemize}
-\item \lean{CrisisFramework.Accounting.adjustedCapitalOf}. Claim: that, in an institution that uses regulatory capital as its starting point, the adjustment from regulatory capital to internal capital closes as deductions and additions of item amounts, as the adjustment from book capital to regulatory capital does. Factors: (1) the form of the adjustment from book capital to regulatory capital, a published measurement; (2) the form of the adjustment from regulatory capital to internal capital, a restricted measurement. Combination: a restricted measurement. Ledger entry: CF-5007. Notebook: none.
+\item \lean{CrisisFramework.Accounting.adjustedCapitalOf}.
+Claim: that, in an institution that uses regulatory capital as its starting point, the adjustment from regulatory capital to internal capital closes as deductions and additions of item amounts, as the adjustment from book capital to regulatory capital does.
+Factors: (1) the form of the adjustment from book capital to regulatory capital, a published measurement; (2) the form of the adjustment from regulatory capital to internal capital, a restricted measurement.
+Combination: a restricted measurement.
+Ledger entry: CF-5007.
+Notebook: none.
 
-\item \lean{CrisisFramework.Definition.HolderMandate.bindsCapitalDenominator}. Claim: that the constraint on a holder with a liability-matching mandate has a form in which capital enters, although the source attaches that mandate only to a closer match between assets and liabilities and does not mention capital. Factors, each as a published measurement: (1) the capital of insurers; (2) the capital of liability-driven investment funds; (3) the capital of defined benefit pension schemes. Combination: a published measurement. Ledger entry: CF-5004. Notebook: none.
+\item \lean{CrisisFramework.Definition.HolderMandate.bindsCapitalDenominator}.
+Claim: that the constraint on a holder with a liability-matching mandate has a form in which capital enters, although the source attaches that mandate only to a closer match between assets and liabilities and does not mention capital.
+Factors, each as a published measurement: (1) the capital of insurers; (2) the capital of liability-driven investment funds; (3) the capital of defined benefit pension schemes.
+Combination: a published measurement.
+Ledger entry: CF-5004.
+Notebook: none.
 
-\item \lean{CrisisFramework.Definition.HolderMandate.bindsAssetEligibility}. Claim: that the constraint on a holder with a liability-matching mandate binds the quality of the assets that it holds and ties them to the liabilities that they match. Factors, each as a published measurement: (1) the assets of insurers; (2) the assets of defined benefit pension schemes. Combination: a published measurement. Ledger entry: CF-5004. Notebook: none.
+\item \lean{CrisisFramework.Definition.HolderMandate.bindsAssetEligibility}.
+Claim: that the constraint on a holder with a liability-matching mandate binds the quality of the assets that it holds and ties them to the liabilities that they match.
+Factors, each as a published measurement: (1) the assets of insurers; (2) the assets of defined benefit pension schemes.
+Combination: a published measurement.
+Ledger entry: CF-5004.
+Notebook: none.
 \end{itemize}
 
 \subsection{Trade finance}
 
-The following declaration belongs to a file that \cref{ch:tradefinance} explains.
+The following declaration belongs to a file explained in \cref{ch:tradefinance}.
 
 \begin{itemize}
-\item \lean{CrisisFramework.Definition.lcTradesSharingClaim_sameInvoiceCurrency}. Claim: that the rules for documentary credits guarantee the currency match that the statement assumes for each of two trades, namely that the claim that financed a trade settled by letter of credit is in the currency of the invoice. Factors: (1) that a claim arising from the letter of credit is in the currency of the invoice, a restricted measurement; (2) that another claim contractually tied to the letter of credit is in the currency of the invoice, a restricted measurement; (3) that a loan not tied to the letter of credit that financed the trade is in the currency of the invoice, unmeasurable (\texttt{attributionNotUnique}), bypassed by a characterization. Combination: unmeasurable; after the bypass, a restricted measurement. Ledger entry: CF-5002. Notebook: none.
+\item \lean{CrisisFramework.Definition.lcTradesSharingClaim_sameInvoiceCurrency}.
+Claim: that the rules for documentary credits guarantee the currency match the statement assumes for each of two trades, namely that the claim that financed a trade settled by letter of credit is in the currency of the invoice.
+Factors: (1) that a claim arising from the letter of credit is in the currency of the invoice, a restricted measurement; (2) that another claim contractually tied to the letter of credit is in the currency of the invoice, a restricted measurement; (3) that a loan not tied to the letter of credit that financed the trade is in the currency of the invoice, unmeasurable (\texttt{attributionNotUnique}), bypassed by a characterization.
+Combination: unmeasurable; after the bypass, a restricted measurement.
+Ledger entry: CF-5002.
+Notebook: none.
 \end{itemize}
 
 \subsection{Sanctions}
 
-The following declarations belong to files that \cref{ch:sanctions} explains.
+The following declarations belong to files explained in \cref{ch:sanctions}.
 
 \begin{itemize}
-\item \lean{CrisisFramework.Definition.StakeNet.chainValue}. Claim: that the share of indirect ownership that the article names is the product of the stakes along the chain. Factors: (1) the method by which the European Union counts indirect shares in the article that spreads from listed entities, unmeasurable (\texttt{legalTextAmbiguous}), bypassed by characterization; (2) the stakes of each link and the enumeration of chains, a restricted measurement. Combination: unmeasurable; after the bypass, a restricted measurement. Ledger entry: CF-5117. Notebook: none.
+\item \lean{CrisisFramework.Definition.StakeNet.chainValue}.
+Claim: that the share of indirect ownership that the article names is the product of the stakes along the chain.
+Factors: (1) the method by which the European Union counts indirect shares in the article that spreads from listed entities, unmeasurable (\texttt{legalTextAmbiguous}), bypassed by characterization; (2) the stakes of each link and the enumeration of chains, a restricted measurement.
+Combination: unmeasurable; after the bypass, a restricted measurement.
+Ledger entry: CF-5117.
+Notebook: none.
 
-\item \lean{CrisisFramework.Definition.ProhibitionTimingFamily}. Claim: that the wording of the version in force at each date and the identity of a measure across versions are values taken from published wording. Factors: (1) the wording of the version in force at each date, a published measurement; (2) the identity across versions of a measure that matches one article, a published measurement; (3) the identity across versions of a measure that is part of a paragraph or spans several articles, a proxy estimate. Combination: a proxy estimate. Ledger entry: CF-5133. Notebook: none.
+\item \lean{CrisisFramework.Definition.ProhibitionTimingFamily}.
+Claim: that the wording of the version in force at each date and the identity of a measure across versions are values taken from published wording.
+Factors: (1) the wording of the version in force at each date, a published measurement; (2) the identity across versions of a measure that matches one article, a published measurement; (3) the identity across versions of a measure that is part of a paragraph or spans several articles, a proxy estimate.
+Combination: a proxy estimate.
+Ledger entry: CF-5133.
+Notebook: none.
 
-\item \lean{CrisisFramework.Definition.MessagingSystemAccess.linkedVia}. Claim: that a messaging link stands between two entities when they share one system. Factors: (1) the system to which each entity connects, a restricted measurement; (2) the bilateral relationship between two entities, unmeasurable (\texttt{noMeasurementSource}), bypassed by characterization. Combination: unmeasurable; after the bypass, a restricted measurement. Ledger entry: CF-5133. Notebook: none.
+\item \lean{CrisisFramework.Definition.MessagingSystemAccess.linkedVia}.
+Claim: that a messaging link stands between two entities when they share one system.
+Factors: (1) the system to which each entity connects, a restricted measurement; (2) the bilateral relationship between two entities, unmeasurable (\texttt{noMeasurementSource}), bypassed by characterization.
+Combination: unmeasurable; after the bypass, a restricted measurement.
+Ledger entry: CF-5133.
+Notebook: none.
 
-\item \lean{CrisisFramework.Definition.cutsEdgeAt}. Claim: that the condition under which an entity stands inside a prohibition is the disjunction of listing, of the spread through ownership under the chosen count and of agency. Factors: (1) membership of a list, a published measurement; (2) the stakes between banks and holding companies of the United States and whether a relationship is direct or indirect, a published measurement; (3) the stakes of each link and the enumeration of chains for other entities, a restricted measurement; (4) the method by which the European Union counts indirect shares, unmeasurable (\texttt{legalTextAmbiguous}), bypassed by characterization; (5) relationships of agency and direction, unmeasurable (\texttt{noMeasurementSource}), bypassed as outside the question; (6) control beside ownership, unmeasurable (\texttt{structureLacksTarget}), bypassed as outside the question. Combination: unmeasurable; after the bypasses, a restricted measurement. Ledger entry: CF-5170. Notebook: none.
+\item \lean{CrisisFramework.Definition.cutsEdgeAt}.
+Claim: that the condition under which an entity stands inside a prohibition is the disjunction of listing, of the spread through ownership under the chosen count and of agency.
+Factors: (1) membership of a list, a published measurement; (2) the stakes between banks and holding companies of the United States and whether a relationship is direct or indirect, a published measurement; (3) the stakes of each link and the enumeration of chains for other entities, a restricted measurement; (4) the method by which the European Union counts indirect shares, unmeasurable (\texttt{legalTextAmbiguous}), bypassed by characterization; (5) relationships of agency and direction, unmeasurable (\texttt{noMeasurementSource}), bypassed as outside the question; (6) control beside ownership, unmeasurable (\texttt{structureLacksTarget}), bypassed as outside the question.
+Combination: unmeasurable; after the bypasses, a restricted measurement.
+Ledger entry: CF-5170.
+Notebook: none.
 
-\item \lean{CrisisFramework.Definition.NetworkMembership.legallyLinked}. Claim: that, where a prohibition binds a pair, the cut of one end breaks the edge by law. Factors: (1) the scope of the prohibition, a published measurement; (2) which end of the pair falls within that scope, unmeasurable (\texttt{noMeasurementSource}), bypassed by characterization. Combination: unmeasurable; after the bypass, a published measurement. Ledger entry: CF-5133. Notebook: none.
+\item \lean{CrisisFramework.Definition.NetworkMembership.legallyLinked}.
+Claim: that, where a prohibition binds a pair, the cut of one end breaks the edge by law.
+Factors: (1) the scope of the prohibition, a published measurement; (2) which end of the pair falls within that scope, unmeasurable (\texttt{noMeasurementSource}), bypassed by characterization.
+Combination: unmeasurable; after the bypass, a published measurement.
+Ledger entry: CF-5133.
+Notebook: none.
 
-\item \lean{CrisisFramework.Accounting.narrowedByCut}. Claim: that, when the law cuts the edge with a counterparty, collateral that came from that counterparty cannot be used for funding. Factors: (1) how the law treats the receipt and the enforcement of collateral from a cut counterparty, a published measurement; (2) whether the receiver can reuse the collateral that it received, unmeasurable (\texttt{legalTextAmbiguous}), bypassed by characterization; (3) the source of the collateral that money market funds receive in repo, a published measurement; (4) the source of the collateral that entities other than money market funds receive, unmeasurable (\texttt{noMeasurementSource}), bypassed by a characterization. Combination: unmeasurable; after the bypasses, a published measurement. Ledger entry: CF-5134. Notebook: none.
+\item \lean{CrisisFramework.Accounting.narrowedByCut}.
+Claim: that when the law cuts the edge with a counterparty, collateral from that counterparty cannot be used for funding.
+Factors: (1) how the law treats the receipt and the enforcement of collateral from a cut counterparty, a published measurement; (2) whether the receiver can reuse the collateral that it received, unmeasurable (\texttt{legalTextAmbiguous}), bypassed by characterization; (3) the source of the collateral that money market funds receive in repo, a published measurement; (4) the source of the collateral that entities other than money market funds receive, unmeasurable (\texttt{noMeasurementSource}), bypassed by a characterization.
+Combination: unmeasurable; after the bypasses, a published measurement.
+Ledger entry: CF-5134.
+Notebook: none.
 \end{itemize}
 
-\section{The data manifest}
-\label{sec:auxiliary:manifest}
+\section{The data manifest}\label{sec:auxiliary:manifest}
 
-The data manifest \texttt{data/\allowbreak{}manifest.json} lists the raw data files that the notebooks read. The manifest is a JSON object whose only key, \texttt{entries}, holds a list of entries, and it holds 36 entries. Each entry has exactly the fields \texttt{id}, \texttt{issuer}, \texttt{series}, \texttt{vintage}, \texttt{file}, \texttt{sha256} and \texttt{redistribution}. The field \texttt{id} is the manifest ID, by which a notebook asks for the file and by which this paper cites it. The field \texttt{file} is the name of the file directly under \texttt{data/raw/}, a directory that git does not track, so the repository holds the manifest but not the data. The field \texttt{sha256} holds the sha256 digest of the file, so that a reader who obtains the file from its issuer can check that it is the file that the notebooks read.
+The data manifest \texttt{data/\allowbreak{}manifest.json} lists the raw data files that the notebooks read.
+The manifest is a JSON object with a single key, \texttt{entries}, which holds a list of 36 entries.
+Each entry has exactly the fields \texttt{id}, \texttt{issuer}, \texttt{series}, \texttt{vintage}, \texttt{file}, \texttt{sha256} and \texttt{redistribution}.
+The field \texttt{id} is the manifest ID, by which a notebook asks for the file and by which this paper cites it.
+The field \texttt{file} is the name of the file directly under \texttt{data/raw/}, a directory that git does not track, so the repository holds the manifest but not the data.
+The \texttt{sha256} field holds the file's sha256 digest, so a reader who obtains the file from its issuer can verify it matches the file the notebooks read.
 
-The field \texttt{redistribution} states whether the file may be redistributed. One entry of the manifest has \texttt{redistribution} false: \texttt{ecb-euribor-3m-monthly}, the monthly average of the 3-month Euribor, which the European Central Bank provides from a series of Refinitiv \parencite{ecb-euribor-3m-monthly}. This chapter gives no value of that series and no value of the euro spread.
+The field \texttt{redistribution} states whether the file may be redistributed.
+One manifest entry sets \texttt{redistribution} to false: \texttt{ecb-euribor-3m-monthly}, the monthly average of the 3-month Euribor, which the European Central Bank provides from a Refinitiv series \parencite{ecb-euribor-3m-monthly}.
+This chapter provides no values for that series or the euro spread.
 
-A notebook reads a raw file only through the function \texttt{load} of \texttt{notebooks/\allowbreak{}lib/\allowbreak{}manifest.py}. The function takes a manifest ID, finds the entry with that ID, reads the file that the entry names directly under \texttt{data/raw/}, asserts that the sha256 digest of the file equals the digest in the entry, and returns the bytes of the file; it reads no other path and downloads nothing. The notebooks ran on Python 3.13.18, as the first code cell of each notebook prints, with the packages that \texttt{notebooks/\allowbreak{}requirements.txt} pins, among them pandas 3.1.2, NumPy 2.5.5 and Matplotlib 3.11.2.
+A notebook reads a raw file only through the function \texttt{load} of \texttt{notebooks/\allowbreak{}lib/\allowbreak{}manifest.py}.
+The function takes a manifest ID, finds the entry with that ID, reads the file that the entry names directly under \texttt{data/raw/}, asserts that the sha256 digest of the file equals the digest in the entry, and returns the bytes of the file; it reads no other path and downloads nothing.
+The notebooks ran on Python 3.13.18, as the first code cell of each notebook prints, with the packages that \texttt{notebooks/\allowbreak{}requirements.txt} pins, among them pandas 3.1.2, NumPy 2.5.5, and Matplotlib 3.11.2.
 
 The notebooks read 21 of the entries.
 
-\section{The money hierarchy: assets above and failure below}
-\label{sec:auxiliary:money-hierarchy}
+\section{The money hierarchy: assets above and failure below}\label{sec:auxiliary:money-hierarchy}
 
-The notebook \texttt{notebooks/\allowbreak{}t01-money-hierarchy/\allowbreak{}money\_hierarchy.ipynb} asks two questions. The definition \lean{CrisisFramework.Definition.moneyMatrixAssetFamily} (\cref{ch:hierarchy}) gives each of the entities that \textcite{pozsar-2014} lists in a table the par promise strength of the money asset that the entity holds, and the hierarchy orders the entities by that strength. The first question asks, if sectors of the Financial Accounts of the United States (Z.1) take these positions, in which quarters the sector in a higher position reduced its total financial assets while a proxy of failure held in a lower position. The second asks how the time and savings deposits that depository institutions owe divide among the sectors that hold them.
+The notebook \texttt{notebooks/\allowbreak{}t01-money-hierarchy/\allowbreak{}money\_hierarchy.ipynb} asks two questions.
+The definition \lean{CrisisFramework.Definition.moneyMatrixAssetFamily} (\cref{ch:hierarchy}) assigns each entity listed in a table by \textcite{pozsar-2014} the par promise strength of the money asset it holds, and the hierarchy orders the entities by that strength.
+The first question asks, if sectors of the Financial Accounts of the United States (Z.1) take these positions, in which quarters the sector in a higher position reduced its total financial assets while a proxy of failure held in a lower position.
+The second asks how the time and savings deposits that depository institutions owe divide among the sectors that hold them.
 
-The notebook tests judgment paragraphs of files that \cref{ch:hierarchy} explains. The first belongs to \lean{CrisisFramework.Accounting.exists_upperAdjustsLowerFails}. The second belongs to \lean{CrisisFramework.Accounting.liabilityTotalBelowOf}. The notebook reads the Z.1 release \parencite{fed-z1-csv} and its map from the current to the earlier table codes \parencite{fed-z1-table-map}, the failed bank list of the Federal Deposit Insurance Corporation (FDIC) \parencite{fdic-failed-banks}, and the monthly holdings of prime and of government money market funds \parencite{fed-mmf-prime,fed-mmf-government}.
+The notebook tests judgment paragraphs of files that \cref{ch:hierarchy} explains.
+The first belongs to \lean{CrisisFramework.Accounting.exists_upperAdjustsLowerFails}.
+The second belongs to \lean{CrisisFramework.Accounting.liabilityTotalBelowOf}.
+The notebook reads the Z.1 release \parencite{fed-z1-csv} and its map from the current to the earlier table codes \parencite{fed-z1-table-map}, the failed bank list of the Federal Deposit Insurance Corporation (FDIC) \parencite{fdic-failed-banks}, and the monthly holdings of prime and of government money market funds \parencite{fed-mmf-prime,fed-mmf-government}.
 
-A proxy of failure holds for the bank position in a quarter in which the FDIC list holds at least one closure, and for the prime fund position in a quarter in which its series falls by at least 10 log points, a threshold that the notebook chooses. We use the term \emph{configuration quarter} of a pair of positions for a quarter in which the proxy of the lower position holds and the Z.1 sector of the upper position reduced its total financial assets.
+A proxy of failure holds for the bank position in a quarter when the FDIC list includes at least one closure, and for the prime fund position in a quarter when its series falls by at least 10 log points, a threshold chosen in the notebook.
+We use the term \emph{configuration quarter} of a pair of positions for a quarter in which the proxy of the lower position holds and the Z.1 sector of the upper position reduced its total financial assets.
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Pairs of positions in the order of \lean{CrisisFramework.Definition.moneyMatrixAssetFamily} (\cref{decl:CrisisFramework.Definition.moneyMatrixAssetFamily}), with the number of quarters in which the Z.1 series of the upper position is measured, the number in which the proxy of failure of the lower position holds, and the number of configuration quarters, 2000:Q4 to 2026:Q2. The unit is quarters. The proxy of the bank position is at least one closure in the FDIC failed bank list, and the proxy of the prime fund position is a fall of at least 10 log points of its series in the quarter. Data: \textcite{fed-z1-csv}, Z.1 release of 2026-09-11 with data through 2026:Q2, and \textcite{fdic-failed-banks}, with the latest closing date 2026-11-27, both downloaded on 2026-12-04. The values come from the output of the code cell with execution count 4 of \texttt{money\_hierarchy.ipynb}, which writes them to \texttt{configurations.csv}.}
+\caption{Pairs of positions in the order of \lean{CrisisFramework.Definition.moneyMatrixAssetFamily} (\cref{decl:CrisisFramework.Definition.moneyMatrixAssetFamily}), with the number of quarters in which the Z.1 series of the upper position is measured, the number in which the proxy of failure of the lower position holds, and the number of configuration quarters, 2000:Q4 to 2026:Q2.
+The unit is quarters.
+The proxy for the bank position is at least one closure on the FDIC failed bank list, and the proxy for the prime fund position is a fall of at least 10 log points in its series in the quarter.
+Data: \textcite{fed-z1-csv}, Z.1 release of 2026-09-11 with data through 2026:Q2, and \textcite{fdic-failed-banks}, with the latest closing date 2026-11-27, both downloaded on 2026-12-04.
+The values come from the output of the code cell with execution count 4 of \texttt{money\_hierarchy.ipynb}, which writes them to \texttt{configurations.csv}.}%
 \label{tab:auxiliary:configurations}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{llrrr}
@@ -198,12 +406,20 @@ Upper position & Lower position & Measured & \shortstack[r]{Lower proxy\\holds} 
 \end{tabular}
 \end{table}
 
-\Cref{tab:auxiliary:configurations} gives the counts. For the pair of banks over prime funds, which lies inside the statement of the theorem, the data show a fall of the total financial assets of U.S.-chartered depository institutions in 3 of the 11 quarters in which the prime fund position fell by at least the threshold, namely 2009:Q2, 2010:Q2 and 2024:Q2. For the pair of government funds over prime funds, the data show such a fall of the assets of government money market funds in 1 of 7 quarters, 2020:Q3. These counts measure, at the granularity of Z.1 sectors, the factor that the paragraph grades as a published measurement: a Z.1 sector adds many entities, so the fall of the assets of a sector does not show that any one entity reduced its assets. The other factors of the paragraph cannot be tested with these outputs. The positions are an input of the notebook, a closure of a bank and a fall of the assets of prime funds are proxies that the notebook chooses and that do not separate a repayment failure from other events, and the notebook does not read whether the upper sector repaid its obligations or stayed solvent in each currency.
+\Cref{tab:auxiliary:configurations} gives the counts.
+For the pair of banks over prime funds, which lies inside the theorem statement, the data show a fall in total financial assets of U.S.-chartered depository institutions in 3 of the 11 quarters in which the prime fund position fell by at least the threshold: 2009:Q2, 2010:Q2, and 2024:Q2.
+For the pair of government funds over prime funds, the data show such a fall in the assets of government money market funds in 1 of 7 quarters, 2020:Q3.
+These counts measure, at the granularity of Z.1 sectors, the factor the paragraph grades as a published measurement: a Z.1 sector includes many entities, so a sector's asset decline does not show that any one entity reduced its assets.
+The paragraph's other factors cannot be tested with these outputs.
+The positions are an input of the notebook, a closure of a bank and a fall of the assets of prime funds are proxies that the notebook chooses and that do not separate a repayment failure from other events, and the notebook does not read whether the upper sector repaid its obligations or stayed solvent in each currency.
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Time and savings deposits that private depository institutions owe, by holding sector, in percent of the total at the end of 2007:Q4, 2019:Q4, 2022:Q4 and 2026:Q2; the last row gives the total in billions of dollars. Money market funds are a part of the domestic financial sectors. Data: \textcite{fed-z1-csv}, table F2.3.s (earlier code L.204) of the Z.1 release of 2026-09-11 with data through 2026:Q2, downloaded on 2026-12-04. The values come from the output of the code cell with execution count 8 of \texttt{money\_hierarchy.ipynb}.}
+\caption{Time and savings deposits that private depository institutions owe, by holding sector, as a percent of the total at the end of 2007:Q4, 2019:Q4, 2022:Q4, and 2026:Q2; the last row gives the total in billions of dollars.
+Money market funds are a part of the domestic financial sectors.
+Data: \textcite{fed-z1-csv}, table F2.3.s (earlier code L.204) of the Z.1 release of 2026-09-11 with data through 2026:Q2, downloaded on 2026-12-04.
+The values come from the output of the code cell with execution count 8 of \texttt{money\_hierarchy.ipynb}.}%
 \label{tab:auxiliary:deposit-holders}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{lrrrr}
@@ -223,23 +439,32 @@ Total, billions of dollars & 7742.1 & 12878.9 & 13812.3 & 13385.9 \\
 \end{tabular}
 \end{table}
 
-For the definition \lean{CrisisFramework.Accounting.liabilityTotalBelowOf} (\cref{decl:CrisisFramework.Accounting.liabilityTotalBelowOf}), the notebook divides the time and savings deposits that private depository institutions owe by the sector that holds them in the instrument table of Z.1, and \cref{tab:auxiliary:deposit-holders} gives the shares. Under a money asset map that gives nonbank holders a weaker money asset than banks and gives all banks the same strength, these deposits belong, for this instrument, to the total of liabilities to holders below the debtor. The data show that households and nonprofit organizations, nonfinancial business, the federal government and state and local governments hold 87.0 percent of these deposits at the end of 2026:Q2, and that domestic financial sectors and the rest of the world hold the remainder. \textcite{shin-shin-2010} count as core only the liabilities of banks to final domestic creditors, and the judgment paragraph states that this division and the division by the hierarchy differ at intermediaries such as money market funds, which stand below banks in the hierarchy. The rows of domestic financial sectors and of the rest of the world are therefore the rows at which the two divisions can differ.
+For the definition \lean{CrisisFramework.Accounting.liabilityTotalBelowOf} (\cref{decl:CrisisFramework.Accounting.liabilityTotalBelowOf}), the notebook divides the time and savings deposits that private depository institutions owe by the sector that holds them in the instrument table of Z.1, and \cref{tab:auxiliary:deposit-holders} gives the shares.
+Under a money asset map that gives nonbank holders a weaker money asset than banks and gives all banks the same strength, these deposits, for this instrument, belong to the total liabilities to holders below the debtor.
+The data show that households and nonprofit organizations, nonfinancial business, the federal government, and state and local governments hold 87.0 percent of these deposits at the end of 2026:Q2, and that domestic financial sectors and the rest of the world hold the remainder.
+\textcite{shin-shin-2010} count as core only the liabilities of banks to final domestic creditors, and the judgment paragraph states that this division and the hierarchy division differ at intermediaries such as money market funds, which stand below banks in the hierarchy.
+The rows for domestic financial sectors and the rest of the world are therefore the rows at which the two divisions can differ.
 
-The grades of both paragraphs stay as \cref{sec:auxiliary:paragraphs} states them.
+The grades in both paragraphs remain as stated in \cref{sec:auxiliary:paragraphs}.
 
-\section{Leverage and total assets by sector}
-\label{sec:auxiliary:leverage-cycle}
+\section{Leverage and total assets by sector}\label{sec:auxiliary:leverage-cycle}
 
-The notebook \texttt{notebooks/\allowbreak{}t02-leverage-cycle/\allowbreak{}leverage\_cycle.ipynb} asks whether, in the Financial Accounts of the United States (Z.1), the quarterly growth of leverage moves with the quarterly growth of total assets in the same direction for security brokers and dealers, in the opposite direction for households and nonfinancial corporations, and hardly at all for depository institutions. \textcite{adrian-shin-2008} report this pattern of signs.
+The notebook \texttt{notebooks/\allowbreak{}t02-leverage-cycle/\allowbreak{}leverage\_cycle.ipynb} asks whether, in the Financial Accounts of the United States (Z.1), the quarterly growth of leverage moves with the quarterly growth of total assets in the same direction for security brokers and dealers, in the opposite direction for households and nonfinancial corporations, and hardly at all for depository institutions.
+\textcite{adrian-shin-2008} report this sign pattern.
 
-The notebook tests the judgment paragraph of \lean{CrisisFramework.Accounting.effectiveFundingLimit} (\cref{ch:collateral}). The notebook reads the Z.1 release \parencite{fed-z1-csv}.
+The notebook tests the judgment paragraph of \lean{CrisisFramework.Accounting.effectiveFundingLimit} (\cref{ch:collateral}).
+The notebook reads the Z.1 release \parencite{fed-z1-csv}.
 
-The notebook defines leverage as total assets divided by total assets minus total liabilities, and for the two financial sectors, whose tables hold financial assets only, the numerator is total financial assets. A rank correlation at or below $-0.2$ is negative, one at or above $0.2$ is positive and one in between is near zero; the threshold is a choice of the notebook and not a value of \textcite{adrian-shin-2008}.
+The notebook defines leverage as total assets divided by total assets minus total liabilities; for the two financial sectors, whose tables hold only financial assets, the numerator is total financial assets.
+A rank correlation at or below $-0.2$ is negative, one at or above $0.2$ is positive, and one in between is near zero; the notebook sets the threshold and does not take it from \textcite{adrian-shin-2008}.
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Spearman rank correlation between quarterly leverage growth and quarterly total asset growth, the slope of leverage growth on asset growth with its HAC standard error, and the class of the rank correlation, by sector and window. Growth rates are in log points per quarter, so the slope has no unit; the windows run from 1952:Q1 to 2006:Q4 (220 quarters), from 2007:Q1 to 2026:Q2 (78 quarters) and from 1952:Q1 to 2026:Q2 (298 quarters). Data: \textcite{fed-z1-csv}, Z.1 release of 2026-09-11 with data through 2026:Q2, downloaded on 2026-12-04. The values come from the output of the code cell with execution count 7 of \texttt{leverage\_cycle.ipynb}, which rounds the values that the code cell with execution count 4 writes to \texttt{leverage\_cycle\_summary.csv}.}
+\caption{Spearman rank correlation between quarterly leverage growth and quarterly total asset growth, the slope of leverage growth on asset growth with its HAC standard error, and the class of the rank correlation, by sector and window.
+Growth rates are in log points per quarter, so the slope is unitless; the windows run from 1952:Q1 to 2006:Q4 (220 quarters), from 2007:Q1 to 2026:Q2 (78 quarters), and from 1952:Q1 to 2026:Q2 (298 quarters).
+Data: \textcite{fed-z1-csv}, Z.1 release of 2026-09-11 with data through 2026:Q2, downloaded on 2026-12-04.
+The values come from the output of the code cell with execution count 7 of \texttt{leverage\_cycle.ipynb}, which rounds the values that the code cell with execution count 4 writes to \texttt{leverage\_cycle\_summary.csv}.}%
 \label{tab:auxiliary:leverage}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -263,25 +488,38 @@ Brokers and dealers & 1952:Q1--2006:Q4 & 0.89 & 0.92 & 0.04 & positive \\
 \end{tabular}
 \end{table}
 
-\Cref{tab:auxiliary:leverage} gives the results. The data show a positive rank correlation between leverage growth and asset growth for brokers and dealers and a negative one for households and for nonfinancial corporations in each of the three windows. For depository institutions, the rank correlation is positive in the first window and near zero in the second window and in the whole sample, and the 95 percent interval of the slope contains zero in all three windows; for nonfinancial corporations, that interval contains zero only in the first window. The output of the code cell with execution count 6 sets each class beside the sign that \textcite{adrian-shin-2008} report: the class agrees with their sign in every window for households, nonfinancial corporations and brokers and dealers, and it differs for depository institutions in the first window. The Z.1 sector of U.S.-chartered depository institutions holds savings institutions together with commercial banks, so it is not the sector of commercial banks that the work names.
+\Cref{tab:auxiliary:leverage} gives the results.
+The data show a positive rank correlation between leverage growth and asset growth for brokers and dealers, and a negative one for households and nonfinancial corporations, in each of the three windows.
+For depository institutions, the rank correlation is positive in the first window and near zero in the second window and in the full sample, and the 95 percent slope interval contains zero in all three windows; for nonfinancial corporations, that interval contains zero only in the first window.
+The output of the code cell with execution count 6 sets each class beside the sign that \textcite{adrian-shin-2008} report: the class agrees with their sign in every window for households, nonfinancial corporations and brokers and dealers, and it differs for depository institutions in the first window.
+The Z.1 sector of U.S.-chartered depository institutions holds savings institutions together with commercial banks, so it is not the sector of commercial banks that the work names.
 
-These outputs measure co-movement in published sector aggregates. The outputs do not identify why a sector moves its leverage with its assets, and they reach no factor of the judgment paragraph at the granularity at which the paragraph asks for it: the factors concern the liability-side cap, the unpledged holdings and their eligibility and valuation, and the reach of funding of a single entity, and the notebook observes none of them for a single firm. The grades of the paragraph stay as \cref{sec:auxiliary:paragraphs} states them.
+These outputs measure co-movement in published sector aggregates.
+The outputs do not identify why a sector moves its leverage with its assets.
+They reach none of the factors in the judgment paragraph at the granularity the paragraph asks for: the factors concern the liability-side cap, unpledged holdings and their eligibility and valuation, and the reach of funding for a single entity, and the notebook observes none of them for a single firm.
+The grades of the paragraph stay as \cref{sec:auxiliary:paragraphs} states them.
 
-\section{Dollar and euro funding of banks in stress windows}
-\label{sec:auxiliary:currency-funding}
+\section{Dollar and euro funding of banks in stress windows}\label{sec:auxiliary:currency-funding}
 
-The notebook \texttt{notebooks/\allowbreak{}t03-currency-funding/\allowbreak{}currency\_funding.ipynb} asks whether, when the price of short-term bank funding in the dollar or in the euro rose to the top of its own range, the price and the amount of bank funding in the other currency moved with it or the two currencies moved separately. The notebook also asks whether banks use both currencies outside the area that issues each of them, and whether the dollar holds the largest share of official foreign exchange reserves in every period.
+The notebook \texttt{notebooks/\allowbreak{}t03-currency-funding/\allowbreak{}currency\_funding.ipynb} asks whether, when the price of short-term bank funding in the dollar or in the euro rose to the top of its own range, the price and the amount of bank funding in the other currency moved with it or the two currencies moved separately.
+The notebook also asks whether banks use both currencies outside the area that issues each, and whether the dollar holds the largest share of official foreign exchange reserves in every period.
 
 The notebook reads the commercial paper release of the Federal Reserve \parencite{fed-cp-ddp}, the 3-month Treasury bill rate \parencite{fred-dtb3}, the 3-month Euribor \parencite{ecb-euribor-3m-monthly}, the 3-month spot rate of the euro area AAA government yield curve \parencite{ecb-aaa-yield-3m}, the locational banking statistics of the Bank for International Settlements (BIS) \parencite{bis-lbs}, the central bank liquidity swaps that the Federal Reserve holds \parencite{fred-swpt}, the swap operations of the Federal Reserve Bank of New York \parencite{nyfed-fx-swaps} and the currency composition of official foreign exchange reserves (COFER) of the International Monetary Fund \parencite{imf-cofer}.
 
 \subsection{Spreads and stress windows}
 
-The \emph{dollar spread} of a month is the mean, over the days of the month on which both rates exist, of the 90-day AA financial commercial paper rate minus the 3-month Treasury bill rate. The \emph{euro spread} of a month is the monthly average of the 3-month Euribor minus the monthly mean of the 3-month AAA spot rate. A \emph{stress month} of a currency is a month in which its spread lies above the 0.9 quantile of its own distribution over the months in which both spreads exist, a \emph{stress window} is a run of consecutive stress months of one currency, and a \emph{stress quarter} of a currency is a calendar quarter that contains at least one of its stress months.
+The \emph{dollar spread} of a month is the mean, over the days of the month on which both rates exist, of the 90-day AA financial commercial paper rate minus the 3-month Treasury bill rate.
+The \emph{euro spread} of a month is the monthly average of the 3-month Euribor minus the monthly mean of the 3-month AAA spot rate.
+A \emph{stress month} of a currency is a month in which its spread exceeds the 0.9 quantile of its distribution over the months in which both spreads exist; a \emph{stress window} is a run of consecutive stress months for one currency.
+A \emph{stress quarter} of a currency is a calendar quarter that contains at least one stress month for that currency.
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Stress windows of the dollar and of the euro, with the number of stress months of each window and the number of those months in which the spread of the other currency also lies above its threshold, September 2004 to November 2026. The unit is months, and a stress month of a currency is a month in which its spread lies above the 0.9 quantile of its own distribution over these months. Data: \textcite{fed-cp-ddp}, release prepared on 2026-12-03; \textcite{fred-dtb3}, values through 2026-12-02; \textcite{ecb-euribor-3m-monthly}, values through 2026-11; \textcite{ecb-aaa-yield-3m}, values through 2026-12-02; all downloaded on 2026-12-04. The values come from the output of the code cell with execution count 3 of \texttt{currency\_funding.ipynb}, which writes them to \texttt{stress\_windows.csv}.}
+\caption{Stress windows of the dollar and the euro, with the number of stress months in each window and the number of those months in which the other currency's spread also exceeds its threshold, September 2004 to November 2026.
+The unit is months, and a stress month for a currency is a month in which its spread exceeds the 0.9 quantile of its own distribution over these months.
+Data: \textcite{fed-cp-ddp}, release prepared on 2026-12-03; \textcite{fred-dtb3}, values through 2026-12-02; \textcite{ecb-euribor-3m-monthly}, values through 2026-11; \textcite{ecb-aaa-yield-3m}, values through 2026-12-02; all downloaded on 2026-12-04.
+The values come from the output of the code cell with execution count 3 of \texttt{currency\_funding.ipynb}, which writes them to \texttt{stress\_windows.csv}.}%
 \label{tab:auxiliary:stress-windows}
 \begin{tabular}{llrp{4cm}}
 \toprule
@@ -307,12 +545,17 @@ Euro & 2007-09 to 2007-12 & 4 & 4 \\
 
 \subsection{Bank funding in each currency}
 
-From the aggregate over all reporting countries of the cross-border liabilities to all sectors, the notebook forms two amounts. The \emph{dollar liabilities of banks outside the United States} are the cross-border liabilities in dollars of the banks for which the dollar is a foreign currency. The \emph{euro liabilities of banks in the euro area} are the cross-border liabilities in euros of all reporting banks minus those of the banks for which the euro is a foreign currency. Two weekly series measure dollar funding in quantities: \emph{foreign bank commercial paper}, the commercial paper outstanding of financial issuers whose parent is a foreign bank plus that of foreign banks and bank holding companies, and the central bank liquidity swaps that the Federal Reserve holds.
+From the aggregate cross-border liabilities to all sectors across all reporting countries, the notebook computes two amounts.
+The \emph{dollar liabilities of banks outside the United States} are the cross-border liabilities in dollars of the banks for which the dollar is a foreign currency.
+The \emph{euro liabilities of banks in the euro area} are the cross-border liabilities in euros of all reporting banks minus those of the banks for which the euro is a foreign currency.
+Two weekly series measure dollar funding in quantities: \emph{foreign bank commercial paper}, the commercial paper outstanding of financial issuers whose parent is a foreign bank plus that of foreign banks and bank holding companies, and the central bank liquidity swaps that the Federal Reserve holds.
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Stress quarters of either currency, 2004:Q3 to 2026:Q2: the number of stress months of each currency in the quarter (months); the change of the quarter, adjusted by the BIS for exchange rates and breaks, of the dollar liabilities of banks outside the United States and of the euro liabilities of banks in the euro area, in percent of the amount at the end of the previous quarter; the change of foreign bank commercial paper (CP) between the last Wednesdays of two quarters, in percent; and the central bank liquidity swaps that the Federal Reserve holds at the last Wednesday of the quarter, in billions of dollars. Data: \textcite{bis-lbs}, data through 2026:Q2; \textcite{fed-cp-ddp}, release prepared on 2026-12-03; \textcite{fred-swpt}, values through 2026-12-02; \textcite{nyfed-fx-swaps}, operations through 2026-12-02; all downloaded on 2026-12-04. The values come from the output of the code cell with execution count 6 of \texttt{currency\_funding.ipynb}, which writes the whole quarterly panel to \texttt{quarterly\_panel.csv}.}
+\caption{Stress quarters of either currency, 2004:Q3 to 2026:Q2: the number of stress months of each currency in the quarter (months); the change of the quarter, adjusted by the BIS for exchange rates and breaks, of the dollar liabilities of banks outside the United States and of the euro liabilities of banks in the euro area, in percent of the amount at the end of the previous quarter; the change of foreign bank commercial paper (CP) between the last Wednesdays of two quarters, in percent; and the central bank liquidity swaps that the Federal Reserve holds at the last Wednesday of the quarter, in billions of dollars.
+Data: \textcite{bis-lbs}, data through 2026:Q2; \textcite{fed-cp-ddp}, release prepared on 2026-12-03; \textcite{fred-swpt}, values through 2026-12-02; \textcite{nyfed-fx-swaps}, operations through 2026-12-02; all downloaded on 2026-12-04.
+The values come from the output of the code cell with execution count 6 of \texttt{currency\_funding.ipynb}, which writes the whole quarterly panel to \texttt{quarterly\_panel.csv}.}%
 \label{tab:auxiliary:stress-quarters}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -344,34 +587,50 @@ Quarter & \multicolumn{2}{c}{Stress months} & \multicolumn{2}{c}{Liabilities, ch
 \end{tabular}
 \end{table}
 
-\Cref{tab:auxiliary:stress-quarters} lists the stress quarters, and the output of the code cell with execution count 8 counts them. In the 14 stress quarters of the dollar, the dollar liabilities of banks outside the United States fell in 6, and in 3 of those 6, namely 2008:Q2, 2008:Q3 and 2018:Q2, the euro liabilities of banks in the euro area rose. In the 12 stress quarters of the euro, the euro liabilities of banks in the euro area fell in 4, and in none of those 4 did the dollar liabilities of banks outside the United States rise. The swaps of the Federal Reserve at the end of a quarter exceeded 58.3 billion dollars, the 0.9 quantile of the quarter-end amounts of the panel, in 9 quarters, and 4 of those quarters, 2009:Q2, 2011:Q4, 2012:Q1 and 2020:Q2, contain no stress month of the dollar.
+\Cref{tab:auxiliary:stress-quarters} lists the stress quarters, and the code cell output (execution count 8) counts them.
+In the 14 stress quarters of the dollar, the dollar liabilities of banks outside the United States fell in 6, and in 3 of those 6, namely 2008:Q2, 2008:Q3 and 2018:Q2, the euro liabilities of banks in the euro area rose.
+In the 12 euro stress quarters, euro liabilities of banks in the euro area fell in 4, and in none of those 4 did dollar liabilities of banks outside the United States rise.
+The swaps of the Federal Reserve at the end of a quarter exceeded 58.3 billion dollars, the 0.9 quantile of the quarter-end amounts of the panel, in 9 quarters, and 4 of those quarters, 2009:Q2, 2011:Q4, 2012:Q1 and 2020:Q2, contain no stress month of the dollar.
 
-For the paragraph of \lean{CrisisFramework.Definition.FundingFailureIncidence} (\cref{decl:CrisisFramework.Definition.FundingFailureIncidence}), the data show at the granularity of banking systems three stress quarters of the dollar in which the cross-border dollar funding of banks outside the United States fell while the cross-border euro funding of banks in the euro area rose, and no stress quarter of the euro with the reverse movement. A fall of liabilities in a quarter is not by itself a blocked funding, and these amounts do not give the funding of a single node by currency, which the paragraph states that its sources do not give either. For the paragraph of \lean{CrisisFramework.Definition.CurrencyStanding.coverCandidate} (\cref{decl:CrisisFramework.Definition.CurrencyStanding.coverCandidate}), neither spread is the cross-currency basis that factor 1 names, so the comparison of prices and quantities bears on the premise of that factor only through other prices. In four quarters the swaps were large while the dollar spread stayed below its threshold, which is consistent with the limit that the notebook states: the dollar spread uses the rate of AA-rated financial issuers and does not price the funding of issuers that cannot issue. For the paragraph of \lean{CrisisFramework.Accounting.fundingLinkMismatchSize} (\cref{decl:CrisisFramework.Accounting.fundingLinkMismatchSize}), the BIS amounts are aggregates of banking systems and reach neither the liabilities nor the assets of a single entity by currency, which factors 2 and 3 ask for and which only supervisors and the parties to credit receive.
+For the paragraph of \lean{CrisisFramework.Definition.FundingFailureIncidence} (\cref{decl:CrisisFramework.Definition.FundingFailureIncidence}), the data show at the granularity of banking systems three stress quarters of the dollar in which the cross-border dollar funding of banks outside the United States fell while the cross-border euro funding of banks in the euro area rose, and no stress quarter of the euro with the reverse movement.
+A fall in liabilities in a quarter is not, by itself, blocked funding, and these amounts do not give a single node's funding by currency, which the paragraph states its sources do not provide either.
+For the paragraph of \lean{CrisisFramework.Definition.CurrencyStanding.coverCandidate} (\cref{decl:CrisisFramework.Definition.CurrencyStanding.coverCandidate}), neither spread is the cross-currency basis that factor 1 names, so the comparison of prices and quantities bears on that factor's premise only through other prices.
+In four quarters, the swaps were large while the dollar spread stayed below its threshold, consistent with the limit that the notebook states: the dollar spread uses the rate of AA-rated financial issuers and does not price the funding of issuers that cannot issue.
+For the paragraph of \lean{CrisisFramework.Accounting.fundingLinkMismatchSize} (\cref{decl:CrisisFramework.Accounting.fundingLinkMismatchSize}), the BIS amounts are aggregates of banking systems and do not reach a single entity's liabilities or assets by currency, which factors 2 and 3 ask for and which only supervisors and the parties to credit receive.
 
 \subsection{Both currencies outside their issuing areas and official reserves}
 
-The data show that banks outside the issuing area of each currency owe cross-border liabilities in it in every quarter since the start of the euro, which is factor 1 of the paragraph of \lean{CrisisFramework.Definition.globalCurrencyStandingFamily} (\cref{decl:CrisisFramework.Definition.globalCurrencyStandingFamily}).
+The data show that banks outside each currency's issuing area owe cross-border liabilities in it every quarter since the euro's start, which is factor 1 in the paragraph of \lean{CrisisFramework.Definition.globalCurrencyStandingFamily} (\cref{decl:CrisisFramework.Definition.globalCurrencyStandingFamily}).
 
-Reserves are claims of monetary authorities on nonresidents, so the reserves that the issuer of a currency holds in its own currency do not enter the share of that currency, and the shares therefore leave out the domestic use inside the issuing area, as the reading of the paragraph requires \parencite{imf-cofer-page}. The output of the code cell with execution count 10 tests, in each of the 114 periods from 1995 to 2026:Q2, whether the dollar share exceeds half of the reserves and whether it exceeds the share of every other currency. The data show that the dollar share exceeds 50 percent and exceeds the share of every other currency in each of the 114 periods. The IMF publishes the share of reserves whose currency composition it imputed for 4 periods, and in each of the 4 the dollar share minus the imputed share exceeds the euro share plus the imputed share, so the dollar stays ahead of the euro under any assignment of the imputed reserves. These outputs measure factors 2 and 4 of the paragraph with published data of the grade that the paragraph gives them. No file that the notebook reads covers trade invoicing, so factors 3 and 5 stay proxy estimates on the sources that the paragraph names.
+Reserves are claims of monetary authorities on nonresidents, so reserves a currency issuer holds in its own currency do not enter that currency's share; the shares therefore exclude domestic use within the issuing area, as the reading of the paragraph requires \parencite{imf-cofer-page}.
+The output of the code cell with execution count 10 tests, in each of the 114 periods from 1995 to 2026:Q2, whether the dollar share exceeds half of the reserves and whether it exceeds the share of every other currency.
+The data show that the dollar share exceeds 50 percent and exceeds the share of every other currency in each of the 114 periods.
+The IMF publishes the share of reserves whose currency composition it imputed for 4 periods.
+In each of the 4, the dollar share minus the imputed share exceeds the euro share plus the imputed share, so the dollar stays ahead of the euro under any assignment of the imputed reserves.
+These outputs measure factors 2 and 4 of the paragraph with published data of the grade that the paragraph gives them.
+No file that the notebook reads covers trade invoicing, so factors 3 and 5 stay proxy estimates on the sources that the paragraph names.
 
 The grades of the paragraphs that the notebook tests stay as \cref{sec:auxiliary:paragraphs} states them.
 
-\section{Central bank swap drawings and their onlending}
-\label{sec:auxiliary:swap-onlending}
+\section{Central bank swap drawings and their onlending}\label{sec:auxiliary:swap-onlending}
 
 The notebook \texttt{notebooks/\allowbreak{}t04-swap-onlending/\allowbreak{}swap\_onlending.ipynb} asks whether, when the Federal Reserve provided dollars to other central banks through its central bank swap lines, the receiving central bank lent the dollars on to its own counterparties on the same dates and in the same amounts, and whether the drawings fell in the stress windows of the dollar.
 
-The notebook tests the judgment paragraph of \lean{CrisisFramework.Definition.PublicPutAccess.ofDomesticAndSwap} (\cref{ch:currency}). The notebook reads the transaction data of the central bank liquidity swaps of the Board of Governors for December 2007 to July 2010 and their definitions \parencite{fed-cbls-2007-2010,fed-cbls-definitions}, the swap operations of the Federal Reserve Bank of New York from May 2010 on \parencite{nyfed-fx-swaps}, the weekly level of the swaps on the balance sheet of the Federal Reserve \parencite{fred-swpt} and the history of all open market operations of the European Central Bank (ECB) \parencite{ecb-omo-history}. For the stress windows it reads the same entries as the notebook of \cref{sec:auxiliary:currency-funding} \parencite{fed-cp-ddp,fred-dtb3,ecb-euribor-3m-monthly,ecb-aaa-yield-3m}.
+The notebook tests the judgment paragraph of \lean{CrisisFramework.Definition.PublicPutAccess.ofDomesticAndSwap} (\cref{ch:currency}).
+The notebook reads the transaction data of the central bank liquidity swaps of the Board of Governors for December 2007 to July 2010 and their definitions \parencite{fed-cbls-2007-2010,fed-cbls-definitions}, the swap operations of the Federal Reserve Bank of New York from May 2010 on \parencite{nyfed-fx-swaps}, the weekly level of the swaps on the balance sheet of the Federal Reserve \parencite{fred-swpt} and the history of all open market operations of the European Central Bank (ECB) \parencite{ecb-omo-history}.
+For the stress windows, it reads the same entries as the notebook of \cref{sec:auxiliary:currency-funding} \parencite{fed-cp-ddp,fred-dtb3,ecb-euribor-3m-monthly,ecb-aaa-yield-3m}.
 
 \subsection{Swap drawings by central bank}
 
-A swap is outstanding from its settlement date until the day before its maturity date. We use the term \emph{dollar-days} of a set of swaps for the sum, over the swaps, of the amount of each swap times the days for which it is outstanding.
+A swap is outstanding from its settlement date until the day before its maturity date.
+We use the term \emph{dollar-days} of a set of swaps for the sum, over the swaps, of the amount of each swap times the days for which it is outstanding.
 
 \begin{table}[htbp]
 \centering
 \footnotesize
-\setlength{\tabcolsep}{4pt}
-\caption{Dollar liquidity swaps of the Federal Reserve by central bank, from the first settlement on 2007-12-20 to the last maturity on 2026-12-10: the number of swaps, the sum of the amounts drawn in billions of dollars, the dollar-days in billions of dollars times days, and the largest amount outstanding on a calendar day in billions of dollars with its day. Data: \textcite{fed-cbls-2007-2010}, trade dates from 2007-12-17 to 2010-07-13, and \textcite{nyfed-fx-swaps}, operations from 2010-05-18 to 2026-12-02, both downloaded on 2026-12-04. The values come from the output of the code cell with execution count 3 of \texttt{swap\_onlending.ipynb}.}
+\setlength{\tabcolsep}{4pt} \caption{Dollar liquidity swaps of the Federal Reserve by central bank, from the first settlement on 2007-12-20 to the last maturity on 2026-12-10: the number of swaps, the sum of the amounts drawn in billions of dollars, the dollar-days in billions of dollars times days, and the largest amount outstanding on a calendar day in billions of dollars with its day.
+Data: \textcite{fed-cbls-2007-2010}, trade dates from 2007-12-17 to 2010-07-13, and \textcite{nyfed-fx-swaps}, operations from 2010-05-18 to 2026-12-02, both downloaded on 2026-12-04.
+The values come from the output of the code cell with execution count 3 of \texttt{swap\_onlending.ipynb}.}%
 \label{tab:auxiliary:swap-drawings}
 \begin{tabular}{p{2.9cm}rrrrl}
 \toprule
@@ -393,17 +652,19 @@ Bank of Canada & 12 & 0.0 & 0 & 0.0 & 2022-02-07 \\
 \end{tabular}
 \end{table}
 
-\Cref{tab:auxiliary:swap-drawings} gives the drawings. The data show the counterparty, the dates and the dollar amount of each swap, which is the published material of factor 2: the Federal Reserve held swaps with 12 central banks, and the European Central Bank holds the largest sum drawn, the largest dollar-days and the largest amount outstanding, 313.8 billion dollars on 2008-12-10.
+\Cref{tab:auxiliary:swap-drawings} gives the drawings.
+The data show the counterparty, the dates, and the dollar amount of each swap, which is the published material of factor 2: the Federal Reserve held swaps with 12 central banks, and the European Central Bank holds the largest sum drawn, the largest dollar-days, and the largest amount outstanding, 313.8 billion dollars on 2008-12-10.
 
 \subsection{Onlending by the European Central Bank}
 
-The notebook groups the swaps of the Federal Reserve with the ECB and the dollar operations of the ECB by their pair of settlement and maturity dates, and it compares, for each pair of dates on which either side has a transaction, the sum of the swap amounts with the sum of the allotted amounts.
+The notebook groups the swaps of the Federal Reserve with the ECB and the dollar operations of the ECB by their pair of settlement and maturity dates, and for each date pair with a transaction on either side, it compares the sum of the swap amounts with the sum of the allotted amounts.
 
 \begin{table}[htbp]
 \centering
 \footnotesize
-\setlength{\tabcolsep}{4pt}
-\caption{Pairs of settlement and maturity dates of the dollar swaps of the Federal Reserve with the ECB and of the dollar operations of the ECB, by class, from 2007-12-20 to 2026-12-10: the number of pairs of dates, the sum of the swap amounts and of the allotments in billions of dollars, the number of ECB operations, and the share of each class in the dollar-days of all swaps of the Federal Reserve with the ECB in percent. Data: \textcite{fed-cbls-2007-2010}, trade dates from 2007-12-17 to 2010-07-13; \textcite{nyfed-fx-swaps}, operations from 2010-05-18 to 2026-12-02; and \textcite{ecb-omo-history}, latest allotment on 2026-12-02; all downloaded on 2026-12-04. The values come from the output of the code cell with execution count 4 of \texttt{swap\_onlending.ipynb}.}
+\setlength{\tabcolsep}{4pt} \caption{Pairs of settlement and maturity dates of the dollar swaps of the Federal Reserve with the ECB and of the dollar operations of the ECB, by class, from 2007-12-20 to 2026-12-10: the number of pairs of dates, the sum of the swap amounts and of the allotments in billions of dollars, the number of ECB operations, and the share of each class in the dollar-days of all swaps of the Federal Reserve with the ECB in percent.
+Data: \textcite{fed-cbls-2007-2010}, trade dates from 2007-12-17 to 2010-07-13; \textcite{nyfed-fx-swaps}, operations from 2010-05-18 to 2026-12-02; and \textcite{ecb-omo-history}, latest allotment on 2026-12-02; all downloaded on 2026-12-04.
+The values come from the output of the code cell with execution count 4 of \texttt{swap\_onlending.ipynb}.}%
 \label{tab:auxiliary:ecb-onlending}
 \begin{tabular}{p{3.6cm}rrrrr}
 \toprule
@@ -419,26 +680,39 @@ ECB operation with no allotment and no swap & 207 & 0.0 & 0.0 & 207 & 0.0 \\
 \end{tabular}
 \end{table}
 
-\Cref{tab:auxiliary:ecb-onlending} gives the classes. The data show that the ECB allotted dollars in 979 of its 1186 dollar operations that are not canceled, and that each of the 207 operations without an allotment had no bidders. These published results of the operations belong to the material of factor 3, under which the receiving central bank sets and publishes the terms of its onlending. Swaps whose amount equals the allotment of an ECB operation with the same settlement and maturity dates account for 94.0 percent of the dollar-days of all swaps of the Federal Reserve with the ECB. This equality is consistent with an onlending of the whole swap to the bidders of the operation, which is the reach that factor 4 grades as a proxy estimate, but the files do not trace each dollar from the swap to a bidder. The 207 operations without bidders show that a facility was offered and not used, and the judgment paragraph of \lean{CrisisFramework.Definition.PublicPutAccess.ofDomestic} (\cref{decl:CrisisFramework.Definition.PublicPutAccess.ofDomestic}) does not count such non-use as evidence that eligible entities could not reach the facility, because non-use can come from stigma.
+\Cref{tab:auxiliary:ecb-onlending} gives the classes.
+The data show that the ECB allotted dollars in 979 of its 1186 dollar operations that are not canceled, and that each of the 207 operations without an allotment had no bidders.
+These published results of the operations belong to the material of factor 3, under which the receiving central bank sets and publishes the terms of its onlending.
+Swaps equal to the allotment of an ECB operation with the same settlement and maturity dates account for 94.0 percent of the dollar-days of all swaps between the Federal Reserve and the ECB\@.
+This equality is consistent with onlending the whole swap to the operation's bidders, which is the reach that factor 4 grades as a proxy estimate, but the files do not trace each dollar of the swap to a bidder.
+The 207 operations without bidders show that a facility was offered and not used, and the judgment paragraph of \lean{CrisisFramework.Definition.PublicPutAccess.ofDomestic} (\cref{decl:CrisisFramework.Definition.PublicPutAccess.ofDomestic}) does not count such non-use as evidence that eligible entities could not reach the facility, because non-use can come from stigma.
 
 \subsection{Drawings in stress windows}
 
-Over the 266 months from September 2004 to November 2026, 27 months are stress months of the dollar and 27 are stress months of the euro. In the output of the code cell with execution count 7, stress months of the dollar are 10.2 percent of the months and hold 42.8 percent of the dollar-days of all swaps, stress months of the euro are 10.2 percent of the months and hold 57.9 percent, and the 39 stress months of either currency are 14.7 percent of the months and hold 60.3 percent. This concentration is consistent with the premise of factor 4 that the swap lines are activated and available when funding is under stress.
+Over the 266 months from September 2004 to November 2026, 27 months are stress months of the dollar and 27 are stress months of the euro.
+In the output of the code cell with execution count 7, stress months of the dollar are 10.2 percent of the months and hold 42.8 percent of the dollar-days of all swaps; stress months of the euro are 10.2 percent of the months and hold 57.9 percent; and the 39 stress months of either currency are 14.7 percent of the months and hold 60.3 percent.
+This concentration is consistent with the premise of factor 4 that the swap lines are activated and available when funding is under stress.
 
-The history of the ECB gives the number of bidders of each operation and not their names, so the notebook does not show which institutions reached the onlending or whether a given eligible institution reached it. The grades of the paragraph therefore stay as \cref{sec:auxiliary:paragraphs} states them.
+The ECB's history gives the number of bidders for each operation, not their names, so the notebook does not show which institutions reached the onlending or whether a given eligible institution did.
+The grades of the paragraph therefore stay as \cref{sec:auxiliary:paragraphs} states them.
 
-\section{Expansions of Eurosystem collateral eligibility}
-\label{sec:auxiliary:collateral-eligibility}
+\section{Expansions of Eurosystem collateral eligibility}\label{sec:auxiliary:collateral-eligibility}
 
 The notebook \texttt{notebooks/\allowbreak{}t05-collateral-eligibility/\allowbreak{}collateral\_eligibility.ipynb} asks whether, when the European Central Bank (ECB) expanded the collateral that the Eurosystem accepts in its credit operations, the use of the categories that each expansion named rose after the announcement, in amount and as a share of all collateral used.
 
-The notebook tests the following judgment paragraphs. The first belongs to \lean{CrisisFramework.Accounting.collateralCapacityOf_le_of_assetEligible_imp} (\cref{ch:collateral}). The second belongs to \lean{CrisisFramework.Accounting.constraintWithPublicPut} (\cref{ch:currency}). In both paragraphs the published list and its changes are the proxy, and the premise is that the central bank does not use the discretion that it reserves to reject collateral and to apply additional haircuts. The notebook reads the collateral workbook of the ECB \parencite{ecb-collateral}, and it takes the dates and the categories of the expansions from the press releases of the ECB \parencite{ecb-2008-collateral-expansion,ecb-2011-bank-lending-measures,ecb-2020-collateral-easing,ecb-2020-rating-downgrades}, which the extraction record E-135 opened.
+The notebook tests the following judgment paragraphs.
+The first belongs to \lean{CrisisFramework.Accounting.collateralCapacityOf_le_of_assetEligible_imp} (\cref{ch:collateral}).
+The second belongs to \lean{CrisisFramework.Accounting.constraintWithPublicPut} (\cref{ch:currency}).
+In both paragraphs, the published list and its changes are the proxy, and the premise is that the central bank does not use the discretion that it reserves to reject collateral or apply additional haircuts.
+The notebook reads the ECB collateral workbook \parencite{ecb-collateral} and takes the expansion dates and categories from the ECB press releases \parencite{ecb-2008-collateral-expansion,ecb-2011-bank-lending-measures,ecb-2020-collateral-easing,ecb-2020-rating-downgrades}, which the extraction record E-135 opened.
 
 \begin{table}[htbp]
 \centering
 \footnotesize
-\setlength{\tabcolsep}{4pt}
-\caption{Average use of each category that a compared decision of the ECB named, in the credit operations of the Eurosystem over the period before and the period after the announcement, in billions of euros after valuation and haircuts, with its change in percent and its share of the total use in percent. The periods are 2007 and 2009 for the decision of 2008-10-15, 2011 and 2012 Q1 to 2012 Q4 for the decision of 2011-12-08, and 2019 Q2 to 2020 Q1 and 2020 Q2 to 2021 Q1 for the decision of 2020-04-07. Data: \textcite{ecb-collateral}, data through 2026 Q3, workbook modified on 2026-10-14 and downloaded on 2026-12-04. The values come from the output of the code cell with execution count 4 of \texttt{collateral\_eligibility.ipynb}, which writes them to \texttt{expansion\_comparisons.csv}.}
+\setlength{\tabcolsep}{4pt} \caption{Average use of each category that a compared decision of the ECB named, in the credit operations of the Eurosystem over the period before and the period after the announcement, in billions of euros after valuation and haircuts, with its change in percent and its share of the total use in percent.
+The periods are 2007 and 2009 for the 2008-10-15 decision, 2011 and 2012 Q1 to 2012 Q4 for the 2011-12-08 decision, and 2019 Q2 to 2020 Q1 and 2020 Q2 to 2021 Q1 for the 2020-04-07 decision.
+Data: \textcite{ecb-collateral}, data through 2026 Q3, workbook modified on 2026-10-14 and downloaded on 2026-12-04.
+The values come from the output of the code cell with execution count 4 of \texttt{collateral\_eligibility.ipynb}, which writes them to \texttt{expansion\_comparisons.csv}.}%
 \label{tab:auxiliary:collateral-use}
 \begin{tabular}{lp{3.2cm}rrrrr}
 \toprule
@@ -455,26 +729,36 @@ Announced & Category & \shortstack[r]{Use\\before} & \shortstack[r]{Use\\after} 
 \end{tabular}
 \end{table}
 
-\Cref{tab:auxiliary:collateral-use} gives the named categories. In the output of the code cell with execution count 6, all 7 categories that the compared decisions name show a higher use after the announcement and 5 of them a higher share of the total use; the share of unsecured bank bonds fell around the decision of 2008 and the share of asset-backed securities fell around the decision of 2011. A higher use of a named category after an announcement is consistent with the acceptance of assets of that category by the Eurosystem, which is the acceptance that factor 2 of the first paragraph and factor 4 of the second paragraph grade as proxy estimates.
+\Cref{tab:auxiliary:collateral-use} gives the named categories.
+In the output of the code cell with execution count 6, all 7 categories that the compared decisions name show a higher use after the announcement, and 5 of them a higher share of the total use; the share of unsecured bank bonds fell around the decision of 2008 and the share of asset-backed securities fell around the decision of 2011.
+Higher use of a named category after an announcement is consistent with the Eurosystem's acceptance of assets in that category, which is the acceptance that factor 2 of the first paragraph and factor 4 of the second paragraph grade as proxy estimates.
 
-The notebook works at the level of categories. A category of the workbook holds the assets that were eligible before an expansion together with those that the expansion made eligible, so a change in the use of a category does not show how much of it came from the newly eligible assets. The use is stated after valuation and haircuts, so the lower haircuts of April 2020 raise the stated use of every category even when the pledged assets stay the same. The workbook aggregates over all counterparties, so it does not show whether a given counterparty pledged a newly eligible asset, and it does not show whether the ECB rejected an asset or applied an additional haircut, which is the discretion that the premise of both paragraphs concerns. Factor 1 of the first paragraph, whether the constraint of an entity follows the eligible collateral of the central bank, cannot be tested with these data, because the workbook does not name any counterparty. The grades of both paragraphs therefore stay as \cref{sec:auxiliary:paragraphs} states them.
+The notebook works at the category level.
+A category in the workbook includes assets that were eligible before an expansion and those the expansion made eligible, so changes in a category's use do not show how much came from newly eligible assets.
+The use is stated after valuation and haircuts, so the lower haircuts of April 2020 raise the stated use of every category even when the pledged assets stay the same.
+The workbook aggregates over all counterparties, so it does not show whether a given counterparty pledged a newly eligible asset, and it does not show whether the ECB rejected an asset or applied an additional haircut, which is the discretion that the premise of both paragraphs concerns.
+Factor 1 of the first paragraph, whether the constraint of an entity follows the eligible collateral of the central bank, cannot be tested with these data, because the workbook does not name any counterparty.
+The grades of both paragraphs therefore remain as stated in \cref{sec:auxiliary:paragraphs}.
 
-\section{Deposit withdrawals by contractual maturity in 2023}
-\label{sec:auxiliary:deposit-withdrawal}
+\section{Deposit withdrawals by contractual maturity in 2023}\label{sec:auxiliary:deposit-withdrawal}
 
-The notebook \texttt{notebooks/\allowbreak{}t06-deposit-withdrawal/\allowbreak{}deposit\_withdrawal.ipynb} asks where the deposits that banks lost in the quarter in which Silicon Valley Bank and Signature Bank failed came from. The notebook asks whether the deposits that banks lost in that quarter came from deposits without a stated maturity and from time deposits that mature within one year, or whether time deposits with a remaining maturity over one year also left before they matured, and how these changes compare with the quarter before and the quarter after.
+The notebook \texttt{notebooks/\allowbreak{}t06-deposit-withdrawal/\allowbreak{}deposit\_withdrawal.ipynb} asks where the deposits that banks lost in the quarter in which Silicon Valley Bank and Signature Bank failed came from.
+The notebook asks whether the deposits that banks lost in that quarter came from deposits without a stated maturity and from time deposits that mature within one year, or whether time deposits with a remaining maturity over one year also left before they matured, and how these changes compare with the quarter before and the quarter after.
 
-The notebook tests the judgment paragraph of \lean{CrisisFramework.Accounting.shortTermLiabilityOf_le_liabilityTotalOf} (\cref{ch:hierarchy}). The notebook reads the Call Reports for the report dates 2022-09-30, 2022-12-31, 2023-03-31 and 2023-06-30 \parencite{ffiec-call-2022q3,ffiec-call-2022q4,ffiec-call-2023q1,ffiec-call-2023q2} and the failed bank list of the FDIC \parencite{fdic-failed-banks}.
+The notebook tests the judgment paragraph of \lean{CrisisFramework.Accounting.shortTermLiabilityOf_le_liabilityTotalOf} (\cref{ch:hierarchy}).
+The notebook reads the Call Reports for the report dates 2022-09-30, 2022-12-31, 2023-03-31, and 2023-06-30 \parencite{ffiec-call-2022q3,ffiec-call-2022q4,ffiec-call-2023q1,ffiec-call-2023q2} and the FDIC failed bank list \parencite{fdic-failed-banks}.
 
-The liquidity standard of the Basel Committee treats a deposit that the holder can withdraw without penalty as a demand deposit \parencite{bcbs-2013-lcr}, and the notebook places transaction accounts and savings deposits, which have no stated maturity, within any horizon. A bank that closes during a quarter files no report for its end, so its change in that quarter lies outside the data.
+The Basel Committee's liquidity standard treats a deposit that the holder can withdraw without penalty as a demand deposit \parencite{bcbs-2013-lcr}, and the notebook places transaction accounts and savings deposits, which have no stated maturity, in any horizon.
+A bank that closes during a quarter files no end-of-quarter report, so its change for that quarter falls outside the data.
 
 \subsection{Changes of deposits by category}
 
 \begin{table}[htbp]
 \centering
 \footnotesize
-\setlength{\tabcolsep}{4pt}
-\caption{Change of deposits in domestic offices by category over the banks that report at both ends of each quarter, in billions of dollars, for the quarters 2022:Q4, 2023:Q1 and 2023:Q2; each column names the quarter at whose end the change is taken, and the percent column of 2023:Q1 gives the change in percent of the level at the start of that quarter. Data: \textcite{ffiec-call-2022q3,ffiec-call-2022q4}, processed as of 2026-09-15, and \textcite{ffiec-call-2023q1,ffiec-call-2023q2}, processed as of 2026-11-14, all downloaded on 2026-12-04. The values come from the output of the code cell with execution count 4 of \texttt{deposit\_withdrawal.ipynb}, which writes them to \texttt{category\_changes.csv}.}
+\setlength{\tabcolsep}{4pt} \caption{Change in deposits in domestic offices by category over the banks that report at both ends of each quarter, in billions of dollars, for the quarters 2022:Q4, 2023:Q1 and 2023:Q2; each column names the quarter at whose end the change is taken, and the percent column of 2023:Q1 gives the change in percent of the level at the start of that quarter.
+Data: \textcite{ffiec-call-2022q3,ffiec-call-2022q4}, processed as of 2026-09-15, and \textcite{ffiec-call-2023q1,ffiec-call-2023q2}, processed as of 2026-11-14, all downloaded on 2026-12-04.
+The values come from the output of the code cell with execution count 4 of \texttt{deposit\_withdrawal.ipynb}, which writes them to \texttt{category\_changes.csv}.}%
 \label{tab:auxiliary:deposit-changes}
 \begin{tabular}{p{5.4cm}rrrr}
 \toprule
@@ -492,19 +776,34 @@ Total deposits in domestic offices & $-15.8$ & $-66.5$ & $-0.4$ & 80.2 \\
 \end{tabular}
 \end{table}
 
-\Cref{tab:auxiliary:deposit-changes} gives the changes over all banks that report at both ends of each quarter. In 2023:Q1, the deposits without a stated maturity of these banks fell and their time deposits of every category rose, while their total deposits in domestic offices fell by 66.5 billion dollars. The output of the code cell with execution count 5 selects in each quarter the banks whose deposits in domestic offices fell by at least 10 percent of their level at the start, a threshold that the notebook chooses. In 2023:Q1, 121 banks lost at least 10 percent of their deposits, 165.6 billion dollars in total. Over these banks, the notebook adds a change of $-216.6$ billion dollars for the deposits without a stated maturity, $+39.7$ billion dollars for the time deposits maturing within one year and $+11.3$ billion dollars for the time deposits maturing after one year.
+\Cref{tab:auxiliary:deposit-changes} gives the changes across all banks that report at both ends of each quarter.
+In 2023:Q1, these banks' deposits without a stated maturity fell and their time deposits in every category rose, while their total deposits in domestic offices fell by 66.5 billion dollars.
+The output of the code cell with execution count 5 selects, each quarter, the banks whose deposits in domestic offices fell by at least 10 percent from their starting level, a threshold the notebook sets.
+In 2023:Q1, 121 banks lost at least 10 percent of their deposits, totaling 165.6 billion dollars.
+Over these banks, the notebook adds a change of $-216.6$ billion dollars in deposits without a stated maturity, $+39.7$ billion dollars in time deposits maturing within one year, and $+11.3$ billion dollars in time deposits maturing after one year.
 
-These changes are balances at the ends of quarters, so each of them nets new deposits, rollovers, maturities, withdrawals and moves between categories, and a time deposit that matures after one year at the start of a quarter can move into the category of deposits that mature within one year by its end. The changes of the categories therefore cannot test factor 2, which asks for withdrawals and not for the change of balances.
+These changes reflect quarter-end balances, so each one nets new deposits, rollovers, maturities, withdrawals, and moves between categories; a time deposit that matures after one year at the start of a quarter can move into the category of deposits that mature within one year by the end of the quarter.
+The category changes therefore cannot test factor 2, which asks for withdrawals, not changes in balances.
 
 \subsection{A lower bound of withdrawals before maturity}
 
-A time deposit whose remaining maturity exceeds one year at the start of a quarter has not matured by the end of the quarter. The notebook assumes that time deposits leave a bank only when they mature, when the holder withdraws them or when the bank transfers them to another bank. Under that premise, the amount by which the time deposits maturing after one year at the start exceed all time deposits at the end is a lower bound of the withdrawals and transfers of deposits whose maturity lay beyond the horizon. New time deposits and rollovers raise the time deposits at the end, so the bound is zero at most banks even when some holders withdrew early. In the output of the code cell with execution count 8, the bound is positive at 6 of the 4610 banks that held time deposits maturing after one year at the start of 2022:Q4, and the positive bounds add to 34,315 thousand dollars, of which 30,770 thousand dollars belong to banks that lost at least 90 percent of their deposits in the quarter and so can reflect the transfer of a bank or of its branches. The bound is positive at 6 of 4573 banks in 2023:Q1, adding to 5,554 thousand dollars, and at 7 of 4553 banks in 2023:Q2, adding to 18,381 thousand dollars, and in these two quarters none of those banks lost 90 percent or more of its deposits.
+A time deposit whose remaining maturity exceeds one year at the start of a quarter has not matured by the end of the quarter.
+The notebook assumes that time deposits leave a bank only when they mature, when the holder withdraws them, or when the bank transfers them to another bank.
+Under that premise, the amount by which the time deposits maturing after one year at the start exceed all time deposits at the end is a lower bound on withdrawals and transfers of deposits maturing beyond the horizon.
+New time deposits and rollovers increase end-of-period time deposits, so the bound is zero at most banks even when some holders withdrew early.
+In the output of the code cell with execution count 8, the bound is positive at 6 of the 4610 banks that held time deposits maturing after one year at the start of 2022:Q4, and the positive bounds add to 34,315 thousand dollars, of which 30,770 thousand dollars belong to banks that lost at least 90 percent of their deposits in the quarter and so can reflect the transfer of a bank or of its branches.
+The bound is positive for 6 of 4573 banks in 2023:Q1, adding to 5,554 thousand dollars, and for 7 of 4553 banks in 2023:Q2, adding to 18,381 thousand dollars; in both quarters, none of those banks lost 90 percent or more of their deposits.
 
-Factor 2 cannot be tested with this bound. The bound rests on the premise above, it is positive at banks in the quarters before and after the run as well as in 2023:Q1, and the items that the notebook reads do not separate a sale of branches or deposits to another bank from a withdrawal. For factor 1, the Call Reports divide time deposits by remaining maturity only at one year and only for deposits, while factor 1 asks for the short-term liability total that adds all liabilities at any horizon, which the confidential report of the United States gives to supervisors. The grades of the paragraph therefore stay as \cref{sec:auxiliary:paragraphs} states them.
+Factor 2 cannot be tested with this bound.
+The bound rests on the premise above; it is positive for banks in the quarters before and after the run, as well as in 2023:Q1, and the items that the notebook reads do not distinguish a sale of branches or deposits to another bank from a withdrawal.
+For factor 1, the Call Reports divide time deposits by remaining maturity only at the one-year horizon and only for deposits, while factor 1 asks for the short-term liability total that adds all liabilities at any horizon, which the confidential report of the United States gives to supervisors.
+The grades of the paragraph therefore stay as \cref{sec:auxiliary:paragraphs} states them.
 
-\section{Unmeasurable factors, untested claims and definitional holes}
-\label{sec:auxiliary:holes}
+\section{Unmeasurable factors, untested claims and definitional holes}\label{sec:auxiliary:holes}
 
 The factors that the judgment paragraphs grade as unmeasurable cannot be tested, and no notebook output tests one of them: the notebooks of \cref{sec:auxiliary:money-hierarchy,sec:auxiliary:leverage-cycle,sec:auxiliary:currency-funding,sec:auxiliary:collateral-eligibility,sec:auxiliary:deposit-withdrawal} test paragraphs with unmeasurable factors, and their sections state why the outputs do not reach those factors.
 
-\Cref{sec:framework:holes} defines the holes of a file through the docstrings of the file and through its ledger markers. The notebooks and the data manifest carry no docstring and no such marker, so the assigned files of this chapter have no definitional holes. No judgment paragraph of \texttt{CrisisFramework/} issues a new definitional hole either, as \cref{sec:auxiliary:rule} states, and the holes that the declarations of the judgment paragraphs reach belong to the assigned chapters of their files. \Cref{ch:holes} explains the method of definitional holes and the holes that no assigned file reaches.
+\Cref{sec:framework:holes} defines a file's holes through its docstrings and ledger markers.
+The notebooks and the data manifest have no docstring and no such marker, so the files assigned to this chapter have no definitional holes.
+No judgment paragraph in \texttt{CrisisFramework/} issues a new definitional hole either, as \cref{sec:auxiliary:rule} states, and the holes the judgment paragraphs' declarations reach belong to the assigned chapters of their files.
+\Cref{ch:holes} explains the method of definitional holes and the holes that no assigned file reaches.
