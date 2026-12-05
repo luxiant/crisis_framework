@@ -28,73 +28,35 @@
 % The opening paragraphs state the question of the chapter, the items of CQ-fin that its files
 % define or answer and the order of its sections.
 
-This chapter asks how the formalization defines a claim and the condition under which a
-contingent claim demands payment, how the accounting layer adds claims up and decides whether the
-default of some claims reaches another contract, how a repayment failure of an obligor reaches
-the holder of the claim, and what published disclosures can say about each of these objects. The
-foundational thesis, which \cref{ch:intro} states, names the assessment of the possibility of
-repayment failure as what changes when a crisis occurs. The definitions of this chapter are the
-objects that such an assessment reads: the claim, which records who owes what to whom in which
-currency and when; the trigger condition, which records when a contingent claim demands payment;
-the signal origin, which records which claims move the signals that trigger conditions read; the
-loss bearer, which records whose resources absorb a repayment failure; and the basket
-obligation, which records that claims in several currencies form one obligation.
+This chapter asks how the formalization defines a claim and the condition under which a contingent
+claim demands payment, how the accounting layer adds claims up and decides whether the default of
+some claims reaches another contract, how a repayment failure of an obligor reaches the holder of
+the claim, and what published disclosures can say about each of these objects.
 
-No assigned file of this chapter answers an item of CQ-fin. The claim arc, whose phases built the
-claim and the grammar of trigger conditions, lists CQ-fin-1 and CQ-fin-2 in its field
-\texttt{cq} of docs/arcs.json, and the answers to those two items stand in files that
-\cref{ch:tradefinance} explains. CQ-fin-5, CQ-fin-7 and CQ-fin-11 ask for amounts of claims, and
-CQ-fin-12 takes a pledged claim as an argument. The declarations of these items stand in
-CrisisFramework/Observation/CompetencyQuestion.lean, which \cref{ch:framework} explains; CQ-fin-12
-takes the type of claims as a parameter, and the file imports no other file, so none of the four
-declarations uses the structure of this chapter.
+No assigned file of this chapter answers an item of CQ-fin.
 
-The Lean docstrings and the ledger in docs/decisions/ are written in Korean. Where this chapter
-reports what a docstring or a ledger entry states, in particular each excluded case, each
-rejected alternative definition, each definitional hole and each retirement, the English text is
-our translation.
+Where this chapter reports what a docstring or a ledger entry states, the English text is our
+translation.
 
-The chapter uses the term disclosure channel as \cref{ch:framework} defines it. A disclosure channel holds no value, and the Lean
-structures of this kind carry names that end in \texttt{Channel}.
-
-The sections proceed from the single claim to the networks of claims and the losses that run
-along them. \Cref{sec:claims:trigger} defines the grammar of trigger conditions and its
-evaluation. \Cref{sec:claims:claim} defines the claim, the claim set and the map that moves the
-parties of claims to another level, and the gross total that the accounting layer computes over
-a claim set. \Cref{sec:claims:net} defines the net position of a party and what aggregation does
-to it. \Cref{sec:claims:origin} defines the signal origin, which records which claims move the
-signals that other claims read. \Cref{sec:claims:crossdefault} defines the judgment of cross
-default against a threshold amount. \Cref{sec:claims:loss} defines the loss bearer and the chain
-by which a repayment failure reaches the debt capacity of the holder. \Cref{sec:claims:basket}
-defines the obligation that claims in several currencies form. Each of these sections ends with
-the disclosure channels of the observation layer that read its objects, where such a file exists.
-The last section, \cref{sec:claims:holes}, names the definitional holes of the assigned files.
+\Cref{sec:claims:trigger} defines the grammar of trigger conditions. \Cref{sec:claims:claim} defines
+the claim, the claim set and the gross total. \Cref{sec:claims:net} defines the net position of a
+party. \Cref{sec:claims:origin} defines the signal origin. \Cref{sec:claims:crossdefault} defines
+the judgment of cross default. \Cref{sec:claims:loss} defines the loss bearer and the chain by which
+a repayment failure reaches the debt capacity of the holder. \Cref{sec:claims:basket} defines the
+obligation that claims in several currencies form. The last section, \cref{sec:claims:holes}, names
+the definitional holes of the assigned files.
 
 \section{The trigger condition of a contingent claim}
 \label{sec:claims:trigger}
 
 A contingent claim demands payment only when a condition holds. Rule C-10 of the ledger restricts
 the condition to a grammar over verifiable signals, which are audited accounting figures that the
-parties to a contract and a court can check, and it gives the meaning of the grammar as a
-computable function that returns a Boolean. The file CrisisFramework/Definition/Trigger.lean
-holds that grammar. The file names section 10 of the extraction record E-06 as its counterpart in prose:
-\textcite{pozsar-adrian-ashcraft-boesky-2010} describe a sequence in which doubts about credit
-puts lowered the value of collateral, asset-backed commercial paper could no longer be rolled
-over, repo haircuts rose, and the private liquidity puts that banks had written as contractual
-credit lines were triggered. A put of that kind has its condition in a contract document, so the
-grammar can write it.
+parties to a contract and a court can check. The file CrisisFramework/Definition/Trigger.lean holds
+that grammar. \textcite{pozsar-adrian-ashcraft-boesky-2010} describe a sequence in which the private
+liquidity puts that banks had written as contractual credit lines were triggered. A put of that kind
+has its condition in a contract document, so the grammar can write it.
 
-The definition layer does not fix a number system. The grammar takes the type \texttt{Num} of
-numbers and the operations on it as parameters, and the accounting layer later instantiates
-\texttt{Num} with $\mathbb{Z}$ (rule L-15). No constructor of the grammar and no field of its
-evaluation environment divides, so a constraint on a ratio can be written only by multiplying both
-sides by the denominator. The verifiable signals and the exogenous check signals have different
-types: a term reads a verifiable signal of type \texttt{Obs} and places it in an inequality, while
-an exogenous check reads a signal of type \texttt{Ext} and asks about its nominal level of type
-\texttt{Lvl}. A reader of the type of a clause can therefore tell whether the clause relies on a
-judgment that comes from outside the contract.
-
-\subsection*{The grammar and its evaluation}
+The verifiable signals and the exogenous check signals have different types.
 
 \begin{definition}[\lean{CrisisFramework.Definition.Term}]
 \label{decl:CrisisFramework.Definition.Term}
@@ -156,136 +118,27 @@ $\mathtt{and}\ p\ q$ fires when both $p$ and $q$ fire; and $\mathtt{or}\ p\ q$ f
 $q$ fires.
 \end{definition}
 
-The interpretation \texttt{Ops} and the reading \texttt{Reading} are separate structures because
-only the reading carries a time: the reading family indexes readings by time, while the
-interpretation of multiplication and comparison stays fixed. The values
-\lean{CrisisFramework.Definition.Ops.trivial}, \lean{CrisisFramework.Definition.Reading.trivial},
-\lean{CrisisFramework.Definition.Env.trivial},
-\lean{CrisisFramework.Definition.ReadingFamily.constant} and
-\lean{CrisisFramework.Definition.TriggerFamily.constant} are the witnesses that rule A-3 requires,
-which exhibit an element of each type; the two families are constant in time. The auxiliary
-lemmas \lean{CrisisFramework.Definition.fires_and_pins_each_conjunct} and
-\lean{CrisisFramework.Definition.fires_or_pins_each_disjunct} exhibit an evaluation environment in
-which \texttt{le} returns true and \texttt{lt} returns false, and two atomic conditions such that
-each argument of $\mathtt{and}$ and of $\mathtt{or}$ alone decides whether the combined condition
-fires. Rule A-8 requires, for each logical connective of a judgment, such a witness in which each
-argument alone decides the value.
+No file of the observation layer reads the grammar itself.
 
-\paragraph{Excluded cases.}
-The exogenous check excludes the rise of repo haircuts in 2007 and 2008 as the value of collateral
-fell, a step of the sequence that \textcite{pozsar-adrian-ashcraft-boesky-2010} describe: audited
-accounting figures decide a haircut, so the parties and a court can both check it, and the haircut
-enters the grammar as a verifiable signal that a term reads and not as a judgment from outside.
-The term excludes the downgrades of ABS CDOs by credit rating agencies in 2007 as a part of an
-inequality, because a rating is a judgment from outside and enters through an exogenous check;
-section 10 of E-06 records this case next to the sequence without naming a further source. The
-trigger condition excludes the implicit liquidity puts that banks gave to structured investment
-vehicles and conduits, because their condition was not written in a contract document. The
-docstring adds that some banks let the vehicles fail and did not honor the put when market funding
-dried up in 2007 and 2008, so the institutions excluded what the grammar excludes. Section 10 of
-E-06 takes that fact from \textcite{claessens-pozsar-ratnovski-singh-2012}, who report that
-banks, when market funding dried up, took investment vehicles back onto their balance sheets or let
-the vehicles collapse and reneged on implicit liquidity puts. That sentence of the source names no
-year, so the years 2007 and 2008 come from the docstring.
-The evaluation of whether a condition fires excludes, for the same reason, the question whether
-those implicit puts were honored.
-
-The docstring of the interpretation states that it excludes no case: the formalization split it
-off from the evaluation environment in order to exclude a type that claims that multiplication may
-change with time. The reading excludes the announcement of BNP Paribas in August 2007 that it
-suspended redemptions from funds because it could not value some of their assets reliably: a
-reading is a total function, so it cannot say that a signal has no value. The reading family
-excludes the acceptance of an amendment to a letter of credit as a change of the same kind as a
-change of a floating rate. Under article 10(c) of UCP 600, a presentation that complies with the
-credit and with an amendment not yet accepted, made by a beneficiary that has given no notice of
-acceptance or rejection, counts as acceptance, and the credit counts as amended from then on
-\parencite{ucp600}; a reading then changes the family of clauses, and the reading family and the
-trigger family are independent, so the structure cannot express that dependence. The evaluation
-environment excludes two parties that read different values at the same time, as when the issuing
-bank and the beneficiary judge differently whether documents comply, which is the structure of
-disputes under article 16 of UCP 600 \parencite{ucp600}. The docstring records that a deferred
-item that asked about the same gap as a relativity of verifiability to pairs of parties was
-retired by CF-666, after the decision CF-664 settled that verifiability is relative to the rules of
-judgment and the forum that a contract incorporates and that the grammar presumes one standard of
-judgment for each claim. The evaluation of terms excludes the treatment that computes a rise of
-haircuts outside the grammar and inserts it as a constant, because that computation would then
-stand nowhere in the grammar. The trigger family excludes the borrowers that renegotiated with
-their creditors in 2007 and 2008 and obtained waivers of financial covenants: if the condition did
-not depend on time, the clause before the waiver and the clause after it would read as the same
-clause. The docstrings cite no extraction record for the case of BNP Paribas and for the waivers.
-
-\paragraph{Rejected alternative definitions.}
-The docstrings reject placing every unverifiable clause in the exogenous check, because a
-discretionary clause without even a set of values has no nominal level; such a clause stays outside
-the grammar, and the observation layer registers that it stays outside as an absence of a
-measurement source. The docstrings reject a constructor for division, because the primitive conditions of
-the original literature are all multiplicative inequalities and ratios are a later rearrangement
-for comparative statics; without the constructor, the practice that rule L-15 prescribes, which
-multiplies the denominator to both sides, holds by construction. The docstrings reject defining the trigger
-condition as a predicate in \texttt{Prop}: firing would no longer come out by computation, the
-decidability that rule C-3 demands would need separate instances, and the grammar would gain an
-expressive power that the institutions of contract do not have. The docstrings reject keeping the evaluation
-environment as one time-indexed structure and assuming in each theorem that the operations do not
-depend on time, because each theorem would have to state the assumption and a theorem that forgets
-it would be wrong without a warning; the operations are fields rather than type classes, as
-the decision CF-605 settled. The docstrings reject a reading into \texttt{Option Num}, because the evaluation
-of terms would have to propagate the absence of a value by a rule that no contract document
-contains; the absence of a value is a gap in what can be observed, and the observation layer registers it
-(rule L-14). The docstrings reject a single family of pairs of a reading and a clause, because a floating
-rate changes the reading while the clause stays the same. The docstrings reject the single structure that
-the evaluation environment was before the split, because it corresponds to two
-concepts and rule D-4 then requires the split. The docstrings reject an evaluation into \texttt{Prop} with a
-separate \texttt{Decidable} instance. The docstrings reject a constructor for negation, because the
-literature read so far does not settle that negation appears in contract clauses. The docstrings reject
-handling time only in the accounting layer and fixing one clause in the definition layer, because
-a definition layer without time could not serve a simulation over time.
-
-\paragraph{Disclosure channels.}
-No file of the observation layer reads the grammar itself. The trigger conditions read signals, and
-\cref{sec:claims:origin} describes the disclosure channels that record whether any publication
-tells which claims move those signals.
+The term excludes the downgrades of ABS CDOs by credit rating agencies in 2007. The reading excludes
+the announcement of BNP Paribas in August 2007 that it suspended redemptions from funds because it
+could not value some of their assets. The reading family excludes the acceptance of an amendment to
+a letter of credit under article 10(c) of UCP 600 \parencite{ucp600}. The evaluation environment
+excludes two parties that read different values at the same time \parencite{ucp600}. The evaluation
+of terms excludes the treatment that computes a rise of haircuts outside the grammar and inserts it
+as a constant. The evaluation of whether a condition fires excludes the question whether the
+implicit liquidity puts that banks gave to structured investment vehicles and conduits were honored
+\parencite{claessens-pozsar-ratnovski-singh-2012}.
 
 \section{Claims, claim sets and the gross total}
 \label{sec:claims:claim}
 
 A claim is the right of one party to demand from another party a given amount in a given currency
 under given conditions, and the other side of the right is an obligation. The file
-CrisisFramework/Definition/Claim.lean defines the claim with the type of parties, the number
-system and the type of currencies as parameters. The amount of a claim is a term of
-\cref{sec:claims:trigger} rather than a number, so the file uses the grammar of trigger conditions
-and stands in the definition layer; the accounting layer instantiates the number system with
-$\mathbb{Z}$.
-
-The type of parties is a parameter because a claim stands in law between legal entities, while
-the nodes of the formalization are decision units, and no correspondence between the two is
-settled. \textcite{avdjiev-mccauley-shin-2016} state that the correspondence between decision units
-and accounting units is not well defined. A type that fixed the level of parties would write down
-an answer that does not exist. The map \lean{CrisisFramework.Definition.Claim.mapParty} therefore
-moves the parties of a claim from one level to another and leaves the rest of the claim unchanged.
-
-The docstrings of the fields fix their reading. The holder of a bearer security is not identified
-by the contract, but at each time some party holds the security, so the gap lies in what an observer
-can see and not in the definition; banknotes of a central bank are the case, and the observation layer records
-the absence of a source (rule L-14). The currency field holds one currency, so synthetic funding
-splits into several claims. The field accepts kinds of securities as well as currencies, because
-the return of collateral is an obligation to deliver securities of the same kind and
-rehypothecation returns an equivalent; rule L-12 bars conversion between kinds as it bars
-conversion between currencies. A debt whose amount is fixed in a basket unit of account, such as
-a debt denominated in special drawing rights, is denominated in that unit and paid in one currency
-\parencite{world-bank-2016-sdr-bond}, so it fits in one claim with the unit as its currency, and
-the amounts of each currency in the unit are published for each valuation period
-\parencite{imf-2022-pr-22-281}. A basket whose legs carry different currencies does not fit in one
-claim, and \cref{sec:claims:basket} defines the relation that binds such legs into one obligation.
-The amount is a term, so it holds constants and quantities that change with time: a floating rate
-reads a signal, and the tolerance of article 30 of UCP 600 is written as a product. The inception
-is the time at which the obligation arises, as the issuance of a credit under article 7(b) of UCP
-600, and the expiry is the date that article 6(d) of UCP 600 requires the credit to state, which
-is a term of the contract and not the time at which the claim actually ended \parencite{ucp600}.
-The function \texttt{exercisable} is true over the whole life of a claim payable on demand and only
-at maturity for a term claim; it is not a pair of intervals, because an amortizing loan and a
-Bermudan clause can be exercised at times that are not contiguous.
-
-\subsection*{The claim and the claim set}
+CrisisFramework/Definition/Claim.lean defines the claim. \textcite{avdjiev-mccauley-shin-2016} state
+that the correspondence between decision units and accounting units is not well defined. The map
+\lean{CrisisFramework.Definition.Claim.mapParty} therefore moves the parties of a claim from one
+level to another and leaves the rest of the claim unchanged.
 
 \begin{definition}[\lean{CrisisFramework.Definition.Claim}]
 \label{decl:CrisisFramework.Definition.Claim}
@@ -297,14 +150,11 @@ over \texttt{Num} and \texttt{Obs}, a \texttt{trigger} that is a trigger family 
 natural numbers, and a function \texttt{exercisable} from the natural numbers to \texttt{Bool}.
 \end{definition}
 
-
-
 \begin{definition}[\lean{CrisisFramework.Definition.ClaimSet}]
 \label{decl:CrisisFramework.Definition.ClaimSet}
 For a type $\iota$ of indices and the types of a claim, a claim set consists of a finite set
 \texttt{index} of elements of $\iota$ and a function \texttt{assign} from $\iota$ to claims.
 \end{definition}
-
 
 \begin{definition}[\lean{CrisisFramework.Definition.ClaimSet.mapParty}]
 \label{decl:CrisisFramework.Definition.ClaimSet.mapParty}
@@ -313,34 +163,9 @@ the claim set $S.\mathtt{mapParty}\ f$ has the index of $S$ and assigns to each 
 $(S.\mathtt{assign}\ i).\mathtt{mapParty}\ f$.
 \end{definition}
 
-The values \lean{CrisisFramework.Definition.Claim.trivial},
-\lean{CrisisFramework.Definition.ClaimSet.trivial} and
-\lean{CrisisFramework.Definition.ClaimFamily.constant} are the witnesses of rule A-3. The auxiliary
-lemma \lean{CrisisFramework.Definition.Claim.canExercise_pins_each_conjunct} exhibits a claim and
-four times at which the judgment of exercise is true, false because the obligation has not yet
-arisen, false because the expiry has passed, and false because the contract bars exercise, so each
-conjunct of \lean{CrisisFramework.Definition.Claim.canExercise} alone decides its value.
-
-A self claim is not removed from a claim set, for two reasons that the docstrings give. At the
-level of legal entities a claim whose creditor and debtor coincide extinguishes by merger, but at
-the level of decision units a claim between two legal entities inside one decision unit exists in
-the normal way, so a type that leaves the level of parties open cannot choose between the two.
-And when the map of parties turns the claims between two merged parties into self claims, those
-claims carry the amount by which the gross total exceeds the net total; removing them would remove
-what the identity below counts. Rule L-12, which keeps the identities of the accounting layer on a
-gross basis and forbids closing them on a net basis, has the same purpose.
-
-\subsection*{The amount of an equity claim}
-
-A residual claim on the equity of an issuer demands an amount that is the product of a share and
-the equity of the issuer, so the amount is not a constant. The form below writes that amount in
-the grammar of terms. The form falls inside the grammar of rule C-10 when the equity of the issuer
-is an audited accounting figure: the signal is then a verifiable signal, the product is a
-constructor of terms, and no division appears. Whether the equity of a given issuer is such
-a figure is a question about what the signal reads, which belongs to the observation layer; for an
-issuer whose equity is not an audited figure, the form does not hold the amount of the claim as a
-verifiable term. The share is a scaled integer (rule L-15), and the structure does not restrict
-its sign, because a short sale appears as a negative share \parencite{aramonte-schrimpf-shin-2023}.
+A residual claim on the equity of an issuer demands an amount that is the product of a share and the
+equity of the issuer, so the amount is not a constant. The form below falls inside the grammar of
+rule C-10 when the equity of the issuer is an audited accounting figure.
 
 \begin{definition}[\lean{CrisisFramework.Definition.equityClaimAmount}]
 \label{decl:CrisisFramework.Definition.equityClaimAmount}
@@ -357,126 +182,17 @@ $\mathtt{Obs} = \mathtt{Ext} = \mathtt{Lvl} = \mathtt{Unit}$ such that the evalu
 $\mathtt{equityClaimAmount}\ r\ o$ in $e_0$ differs from its evaluation in $e_1$.
 \end{theorem}
 
-The docstring of this theorem carries no T-3 classification. The docstring calls the statement the formal
-expression of residuality: a debt claim can set its amount to a constant, and the amount is then
-the same whatever the reading, while the amount of an equity claim cannot be. The statement takes
-the existential form of rule T-6, because a share rate of zero makes the amount independent of the
-equity. The theorem fails if the form \lean{CrisisFramework.Definition.equityClaimAmount} drops its
-signal and collapses to a constant. The number system \texttt{Bool} is chosen as the smallest
-number system with two values in which multiplication separates them, and the witness interprets
-multiplication as conjunction; the choice does not read amounts as truth values, and claims that
-compare or add amounts stand in the accounting layer over $\mathbb{Z}$ (rule L-10).
+The docstring of the theorem calls the statement the formal expression of residuality: a debt claim
+can set its amount to a constant, while the amount of an equity claim cannot be.
 
-\paragraph{Excluded cases.}
 The claim excludes a redenomination that renumbers the unit of claims in domestic currency, as in
-Brazil between 1986 and 1994 and in Turkey in 2005: the structure holds the currency and the
-amount in separate fields, so an event that changes both, and sometimes the name of the currency
-as well, cannot be written by adding time to one field, and the claim family reads it as the end of
-an old claim and the start of a new one. The claim set excludes the question whether two claims
-are the same by their content, because the index tells apart claims with the same content; a bond
-before and after redenomination is the same bond in law, and the structure records only that the
-old one leaves and the new one enters. The claim family, for the same reason, cannot follow a long
-claim across a redenomination, although its parties stay the same and courts treat it as one
-claim. The docstrings cite no extraction record for these redenominations.
-
-The judgment of exercise excludes the time at which the holder actually exercised. An outside
-observer has no source for that time; the design that holds it is the automaton of
-\textcite{flood-goodenough}, which the formalization rejected, and taking that one axis from it
-would defeat the reason for the rejection. Article 16(f) of UCP 600 requires that axis
-\parencite{ucp600}, and the fact that the structure cannot express it is the kind of block that the formalization
-seeks (rule P-1).
-Well-formedness excludes force majeure under article 36 of UCP 600: a credit that expires while the
-business of the bank is interrupted is not honored, but the predicate checks only that the times
-in the wording are consistent, so wording that is consistent may still be impossible to perform.
-The predicate of self claims excludes the exceptions to merger: a claim that is pledged, or on
-which a third party holds a right, does not extinguish when its creditor and debtor become the
-same, as when a debtor acquires a claim given as collateral; the predicate compares the parties
-only and says nothing of extinction. The docstring places this case on the same axis as the
-rehypothecation of \cref{ch:collateral}.
-
-The map of a claim excludes one legal entity that splits into several decision units, as when the
-government desk and the credit desk of one entity stand at different places of the monetary
-hierarchy; the map is a function from parties to parties and cannot send one party to several.
-\textcite{avdjiev-mccauley-shin-2016} acknowledge the many-to-many correspondence as a limit of the
-literature. The map of a claim set keeps the index, so two claims that become equal after the map
-stay two claims: when two legal entities each owe a third party a claim on the same terms and merge
-into one decision unit, practice adds the two into one, while the structure counts two. The totals
-agree, so no theorem of the phase that built the map depends on the difference. The amount of an
-equity claim excludes voting rights, whose attribution is disputed when shares pass as collateral,
-and the priority in liquidation, so the form does not express that an equity claim ranks below a debt
-claim. The predicate of the equity form excludes a floating-rate loan: its amount reads a signal
-but adds a spread to an index, so the predicate is false although the amount is not constant. The
-predicate separates whether the change of the amount depends on the equity of the issuer alone,
-not whether the amount changes; the tolerance of article 30 of UCP 600 is a product of two
-constants and is also false.
-
-\paragraph{Rejected alternative definitions.}
-The docstring of the claim rejects three alternatives. The first takes the state of a relation and
-its transitions as its axis, as the deterministic finite automaton of \textcite{flood-goodenough}
-does. The first alternative can hold triggers that depend on the history of a procedure, but it holds neither payments
-nor amounts and so does not connect to the accounting layer, and its authors concede that without
-memory and recursion it is cumbersome as a computing engine, which fails rule P-2. The heavier
-reason is that the design leaves outside its scope the measurement that maps events of the world to
-a finite alphabet, and its authors state that much of the discretionary ambiguity of contracts
-moves from the logic of state transitions to the definition of events; rule C-10 stands where it
-blocks that move. The second takes what a contract pays as its axis and treats conditions as
-attachments of payments, as the combinators of \textcite{peyton-jones-eber-seward-2000} do. The second alternative
-connects better to the accounting layer, but a condition cannot be an object of its own, and only
-an object of its own makes a block visible when it cannot be expressed (rule P-1). The formalization takes
-three ideas from that design: guarantees of opposite sign stated as theorems rather than built into
-the structure, more than one axis of time, and observables as a type distinct from contracts. The
-third keeps the currency field as a monetary denomination and records the delivery of collateral
-only as an excluded case. The third alternative has grounds, because acceleration and close-out netting convert
-return obligations into money, but in normal times collateral moves as securities, which would then
-fall outside the structure and return in variation margin and coverage, where the accounting layer
-has little room to amend the definition layer.
-
-The judgment of exercise rejects a function \texttt{exercisable} that may be true outside the life
-of the claim together with a check of consistency in well-formedness, because that check
-quantifies over all times and is not computable (rule C-3); filtering by the life of the claim in
-the judgment itself makes the values outside the life irrelevant. Well-formedness rejects the
-condition that the obligor differs from the holder, for the two reasons given above. The predicate
-of self claims rejects a predicate that decides extinction, because extinction is a legal effect
-that depends on whether a claim is pledged and the structure holds no collateral, so the name would
-promise a judgment that the structure cannot make. The claim set rejects a \texttt{Finset} of
-claims, because claims carry function fields and have no decidable equality, so their image under
-a map of parties cannot be formed, and it rejects a \texttt{List}, which allows duplicates and can
-make totals wrong; the indexed form follows the convention that
-CrisisFramework/Accounting/Aggregation.lean already uses. Nodes and claims differ in this respect,
-because a node is an element of a finite set while a claim is a composite object with function
-fields. The claim family rejects opening the currency field as a family over time to hold a
-redenomination, because a redenomination also rewrites the constants of the amount and sometimes
-the name of the currency. Its docstring adds that the phase did not decide what moves the family:
-the history of events moves it, and the formalization chose not to hold that axis, so the place
-stays empty, as it does for the family of nodes.
-
-The map of a claim rejects a field of levels in each claim that would let one claim carry parties
-of several levels, because the type would have to fix the number of levels, which is not settled.
-The map of a claim set rejects taking the image of the index as well to remove duplicates, because
-that needs decidable equality of claims and because the phase chose not to answer whether two
-claims are the same by content. The amount of an equity claim rejects a field of shares in the
-claim with an optional amount, because every claim would carry fields that it does not use and the
-closed design of the claim arc would be reversed, and it rejects a separate structure for equity
-claims, because the collateral of \cref{ch:collateral} points to a claim set through one index
-(\lean{CrisisFramework.Definition.Pledgeable}, field \texttt{asClaim}) and two structures would
-split that index. The predicate of the equity form rejects a judgment by the kind of signal,
-because whether a signal reads the equity of the issuer is a property of the map from signals to
-data, which lives in the observation layer (rule L-14), and a definition layer that looked at it would
-reverse the direction of imports that rule L-9 fixes. The predicate also rejects a field that records whether
-a claim is equity or debt, because the same fact would then live in the form of the amount and in
-the field, and the structure would not say which one holds when they diverge. The predicate looks
-at the form only: a term for which it is true is an equity claim only if its signal reads the
-equity of the issuer, which the observation layer checks, while a term for which it is false is
-not an equity claim.
-
-\subsection*{The gross total and what aggregation removes from it}
+Brazil between 1986 and 1994 and in Turkey in 2005. The claim set excludes the question whether two
+claims are the same by their content. The map of a claim set keeps the index, so two claims that
+become equal after the map stay two claims. The amount of an equity claim excludes voting rights and
+the priority in liquidation.
 
 The accounting layer instantiates the number system with $\mathbb{Z}$ in
-CrisisFramework/Accounting/Claim.lean. The amount of a claim is a term, so the totals take an
-evaluation environment and read the amount of a floating-rate claim from the reading at that time.
-Each total takes a currency and adds only the claims in that currency, because rule L-12 forbids
-conversion between currencies in the accounting layer and so forbids a sum without a currency
-index.
+CrisisFramework/Accounting/Claim.lean.
 
 \begin{definition}[\lean{CrisisFramework.Accounting.grossTotal}]
 \label{decl:CrisisFramework.Accounting.grossTotal}
@@ -509,54 +225,22 @@ from \texttt{Party} to \texttt{Node} and claim set $S$ over $\mathbb{Z}$,
 \end{multline*}
 \end{theorem}
 
-The T-3 classification of the docstring calls the theorem a contribution: the identity fixes what
-aggregation removes from the gross total, and it does not follow by unfolding the definitions. The theorem
-takes no hypothesis beyond the instances of decidable equality, so it holds wherever its types are
-formed. The theorem turns into an identity the finding of \textcite{bruno-kim-shin-2018} that one physical
-flow stands once in the gross total as inventory when it stays inside one decision unit and twice,
-as receivables on both sides, when it crosses the boundary between two decision units: the
-boundary makes the gross total. The docstring names rehypothecation as the candidate that would
-falsify the theorem. When one item of collateral supports several claims, the unit of netting may
-differ from the unit of claims. Rule J-3 settled that the separation of the ownership book from the
-collateral book handles that question, and the collateral arc, which stood as the unit of work for
-that judgment, closed without making it. The theorem holds no collateral, so whether that case
-refutes it stays outside the statement.
+The T-3 classification calls the theorem a contribution: the identity fixes what aggregation removes
+from the gross total. The theorem turns into an identity the finding of
+\textcite{bruno-kim-shin-2018} that the boundary between two decision units makes the gross total.
 
-\paragraph{Excluded cases and rejected alternatives of the totals.}
-Both totals exclude the reading that adds claims without a currency index. A supervisory report
-that \textcite{niepmann-schmidt-eisenlohr-2019} use gains a field for the currency of a loan only in
-a later period of the report, so a sum without the index would give values before and after the
-field appeared the same form, and the absence of the index would vanish from the aggregate; for
-the second total, the two sums would also count different scopes and their difference would not
-close as an identity. The gross total does not hold the exceptions to merger: it removes a claim
-whose parties coincide even when the claim is pledged and does not extinguish, as when a debtor
-acquires a claim that was given as collateral. The newly internalized total does not hold a claim
-that was a self claim before the map, such as an entity that buys back and holds its own bonds; the
-claim did not vanish under the map but was never counted, and practice does not record such bonds
-as assets. The docstrings call both of these known limitations that the bundle does not source.
-The gross total rejects deleting self claims from the set and adding the rest, because the fact
-that the claims existed would be lost together with the means to count where the difference
-between gross and net comes from, and it rejects a total without a currency that is split by
-currency afterwards, because the split presupposes a value across currencies and so the conversion
-that rule L-12 forbids. The newly internalized total rejects counting every claim that is a self
-claim after the map, because the claims that were self claims from the start would enter and the
-total would diverge from the difference of the gross totals.
+Both totals exclude the reading that adds claims without a currency index
+\parencite{niepmann-schmidt-eisenlohr-2019}. The gross total does not hold the exceptions to merger:
+it removes a claim whose parties coincide even when the claim is pledged. The newly internalized
+total does not hold a claim that was a self claim before the map, such as an entity that buys back
+and holds its own bonds.
 
 \section{Net positions and aggregation}
 \label{sec:claims:net}
 
-The net position of a party in a currency is what the party is to receive under its claims in
-that currency minus what it is to pay under them. The file CrisisFramework/Accounting/NetPosition.lean
-defines it on the same claim set as the gross total of \cref{sec:claims:claim}. The net position
-does not replace the gross total: rule L-12 keeps the identities of the accounting layer on a gross
-basis and forbids closing them on a net basis, so the net position is a second axis on the same
-claim set. The gross identity states what aggregation removes from the gross total; the identities
-below state what aggregation preserves on the axis of net positions. A self claim needs no filter
-here, because its amount is added on the side of the holder and subtracted on the side of the
-obligor, so it cancels; the gross total filters self claims because its sum has no subtraction in
-which they could cancel.
-
-\subsection*{The net position of a party}
+The net position of a party in a currency is what the party is to receive under its claims in that
+currency minus what it is to pay under them. The file CrisisFramework/Accounting/NetPosition.lean
+defines it on the same claim set as the gross total.
 
 \begin{definition}[\lean{CrisisFramework.Accounting.netPosition}]
 \label{decl:CrisisFramework.Accounting.netPosition}
@@ -591,57 +275,19 @@ and claim set $S$ over $\mathbb{Z}$, the sum of $\mathtt{netPosition}\ e\ c\ p\ 
 $p$ is zero.
 \end{theorem}
 
-The T-3 classifications of both docstrings call the theorems contributions. The first theorem
-states that the net position of a node after aggregation is the sum of the net positions of the
-parties in its fiber, so the net position does not shrink under aggregation, while the gross total
-shrinks by the newly internalized total; the two identities move in different directions, and that
-difference is what the file adds. The proof exchanges two finite sums and folds a conditional sum,
-so the theorem does not follow by unfolding definitions; the proof of the exchange is written by
-induction over finite sets, because the comment of the proof states that the library lemma for the
-exchange brings in axioms outside the axiom baseline of the accounting layer. The reopen trigger of
-the definitional hole CF-636, which asked what aggregation does to the net positions of claims,
-pointed to the sum over fibers, and \cref{sec:claims:holes} reports how the ledger closed it. The
-second theorem states that the values that face each other on the axis of claims cancel; it does
-not state that net assets are preserved, because assets include objects that are not claims. The
-file CrisisFramework/Accounting/NetAssetPreservation.lean takes the recorded values of such assets,
-and its theorem \lean{CrisisFramework.Accounting.sum_netAssets_eq_sum_external} (\cref{ch:nodes})
-states that the sum of net assets over all parties equals the sum of those recorded values. The
-auxiliary lemma \lean{CrisisFramework.Accounting.sum_netPosition_mapParty_eq_sum_netPosition}
-applies the second theorem to both sides and states that aggregation does not change the total of
-net positions, the counterpart of the gross identity.
+The T-3 classifications call the theorems contributions. The first theorem states that the net
+position does not shrink under aggregation, while the gross total shrinks by the newly internalized
+total.
 
-\paragraph{Excluded cases and rejected alternatives.}
 The net position excludes the reading that nets the claims between two decision units when the two
-are merged and so erases the gross total. \textcite{bruno-kim-shin-2018} find that one physical
-flow is recorded as inventory inside one decision unit and as receivables when it is split between two,
-so the boundary makes the gross total; netting applied to the gross total would remove that
-finding from the aggregate. The definition takes a currency and counts only the claims in that
-currency for the reason that the gross total does. The docstring rejects net assets, all assets
-minus all liabilities, because net assets include assets that are not claims, such as inventory
-and cash, which the claim set of this layer does not hold, and the name would suggest that it holds
-them. The docstring rejects filtering self claims, because the cancellation already holds and the filter would
-add a second form of the same value.
-
-\subsection*{Disclosure channels of the net position}
+are merged and so erases the gross total \parencite{bruno-kim-shin-2018}.
 
 The file CrisisFramework/Observation/NetPositionChannel.lean records whether a published source
-supplies the two materials of the fiber identity: the net position of each party and the fiber,
-that is, which parties the aggregation groups into which node. Consolidated financial statements
-report values after the grouping. The relationship records of the Legal Entity Identifier system
-publish the direct and the ultimate accounting consolidation parent of a legal entity
-\parencite{gleif-rr-cdf-2-1}, and the data of the National Information Center publish the history
-of ownership and control as public data \parencite{nic-2025-bulk-data-dictionary}, but the
-extraction record E-86 found in neither source a field that states which group of legal entities
-acts as one decision unit. The fiber of decision units is therefore the empty side. The types
-\lean{CrisisFramework.Observation.DisclosureRecipient} (\cref{ch:holders}) and
-\lean{CrisisFramework.Observation.MeasurementProvenance} (\cref{ch:currency}) record who receives a
-disclosure and what kind of value it supplies, and the types
-\lean{CrisisFramework.Observation.ObservedTruth} and
-\lean{CrisisFramework.Observation.UndeterminedReason} (\cref{ch:framework}) give the three-valued
-answer of the observation layer and the reason when no answer stands.
-
-
-
+supplies the net position of each party and the fiber, that is, which parties the aggregation groups
+into which node. The channel \texttt{consolidatedStatementDisclosure} takes consolidated financial
+statements, which report values after the grouping, and \texttt{supervisoryLoanLevelReport} takes
+the supervisory report that \textcite{niepmann-schmidt-eisenlohr-2019} use, which supplies the
+values of each party to the supervisor.
 
 \begin{definition}[\lean{CrisisFramework.Observation.netPositionChannels}]
 \label{decl:CrisisFramework.Observation.netPositionChannels}
@@ -661,85 +307,24 @@ On the list \texttt{netPositionChannels}, the observed truth of the sum of net p
 fibers is \texttt{undetermined noMeasurementSource}.
 \end{theorem}
 
-The T-3 classification calls the theorem a contribution: the absence of a source that the
-observation layer registers is one of the main outputs of the formalization, and the theorem
-states that the identity of the accounting layer is not measured from published figures. The
-theorem is falsified when a channel of the list supplies both materials, that is, when a
-disclosure that supplies the values of each party together with the grouping exists; the gap would
-then close through procurement. The value \lean{CrisisFramework.Observation.NetPositionChannel.noSource}
-is the witness of rule A-3, a channel that supplies none of the three fields. The auxiliary lemma
-\lean{CrisisFramework.Observation.net_position_answer_pins_each_conjunct} exhibits the supervisory
-report, which supplies only the values of each party, and a channel that supplies only the fiber,
-and neither answers, so each conjunct alone decides the answer. The supervisory report goes to the
-supervisor, so the party-level values that it supplies are a restricted measurement in the sense of
-rule T-7.
+The T-3 classification calls the theorem a contribution: the theorem states that the identity of the
+accounting layer is not measured from published figures.
 
-\paragraph{Excluded cases and rejected alternatives of the channels.}
-Most excluded cases of this file rest on the finding of \textcite{bruno-kim-shin-2018} that the
-boundary makes the gross total. The structure of the channel excludes the reading that the
-publication of consolidated values measures the identity, because without knowing where the
-grouping is drawn one does not know over what the sum runs. The channel of consolidated statements
-excludes the reading that the boundary of consolidation can be read from the disclosure: the
-boundary makes the value, but it is not a field of the disclosure. Its docstring adds that the
-relationship records of legal entities publish consolidation parents and count consolidated
-statements among the documents that validate a relationship \parencite{gleif-rr-cdf-2-1}, while
-neither those records nor this disclosure have a field for which group acts as one decision unit.
-The list excludes the reading that the union of channels covers the materials when one channel
-supplies party-level values and another states a net presentation: no channel supplies the
-grouping, so the union does not supply it either. The judgment of the observed answer excludes the reading
-that the existence of a consolidated disclosure measures the identity. The other excluded cases rest
-on \textcite{niepmann-schmidt-eisenlohr-2019}, who state that the supervisory report they use is
-consolidated and cannot tell cross-border loans from loans of foreign subsidiaries. The answer
-excludes the reading that published party-level values measure the sum, because those values
-already stand on the grouping of the bank and do not say of which node they are the sum; the
-supervisory report excludes the reading that granularity down to single loans reveals the
-grouping, because the grouping of the bank is already folded and the decision unit of a borrower
-does not open.
-
-The structure rejects dropping the field for a net presentation, because a disclosure that presents
-net amounts and a disclosure that splits them by party state different facts, and it rejects
-folding the two materials into one field, because party-level values are read from supervisory
-reports while the fiber of decision units is read nowhere, so the two gaps stand at different
-places; the docstring adds that the consolidation relationships of legal entities are public but
-are not an assignment of decision units. The answer rejects taking the net presentation as a
-factor, because the presentation is a form and not a material, and a disclosure that supplies both
-materials without a net presentation would then not answer. The channel of consolidated statements
-rejects dropping the channel, because the fact that a net presentation stands in a disclosure would
-vanish and the gap could no longer be told apart from the absence of a presentation. The
-supervisory report rejects setting its party-level field to false, because the report asks for
-balances by borrower, and the gap would move to the side of parties. The list rejects an empty
-list with the absence of a source stated directly, because the fact that the supervisory report
-supplies party-level values would vanish. The judgment rejects the reason that the structure lacks
-the target, because the accounting layer builds the identity, so the target exists, and a gap that
-procurement could close would be recorded as a gap of structure.
+The list excludes the reading that the union of channels covers the materials
+\parencite{bruno-kim-shin-2018}. The judgment of the observed answer excludes the reading that the
+existence of a consolidated disclosure measures the identity \parencite{bruno-kim-shin-2018}.
 
 \section{The signal origin of a trigger condition}
 \label{sec:claims:origin}
 
 The grammar of \cref{sec:claims:trigger} cites an exogenous signal only by its index; it does not
-record which claims the signal depends on. The legal mechanism by which the default of one claim
-becomes an event that another claim listens to, and so spreads along the network of contracts,
-therefore stood outside the model. \textcite{flood-goodenough} add an output alphabet to their
-basic automaton, so that a transition emits an event: a contract then produces events as well as
-consuming them, and the output event of one contract becomes the input event of another. Their
-canonical case is the cross-default clause, under which one contract listens for the transition of
-another contract into default and that transition brings acceleration, which they describe as the
-legal mechanism by which default propagates along a network of contracts.
+record which claims the signal depends on. The canonical case of \textcite{flood-goodenough} is the
+cross-default clause, which they describe as the legal mechanism by which default propagates along a
+network of contracts.
 
 The file CrisisFramework/Definition/SignalOrigin.lean separates two mechanisms by which the firings
-of clauses are correlated. In the first, two clauses read the same signal, and the grammar already
-holds that case, because two trigger conditions can cite the same index. In the second, the firing
-of one clause moves a signal that another clause reads, and the grammar did not hold that case. The
-file does not add a constructor to the grammar that takes the firing of another claim as an atom.
-Such an atom would let the clause of a claim cite its own firing, and the grammar has no place to
-bar that self-reference; the phase \texttt{network-13} resolved that class of self-dependence by
-separating the wording of a clause from its effect, and atoms of the grammar would undo that
-remedy. The file therefore places the origin of signals in a structure outside the grammar and
-leaves the citation of signals unchanged. The file also does not compute the value of a signal from
-firings, because that computation needs a continuous state and belongs to the dynamics layer; the
-file holds which claims a signal is tied to and not its value.
-
-\subsection*{Definitions of the signal origin}
+of clauses are correlated. In the first, two clauses read the same signal. In the second, the firing
+of one clause moves a signal that another clause reads.
 
 \begin{definition}[\lean{CrisisFramework.Definition.Trigger.readsExt}]
 \label{decl:CrisisFramework.Definition.Trigger.readsExt}
@@ -789,13 +374,6 @@ $S.\mathtt{claims}$ that move $e$ and have fired, counted with their repetitions
 least \texttt{threshold}.
 \end{definition}
 
-The count \lean{CrisisFramework.Definition.countAtLeast} belongs to the aggregation of node events
-of \cref{ch:nodes}. The judgment of signal movement calls that function instead of counting on its
-own, so the two places cannot count differently. The value
-\lean{CrisisFramework.Definition.SignalOrigin.trivial}, a regime with one claim whose firing moves
-no signal, is the witness of rule A-3, and \lean{CrisisFramework.Definition.SignalOriginFamily.constant}
-places one regime at every time.
-
 \begin{theorem}[\lean{CrisisFramework.Definition.exists_coupled}]
 \label{decl:CrisisFramework.Definition.exists_coupled}
 There exist a signal origin $S$ over $\mathtt{Num} = \mathtt{Obs} = \mathtt{Ext} = \mathtt{Lvl} =
@@ -831,101 +409,29 @@ to \texttt{Bool} such that the signal $()$ moves in $S$ under \texttt{fired} wit
 does not move with threshold $2$.
 \end{theorem}
 
-The T-3 classifications call each of these theorems a contribution. The first is the only place that
-states that the second mechanism, in which the firing of one claim moves a signal that another
-claim reads, stands in the structure. The second states that a feedback can close inside one claim,
-and that it does so without self-reference in the grammar, which is the remedy of the file. The
-third, together with the first, states that the split between endogenous and exogenous signals takes
-both values: a signal is exogenous exactly when no claim of the regime moves it. The fourth states
-that the second mechanism does not reduce to the first: the claim $c$ moves a signal that $d$
-reads, while $c$ itself does not read it, so the structure does not follow from the wording of
-trigger conditions alone. The fifth states that the threshold splits the judgment of movement, so
-that taking the threshold as an argument has a use; the definitional hole CF-4064 had asked for the
-map from the claims that move a signal to the movement of the signal, and
-\cref{sec:claims:holes} reports how the ledger closed it.
+The T-3 classifications call each of these theorems a contribution. The second states that a
+feedback can close inside one claim without self-reference in the grammar, and the fourth states
+that the second mechanism does not reduce to the first.
 
-The auxiliary lemma \lean{CrisisFramework.Definition.endogenous_of_coupled} states that if $c$
-belongs to the list $S.\mathtt{claims}$ and $c$ and $d$ are coupled through $e$ in $S$, then $e$ is
-endogenous in $S$; it follows by unfolding the two judgments. The auxiliary lemmas
-\lean{CrisisFramework.Definition.readsExt_pins_each_disjunct},
-\lean{CrisisFramework.Definition.coupled_pins_each_conjunct} and
-\lean{CrisisFramework.Definition.signalMoves_pins_each_conjunct} exhibit, for the disjunction of
-the judgment of reading, for the conjunction of coupling and for the conjunction of moving and
-firing in the judgment of movement, configurations in which each argument alone decides the value,
-as rule A-8 requires.
+The judgment of reading excludes the reading that treats an observed signal inside a term of a
+cross-multiplied inequality as an exogenous check \parencite{flood-goodenough}. The signal origin
+excludes the reading that every exogenous signal comes from outside the model
+\parencite{flood-goodenough}. The judgment of endogeneity excludes the reading that divides signals
+into endogenous and exogenous ones in advance \parencite{flood-goodenough}. The judgment of coupling
+excludes the reading that two clauses reading the same signal are enough for a correlation of the
+second kind \parencite{flood-goodenough}. The judgment of self-coupling excludes the reading of a
+feedback as a self-reference of the grammar \parencite{flood-goodenough}. The judgment of movement
+excludes the reading that membership in the set of moving claims is enough for a signal to move
+\parencite{flood-goodenough}.
 
-\paragraph{Excluded cases.}
-Apart from the threshold of the judgment of movement, which the end of this paragraph treats, the
-excluded cases of this file rest on \textcite{flood-goodenough}, through sections 2-3 and 4-1 of
-the extraction record E-22. The judgment of reading excludes the reading
-that treats an observed signal inside a term of a cross-multiplied inequality as if it were an
-exogenous check: the original work takes the inputs that a contract recognizes as a finite set of
-events and receives them as outputs of other contracts, so a judgment received from outside and a
-term that the model evaluates stand at different places, and counting both would erase the
-difference. The signal origin excludes the reading that every exogenous signal comes from outside
-the model: the original work lets transitions emit events and gives the cross-default clause as
-its canonical case, so signals that come from inside the model exist. The judgment of endogeneity
-excludes the reading that divides signals into endogenous and exogenous ones in advance: since the
-output event of one contract becomes the input event of another, the division depends on what the
-regime covers and not on the signal, and a fixed division would hide that the same signal can be
-endogenous in one regime and exogenous in another. The judgment of coupling excludes the reading
-that two clauses reading the same signal are enough for a correlation of the second kind, because
-the original work treats the output of one contract that becomes the input of another as a mechanism
-of its own. The judgment of self-coupling excludes the reading of a feedback as a self-reference of
-the grammar, because the phase \texttt{network-13} resolved self-dependence by separating wording
-from effect; the feedback here passes through a signal and not through the wording, which is the
-form in which, according to section 4-1 of E-22, a finite-state transducer keeps the correlation
-inside the model. The family excludes a signal origin without time: contracts generate events through
-their transitions, so the ties depend on the state, and without time the ties before and after a
-crisis would read as the same. The judgment of movement excludes the reading that membership in
-the set of moving claims is enough for a signal to move, because tie and firing are different
-facts and the reading would count claims that have not fired as moving the signal. The threshold of a cross-default
-clause depends on the amount of the defaulted specified indebtedness and not on the number of
-defaulted obligations, and one defaulted obligation can be enough \parencite{clack-mcgonagle-2019}.
-The judgment of movement therefore does not hold that threshold, and the judgment of cross default
-of \cref{sec:claims:crossdefault} compares the amount with the threshold amount.
-
-\paragraph{Rejected alternative definitions.}
-The judgment of reading rejects a function that returns the list of signals read, because the
-repetitions and the order of a list carry no meaning while the type tells them apart. The signal
-origin rejects a finite set of moving claims for each signal, because the type of claims would then
-need decidable equality, which adds axioms to the axiom baseline of the definition layer, and the
-file records only membership; its docstring adds that the structure does not hold how far a
-signal moves. The judgment of endogeneity rejects a finiteness instance on the type of claims and a
-scan of all its elements, because the instance could add axioms to the axiom baseline, while a list
-of covered claims closes the scan as a search over the list. The judgment of coupling rejects a
-relation between two claims without the index of the signal, because the signal through which the
-firing reaches the other claim is the path of propagation and the observation layer measures that
-index. The judgment of self-coupling rejects a separate field for self-feedback, because the value
-is a special case of coupling and a field could diverge from it. The family rejects handling time
-only in the dynamics layer and fixing one regime in the definition layer, for the reason that the
-trigger family gives. The judgment of movement rejects a threshold field in the signal origin,
-because the structure and its documentation already stood, so every declaration that builds the
-structure would have to fill the field and the decision named by its marker would diverge from the
-wording; and it rejects fixing the threshold to one value, because the judgment calls the count of
-the aggregation of node events, which takes the threshold as an argument (decisions CF-4113 and
-CF-4123), so a fixed value would make the two places count differently.
-
-\subsection*{Disclosure channels of the signal origin and of funding failure}
-
-The file CrisisFramework/Observation/SignalOriginChannel.lean asks three questions of published
-sources: which claim's firing moves which exogenous signal; whether a withdrawal of funding came
-from a failure of coordination among creditors or from the tightening of each creditor's own
-constraint; and whether the withdrawal happened. \textcite{adrian-shin-2010} reinterpret runs as
-the result of creditors that each reduced their exposure rationally under their own constraints,
-and they do not make that reading exclusive of a coordination failure, which they accept as
-aggravating the severity of a run. The file records that the reasons for which the first two
-questions have no answer differ. The signal origin has no published source, so its answer is
-undetermined for lack of a measurement source; the mechanism of funding failure requires the
-value of a world in which the run did not happen, which was not realized, so its answer is
-undetermined because a counterfactual cannot be evaluated. The occurrence of the withdrawal is
-recorded, so the three questions do not yield the same gap, and the file would otherwise repeat
-the absence of a source three times.
-
-
-
-
-
+The file CrisisFramework/Observation/SignalOriginChannel.lean asks of published sources which
+claim's firing moves which exogenous signal, whether a withdrawal of funding came from a failure of
+coordination among creditors or from the tightening of each creditor's own constraint
+\parencite{adrian-shin-2010}, and whether the withdrawal happened. The channel
+\texttt{fundingWithdrawalRecord} takes the record of funding withdrawals, which holds the amount and
+the time of a withdrawal, and \texttt{crossDefaultClauseText} takes the wording of a cross-default
+clause, which does not tell which agreement's default moves the signal
+\parencite{clack-mcgonagle-2019}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.signalOriginChannels}]
 \label{decl:CrisisFramework.Observation.signalOriginChannels}
@@ -969,102 +475,26 @@ On the list \texttt{signalOriginChannels}, the occurrence of a withdrawal is obs
 \texttt{holds}.
 \end{theorem}
 
-The T-3 classifications call the three theorems contributions. The first is the only place that
-records that the data cannot decide what the structure of signal origins built in the phase
-\texttt{network-14} decides; it fails if a channel of the list supplies the pairs of a firing claim
-and a moved signal, and the second mechanism of correlation would then be measured from data. The
-second records in the structure that the reason for not splitting the two kinds of run is that the
-object was not realized, not that a measurement is missing; that reason settled the disposition of
-the deferred item CF-169, which asked whether the two kinds of run are the same concept, and its
-retirement CF-4069 records that the phase answered the question by not splitting them. The third
-records that the three questions do not yield the same gap. The value
-\lean{CrisisFramework.Observation.SignalOriginChannel.noSource}, a channel that supplies none of the
-three fields, is the witness of rule A-3, and the auxiliary lemma
-\lean{CrisisFramework.Observation.signal_channel_answers_pin_each_field} exhibits three channels,
-each true in one field only, so that each answer reads its own field.
+The T-3 classifications call the three theorems contributions. The second records that the reason
+for not splitting the two kinds of run is that the object was not realized, not that a measurement
+is missing.
 
-\paragraph{Excluded cases and rejected alternatives of the channels.}
-The structure of the channel excludes the reading that the wording of a contract is the channel.
-Even when the wording of a cross-default clause fixes the range of indebtedness to which the event
-listens and the threshold amount, telling which agreement's default moves the signal requires all
-the agreements on specified indebtedness that each party has made with third parties and the amount
-of debt under each \parencite{clack-mcgonagle-2019}, and those agreements stand outside the
-wording. The channel of the clause excludes the same reading, adding that the event can reach the
-agreements of credit support providers and specified entities. The answer to the signal origin
-excludes the reading that the announcement of a default supplies the answer, because that a default
-happened and of which contract it becomes the input are different facts \parencite{flood-goodenough}.
-The answer to the mechanism excludes the reading that the size of a withdrawal supplies the answer,
-because \textcite{adrian-shin-2010} do not make the two views exclusive, so a large withdrawal does
-not say which mechanism produced it. The answer to the occurrence and the judgment of occurrence
-exclude the reading that the occurrence is not recorded either: the same authors take the runs on
-the institutions they name as the object of their reinterpretation, so that the withdrawals happened
-is a premise of the reinterpretation and is recorded. The record of funding withdrawals excludes
-the reading that the record of withdrawals supplies the mechanism, because the same reinterpretation
-does not exclude coordination failure and accepts that it aggravates the severity, so one record of
-withdrawals admits
-both readings. The list excludes the figures of the model of the rollover game: in that model the
-threshold lies off the ledger and illiquidity is defined by a counterfactual, and the extraction
-record E-17 of \textcite{morris-shin-2016} concludes that the counterfactual block is a problem of
-the object and not of the source, so model figures would mix disclosures and model outputs in one
-list. The judgment of the signal origin excludes deciding the question from one channel alone,
-because the question concerns the whole list. The judgment of the mechanism excludes the reading
-that data accumulated after the event would resolve the split, because E-17 cites the passage in
-which \textcite{morris-shin-2016} write that the distinction is hard to draw even after the fact.
-
-The structure rejects channels that carry only a name and not what they answer, because the absence
-of a source would then not say of what. The answer to the signal origin rejects the disjunction of
-the three fields, because a channel that answers another question would count. The answer to the
-mechanism and the answer to the occurrence reject one field for both, because the occurrence is
-published and the mechanism is not, so one field would hide the existing source behind the missing
-one, and the reinterpretation starts from separating the two. The record of funding withdrawals
-rejects a true field for the mechanism, because the record of withdrawals holds the amount and the
-time of a withdrawal and not why the creditors withdrew; it also rejects dropping the record of
-withdrawals from the list,
-because the three questions would then collapse into one gap. The channel of the clause rejects a
-true field for the signal origin, because the pairs require reading two contracts together and no
-publication collects them; dropping the channel is also rejected, because a channel with all fields
-false is the only form that records that no place answers the question. The list rejects a list
-for each question, because one channel would stand in several lists and each round that adds a
-channel would have to choose among them. The judgment of the signal origin rejects a Boolean,
-because the absence of a source differs from the falsity of the statement, and it rejects the
-counterfactual reason, because the pairs are facts of the realized world that are not published,
-which is a problem of the source. The judgment of the mechanism rejects the absence of a
-measurement source as its reason, because the measurand is the value of an unrealized world, and
-one reason would fold a block that data can resolve and a block that they cannot into one value.
-The judgment of the occurrence rejects a Boolean, because the three judgments of one file use one
-form, so that their gaps are read by one standard.
+The list excludes the figures of the model of the rollover game \parencite{morris-shin-2016}. The
+judgment of the signal origin excludes deciding the question from one channel alone
+\parencite{flood-goodenough}. The judgment of the mechanism excludes the reading that data
+accumulated after the event would resolve the split \parencite{morris-shin-2016}. The judgment of
+occurrence excludes the reading that the occurrence is not recorded \parencite{adrian-shin-2010}.
 
 \section{Cross default against a threshold amount}
 \label{sec:claims:crossdefault}
 
-The judgment of signal movement of \cref{sec:claims:origin} compares the number of fired claims with
-a natural number, while the threshold of a cross-default clause depends on the amount of the
-defaulted specified indebtedness \parencite{clack-mcgonagle-2019}. The file
-CrisisFramework/Accounting/CrossDefault.lean judges cross default by amounts. The printed forms of
-the ISDA Master Agreement of 1992 and of 2002 place the event in Section 5(a)(vi), apply it only
-when the schedule says so, and leave the specified indebtedness, the specified entities, the
-credit support providers and the threshold amount to the schedule
-\parencite{isda-1992-master-agreement,isda-2002-master-agreement}. Both forms have two limbs. The
-first covers a default under an agreement on specified indebtedness by which that indebtedness
-became due before its date or capable of being declared due; the second covers a failure to pay
-under such an agreement on its payment date, after notice and a grace period. The 1992 form
-compares each limb with the threshold amount on its own. The 2002 form measures the principal
-amount of the agreement in the first limb and lets each limb reach the threshold alone or together
-with the other \parencite{isda-2002-master-agreement}.
-
-The threshold amount is fixed in one currency, while the defaulted indebtedness may be
-denominated in several currencies, so the comparison needs a conversion that the schedules fix in
-different ways or leave open. The judgment returns one of three values. A defaulted debt in another
-currency has a nonnegative amount at any exchange rate, and the event requires at least one
-default. Given a default, if the defaulted debts in the threshold currency already reach the
-threshold, the event therefore occurs however the other debts are converted; if they do not reach it and no defaulted debt in another currency has a positive amount,
-the event does not occur under any conversion; and only in the remaining case does the judgment
-depend on the conversion. The accounting layer works over $\mathbb{Z}$, compares a threshold set as
-a percentage by cross-multiplication (rule L-15), and adds only the claims denominated in the
-threshold currency. The threshold-currency equivalent of all defaulted debts in other currencies
-appears only as an argument over which the theorems quantify; the file does not convert.
-
-\subsection*{The judgment of cross default}
+The threshold of a cross-default clause depends on the amount of the defaulted specified
+indebtedness \parencite{clack-mcgonagle-2019}. The file CrisisFramework/Accounting/CrossDefault.lean
+judges cross default by amounts. The printed forms of the ISDA Master Agreement of 1992 and of 2002
+leave the threshold amount to the schedule and have two limbs
+\parencite{isda-1992-master-agreement,isda-2002-master-agreement}. The threshold amount is fixed in
+one currency, while the defaulted indebtedness may be denominated in several currencies, so the
+comparison needs a conversion.
 
 \begin{definition}[\lean{CrisisFramework.Accounting.ThresholdSpec}]
 \label{decl:CrisisFramework.Accounting.ThresholdSpec}
@@ -1175,145 +605,32 @@ are admissible equivalents for $c_1$, $d_1$ and for $c_2$, $d_2$, it is not the 
 event occurs for $c_1$, $s_1$, $d_1$ given $x_1$ or for $c_2$, $s_2$, $d_2$ given $x_2$.
 \end{theorem}
 
-The T-3 classifications call each of these theorems a contribution. Monotonicity is the only place
-that states in the structure that each form of threshold, fixed, percentage, greater and lesser, is
-a lower bound on amounts, and the stability of a verdict of \texttt{met} rests on it. The second
-and the third theorem state that the verdicts \texttt{met} and \texttt{notMet} do not change under
-any admissible conversion. Their hypothesis of admissibility excludes a negative equivalent, which
-cannot arise because an amount in another currency stays nonnegative at any rate, and a positive
-equivalent where no defaulted debt in another currency has a positive amount. The fourth theorem
-states that \texttt{needsConversion} separates exactly the cases in which the conversion decides
-the event, and its hypothesis of reachability excludes a threshold that no amount meets, such as a
-percentage with a zero denominator and a positive product of numerator and base. Which equivalent
-the conversion of a schedule would produce, the verdict does not decide. The last two theorems
-state the same stability for the combination of two limbs. Each limb takes its own threshold and
-threshold currency, so the combination covers the reading of the 1992 form, in which both limbs
-use the same threshold, and a schedule in which one limb uses a threshold of zero.
+The T-3 classifications call each of these theorems a contribution. Monotonicity states that each
+form of threshold is a lower bound on amounts, and the stability of a verdict of \texttt{met} rests
+on it.
 
-The type \lean{CrisisFramework.Accounting.ThresholdSpec} carries the registration in the glossary
-layer that rule D-7 requires, because Section 14 of the 2002 form defines the threshold amount as
-the amount that the schedule specifies \parencite{isda-2002-master-agreement}; it is the formal
-counterpart of \lean{CrisisFramework.Glossary.Concept.thresholdAmount} (\cref{ch:framework}). The
-verdict and the combination do not carry that registration, because they are means of expression
-of the formalization; the glossary layer holds cross default and the threshold amount.
-
-\paragraph{Excluded cases.}
-The guarded total excludes a sum to which debts in other currencies are added after conversion into
-the threshold currency. One schedule converts specified indebtedness in other currencies into the
-threshold currency at a rate that the counterparty chooses reasonably
-\parencite{jpmorgan-arcos-dorados-2009-schedule}; that rate stands neither in the wording of the
-contract nor in published figures, so the definition does not add that part. The threshold
-specification excludes rebuilding the base of a percentage from amounts by currency. One schedule
-reads equity from the latest consolidated balance sheet and includes the cumulative translation
-adjustment in it \parencite{citibank-ic2-2012-isda}, so the base is a value of statements that were
-converted and consolidated, and the type takes it as a recorded integer. The judgment of meeting
-excludes the reading that the amount must exceed the threshold: the legal guidelines of ISDA state
-that the event may occur when the unpaid amount is greater than the threshold
-\parencite{isda-2019-smart-derivatives-guidelines}, but the printed form lets it occur when the
-amount is equal to the threshold or greater, so the definition includes equality.
-
-The type of verdicts excludes folding the case that needs a conversion into \texttt{notMet}. Across
-the schedules, the conversion uses a rate that the counterparty chooses
-\parencite{jpmorgan-arcos-dorados-2009-schedule}, uses a rate that the party claiming the event
-chooses \parencite{ing-core-alaska-2023-isda,macquarie-core-alaska-2023-isda}, fixes only a date
-\parencite{citibank-ic2-2012-isda}, or has no rule at all
-\parencite{pnc-federated-2010-isda,wells-fargo-gentex-2014-isda}, so the judgment in that case
-depends on a choice outside the contract. The verdict excludes a judgment that compares the number
-of fired claims with the threshold, because \textcite{clack-mcgonagle-2019} tie the threshold of
-the event to the amount of the indebtedness and not to the number of defaulted obligations, and
-one defaulted obligation can be enough. The combination excludes the aggregation of the 2002
-form, under which the principal amount of the first limb meets the threshold alone or together with
-the amount of the second limb \parencite{isda-2002-master-agreement}: judging each limb separately
-and then combining would miss the case in which only the sum of the two limbs reaches the
-threshold, so under that form a single predicate selects the debts of both limbs and the judgment
-runs once. The event given an equivalent excludes the conversion of the threshold into the currency
-of the debt. The schedules with CORE Alaska define the equivalent of the threshold in another
-currency as the amount of that currency needed to buy the threshold amount
-\parencite{ing-core-alaska-2023-isda,macquarie-core-alaska-2023-isda}; when the defaulted debts are
-denominated in two currencies or more, that rule does not say in which currency their sum is
-compared, so the definition compares in the threshold currency. The admissible equivalent excludes
-the question which rate produced an equivalent: a schedule that fixes only the date of conversion
-\parencite{citibank-ic2-2012-isda} leaves open that several rates may exist for that date, and the
-definition constrains only the range of the value.
-
-\paragraph{Rejected alternative definitions.}
-The guarded total rejects a sum of every claim in the currency without a selecting predicate,
-because cross default compares only the defaulted specified indebtedness with the threshold. The guarded total
-also rejects rewriting with this definition the earlier declarations of the accounting layer that
-write the guard of currency inline, because those guards also require that the obligor differ from
-the holder and their proofs rely on that form. The threshold specification rejects a single
-integer, because the caller would then have to compute the greater and the lesser threshold and
-the percentage in advance, which needs division; it rejects a rational percentage, because the
-accounting layer uses integers and writes constraints on ratios by cross-multiplication (rule
-L-15); and it rejects tying the base to a definition of net assets by currency, because the equity
-in a threshold can belong to an entity that is not a party, such as the holding company of a bank
-\parencite{pnc-federated-2010-isda,wells-fargo-gentex-2014-isda} or the investor of a fund whose
-net asset value the threshold uses \parencite{citibank-ic2-2012-isda}. The judgment of meeting
-rejects comparing the amount with the integer that results from multiplying the base by the
-numerator and dividing by the denominator, because integer division drops the remainder and an
-amount below the threshold could read as meeting it; cross-multiplication drops nothing. The
-judgment does not filter a percentage with a zero denominator: such a threshold is met only when
-the product of numerator and base is at most zero, and the theorem that needs a reachable threshold
-excludes it by its hypothesis.
-
-The type of verdicts rejects a Boolean, because the case that needs a conversion would have to be
-folded to one side, and either side would assert something that may be false. The type of verdicts rejects taking
-the converted equivalent as an input of the judgment, because the place that fixes the equivalent
-is a choice of a party or empty, so no published source could fill the input. The verdict rejects
-comparing each currency separately with the threshold, because the threshold is fixed in one
-currency and the sum of each limb is compared with it, so a separate comparison would miss
-defaults in several currencies that reach the threshold together. The verdict rejects adding the amounts of
-the two limbs separately so that an agreement in both limbs counts twice: the form and the
-commentary do not settle how such an agreement counts under the 2002 form
-\parencite{isda-2002-master-agreement,isda-2003-users-guide}, and the definition counts each
-selected claim once. The caller chooses the predicate that selects the defaulted debts, because the
-range of specified indebtedness, the entities to which the event extends and the wording on
-acceleration differ from schedule to schedule; under the 2002 form the predicate merges the debts of
-both limbs and the judgment runs once, while under the 1992 form a caller either judges each limb
-and combines the verdicts or merges the limbs into one predicate \parencite{isda-2003-users-guide}.
-The verdict does not take the deeming rule of the schedule with Gentex, under which a default under
-the credit agreement of the company that stays uncured for a set number of days after the debt
-first became capable of acceleration counts as cross default
-\parencite{wells-fargo-gentex-2014-isda}, because that rule needs the day on which the state began.
-
-The combination rejects judging the 1992 form always limb by limb, because the commentary of the
-association that issued the form reports the reading of the two limbs as separate tests as the
-reading of some readers only \parencite{isda-2003-users-guide}; the combination serves where that
-reading is used, and the aggregating reading uses one predicate. The combination rejects folding
-\texttt{needsConversion} into \texttt{notMet} before combining, because a limb with that verdict
-may occur under some conversion, so the combination must carry the same verdict unless the other
-limb is \texttt{met}. The combination also serves the schedule with Gentex, under which the threshold
-for specified indebtedness that the company or its credit support provider owes to the bank or its
-affiliates is any amount of that indebtedness \parencite{wells-fargo-gentex-2014-isda}: a second
-judgment selects those debts and compares them with a fixed amount of zero, and the combination
-joins it with the judgment against the original threshold. The commentary also advises setting the
-threshold to zero when the event is to apply regardless of amount \parencite{isda-2003-users-guide}.
-When the amounts of those debts in the threshold currency are nonnegative, the judgment against
-zero is decided by whether a default in that range exists and does not depend on a conversion. The
-event given an equivalent rejects converting each claim and adding the converted values to the sum,
-because the sum would then contain converted summands, which rule L-12 forbids; with one equivalent
-as an argument the accounting layer does not convert and only takes the result. The conversion
-itself may be fixed by the counterparty, by the party claiming the event, by a calculation agent
-that is one of the parties \parencite{citibank-farmer-bros-2019-schedule}, or by nobody. The
-admissible equivalent rejects defining the equivalent as the product of a positive rate with each
-amount in another currency, because the accounting layer would then convert (rule L-12), and a
-separate convention would be needed for a small amount whose equivalent falls below the smallest
-unit of the currency; the definition therefore allows an equivalent of zero even when a defaulted
-debt in another currency has a positive amount.
-
-\subsection*{Disclosure channels of cross default}
+The threshold specification excludes rebuilding the base of a percentage from amounts by currency
+\parencite{citibank-ic2-2012-isda}. The judgment of meeting excludes the reading that the amount
+must exceed the threshold \parencite{isda-2019-smart-derivatives-guidelines}. The type of verdicts
+excludes folding the case that needs a conversion into \texttt{notMet}
+\parencite{jpmorgan-arcos-dorados-2009-schedule,ing-core-alaska-2023-isda,macquarie-core-alaska-2023-isda,citibank-ic2-2012-isda,pnc-federated-2010-isda,wells-fargo-gentex-2014-isda}.
+The verdict excludes a judgment that compares the number of fired claims with the threshold
+\parencite{clack-mcgonagle-2019}. The combination excludes the aggregation of the 2002 form
+\parencite{isda-2002-master-agreement}. The event given an equivalent excludes the conversion of the
+threshold into the currency of the debt
+\parencite{ing-core-alaska-2023-isda,macquarie-core-alaska-2023-isda}. The admissible equivalent
+excludes the question which rate produced an equivalent \parencite{citibank-ic2-2012-isda}.
 
 The file CrisisFramework/Observation/CrossDefaultChannel.lean records, for each input of the
-judgment, whether a disclosure supplies it. The judgment takes a selecting predicate, a threshold
-and a threshold currency; the predicate rests on the elections of the schedule, on defaults under
-other agreements and on the state of acceleration; and the verdict \texttt{needsConversion} waits
-for the equivalent of debts in other currencies. The inputs are therefore the elections of the
-schedule, the base of the threshold, declared acceleration, the state in which acceleration can be
-declared, missed payments after the grace period, and the value of the conversion. Disclosures
-report only events that pass filters of materiality and size, so a published event can support
-the occurrence of the event of cross default, but the absence of a publication does not support
-its absence. A channel with Boolean fields could not hold such a channel that supports one side
-only, so the file gives each input one of three forms of coverage.
+judgment, whether a disclosure supplies it, and it gives each input one of three forms of coverage,
+because a published event can support the occurrence of the event of cross default, but the absence
+of a publication does not support its absence. The channel \texttt{filedScheduleChannel} takes the
+schedules that filers with the United States Securities and Exchange Commission attached to their
+disclosures \parencite{jpmorgan-arcos-dorados-2009-schedule}; \texttt{issuerStatementChannel} takes
+the financial statements of the filer, whose notes state a default not cured at the balance sheet
+date \parencite{sec-rule-210-4-08}; \texttt{accelerationReportChannel} takes the report under Item
+2.04 of Form 8-K \parencite{sec-form-8-k}; and \texttt{quarterlyDefaultChannel} takes the item of
+Form 10-Q on defaults upon senior securities \parencite{sec-form-10-q}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.PathCoverage}]
 \label{decl:CrisisFramework.Observation.PathCoverage}
@@ -1365,130 +682,37 @@ The coverage \texttt{declaredAcceleration} is \texttt{filtered} in
 \texttt{accelerationReportChannel}.
 \end{theorem}
 
-The T-3 classifications call both theorems contributions. The first is the only place that states
-in the structure which inputs of the judgment no disclosure of the file supplies, and it separates
-the verdict \texttt{needsConversion} as a gap in what disclosures supply and not a gap of the
-judgment. The
-statement is the registration of the absence of a source that rule L-14 requires: the equivalent
-that would decide that verdict is fixed by the counterparty, by the party claiming the event or by
-a calculation agent, and no channel of the observation layer supplies it. The theorem fails if a
-channel of the file supplies the state in which acceleration of another agreement can be declared
-or the equivalent that the conversion of a schedule produced. The second states that the default
-status of cross default is read from published sources only as evidence for one side; it fails if
-a channel of the file supplies all accelerations or all missed payments of the filer without a
-filter of materiality, size or balance sheet date, and published sources could then establish that
-the event did not occur.
+The T-3 classifications call both theorems contributions. The first separates the verdict
+\texttt{needsConversion} as a gap in what disclosures supply and not a gap of the judgment. The
+second states that the default status of cross default is read from published sources only as
+evidence for one side.
 
-\paragraph{Excluded cases and rejected alternatives of the channels.}
-The coverage excludes the reading of a missing disclosure as a missing default: a default or
-acceleration on a debt that is not material to the filer, or that falls below a set share of
-consolidated total assets, is not disclosed in the current report or the quarterly report
-\parencite{sec-form-8-k,sec-form-10-q}. The coverage rejects two Boolean values, because a filtered
-channel set to true would read missing values as absent defaults and set to false would lose its
-support for the event, and it rejects a constructor for each kind of filter, because materiality,
-size, cure periods and balance sheet dates combine differently in each disclosure while the
-judgment uses only that a filter exists and that its evidence runs one way. The structure of the
-channel excludes the reading that an industry data standard supplies the elections of the schedule:
-the Common Domain Model has fields for the specified entities and the credit support providers among
-the elections of the ISDA agreements, but no field for the party to which cross default applies,
-the threshold amount or the specified indebtedness \parencite{finos-cdm-7}, so the structure takes
-the elections only from the wording of the schedule. The structure rejects reusing the channel of the signal
-origin, which takes Boolean fields and records that the wording of a clause does not supply the
-signal origin, because the state of default read through filters and the value of conversion that cannot
-be read at all would fall into one field; and it rejects bundling the inputs into one state of
-default, because declared acceleration, the state in which acceleration can be declared and missed
-payments are read in different disclosures and in different forms.
-
-The channel of filed schedules takes the master agreements and schedules that companies filing with
-the United States Securities and Exchange Commission attached to their disclosures. The channel excludes the
-reading that the wording of a schedule supplies the equivalent in another currency: even where the
-schedule names the party that chooses the rate, the choice of that party is the input, and the rate
-stands neither in the contract nor in published figures, so the field of conversion is absent
-\parencite{jpmorgan-arcos-dorados-2009-schedule}. The channel rejects a complete field of elections, because
-only agreements filed as exhibits stand in the channel, and it rejects a schedule that supplies the
-state of default, because a schedule sets the requirements of the event and does not record the
-defaults that occurred.
-
-The channel of financial statements rests on two documents: a schedule reads the equity of the
-threshold from the latest consolidated balance sheet \parencite{citibank-ic2-2012-isda}, and the
-notes to the financial statements state the fact and the amount of a default that existed and was
-not cured at the latest balance sheet date \parencite{sec-rule-210-4-08}. The channel excludes the
-reading that the net asset value in a threshold is read from the financial statements: the net
-asset value to which one schedule ties the threshold is that of an investing entity, and part 3 of
-that schedule requires a monthly statement of the value to be delivered to the counterparty
-\parencite{citibank-ic2-2012-isda}, so the value stands in the delivered statement and not in the
-published statements, and the field of the base takes the equity of the balance sheet. The channel
-rejects a complete field of missed payments, because the notes list only the defaults uncured at
-the balance sheet date and omit those that arose and were cured in between, and it rejects a field
-of declared acceleration, because the item gives the amount and the period of an acceleration that
-was waived and does not ask about declared acceleration as such.
-
-The channel of current reports takes the report that Item 2.04 of Form 8-K requires within a short
-period after an event that increases or accelerates a direct financial obligation of the filer,
-when the consequences are material to the filer \parencite{sec-form-8-k}; the event covers the
-filer and its subsidiaries \parencite{sec-2026-form-8-k-cdi}. The channel excludes the reading that
-it supplies the state in which acceleration can be declared, because the interpretations of the
-staff state that Item 2.04 is not triggered before a declaration or notice when the agreement
-requires one before acceleration \parencite{sec-2026-form-8-k-cdi}. The channel rejects a complete field of
-declared acceleration, because the report is required only when the consequences are material, and
-a field of missed payments, because the report takes events that increase or accelerate an
-obligation and not a missed payment that has not led to acceleration.
-
-The channel of quarterly reports takes the item of Form 10-Q on defaults upon senior securities,
-which reports a material default in payment, or another material default not cured within a set
-period, on indebtedness of the filer or of one of its main subsidiaries that exceeds a set share of
-consolidated total assets \parencite{sec-form-10-q}. The channel excludes the reading that it supplies a
-missed payment before the grace period has run, because the instruction to the item narrows it to
-events that became defaults under the instrument after the grace period and the notice
-requirements. The channel rejects a complete field of missed payments, because the item filters by
-materiality, by the share of total assets and by the cure period, and a field of declared
-acceleration, because the item takes defaults without asking whether acceleration was declared.
+The coverage excludes the reading of a missing disclosure as a missing default
+\parencite{sec-form-8-k,sec-form-10-q}. The channel of filed schedules excludes the reading that the
+wording of a schedule supplies the equivalent in another currency
+\parencite{jpmorgan-arcos-dorados-2009-schedule}. The channel of financial statements excludes the
+reading that the net asset value in a threshold is read from the financial statements
+\parencite{citibank-ic2-2012-isda}. The channel of current reports excludes the reading that it
+supplies the state in which acceleration can be declared \parencite{sec-2026-form-8-k-cdi}. The
+channel of quarterly reports excludes the reading that it supplies a missed payment before the grace
+period has run \parencite{sec-form-10-q}.
 
 \section{Loss bearers and the transmission of a repayment failure}
 \label{sec:claims:loss}
 
 When the obligor of a claim fails to repay, two kinds of resources absorb the loss: the collateral
-that the failed obligor posted beforehand, and the resources of the surviving party beyond that
-collateral. The second part moves the constraint inputs of the surviving party, and the definitions
-of this section separate the two parts for that reason. The second part is an amount before the
-recovery that follows the default and before the protection that third parties provide. Which part
-of it reaches the equity of the surviving party, and when, depends on the accounting regime, on the
-recovery and on the protection: the Basel Framework moves the part of an exposure that collateral
-and protection cover to the provider of the protection, assigns a loss given default to the part
-that collateral does not cover, and requires disclosure of provisions and write-offs without the
-counterparty from whose failure they come \parencite{bcbs-2026-basel-framework}. The margin norm
-of the Basel Committee and IOSCO separates the same two bearers: margin is borne by the obligor,
-whose posted collateral absorbs the loss of the surviving party, and capital is borne by the
-survivor, whose own resources absorb it \parencite{bcbs-iosco-2020-margin}.
+that the failed obligor posted, and the resources of the surviving party beyond that collateral. The
+second part is an amount before the recovery that follows the default and before the protection that
+third parties provide. The margin norm of the Basel Committee and IOSCO separates the same two
+bearers: margin is borne by the obligor, and capital is borne by the survivor
+\parencite{bcbs-iosco-2020-margin}.
 
-The file CrisisFramework/Definition/LossBearer.lean enumerates the bearers and holds no amounts;
-the accounting layer compares exposure and collateral as numbers. The enumeration takes no time
-index, because the requirement of rule L-13 applies to types whose objects change with time and the
-enumeration does not change, while the judgments of amounts over it take times and stand in the
-accounting layer. The enumeration is a partition whose completeness follows from a complement
-(rule V-7): whether the exposure exceeds the collateral separates the two parts without gap or
-overlap, and the two parts add up to the exposure, so the second part is the complement of the
-first. The partition has one pair, and the two parts of that pair exclude each other because one is
-the complement of the other (rule V-8).
-
-The file CrisisFramework/Accounting/LossTransmission.lean builds a chain from a repayment failure to
-the constraint of the holder, and it does not change the structure of the constraint. That
-structure has two fields, the liability cap and the eligibility of assets, and both are exogenous
-functions, so a realized repayment failure has no place to move them. The chain therefore passes
-through equity into the debt capacity headroom
-\lean{CrisisFramework.Accounting.debtCapacityHeadroom} (\cref{ch:collateral}), which equals the
-leverage cap times equity minus total liabilities, through the credit supply
-\lean{CrisisFramework.Accounting.creditSupply} of \cref{ch:nodes}. The docstring of the headroom
-identifies it as the value of debt capacity, which the foundational thesis names, together with the
-availability of collateral, as what propagates. Each link of the chain has its own theorem, because
-the links need different hypotheses and the middle link holds only conditionally, since the
-effective funding limit \lean{CrisisFramework.Accounting.effectiveFundingLimit}
-(\cref{ch:collateral}) is the lesser of the headroom and the amount of collateral; one theorem for
-the whole chain would not show which hypothesis serves which link. The judgment
-\lean{CrisisFramework.Accounting.failsRepayment} of \cref{ch:hierarchy} is true for a due amount
-and a paid amount exactly when the paid amount is less than the due amount.
-
-\subsection*{The loss bearer and the amounts that each bears}
+The file CrisisFramework/Definition/LossBearer.lean enumerates the bearers and holds no amounts. The
+file CrisisFramework/Accounting/LossTransmission.lean builds a chain from a repayment failure to the
+constraint of the holder. The chain passes through equity into the debt capacity headroom
+\lean{CrisisFramework.Accounting.debtCapacityHeadroom} (\cref{ch:collateral}). The effective funding
+limit \lean{CrisisFramework.Accounting.effectiveFundingLimit} (\cref{ch:collateral}) is the lesser
+of the headroom and the amount of collateral.
 
 \begin{definition}[\lean{CrisisFramework.Accounting.survivorLossOf}]
 \label{decl:CrisisFramework.Accounting.survivorLossOf}
@@ -1513,16 +737,8 @@ For all integers $\mathit{exposure}$ and $\mathit{obligorCollateral}$, the amoun
 $\mathit{exposure}$.
 \end{theorem}
 
-The T-3 classification states that the identity is not an auxiliary lemma: it is the only
-statement that gives the completeness of the partition of bearers at the place of amounts, and the
-claim of the definition layer that the completeness follows from the definitions is checked by
-it. The identity needs no hypothesis that the collateral is nonnegative, because the two branches split on
-the same condition for any integers. The auxiliary lemma
-\lean{CrisisFramework.Accounting.survivorLossOf_eq_zero_of_le} states that the survivor capital
-burden is zero when the exposure is at most the collateral; it is a separate declaration because the
-link from the burden to equity uses that zero.
-
-\subsection*{The chain from a repayment failure to the headroom of the holder}
+The identity is the only statement that gives the completeness of the partition of bearers at the
+place of amounts.
 
 \begin{theorem}[\lean{CrisisFramework.Accounting.debtCapacityHeadroom_reached_between_of_le_survivorLoss}]
 \label{decl:CrisisFramework.Accounting.debtCapacityHeadroom_reached_between_of_le_survivorLoss}
@@ -1565,113 +781,31 @@ $\mathtt{debtCapacityHeadroom}\ L\ \mathit{cap}'\ \mathit{equity} <
 \mathtt{debtCapacityHeadroom}\ L\ \mathit{cap}\ \mathit{equity}$.
 \end{theorem}
 
-The structure \lean{CrisisFramework.Definition.NetworkMembership} of \cref{ch:nodes} records, for
-each kind of network, which pairs of nodes are linked. The T-3 classifications state that none of
-these four theorems is an auxiliary lemma. The first theorem is the first link of the chain. Its
-hypotheses are a positive leverage cap, a positive part of the loss that has reached the equity of
-the holder, and a reached part no greater than the survivor capital burden; the first hypothesis
-excludes a zero or negative cap, under which a fall of equity does not reduce the headroom or even
-raises it; the second excludes a repayment failure that has not yet reached the equity of the
-holder, including the case in which the collateral covers the exposure and the burden is zero; the
-third excludes a reduction of equity larger than the part above the collateral, as when the
-collateral is recovered below its recorded amount in a disposal. The theorem takes the reached part
-as a value in that range because the survivor capital burden is the amount before recovery and
-protection, and the amount and time of the part that reaches equity depend on the accounting regime,
-the recovery and the protection; the theorem fixes the sign and the range of the reached part and
-not its amount or time. The definitional hole CF-2934, which recorded that the link from a
-repayment failure to the constraint inputs of the holders of the claim did not follow from the
-structure, was retired as resolved in half when the phase \texttt{network-10} built this chain
-(retirement CF-3947), and \cref{sec:claims:holes} names the hole that replaced it.
+The first theorem is the first link of the chain. The second theorem states where the chain breaks:
+whether a fall of equity lowers the effective funding limit depends on whether the collateral side
+binds. The third theorem is the last link. The fourth theorem places in the structure a
+counterexample to the universal statement that the scale of propagation is proportional to the
+structure of connections: \textcite{adrian-shin-2010} write that amplification occurs without
+default and without a network.
 
-The second theorem states where the chain breaks. A constraint at the level of the system does not
-determine the state of an individual node: in general a fall of equity lowers the liability side of
-the constraint, but whether it lowers the effective funding limit depends on whether the
-collateral side binds, which comes from the asset eligibility and the holdings of the node, so the
-universal statement is false and the theorem takes the existential form of rule T-6. The third
-theorem is the last link. The theorem
-\lean{CrisisFramework.Accounting.failsRepayment_eq_false_of_shortTerm_le_effectiveFundingLimit}
-of \cref{ch:collateral} states that a repayment failure does not occur when the limit covers the
-obligation, and this theorem fills the place of the converse with a configuration; a fall of the limit does not produce a repayment failure in every
-configuration, because a small enough obligation stays covered by the reduced limit. The fourth
-theorem places in the structure a counterexample to the universal statement that the scale of
-propagation is proportional to the structure of connections: \textcite{adrian-shin-2010} write
-that amplification occurs without default and without a network, and the witness tightens the
-constraint of a node that has no link in any network. The ledger recorded this theorem as the
-disposition of the proportionality clause of the deferred item CF-166, which the retirement CF-3946
-resolved in half; \cref{sec:claims:holes} names the hole CF-3945 that replaced it.
-
-\paragraph{The auxiliary claim of the first link.}
 The judgment paragraph of the first theorem grades an auxiliary claim, and the ledger entry CF-5076
-receives the judgment. The claim states that in a repayment failure the part above the collateral
-of the obligor leaves, at that amount, the equity on which the debt capacity of the surviving party
-rests; it links the survivor capital burden of the margin norm with the equity on which the leverage
-constraint of supervisory norms rests. The claim would be falsified by a repayment failure with a part
-above the collateral in which the equity of the holder fell by a different amount or at a different
-time. The paragraph grades four factors. The part of a claim against an obligor in a bankruptcy case
-that exceeds the collateral of the obligor is a published measurement: the proof of claim of United
-States federal bankruptcy procedure states for each creditor the amount of the claim, the value of
-the collateral and the secured and unsecured parts as of the date of the petition, and the filed
-forms are open to the public \parencite{official-form-410,frbp-rule-5003}; the amounts are those
-that the creditor filed, before any protection by third parties. The exposure to other
-counterparties net of collateral and protection is a restricted measurement: the large exposures
-framework of the Basel Framework requires banks to report large exposures before and after
-protection to the supervisor \parencite{bcbs-2026-basel-framework}. The amount and time of the
-part that reaches equity are unmeasurable, with no measurement source: the disclosures of credit
-quality report provisions and write-offs without the counterparty from whose failure they come,
-the loss given default presumes that part of the amount above the collateral is recovered
-\parencite{bcbs-2026-basel-framework}, and the bankruptcy records give neither the allowed nor the
-distributed amounts \parencite{official-form-410,frbp-rule-5003}. That the equity is read in the
-same series as the equity of debt capacity is a published measurement: the leverage ratio and its
-breakdown are disclosed each quarter with a table that reconciles the published total assets with
-the exposure measure, and the adjustments from book capital to regulatory capital are published
-item by item \parencite{bcbs-2026-basel-framework}. The combination is unmeasurable. The paragraph
-bypasses the third factor by characterization: the theorem takes the reached part as a value that
-is positive and no greater than the survivor capital burden, so the structure fixes its sign and
-range and not its amount and time, and after the bypass the combination is a restricted
-measurement. \Cref{ch:auxiliary} explains the measurement of auxiliary claims.
+receives the judgment. The claim states that in a repayment failure the part above the collateral of
+the obligor leaves, at that amount, the equity on which the debt capacity of the surviving party
+rests. The combination of its factors is unmeasurable. The paragraph bypasses the factor of the
+amount and time of the part that reaches equity by characterization, and after the bypass the
+combination is a restricted measurement. \Cref{ch:auxiliary} explains the measurement of auxiliary
+claims.
 
-\paragraph{Excluded cases and rejected alternatives.}
-The loss bearer excludes the loss that capital requirements measure, because the requirements are
-designed to cover a loss weighted by the probability of default and not the loss when the
-counterparty fails \parencite{bcbs-iosco-2020-margin}; the enumeration holds only that the
-resources that the requirement uses are the survivor capital burden, not the map that sets their
-size. The survivor capital burden excludes collateral that does not stand at its amount at the time
-of default: the margin norm sets initial margin to cover the potential future exposure that may
-arise while positions are closed out and replaced after a default, while variation margin covers
-the current exposure \parencite{bcbs-iosco-2020-margin}, so the collateral covers an exposure that
-opens during the disposal and not the exposure at the time of default; the value compares two
-numbers at one time. The amount that each bearer bears excludes the difference in the units by
-which margin and capital are indexed: the margin norm sets margin for each portfolio and adjusts it
-to the risk of the portfolio, while capital is shared by all the activities of the entity
-\parencite{bcbs-iosco-2020-margin}, and the value takes one exposure as its unit.
-
-The loss bearer rejects a third bearer, such as a guarantee or public support between collateral
-and equity: whether other resources cover the part above the collateral depends on whether those
-resources exist, which is a fact outside the enumeration, and liquidity norms state that private
-guarantees have no effect while government guarantees do, so one bearer would fold two bearers of
-different effect. The loss bearer rejects naming bearers by entity, because the enumeration separates which
-resource bears the loss, the entity that holds the resource follows from the two parties of the
-claim, and a name would put the same split in two places. The survivor capital burden rejects
-returning a negative value when the collateral exceeds the exposure, because the surviving party
-does not bear a negative loss; the surplus collateral returns to the failed party, and a negative
-value would read as an increase of equity. The two forms of the credit support annex treat a
-negative credit support amount as zero \parencite{isda-1995-csa,isda-1994-csa}, so the clipping has
-a precedent in practice. The headroom of \cref{ch:collateral} rejected the same clipping because it
-would fold a binding constraint and a slack one into one value, but the burden measures the part
-left after absorption, so that reason does not apply here. The amount that each bearer bears
-rejects two separate declarations, because the correspondence between the enumeration and the
-amounts would not stand and the left side of the identity could not be derived from the
-enumeration, and it rejects a pair without a bearer, because which component belongs to which
-bearer would then stand only by position and would shift without notice if the enumeration grew.
-
-\subsection*{Disclosure channels of the chain}
+The survivor capital burden excludes collateral that does not stand at its amount at the time of
+default \parencite{bcbs-iosco-2020-margin}. The amount that each bearer bears excludes the
+difference in the units by which margin and capital are indexed \parencite{bcbs-iosco-2020-margin}.
 
 The file CrisisFramework/Observation/LossTransmissionChannel.lean holds one channel for the whole
-chain rather than one for each link, because the amount that reached the book of the holder, the
-repayment failure that produced it and the split between the two bearers yield the same gap. The
-field of the amount asks for the amount that reached the book of the holder as a loss; since the
-survivor capital burden of the accounting layer is an amount before recovery and protection, a
-channel that supplies the amount claimed before recovery is false in that field.
+chain. The channel \texttt{impairmentDisclosure} takes impairment in published financial statements,
+which supplies the amount that reached the book; \texttt{bankruptcyClaimRecord} takes the proof of
+claim in United States bankruptcy cases, which supplies the failure by obligor
+\parencite{official-form-410,frbp-rule-5003}; and \texttt{marginRequirementNorm} takes the margin
+norm, which states only the split \parencite{bcbs-iosco-2020-margin}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.LossTransmissionChannel}]
 \label{decl:CrisisFramework.Observation.LossTransmissionChannel}
@@ -1688,8 +822,6 @@ wording states the split between the two bearers; a \texttt{recipient} of type
 A channel answers the attribution of a loss exactly when both \texttt{readsSurvivorLoss} and
 \texttt{readsObligorFailure} are true.
 \end{definition}
-
-
 
 \begin{definition}[\lean{CrisisFramework.Observation.lossTransmissionChannels}]
 \label{decl:CrisisFramework.Observation.lossTransmissionChannels}
@@ -1717,110 +849,25 @@ On the list \texttt{lossTransmissionChannels}, the attribution of a loss is obse
 \texttt{undetermined noMeasurementSource}.
 \end{theorem}
 
-The T-3 classifications state that neither theorem is an auxiliary lemma. The first gives, for the
-conjunction of the answer, the witnesses that rule A-8 requires, in which each argument alone
-decides the value; the witnesses are a channel true in both fields, the impairment disclosure, the
-record of claims in bankruptcy cases and the margin norm, and without them a mutation that reverses
-the conjunction would pass. The second is the output of the observation layer that the phase
-\texttt{network-10} built: the impairment disclosure supplies the amount that reached the book by
-holder but not the repayment failure, the record of claims in bankruptcy cases supplies the failure
-by obligor but not the amount that reached the book, and the norm states only the split, so no
-channel of the list supplies the amount that reached the book for each pair of obligor and holder.
-The theorem would fail in a round that adds such a channel to the list, and it says nothing of
-channels outside the list. The value \lean{CrisisFramework.Observation.LossTransmissionChannel.noSource}
-is the witness of rule A-3.
+The first theorem gives, for the conjunction of the answer, the witnesses that rule A-8 requires.
+The second is the output of the observation layer: no channel of the list supplies the amount that
+reached the book for each pair of obligor and holder.
 
-\paragraph{Excluded cases and rejected alternatives of the channels.}
-The structure of the channel excludes the dependence of impairment judgments on the regime: under a
-regime of historical cost with impairment, a judgment made with the discount rates of similar
-transactions comes close to market value \parencite{plantin-sapra-shin-2007}, so the same repayment
-failure stands in the book at different amounts under different regimes, or not at all, and the
-structure records only which channel supplies the amount, not the regime that sets it. The
-impairment disclosure excludes the regime of historical cost without impairment, under which the
-repayment failure does not stand in the book as an amount and the channel supplies nothing for the
-same event \parencite{plantin-sapra-shin-2007}. The answer excludes restoring the attribution by
-matching two channels, as when a supervisory report supplies obligors and a disclosure supplies
-amounts: their recipients differ, so an observer who sees one of them cannot match them, and the
-judgment takes one channel as its unit; the docstring cites the margin norm
-\parencite{bcbs-iosco-2020-margin}. The margin norm excludes a loss that the norm measures but that
-is not realized, because the capital requirement on an exposure covers a loss weighted by the
-probability of default \parencite{bcbs-iosco-2020-margin}, so the channel is true only in the field
-of the split. The record of claims in bankruptcy cases excludes a claim that was traded: the
-instructions of the proof of claim name entities that buy claims below face value, and the form
-asks for the name of the last holder that transferred an acquired claim but not for the price
-\parencite{official-form-410}, so the filing holder and the holder that sold the claim before
-differ, and the part that the seller bore does not stand in the record of claims. The list excludes channels
-outside it, such as the internal data that a central bank uses to judge the eligibility of
-collateral, which are not disclosed; the framework of the Bank of England states in its own wording
-that its disclosure is incomplete \parencite{boe-2026-haircuts,boe-2026-level-b}. The judgment of
-the observed answer excludes undetermined answers whose reason is not the absence of a source: the two
-forms of the credit support annex define the credit support amount by one formula but differ in
-legal nature \parencite{isda-1995-csa,isda-1994-csa}, so the judgment of one event can diverge in
-the legal text, which is an ambiguity of the text and not an absence of a source; the function
-returns only the absence of a source.
-
-The structure rejects one field for reading, because the attribution stands only as the conjunction
-of the amount and the failure, and one field would not show which one is missing. The structure rejects
-dropping the field of the split, because the margin norm states the split in its own wording and is
-one of the channels, and without the field what the norm states and what figures supply could not
-be compared at one place. The answer rejects the conjunction of all three fields, because stating
-the split is what the norm already does and does not establish an attribution in figures, so the
-norm would count as answering; it rejects the disjunction, because a channel that supplies only
-amounts would then answer and the gap would vanish; and it rejects adding a field that holds the
-repayment failure whatever procedure the obligor entered, because the amount in the record of
-claims in bankruptcy cases is the amount filed before recovery and transfer, so its field of the
-amount is already false, and the added field would turn the judgment to \texttt{holds} wherever a
-channel of wider scope stood, contrary to the finding that the amount that reached the book is not
-measured for each pair. The impairment disclosure rejects the supervisor as its recipient, because
-impairment stands in financial statements published to the general reader, and it rejects an
-estimate as its provenance, because the amount is a figure of published statements even when the
-estimates of the preparer enter it. The margin norm rejects being left out of the list, because the
-split that the norm states would then stand nowhere in the observation layer and the glossary
-layer's registration of the split would point to no channel; it rejects true fields of amounts,
-because the norm states the basis of a requirement and not the amount of a realized burden; and it
-rejects the supervisor as its recipient, because the norm is a report that the Basel Committee and
-IOSCO published together and anyone can read. The record of claims in bankruptcy cases rejects a
-true field of the amount, because the unsecured part that it states has the form of the survivor
-capital burden but is the amount that the creditor filed before recovery, and it rejects a false
-field of the failure, because the record of claims supplies the bankruptcy case of the debtor as a
-public record, and a false field would remove the place where the record of claims reaches the
-attribution. The
-list rejects a claim of completeness, because the phase \texttt{network-10} did not survey channels
-outside the bundle; it rejects having no list, because the function that gives the observed answer
-needs one; and it rejects changing only the wording of the list without adding the record of claims
-in bankruptcy cases, because the list would then omit a channel that the arc \texttt{bypass2}
-procured. The judgment of the observed answer rejects returning false, because the absence of a source
-differs from the falsity of the statement, and it rejects a threshold on the number of answering
-channels, because one answering channel is enough for an attribution.
+The structure of the channel excludes the dependence of impairment judgments on the regime
+\parencite{plantin-sapra-shin-2007}. The answer excludes restoring the attribution by matching two
+channels \parencite{bcbs-iosco-2020-margin}. The list excludes channels outside it, such as the
+internal data that a central bank uses to judge the eligibility of collateral
+\parencite{boe-2026-haircuts,boe-2026-level-b}. The judgment of the observed answer excludes
+undetermined answers whose reason is not the absence of a source
+\parencite{isda-1995-csa,isda-1994-csa}.
 
 \section{Obligations of a claim denominated in a basket}
 \label{sec:claims:basket}
 
-A claim of \cref{sec:claims:claim} has one currency field and cannot be split, so a basket whose
-legs are denominated in different currencies is held as several claims, and the fact that the legs
-form one obligation is a relation among claims and not a field of one claim. The file
-CrisisFramework/Definition/BasketObligation.lean holds that relation. A debt whose amount is fixed
-in a basket unit of account, such as a debt denominated in special drawing rights, does not belong
-to this class: it is denominated in the unit and paid in one currency
-\parencite{world-bank-2016-sdr-bond}, so it is one claim, and the amounts of the currencies in the
-unit are published for each valuation period \parencite{imf-2022-pr-22-281}.
-
-The file holds no amounts. The accounting layer forbids conversion between currencies and keeps its
-identities on a gross basis, so a relation that added the amounts of the legs would convert at that
-place; a map that takes no amounts has no summands and cannot violate that rule. The file does not
-split the amount of an obligation into shares by currency. The observation layer registers that
-split as an absence of a source, because the channels of trade documents that the observation layer
-uses supply the amount of each leg but not the obligation to which the leg belongs
-\parencite{swift-category7}. The relation is a map from legs to identifiers of obligations: legs
-bound to the same obligation have the same image, so the relation is a partition, and the file uses
-no sum over sets of indices. The structure carries no registration in the glossary layer, because
-the test of rule D-7 asks whose concept a structure expresses and registers a concept only when an
-original work or a statute establishes it in its own wording; this structure is a map over concepts
-that the glossary layer already holds, and the phase \texttt{network-5} built the links of networks
-without registration for the same reason.
-
-\subsection*{Definitions of the basket obligation}
-
+A claim of \cref{sec:claims:claim} has one currency field, so a basket whose legs are denominated in
+different currencies is held as several claims, and the fact that the legs form one obligation is a
+relation among claims. The file CrisisFramework/Definition/BasketObligation.lean holds that relation
+as a map from legs to identifiers of obligations, so the relation is a partition.
 
 \begin{definition}[\lean{CrisisFramework.Definition.BasketObligation.sameObligation}]
 \label{decl:CrisisFramework.Definition.BasketObligation.sameObligation}
@@ -1857,60 +904,17 @@ In \texttt{basketObligationWitness}, the legs \texttt{firstCurrencyLeg} and
 \end{theorem}
 
 The T-3 classification calls the theorem a contribution: it states that the premise that a basket
-does not fit in one claim holds in the structure, and it tests the design under which that
-premise holds without amounts. The theorem takes the existential form of rule T-6 by exhibiting
-its witness, because a basket obligation that gives every leg the same currency exists and the
-universal statement is false. The witness types carry names that come from the currencies of the
-legs and correspond to no informal concept. The value
-\lean{CrisisFramework.Definition.BasketObligation.trivial}, with one leg, one obligation and one
-currency, is the witness of rule A-3, and
-\lean{CrisisFramework.Definition.BasketObligation.constant} lifts a basket obligation that does not
-change with time to a family.
+does not fit in one claim holds in the structure.
 
-\paragraph{Excluded cases and rejected alternatives.}
-The basket obligation excludes identifying the binding inside one financial message. The extraction
-record of the SWIFT standard states that the amount of a letter of credit is not one
-number, because the currency code, the tolerance and the additional amounts together fix it
-\parencite{swift-category7}; if the amount of an obligation were the sum of its shares, the
-tolerance and the additional amounts would vanish from the sum. The family excludes a composition
-of the obligation that does not depend on time: under UCP 600, when the beneficiary has given no
-notice of acceptance or rejection of an amendment and makes a presentation that complies with the
-credit and with the amendment not yet accepted, the presentation counts as notice of acceptance and
-the credit is amended from that moment \parencite{ucp600}, so a constant binding would lose that
-change. The judgment of the same obligation excludes one leg that belongs to two obligations: under
-UCP 600 the commercial invoice must be issued in the currency of the credit \parencite{ucp600}, so
-a leg of a credit attaches to that credit only.
-
-The basket obligation rejects weights for each leg that would split the amount by currency, because
-a weighted sum meets the ban on conversion in the accounting layer the moment it is used, and the
-channels of trade documents in the observation layer do not supply the weights
-\parencite{swift-category7}. The basket obligation rejects an equivalence relation on pairs of legs, because the
-transitivity of a relation on pairs needs its own proof, while a map to identifiers inherits it
-from equality in the codomain. The family rejects a field that takes a time inside the structure,
-because every declaration that builds the structure would have to fill the field, including those
-that use no time, while a family keeps the structure as it is and a constant family serves those
-declarations. The judgment of the same obligation rejects asking at the same time whether the
-currencies of the two legs differ, because two legs of the same currency in the same obligation
-would then read as not belonging together, and split shipments produce such legs.
-
-\subsection*{Disclosure channels of the basket}
+The judgment of the same obligation excludes one leg that belongs to two obligations: under UCP 600
+the commercial invoice must be issued in the currency of the credit \parencite{ucp600}.
 
 The file CrisisFramework/Observation/BasketBindingChannel.lean records which axes of a basket a
-disclosure supplies. The financial messaging standard makes the currency field mandatory and closes
-its vocabulary with a list of codes, so a message carries one currency, a basket stands in several
-messages, and no message states which leg is bound to which obligation
-\parencite{swift-category7}. What the specification records is therefore not the value of the
-binding but the absence of a channel that supplies it. The currency and the amount of a leg are both
-read as mandatory fields while the binding is not read, so the gap does not come from the quantity
-of data; it comes from the fact that the unit of the specification is a pair of a source and an
-axis, not a source. The gap of the shares by currency follows from the gap of the binding: a share
-needs the amount of a leg and the obligation to which the leg is bound, the first is a mandatory
-field and the second stands nowhere, so the gap is a gap of data and not a definition gap that the
-formalization resolves. The file writes its scans of the list as folds and its statements as
-equalities of Booleans, which close by computation. Its header records that the phase
-\texttt{bypass2-12} closed a universal statement over membership in the list by a decision
-procedure in a copy outside the build and found that it brought in no axioms, so the avoidance of
-axioms is not the reason for this choice.
+disclosure supplies. The channel \texttt{documentaryCreditIssue} takes the message that issues a
+credit, whose mandatory field carries the currency code and the amount of a leg while no mandatory
+identifier binds several messages to one obligation \parencite{swift-category7}, and
+\texttt{commercialInvoiceSet} takes the commercial invoices, which UCP 600 requires to be issued in
+the currency of the credit \parencite{ucp600}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.BasketBindingChannel}]
 \label{decl:CrisisFramework.Observation.BasketBindingChannel}
@@ -1926,8 +930,6 @@ supplies the currency of a leg, the amount of a leg and the obligation to which 
 A channel answers the binding of a basket exactly when both \texttt{readsLegCurrency} and
 \texttt{readsObligationIdentity} are true.
 \end{definition}
-
-
 
 \begin{definition}[\lean{CrisisFramework.Observation.basketBindingChannels}]
 \label{decl:CrisisFramework.Observation.basketBindingChannels}
@@ -1973,233 +975,47 @@ Every channel of the list \texttt{basketBindingChannels} reads the amount of a l
 list the shares of a basket by currency are observed as \texttt{undetermined noMeasurementSource}.
 \end{theorem}
 
-The T-3 classifications call each of these theorems a contribution. The first records that the
-binding is not answered although the currency is read as a mandatory field, so the registration of
-the absence of a source takes the form of a split between axes. The second states that a source that
-is absent altogether and a source that is absent on one axis are different facts, which call for
-different ways of resolving the gap; it fails if no channel reads the currency or the amount, which
-would mean that all three axes are empty, or if a channel reads the obligation, which would mean
-that procurement resolves the gap. The third states that the registration of the absence of a
-source is a value of a type and that it rests on the map that the phase \texttt{network-6}
-built in the definition layer. The fourth states that the gap of the shares does not come from the
-amount but from the obligation, and that it does not come from an undefined measurand; it records
-the decision that the network arc does not take the shares and that the observation layer
-registers their absence of a source (decision CF-3771). The value
-\lean{CrisisFramework.Observation.BasketBindingChannel.noSource} is the witness of rule A-3, and the
-auxiliary lemmas \lean{CrisisFramework.Observation.basket_binding_answer_pins_each_conjunct} and
-\lean{CrisisFramework.Observation.currency_weight_answer_pins_each_conjunct} change single fields
-of the channel of the issuing message to exhibit that each conjunct of the two answers alone decides
-the value.
+The T-3 classifications call each of these theorems a contribution. The second states that a source
+that is absent altogether and a source that is absent on one axis are different facts, and the
+fourth states that the gap of the shares does not come from the amount but from the obligation.
 
-\paragraph{Excluded cases and rejected alternatives of the channels.}
-Apart from the case of the commercial invoices, which rests on UCP 600, the excluded cases of the
-channels rest on the extraction record E-42 of the SWIFT standard \parencite{swift-category7}. The
-structure excludes the reading
-that a message that supplies currency and amount also supplies the binding, because the scope of
-the message is to notify the terms of a credit and it does not hold the flows after issuance. The
-two answers exclude the reading that the identification of the obligation, or the mandatory amount,
-is enough, because the observability of the axes differs inside one message and the unit of the
-specification is the pair of a source and an axis. The channel of the issuing message excludes the
-reading that its mandatory field gives the amount of the credit as one number, because the value of
-that field, the tolerance and the additional amounts fix a range together. The channel of the
-commercial invoices excludes the reading that invoices in the currency of the credit are thereby
-bound to one obligation: UCP 600 requires only that the commercial invoice be issued in the currency
-of the credit \parencite{ucp600}, so the reading would count the invoices of another credit in the
-same currency as legs of the same obligation. The list excludes the reading that two channels that
-each supply one axis combine to supply the binding, because indexing the specification by source
-would erase the split between axes. The judgment of the binding excludes the reading that the
-binding is read because the currency is mandatory, because the mandatory field carries the code and
-the amount while no mandatory identifier binds several messages to one obligation. The judgment of
-the shares excludes treating their gap as a definition gap, because the currency and amount fields
-are mandatory and their vocabulary is closed, so what is to be measured is structured in the
-disclosure, and a definition gap would mix a measurand that has no source with a measurand that is
-not defined.
-
-The structure rejects folding currency and amount into one field: the mandatory field holds both,
-but optional fields add a tolerance and additional amounts, so the amount is not one number while
-the currency is not affected, and the two gaps would no longer be told apart. The structure rejects defining
-the binding as the negation of the currency axis, because a channel that supplies no currency would
-then supply the binding, and a channel that supplies nothing would become a channel that supplies
-the binding. The answer of the binding rejects the conjunction of all three axes, because the amount
-is a different axis from the binding, and the gap of the amount would count as a gap of the binding.
-The answer of the shares rejects adding the currency axis, because that axis already stands in the
-answer of the binding and the two answers differ on the axis of the amount; with a shared field, the
-derivation of the gap of the shares from the gap of the binding would not show. The channel of the
-issuing message rejects letting the message supply the obligation, because the scope of the message
-is the issuance and the format does not make an identifier that binds several messages mandatory, so
-the file would record an axis that the disclosure does not supply. The channel of the commercial
-invoices rejects replacing it by the issuing message alone, because an axis read in one channel and
-an axis read in two channels are different facts, and with one channel the axis would depend on one
-mandatory field of one format. The list rejects keeping only the channels that reach a general
-observer, because both channels go to the parties of the contract, so the list would become empty,
-the fact that the binding is not read even by the parties would vanish, and the gap would read as a
-choice of the publisher. The judgment of the binding rejects the reason that the structure lacks the
-target, because the phase \texttt{network-6} built the binding in the definition layer, and it
-rejects the reason that the attribution is not unique, because that reason applies where data
-exist and do not fix one value, while here the data do not stand in the disclosure at all. The
-judgment of the shares rejects being replaced by the judgment of the binding: the two values agree
-on this list, but a channel that supplies the binding without the amount could be added later, and
-the gap of the shares would then be absorbed into the gap of the binding.
+The structure excludes the reading that a message that supplies currency and amount also supplies
+the binding \parencite{swift-category7}. The answer of the binding excludes the reading that the
+identification of the obligation is enough \parencite{swift-category7}. The list excludes the
+reading that two channels that each supply one axis combine to supply the binding
+\parencite{swift-category7}. The judgment of the binding excludes the reading that the binding is
+read because the currency is mandatory \parencite{swift-category7}. The judgment of the shares
+excludes treating their gap as a definition gap \parencite{swift-category7}.
 
 \section{Definitional holes of the assigned files}
 \label{sec:claims:holes}
 
 The holes of the assigned files are the deferred items that \cref{sec:framework:holes} defines as
-the holes of a file. No docstring of the assigned files names a
-deferred item, so every hole below enters through the field \texttt{related}. The ledger has
-retired every one of them, so none has an open reopen trigger. For each hole the list gives its
-ledger ID, the layer and the phase that issued it, its statement in our translation, the files that
-reach it, and the retirement that ended it with the fields \texttt{reason} and
-\texttt{replaced\_by}, summarized in our translation. Where a retirement issued a new deferred item
-as its replacement, the list follows the replacement to the retirement that ended it.
-\Cref{ch:holes} explains the method of holes and the registers of the ledger.
+the holes of a file.
 
 \begin{description}
-\item[CF-579] Observation layer, \texttt{claim-1}. ``Observability is relative to the observer. The
-verifiable signals of C-10 are relative to the parties to the contract and to the court, while
-what can be observed is relative to an observer who looks from outside, and it is not settled by
-what the evaluation of signals and the specification of the observation layer are indexed.''
-CrisisFramework/Definition/Trigger.lean reaches it through CF-42, the decision that holds rule
-C-10. The retirement CF-663 in \texttt{claim-5} states that the specification of the observation
-layer came to be indexed by disclosure channels, so the channel became the observer and the block that the
-reopen trigger described has no place to occur; the relativity on the side of signal evaluation concerns
-the parties and the court and is settled separately by the relativity of the standard of judgment.
-The retirement names as replacement the decision CF-662, which indexes the specifications of the observation
-layer by disclosure channels rather than by observers and takes a channel that reads nothing as the default
-absence of a source.
-
-\item[CF-632] Glossary layer, \texttt{claim-4}. ``The relation between \texttt{Party} and
-\texttt{Node} is not expressed by the four relations of V-2. The correspondence is many-to-many, so
-it is neither a refinement, an exclusion nor a partition, and it is not a measurement
-correspondence.'' CrisisFramework/Definition/Claim.lean reaches it through CF-619, the decision
-behind the claim and its map of parties. The retirement CF-3687 in \texttt{network-2} states that
-the correspondence is none of the four relations and that a relation can be judged only once the
-form of the map stands in the definition layer, so the ledger registered the accounting unit as a
-concept of the glossary layer and did not register its relation to the decision unit. The ledger registered
-the concept because the original work establishes the correspondence between decision units and
-accounting units in its own wording and acknowledges as its own limit that the correspondence is
-undefined. A question about the form of the map was already assigned to a later phase of the
-network arc, so the retirement names no replacement and issued no new hole.
-
-\item[CF-633] Definition layer, \texttt{claim-4}. ``There is no place to express the relation of
-non-conflict between documents. What is compared is wording and not values, and part of the
-standard of judgment lies outside the wording of the contract, in the international standard
-banking practice.'' CrisisFramework/Definition/Trigger.lean reaches it through CF-42. The retirement
-CF-3994 in \texttt{network-12} states that the phase built a structure that holds the presented
-documents as a set of indices and a judgment on pairs of indices, and proved that non-conflict is
-weaker than equality, so the first part stands; the second part remains because the wording of the
-banking practice was not in the bundle, so the resolution is half. Its replacement CF-3992 recorded
-that the wording of the standard was not procured. The retirement CF-4034 in \texttt{network-13}
-ended CF-3992 once the publication entered the bundle and its extraction record stood, which settled
-where the standard separates what a machine can decide from what it cannot; making the structure
-compute the enumerated kinds of difference remained, so the retirement named as replacement CF-4029.
-The retirement CF-4066 in \texttt{network-14} ended CF-4029 without replacement, because the phase
-built the enumeration of differences that are not conflicts, removed those differences from the
-judgment of conflict by computation, and proved that the narrower judgment implies the wider one and
-that a configuration separates them. \Cref{ch:tradefinance} explains these structures.
-
-\item[CF-635] Definition layer, \texttt{claim-4}. ``There is no place to express a family of clauses
-that depends on its own value: the satisfaction of a condition changes the condition itself.''
-CrisisFramework/Definition/Trigger.lean reaches it through CF-618, the decision behind the
-interpretation, the reading and the evaluation environment. The retirement CF-4032 in
-\texttt{network-13} states that the phase separated the wording of an amendment clause from its
-effect and defined the effect, under the guard of the time of issuance, as the disjunction of notice
-and compliance, by recursion over the history; the dependence therefore falls on the history and not
-on the family itself, the clause that an amendment produces is fixed at issuance, and only whether
-it stands moves, so the family is a function. The resolution is full and the retirement names no
-replacement. \Cref{ch:tradefinance} explains the structure of amendments.
-
-\item[CF-3899] Accounting layer, \texttt{network-9}. ``The claim part of the preservation of net
-assets stands, but the part that assets other than claims contribute does not.''
-CrisisFramework/Accounting/NetPosition.lean reaches it through CF-3876, the decision behind the net
-position. The hole replaced CF-636, which the retirement CF-3902 named in the docstrings of the file
-resolved in half. The retirement CF-4178 in \texttt{network-16} states that the place for that part
-is a structure of the accounting layer, while the share of that phase was the observation layer and
-the recipients; the reopen trigger pointed to the network arc and could not be carried over, so the
-ledger retired the hole and issued again as replacement the deferred item CF-4168, whose reopen
-trigger names the file CrisisFramework/Accounting/NetAssetPreservation.lean. The retirement CF-5273 in
-\texttt{structure1-6} ended CF-4168 when that file defined net assets and stated their preservation,
-with the decision CF-5258 as replacement. The retirement recorded three remaining places as outside the premise of
-the statement or outside the accounting layer: loans that the holder and the obligor record at
-different values, intra-group profits that consolidation removes and the costs of a transfer of
-ownership are excluded cases; net assets of nodes that no disclosure supplies are an absence of a
-source in the observation layer; and the valuation of external assets is a determination of values
-outside the accounting layer. The retirement issued no new hole. \Cref{ch:nodes} explains the file.
-
-\item[CF-3944] Accounting layer, \texttt{network-10}. ``Because what the constraint reads is not a
-realized loss, the structure has no map by which measured risk sets the liability-side limit.''
-CrisisFramework/Accounting/LossTransmission.lean reaches it through CF-3932, the decision behind the
-chain from a repayment failure to the headroom. The hole replaced CF-2934, which the retirement
-CF-3947 named in the docstrings of the file resolved in half. The retirement CF-4179 in
-\texttt{network-16} retired the hole for the reason given for CF-3899 and issued as replacement the
-deferred item CF-4169, whose reopen trigger names the file
-CrisisFramework/Accounting/MeasuredRiskLimit.lean.
-The retirement CF-5304 in \texttt{structure1-8} ended CF-4169 when that file built the risk budget
-and the liability-side limit that measured risk sets, with the decision CF-5298 as replacement; it
-recorded that the quantiles and supervisory formulas that set unit risks are determinations of
-values for the dynamics layer and that the absence of disclosed unit risks is an absence of a source
-in the observation layer, and it issued no new hole. \Cref{ch:collateral} explains the file.
-
-\item[CF-3945] Accounting layer, \texttt{network-10}. ``It is not settled whether the structure of
-connections enlarges the scale of propagation. The universal statement of proportionality was
-refuted, and the opposite universal statement, that the two are unrelated, has no support either.''
-CrisisFramework/Accounting/LossTransmission.lean reaches it through CF-3934, the decision behind
-\lean{CrisisFramework.Accounting.exists_headroom_lt_without_link}. The retirement CF-4129 in
-\texttt{network-15} states that the phase built the aggregation of node events and an existence
-theorem in which the aggregate differs between a configuration where the loss of the survivor is
-zero and one where it is positive. That loss comes from exposure to a counterparty, and exposure is
-a connection, so this theorem and the theorem of amplification without links together state that
-connections affect the scale without being proportional to it. The ledger did not build the opposite
-universal statement, because \textcite{adrian-shin-2010} write only that chains of default are not
-needed and not that connections are irrelevant. The retirement names no replacement.
-
-\item[CF-4064] Definition layer, \texttt{network-14}. ``The map from the set of claims that move a
-signal to the movement of that signal does not stand.'' CrisisFramework/Definition/SignalOrigin.lean
-reaches it through CF-4054, the decision behind the signal origin, and the docstring of
-\lean{CrisisFramework.Definition.exists_signalMoves_threshold_splits} names its retirement. The
-retirement CF-4130 in \texttt{network-15} states that the phase wrote the count as one function on a
-type parameter and let the signal origin call it to compare the number of fired claims that move the
-signal with a threshold, so the map stands; the form in which any fired claim suffices and the form in
-which more than one is needed become values of the threshold. The theorem that each argument
-alone decides the judgment and the theorem in which two thresholds split one configuration state that
-the combination is a conjunction and not a disjunction. The retirement names no replacement.
-
-\item[CF-5103] Accounting layer, \texttt{bypass2-16}. ``The event of cross default depends on whether
-the amount of the defaulted specified indebtedness reaches the threshold amount, but the judgment of
-signal movement counts fired claims; a judgment that takes that amount, the threshold amount, the
-credit support provider and the specified entity is issued as a new hole and assigned to the last
-phase across the groups.'' CrisisFramework/Definition/SignalOrigin.lean reaches it through CF-4123,
-the decision behind the judgment of signal movement. The retirement CF-5201 in \texttt{bypass2-22}
-states that the reopen trigger pointed to the arc \texttt{bypass2} and could not be changed, and that
-the judgment needs new structure, the amounts of the accounting layer, the guard of the currency of
-denomination and the range of specified indebtedness, which lies outside the discriminator of that
-arc; it issued the same gap again as CF-5180, pointing to the following arc.
-
-\item[CF-5180] Definition layer, \texttt{bypass2-22}. The statement repeats that of CF-5103 and hands
-the judgment to the following arc. CrisisFramework/Definition/SignalOrigin.lean reaches it through
-CF-4123. The retirement CF-5283 in \texttt{structure1-7} states that the judgment stands in the
-accounting layer, apart from the definition layer, because a judgment that takes amounts must rest on
-the amounts and the currency guard of the accounting layer, and that the range of specified
-indebtedness and the entities to which the event extends enter as the selecting predicate. The
-retirement records four remaining places. The verdict \texttt{needsConversion} is not an undefined judgment but
-a defined one that requires a value of conversion that no publication supplies, so it is an absence
-of a source in the observation layer. Whether the 1992 form is judged limb by limb or in aggregate is
-a divergence of readings of that form, and the judgment takes both forms and leaves the choice to the
-caller. How an agreement in both limbs counts under the 2002 form is settled neither by the form nor
-by the commentary, and the judgment counts once and records the other reading as a rejected
-alternative. The case in which a calculation agent fixes the conversion for its own event does
-not enter the judgment, because the judgment takes no conversion. The retirement names as replacement
-the decision CF-5276 behind \lean{CrisisFramework.Accounting.crossDefaultVerdict} and issued no new
-hole.
+\item[CF-579] The index of the evaluation of signals and of the specification of the observation
+layer; the retirement CF-663 ended it once the specification was indexed by disclosure channels.
+\item[CF-632] The relation between \texttt{Party} and \texttt{Node} among the four relations of
+V-2; the retirement CF-3687 ended it without replacement.
+\item[CF-633] The relation of non-conflict between documents; the retirement CF-3994 resolved it in
+half, and CF-4034 and CF-4066 ended its replacements CF-3992 and CF-4029.
+\item[CF-635] A family of clauses that depends on its own value; the retirement CF-4032 ended it
+once the wording of an amendment clause was separated from its effect.
+\item[CF-3899] The part of the preservation of net assets that assets other than claims
+contribute; the retirement CF-4178 replaced it by CF-4168, which CF-5273 ended once
+CrisisFramework/Accounting/NetAssetPreservation.lean stated that preservation.
+\item[CF-3944] A map by which measured risk sets the liability-side limit; the retirement CF-4179
+replaced it by CF-4169, which CF-5304 ended once CrisisFramework/Accounting/MeasuredRiskLimit.lean
+built that limit.
+\item[CF-3945] Whether the structure of connections enlarges the scale of propagation; the
+retirement CF-4129 ended it once the phase \texttt{network-15} stated that connections affect the
+scale without being proportional to it.
+\item[CF-4064] The map from the claims that move a signal to the movement of that signal; the
+retirement CF-4130 ended it once the signal origin compared the number of fired claims with a
+threshold.
+\item[CF-5103] A judgment that takes the amount of the defaulted specified indebtedness and the
+threshold amount; the retirement CF-5201 issued it again as CF-5180.
+\item[CF-5180] The same judgment; the retirement CF-5283 ended it once
+\lean{CrisisFramework.Accounting.crossDefaultVerdict} stood in the accounting layer.
 \end{description}
-
-The docstrings of the assigned files also cite retirements of deferred items that the definition of
-\cref{sec:framework:holes} does not count as holes of these files. The retirements CF-666, CF-3946 and CF-4069 ended the
-deferred items CF-213, CF-166 and CF-169, whose layer is \texttt{meta}: the relativity of
-verifiability to pairs of parties, the clause that the scale of propagation is proportional to the
-structure of connections, and the question whether the two kinds of run are one concept. The
-retirements CF-3902 and CF-3947 ended the deferred items CF-636 and CF-2934 of the accounting layer,
-which asked what aggregation does to the net positions of claims and recorded that the link from a
-repayment failure to the constraint inputs of the holders of the claim did not follow from the
-structure; no docstring names those two items and their fields \texttt{related} name no marker of an
-assigned file. \Cref{ch:holes} explains these items.
