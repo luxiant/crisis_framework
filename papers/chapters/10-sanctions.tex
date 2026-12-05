@@ -64,6 +64,9 @@ in the part of a ground, and \texttt{relieved : Entity → Bool}, which states w
 with an entity are released by an individual license.
 \end{definition}
 
+The docstring excludes a field for the criteria that the structure computes, because the article
+closes its range with the enumeration of an annex \parencite[E-68~\S2-3;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.Designation.listedAnywhere}]
 \label{decl:CrisisFramework.Definition.Designation.listedAnywhere}
 For a designation \texttt{D} and an entity \texttt{e}, \texttt{D.listedAnywhere e} is the
@@ -71,11 +74,17 @@ disjunction of \texttt{D.listedUnder e g} over the grounds \texttt{g} equal to
 \texttt{purposeFrustration}, \texttt{aggressionSupport} and \texttt{listedProhibitionFrustration}.
 \end{definition}
 
+The docstring excludes the conjunction of the grounds, because each part of the annex lists
+different entities \parencite[E-68~\S2-6;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.Designation.cut}]
 \label{decl:CrisisFramework.Definition.Designation.cut}
 For a designation \texttt{D} and an entity \texttt{e}, \texttt{D.cut e} is true exactly when
 \texttt{D.listedAnywhere e} is true and \texttt{D.relieved e} is false.
 \end{definition}
+
+The docstring excludes deciding the cut by membership alone, because dealings with a listed party
+may be licensed \parencite[E-69~\S2-6;][]{ofac-sdn-data-specification}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.DiscretionaryStanding}]
 \label{decl:CrisisFramework.Definition.DiscretionaryStanding}
@@ -86,6 +95,10 @@ For types \texttt{Subject} and \texttt{Standing}, a value
 discretion, which is \texttt{none} when the authority placed none.
 \end{definition}
 
+The docstring excludes a single field of standing that receives the act of the authority as its
+value, because the value would then lose which standing was used
+\parencite[E-68~\S4-2;][]{eu-833-2014}.
+
 We call such a value a \emph{discretionary standing}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.DiscretionaryStanding.resolve}]
@@ -95,11 +108,17 @@ determined standing of \texttt{s} when \texttt{S.determined s} is \texttt{some} 
 statutory standing \texttt{S.statutory s} otherwise.
 \end{definition}
 
+The docstring excludes always using the statutory standing, because the act of the authority would
+then never reach the value \parencite[E-68~\S4-2;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.DiscretionaryStanding.isDetermined}]
 \label{decl:CrisisFramework.Definition.DiscretionaryStanding.isDetermined}
 For a discretionary standing \texttt{S} and a subject \texttt{s}, \texttt{S.isDetermined s} is true
 exactly when \texttt{S.determined s} is \texttt{some} value.
 \end{definition}
+
+The docstring excludes deciding by whether the placed value differs from the statutory one, because
+a confirming act would then count as no act \parencite[E-69~\S3-1;][]{ofac-sdn-advanced-xml-schema}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.Designation.asStanding}]
 \label{decl:CrisisFramework.Definition.Designation.asStanding}
@@ -110,12 +129,18 @@ discretionary standing of type \texttt{DiscretionaryStanding Entity Bool} whose 
 \texttt{some (D.cut e)}.
 \end{definition}
 
+The docstring excludes deriving the enumeration from computed criteria, because an unlisted entity
+that meets the criteria stands outside the prohibition \parencite[E-68~\S3-1;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.DesignationWitnessEntity}]
 \label{decl:CrisisFramework.Definition.DesignationWitnessEntity}
 The inductive type \lean{CrisisFramework.Definition.DesignationWitnessEntity} has the constructors
 \texttt{purposeOnly}, \texttt{aggressionOnly}, \texttt{listedOnly}, \texttt{relievedOne} and
 \texttt{criteriaOnly}.
 \end{definition}
+
+The docstring excludes constructors named after real designated entities, because the enumeration
+changes by acts of the authority \parencite[E-68~\S2-3;][]{eu-833-2014}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.designationWitness}]
 \label{decl:CrisisFramework.Definition.designationWitness}
@@ -197,6 +222,10 @@ For a discretionary standing \texttt{S : DiscretionaryStanding Entity (Option Pa
 \texttt{S.resolve}.
 \end{definition}
 
+The docstring excludes a holding in one fund that splits at a reference date, as under the temporary
+guarantee of money market funds, because each holder gets one strength
+\parencite[E-98~\S5-3;][]{treasury-2008-hp1161, treasury-2008-hp1163}.
+
 \begin{theorem}[\lean{CrisisFramework.Definition.aboveOrEqual_ofStanding_eq_statutory}]
 \label{decl:CrisisFramework.Definition.aboveOrEqual_ofStanding_eq_statutory}
 Let \texttt{S : DiscretionaryStanding Entity (Option ParStrength)} and let \texttt{m} and \texttt{n}
@@ -211,6 +240,9 @@ asset whose field \texttt{heldStrength} is \texttt{S.statutory}.
 The inductive type \lean{CrisisFramework.Definition.DiscretionWitnessHolder} has the constructors
 \texttt{uninsuredDepositor} and \texttt{governmentFundHolder}.
 \end{definition}
+
+The docstring excludes constructors named after real banks and funds, because the systemic risk
+exception applies to one failed institution \parencite[E-98~\S2-3;][]{usc-12-1823}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.systemicRiskExceptionStanding}]
 \label{decl:CrisisFramework.Definition.systemicRiskExceptionStanding}
@@ -250,25 +282,42 @@ designated entity, the time from which the designation applies, the ground of th
 whether the dealings with the entity are relieved.
 \end{definition}
 
+The docstring excludes one channel per publisher, because the data specification lists the files of
+one publication in several forms \parencite[E-69~\S2-1;][]{ofac-sdn-data-specification}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.DesignationChannel.answersSubject}]
 \label{decl:CrisisFramework.Observation.DesignationChannel.answersSubject}
 For a channel \texttt{C}, \texttt{C.answersSubject} is \texttt{C.showsSubject}.
 \end{definition}
+
+The docstring excludes the reading that a search by name answers uniquely, because the table of
+alternative identities gives several names for one identifier
+\parencite[E-69~\S2-3;][]{ofac-sdn-data-specification}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.DesignationChannel.answersTime}]
 \label{decl:CrisisFramework.Observation.DesignationChannel.answersTime}
 For a channel \texttt{C}, \texttt{C.answersTime} is \texttt{C.showsTime}.
 \end{definition}
 
+The docstring excludes the reading that the fixed-width primary table gives the time, which none of
+its fields carries \parencite[E-69~\S2-2;][]{ofac-sdn-data-specification}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.DesignationChannel.answersGround}]
 \label{decl:CrisisFramework.Observation.DesignationChannel.answersGround}
 For a channel \texttt{C}, \texttt{C.answersGround} is \texttt{C.showsGround}.
 \end{definition}
 
+The docstring excludes the reading that the name of a sanctions program gives the ground, because
+the name does not give the heading of the part \parencite[E-68~\S2-6;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.DesignationChannel.answersRelief}]
 \label{decl:CrisisFramework.Observation.DesignationChannel.answersRelief}
 For a channel \texttt{C}, \texttt{C.answersRelief} is \texttt{C.showsRelief}.
 \end{definition}
+
+The docstring excludes the reading that an entity left on the list has no relief, because no table
+of the specification has a field for a license
+\parencite[E-69~\S2-6;][]{ofac-sdn-data-specification}.
 
 The channels \texttt{fixedWidthPrimaryTable}, \texttt{delimitedPrimaryTable} and
 \texttt{advancedMarkupForm} read the list of the Office of Foreign Assets Control in its
@@ -285,12 +334,20 @@ The list \texttt{designationChannels : List (DesignationChannel Unit)} is
 consolidatedAnnexTable]}.
 \end{definition}
 
+The docstring excludes the messages of the telegraphic standard for documentary credits, which carry
+a currency and an amount and answer no question of designation
+\parencite[E-42~\S2-2;][]{swift-category7}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.designationTimeObserved}]
 \label{decl:CrisisFramework.Observation.designationTimeObserved}
 For a list \texttt{chs} of channels, \texttt{designationTimeObserved chs} is
 \texttt{ObservedTruth.holds} if some channel of \texttt{chs} answers the time question, and
 \texttt{ObservedTruth.undetermined UndeterminedReason.noMeasurementSource} otherwise.
 \end{definition}
+
+The docstring excludes the reading that the time is found as a fixed date, because the advanced
+schema records whether its year, month and day are fixed
+\parencite[E-69~\S3-3;][]{ofac-sdn-advanced-xml-schema}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.designationGroundObserved}]
 \label{decl:CrisisFramework.Observation.designationGroundObserved}
@@ -299,12 +356,18 @@ For a list \texttt{chs} of channels, \texttt{designationGroundObserved chs} is
 \texttt{ObservedTruth.undetermined UndeterminedReason.noMeasurementSource} otherwise.
 \end{definition}
 
+The docstring excludes the reading that no channel gives the ground, because the headings of the
+annex and the advanced schema give it \parencite[E-69~\S3-5;][]{ofac-sdn-advanced-xml-schema}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.designationReliefObserved}]
 \label{decl:CrisisFramework.Observation.designationReliefObserved}
 For a list \texttt{chs} of channels, \texttt{designationReliefObserved chs} is
 \texttt{ObservedTruth.holds} if some channel of \texttt{chs} answers the relief question, and
 \texttt{ObservedTruth.undetermined UndeterminedReason.noMeasurementSource} otherwise.
 \end{definition}
+
+The docstring excludes deciding by one channel, because the relief question concerns the whole list
+\parencite[E-69~\S5-2;][]{ofac-sdn-data-specification}.
 
 \begin{theorem}[\lean{CrisisFramework.Observation.designation_relief_observed_undetermined}]
 \label{decl:CrisisFramework.Observation.designation_relief_observed_undetermined}
@@ -352,6 +415,9 @@ Let \texttt{NIdx} and \texttt{Entity} have decidable equality. For a table \text
 \texttt{T.assign i} and \texttt{T.assign j} both equal \texttt{e}.
 \end{definition}
 
+The docstring excludes reading a true value as a misidentification, since a lawful abbreviation and
+a former name of one entity also give it \parencite[E-69~\S2-4;][]{ofac-sdn-data-specification}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.AddressTable.hasMultipleAddresses}]
 \label{decl:CrisisFramework.Definition.AddressTable.hasMultipleAddresses}
 Let \texttt{AIdx} and \texttt{Entity} have decidable equality. For a table \texttt{T} and an entity
@@ -360,11 +426,17 @@ and \texttt{j} in \texttt{T.index} with \texttt{i ≠ j} such that the subjects 
 \texttt{T.assign i} and \texttt{T.assign j} both equal \texttt{e}.
 \end{definition}
 
+The docstring excludes reading a true value as a different entity, since a published head office and
+branch of one entity also give it \parencite[E-69~\S4-4;][]{ofac-sdn-data-specification}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.AltIdentityWitnessEntity}]
 \label{decl:CrisisFramework.Definition.AltIdentityWitnessEntity}
 The inductive type \lean{CrisisFramework.Definition.AltIdentityWitnessEntity} has the constructors
 \texttt{twoRows}, \texttt{oneRow} and \texttt{noRow}.
 \end{definition}
+
+The docstring excludes constructors named after real entities, because the list changes by acts of
+the authority \parencite[E-69~\S2-3;][]{ofac-sdn-data-specification}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.AltIdentityWitnessIdx}]
 \label{decl:CrisisFramework.Definition.AltIdentityWitnessIdx}
@@ -372,11 +444,18 @@ The inductive type \lean{CrisisFramework.Definition.AltIdentityWitnessIdx} has t
 \texttt{firstOfTwo}, \texttt{secondOfTwo} and \texttt{onlyOne}.
 \end{definition}
 
+The docstring excludes indexing rows by the pair of an entity and a name, because the table does not
+prevent one name of an entity under different types
+\parencite[E-69~\S2-3;][]{ofac-sdn-data-specification}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.AltIdentityWitnessKind}]
 \label{decl:CrisisFramework.Definition.AltIdentityWitnessKind}
 The inductive type \lean{CrisisFramework.Definition.AltIdentityWitnessKind} has the constructors
 \texttt{firstKind}, \texttt{secondKind} and \texttt{thirdKind}.
 \end{definition}
+
+The docstring excludes real names for the types of names, which the extraction record does not give
+\parencite[E-69~\S2-3;][]{ofac-sdn-data-specification}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.altNameWitness}]
 \label{decl:CrisisFramework.Definition.altNameWitness}
@@ -444,6 +523,9 @@ For types \texttt{EIdx}, \texttt{Entity} and \texttt{Num}, a stake network
 \texttt{assign : EIdx → StakeEdge Entity Num}.
 \end{definition}
 
+The docstring excludes a rule on whether stakes on the same pair add up, because the article names
+direct and indirect ownership without such a rule \parencite[E-68~\S2-4;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.StakeNet.chainValue}]
 \label{decl:CrisisFramework.Definition.StakeNet.chainValue}
 Let \texttt{EIdx} and \texttt{Entity} have decidable equality, let \texttt{ops : Ops Num Lvl} and let
@@ -456,6 +538,9 @@ non-empty has the value \texttt{none} if \texttt{k ∉ N.index} or if \texttt{N.
 \texttt{some (holder of k, i, ops.mul (share of k) s)} when the issuer of \texttt{N.assign k} equals
 \texttt{h}, and \texttt{none} otherwise.
 \end{definition}
+
+The docstring excludes giving a value to a sequence that is not a chain, because indirect ownership
+in the article means stakes joined in a chain \parencite[E-68~\S2-4;][]{eu-833-2014}.
 
 The docstring of \lean{CrisisFramework.Definition.StakeNet.chainValue} carries a judgment paragraph.
 In our translation, its auxiliary claim is that the indirect share named by the article is the
@@ -471,6 +556,9 @@ fields \texttt{threshold : Num}, the share that a stake must exceed, and
 \texttt{established : Entity → Bool}, the condition on the place of establishment.
 \end{definition}
 
+The docstring excludes fixing the condition of establishment in the structure, because the articles
+name opposite places of establishment \parencite[E-68~\S3-2;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.StakeNet.chainQualifies}]
 \label{decl:CrisisFramework.Definition.StakeNet.chainQualifies}
 For \texttt{ops}, a stake network \texttt{N}, reach criteria \texttt{C}, a designation \texttt{D}, an
@@ -480,6 +568,9 @@ true exactly when \texttt{D.listedAnywhere h} is true, \texttt{i = e}, and
 \texttt{ops.lt C.threshold s} is true.
 \end{definition}
 
+The docstring excludes counting a share equal to the threshold as exceeding it, because the article
+names ownership above a share \parencite[E-68~\S2-3;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.StakeNet.reachedByOwnership}]
 \label{decl:CrisisFramework.Definition.StakeNet.reachedByOwnership}
 For \texttt{ops}, \texttt{N}, \texttt{C}, \texttt{D}, a finite set \texttt{chains : Finset (List
@@ -487,6 +578,9 @@ EIdx)} and an entity \texttt{e}, \texttt{N.reachedByOwnership ops C D chains e} 
 \texttt{C.established e} is true and some \texttt{p ∈ chains} satisfies
 \texttt{N.chainQualifies ops C D e p = true}.
 \end{definition}
+
+The docstring excludes ignoring the condition of establishment, because the articles use it to widen
+opposite domains \parencite[E-68~\S2-4;][]{eu-833-2014}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.reachedByConduct}]
 \label{decl:CrisisFramework.Definition.reachedByConduct}
@@ -496,6 +590,9 @@ principals e} is true exactly when some \texttt{f ∈ principals} satisfies
 \texttt{actingFor e f = true}.
 \end{definition}
 
+The docstring excludes reading agency from the stake network, because ownership disclosure does not
+give a relation that the article tests by acts \parencite[E-68~\S2-5;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.StakeNet.reaches}]
 \label{decl:CrisisFramework.Definition.StakeNet.reaches}
 For \texttt{ops}, \texttt{N}, \texttt{C}, \texttt{D}, \texttt{chains}, \texttt{actingFor},
@@ -503,6 +600,9 @@ For \texttt{ops}, \texttt{N}, \texttt{C}, \texttt{D}, \texttt{chains}, \texttt{a
 e} is the disjunction of \texttt{D.cut e}, \texttt{N.reachedByOwnership ops C D chains e} and
 \texttt{reachedByConduct actingFor principals e}.
 \end{definition}
+
+The docstring excludes the conjunction of the paths, because any one path that the article names
+establishes the prohibition \parencite[E-68~\S2-5;][]{eu-833-2014}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.ReachWitnessEntity}]
 \label{decl:CrisisFramework.Definition.ReachWitnessEntity}
@@ -512,6 +612,9 @@ The inductive type \lean{CrisisFramework.Definition.ReachWitnessEntity} has the 
 \texttt{thin} and \texttt{deep}.
 \end{definition}
 
+The docstring excludes constructors named after real entities, because the enumeration changes by
+acts of the authority \parencite[E-68~\S2-3;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.ReachWitnessEdge}]
 \label{decl:CrisisFramework.Definition.ReachWitnessEdge}
 The inductive type \lean{CrisisFramework.Definition.ReachWitnessEdge} has the constructors
@@ -519,11 +622,17 @@ The inductive type \lean{CrisisFramework.Definition.ReachWitnessEdge} has the co
 \texttt{toIntermediate}, \texttt{toIndirect}, \texttt{toThin} and \texttt{toDeep}.
 \end{definition}
 
+The docstring excludes indexing edges by pairs of entities, because disclosure does not forbid two
+stakes on one pair \parencite[E-68~\S2-4;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.ReachWitnessNum}]
 \label{decl:CrisisFramework.Definition.ReachWitnessNum}
 The inductive type \lean{CrisisFramework.Definition.ReachWitnessNum} has the constructors
 \texttt{small}, \texttt{bound} and \texttt{large}.
 \end{definition}
+
+The docstring excludes shares in the natural numbers, which this layer uses only for the time index
+\parencite[E-68~\S2-3;][]{eu-833-2014}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.reachWitnessOps}]
 \label{decl:CrisisFramework.Definition.reachWitnessOps}
@@ -675,6 +784,9 @@ The inductive type \lean{CrisisFramework.Definition.OwnershipCounting} has the c
 \texttt{chainProduct}, \texttt{pooledWhole} and \texttt{personMajority}.
 \end{definition}
 
+The docstring excludes folding the countings into one, because the FAQ of the Office counts a half
+where the product of a chain gives a quarter \parencite[E-94~\S2-2;][]{ofac-50-percent-faqs}.
+
 We call these \emph{ownership countings} and name them chain-product counting, pooled-whole counting
 and person-majority counting. In our translation of their docstrings, chain-product counting takes
 the product of the shares along a chain and asks whether one path exceeds the threshold;
@@ -693,6 +805,9 @@ ks} is true exactly when the elements of \texttt{ks} are pairwise distinct; ever
 \texttt{N.supportSum ops ks} is \texttt{some s} with \texttt{ops.lt θ s} true.
 \end{definition}
 
+The docstring excludes adding the shares of ineligible holders, because the FAQ of the Office does
+not count stakes held through an unblocked entity \parencite[E-94~\S2-4;][]{ofac-50-percent-faqs}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.StakeNet.pooledValid}]
 \label{decl:CrisisFramework.Definition.StakeNet.pooledValid}
 For \texttt{ops}, \texttt{N}, \texttt{θ} and a designation \texttt{D}, the function
@@ -702,6 +817,10 @@ when \texttt{N.supports ops θ elig e ks} is true for the predicate \texttt{elig
 \texttt{h} is listed under \texttt{D} or belongs to \texttt{prior}, and
 \texttt{N.pooledValid ops θ D (e :: prior) rest} is true.
 \end{definition}
+
+The docstring excludes discounting the share that a blocked intermediate holds, because the FAQ of
+the Office counts it as a holding of a blocked person
+\parencite[E-94~\S2-2;][]{ofac-50-percent-faqs}.
 
 We call a list of pairs of an entity and a list of edges a \emph{derivation}.
 
@@ -713,6 +832,10 @@ For \texttt{ops}, \texttt{N}, \texttt{θ}, \texttt{D}, a finite set \texttt{deri
 entity of some term of \texttt{d}.
 \end{definition}
 
+The docstring excludes counting only the direct holdings of listed entities, because the rule of the
+Bureau also blocks an entity half owned by a blocked entity
+\parencite[E-94~\S3-1;][]{bis-commerce-2025-affiliates-rule}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.majorityChain}]
 \label{decl:CrisisFramework.Definition.majorityChain}
 For a relation \texttt{majority : Entity → Entity → Bool}, the function \texttt{majorityChain
@@ -720,6 +843,9 @@ majority : Entity → List Entity → Bool} is true on an entity and the empty l
 \texttt{q :: qs} it is true exactly when \texttt{majority a q} and \texttt{majorityChain majority q
 qs} are true.
 \end{definition}
+
+The docstring excludes testing the links of the chain by shares, because the UK regulations define a
+majority stake by rights such as a majority of votes \parencite[E-94~\S4-2;][]{uk-si-2019-855}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.StakeNet.reachedByPerson}]
 \label{decl:CrisisFramework.Definition.StakeNet.reachedByPerson}
@@ -733,6 +859,10 @@ p} is true; \texttt{majorityChain majority p ch} is true for every \texttt{ch} i
 \texttt{h = p}, when \texttt{jointWith p h} is true, or when \texttt{h} is the last element of some
 \texttt{ch} in \texttt{chs}.
 \end{definition}
+
+The docstring excludes always adding the shares of different designated persons, because the UK
+authority adds them only when their relation is in evidence
+\parencite[E-94~\S4-3;][]{ofsi-2026-general-guidance}.
 
 We call such a triple a \emph{certificate}.
 
@@ -749,11 +879,19 @@ derivations e} when \texttt{counting} is \texttt{pooledWhole}; and it is the con
 certificates e} when \texttt{counting} is \texttt{personMajority}.
 \end{definition}
 
+The docstring excludes joining the countings by disjunction, because an entity that the UK counting
+leaves outside would enter through the US counting
+\parencite[E-94~\S5-2;][]{ofac-50-percent-faqs, ofsi-2026-general-guidance}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.CountingWitnessShare}]
 \label{decl:CrisisFramework.Definition.CountingWitnessShare}
 The inductive type \lean{CrisisFramework.Definition.CountingWitnessShare} has the constructors
 \texttt{zero}, \texttt{quarter}, \texttt{half}, \texttt{threeQuarter} and \texttt{whole}.
 \end{definition}
+
+The docstring excludes shares limited to zero, half and whole, because the FAQ of the Office blocks
+an entity that different blocked persons own by a quarter each
+\parencite[E-94~\S2-3;][]{ofac-50-percent-faqs}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.CountingWitnessEntity}]
 \label{decl:CrisisFramework.Definition.CountingWitnessEntity}
@@ -763,6 +901,9 @@ The inductive type \lean{CrisisFramework.Definition.CountingWitnessEntity} has t
 \texttt{directMajority}.
 \end{definition}
 
+The docstring excludes constructors named after real entities, because the ratios of the FAQ give
+the method and are not stakes of real entities \parencite[E-94~\S8;][]{ofac-50-percent-faqs}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.CountingWitnessEdge}]
 \label{decl:CrisisFramework.Definition.CountingWitnessEdge}
 The inductive type \lean{CrisisFramework.Definition.CountingWitnessEdge} has the constructors
@@ -770,6 +911,9 @@ The inductive type \lean{CrisisFramework.Definition.CountingWitnessEdge} has the
 \texttt{toVoteControlled}, \texttt{controlledToEnd}, \texttt{firstToJoint}, \texttt{relievedToJoint},
 \texttt{toDirectMajority} and \texttt{unindexed}.
 \end{definition}
+
+The docstring excludes indexing edges by pairs, because under the UK regulations one person may hold
+a direct and an attributed stake in one entity \parencite[E-94~\S4-2;][]{uk-si-2019-855}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.countingWitnessOps}]
 \label{decl:CrisisFramework.Definition.countingWitnessOps}
@@ -979,17 +1123,27 @@ For a definiteness \texttt{d}, \texttt{d.allFixed} is the conjunction of \texttt
 \texttt{d.monthFixed} and \texttt{d.dayFixed}.
 \end{definition}
 
+The docstring excludes testing only the day, because the schema does not forbid a fixed day with an
+unfixed year \parencite[E-69~\S3-3;][]{ofac-sdn-advanced-xml-schema}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.PeriodVerdict}]
 \label{decl:CrisisFramework.Definition.PeriodVerdict}
 The inductive type \lean{CrisisFramework.Definition.PeriodVerdict} has the constructors
 \texttt{inside}, \texttt{outside} and \texttt{undetermined (reason : PeriodUndetermined)}.
 \end{definition}
 
+The docstring excludes closing the verdict in truth values, because entries with empty or coarse
+boundaries would then read as not prohibited
+\parencite[E-69~\S3-3;][]{ofac-sdn-advanced-xml-schema}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.SanctionPeriod.onsetReached}]
 \label{decl:CrisisFramework.Definition.SanctionPeriod.onsetReached}
 For a period \texttt{P} and a time \texttt{t : ℕ}, \texttt{P.onsetReached t} is true if
 \texttt{P.onset} is \texttt{none}, and equals \texttt{a ≤ t} if \texttt{P.onset} is \texttt{some a}.
 \end{definition}
+
+The docstring excludes treating an unpublished start as false, because an entry with only an end
+would then never lie inside its period \parencite[E-69~\S3-3;][]{ofac-sdn-advanced-xml-schema}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.SanctionPeriod.terminusNotPassed}]
 \label{decl:CrisisFramework.Definition.SanctionPeriod.terminusNotPassed}
@@ -998,11 +1152,17 @@ For a period \texttt{P} and a time \texttt{t : ℕ}, \texttt{P.terminusNotPassed
 \texttt{some b}.
 \end{definition}
 
+The docstring excludes treating an unpublished end as false, because a prohibition in force would
+then never lie inside its period \parencite[E-69~\S3-1;][]{ofac-sdn-advanced-xml-schema}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.SanctionPeriod.withinBounds}]
 \label{decl:CrisisFramework.Definition.SanctionPeriod.withinBounds}
 For a period \texttt{P} and a time \texttt{t}, \texttt{P.withinBounds t} is the conjunction of
 \texttt{P.onsetReached t} and \texttt{P.terminusNotPassed t}.
 \end{definition}
+
+The docstring excludes testing one boundary, because a lifted sanction measure would then still
+apply after it was lifted \parencite[E-69~\S3-3;][]{ofac-sdn-advanced-xml-schema}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.SanctionPeriod.contains}]
 \label{decl:CrisisFramework.Definition.SanctionPeriod.contains}
@@ -1013,12 +1173,18 @@ For a period \texttt{P} and a time \texttt{t}, \texttt{P.contains t} is
 \texttt{P.withinBounds t} is true or false.
 \end{definition}
 
+The docstring excludes ignoring the definiteness, because an entry fixed only in the year would then
+yield a definite verdict \parencite[E-69~\S3-3;][]{ofac-sdn-advanced-xml-schema}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.ProhibitionTiming}]
 \label{decl:CrisisFramework.Definition.ProhibitionTiming}
 For types \texttt{Measure} and \texttt{Target}, a prohibition reading
 \texttt{ProhibitionTiming Measure Target} has the fields \texttt{period : Measure → SanctionPeriod}
 and \texttt{scope : Measure → CutScope Target}.
 \end{definition}
+
+The docstring excludes attaching one period to an entity, because the schema gives each sanction
+measure of an entry its own period \parencite[E-69~\S3-2;][]{ofac-sdn-advanced-xml-schema}.
 
 We call a value of \lean{CrisisFramework.Definition.ProhibitionTiming} a \emph{prohibition reading}.
 
@@ -1028,6 +1194,9 @@ For types \texttt{Measure} and \texttt{Target},
 \texttt{ProhibitionTimingFamily Measure Target} is the type \texttt{ℕ → ProhibitionTiming Measure
 Target}.
 \end{definition}
+
+The docstring excludes a reading without time, because the same wording of an article prohibits
+different things from different dates \parencite[E-68~\S2-7;][]{eu-833-2014}.
 
 The docstring of the family carries a judgment paragraph. In our translation, its auxiliary claim is
 that the text of the version in force at each time and the identity of a measure across versions are
@@ -1041,6 +1210,9 @@ For a reading \texttt{R}, a measure \texttt{m}, a target \texttt{x} and a time \
 \texttt{(R.scope m).covers x}.
 \end{definition}
 
+The docstring excludes looking at the period without the target, because a target added later would
+then read as cut from the earlier date \parencite[E-68~\S3-5;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.GraceWindow.exempts}]
 \label{decl:CrisisFramework.Definition.GraceWindow.exempts}
 For a grace window \texttt{G} and times \texttt{effective}, \texttt{concluded} and
@@ -1049,11 +1221,17 @@ For a grace window \texttt{G} and times \texttt{effective}, \texttt{concluded} a
 \texttt{performed ≤ G.performanceDeadline}.
 \end{definition}
 
+The docstring excludes taking only the times of conclusion and of performance, because the article
+sets their deadlines apart from the effective time \parencite[E-68~\S3-4;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.TimingWitnessInstant.index}]
 \label{decl:CrisisFramework.Definition.TimingWitnessInstant.index}
 \texttt{TimingWitnessInstant.index} maps \texttt{early}, \texttt{cutoff}, \texttt{deadline} and
 \texttt{late} to the times 0, 1, 2 and 3.
 \end{definition}
+
+The docstring excludes real dates as values, because the effective dates in the annex table change
+by acts of the authority \parencite[E-68~\S2-12;][]{eu-833-2014}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.TimingWitnessMeasure}]
 \label{decl:CrisisFramework.Definition.TimingWitnessMeasure}
@@ -1061,11 +1239,17 @@ The inductive type \lean{CrisisFramework.Definition.TimingWitnessMeasure} has th
 \texttt{boundedMeasure}, \texttt{unboundedMeasure} and \texttt{coarseMeasure}.
 \end{definition}
 
+The docstring excludes real names of kinds of sanction measures, which the extraction record does
+not enumerate \parencite[E-69~\S3-2;][]{ofac-sdn-advanced-xml-schema}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.TimingWitnessTarget}]
 \label{decl:CrisisFramework.Definition.TimingWitnessTarget}
 The inductive type \lean{CrisisFramework.Definition.TimingWitnessTarget} has the constructors
 \texttt{inEarly}, \texttt{addedLater} and \texttt{neverCovered}.
 \end{definition}
+
+The docstring excludes real names of networks, because the phase \texttt{sanction-5} builds that
+enumeration \parencite[E-68~\S2-8;][]{eu-833-2014}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.timingDefiniteness}]
 \label{decl:CrisisFramework.Definition.timingDefiniteness}
@@ -1217,11 +1401,17 @@ For types \texttt{System} and \texttt{Node}, an access \texttt{MessagingSystemAc
 the field \texttt{connected : System → Node → Bool}, which states whether an entity accesses a system.
 \end{definition}
 
+The docstring excludes the system as a node of the payment chain, because the central bank that
+built it is already a node \parencite[E-71~\S2-5;][]{garratt-koo-wilkens-shin-2024}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.MessagingSystemAccess.sharedBy}]
 \label{decl:CrisisFramework.Definition.MessagingSystemAccess.sharedBy}
 For an access \texttt{A}, a system \texttt{s} and entities \texttt{a} and \texttt{b},
 \texttt{A.sharedBy s a b} is the conjunction of \texttt{A.connected s a} and \texttt{A.connected s b}.
 \end{definition}
+
+The docstring excludes deciding by the access of one side, because the edges of the network stand
+between two entities \parencite[E-71~\S2-1;][]{garratt-koo-wilkens-shin-2024}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.MessagingSystemAccess.linkedVia}]
 \label{decl:CrisisFramework.Definition.MessagingSystemAccess.linkedVia}
@@ -1229,6 +1419,9 @@ For an access \texttt{A}, a list \texttt{ss : List System} and entities \texttt{
 \texttt{A.linkedVia ss a b} is true exactly when \texttt{A.sharedBy s a b} is true for some
 \texttt{s} in \texttt{ss}.
 \end{definition}
+
+The docstring excludes deciding with a single system, because the regulation widens its targets to
+every system of the central bank \parencite[E-68~\S2-8;][]{eu-833-2014}.
 
 The docstring of \texttt{linkedVia} carries a judgment paragraph. In our translation, its auxiliary
 claim is that a messaging link stands between two entities when they share a system. The combination
@@ -1271,6 +1464,9 @@ whose relation \texttt{linked k a b} is \texttt{A.linkedVia ss a b} when \texttt
 \texttt{tradeFinanceLink}.
 \end{definition}
 
+The docstring excludes a link without kind, which would fold screening, messaging and account
+updating into one graph \parencite[E-71~\S2-2;][]{garratt-koo-wilkens-shin-2024}.
+
 \begin{theorem}[\lean{CrisisFramework.Definition.membership_confined_to_messaging}]
 \label{decl:CrisisFramework.Definition.membership_confined_to_messaging}
 For an access \texttt{A}, a list \texttt{ss} and entities \texttt{a} and \texttt{b},
@@ -1296,6 +1492,9 @@ For a type \texttt{Measure}, a map \texttt{ProhibitedDealKind Measure} has the f
 dealings in a kind of network.
 \end{definition}
 
+The docstring excludes carrying the article against circumvention by this map, because that article
+names no kind of deal \parencite[E-68~\S2-11;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.ProhibitedDealKind.cutsNoKind}]
 \label{decl:CrisisFramework.Definition.ProhibitedDealKind.cutsNoKind}
 For a map \texttt{P} and a measure \texttt{m}, \texttt{P.cutsNoKind m} is true exactly when
@@ -1303,6 +1502,9 @@ For a map \texttt{P} and a measure \texttt{m}, \texttt{P.cutsNoKind m} is true e
 \texttt{ownershipShare}, \texttt{centralBankSwap}, \texttt{currencyMismatchTransmission},
 \texttt{tradeFinanceLink} and \texttt{financialMessaging}.
 \end{definition}
+
+The docstring excludes dropping the article against circumvention, which would hide that an article
+that cuts no network exists \parencite[E-68~\S4-3;][]{eu-833-2014}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.StakeNet.reachesByCounting}]
 \label{decl:CrisisFramework.Definition.StakeNet.reachesByCounting}
@@ -1315,6 +1517,9 @@ ops C D chains derivations majority jointWith certificates e} and \texttt{reache
 principals e}.
 \end{definition}
 
+The docstring excludes always using chain-product counting, which misses an entity that the FAQ of
+the Office blocks \parencite[E-94~\S2-2;][]{ofac-50-percent-faqs}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.cutsEdgeAt}]
 \label{decl:CrisisFramework.Definition.cutsEdgeAt}
 For an ownership counting, \texttt{ops}, \texttt{N}, \texttt{C}, a designation \texttt{Dg},
@@ -1325,6 +1530,9 @@ an entity \texttt{e} and a time \texttt{t}, \texttt{cutsEdgeAt} with these argum
 conjunction of \texttt{N.reachesByCounting} at \texttt{e} with the same counting and inputs,
 \texttt{P.cutsKind m k} and \texttt{R.cutAt m x t}.
 \end{definition}
+
+The docstring excludes ignoring the kind, which would equate prohibiting the connection to a
+messaging system with prohibiting all dealings \parencite[E-68~\S2-10;][]{eu-833-2014}.
 
 The docstring of \texttt{cutsEdgeAt} carries a judgment paragraph. In our translation, its auxiliary
 claim is that an entity stands in the prohibition scope exactly when it is listed, reached by
@@ -1343,6 +1551,9 @@ true exactly when \texttt{cutsEdgeAt} with these inputs is true at some measure 
 \texttt{ms}.
 \end{definition}
 
+The docstring excludes designation as a single predicate, because the annex separates the grounds by
+the headings of its parts \parencite[E-68~\S2-6;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.cutsDealAt}]
 \label{decl:CrisisFramework.Definition.cutsDealAt}
 With the inputs of \texttt{cutsEdgeAt} except the time, a grace window \texttt{G} and times
@@ -1350,6 +1561,9 @@ With the inputs of \texttt{cutsEdgeAt} except the time, a grace window \texttt{G
 of \texttt{cutsEdgeAt} at the time \texttt{performed} and the negation of \texttt{G.exempts effective
 concluded performed}.
 \end{definition}
+
+The docstring excludes looking only at the time of the deal, because the regulation exempts
+contracts concluded before a date \parencite[E-68~\S2-9;][]{eu-833-2014}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.NetworkMembership.legallyLinked}]
 \label{decl:CrisisFramework.Definition.NetworkMembership.legallyLinked}
@@ -1359,6 +1573,9 @@ For a network membership \texttt{M : NetworkMembership Node}, a cut \texttt{cut 
 \texttt{M.linked k a b} is true and it is not the case that \texttt{binds k a b} is true and
 \texttt{cut k a} or \texttt{cut k b} is true.
 \end{definition}
+
+The docstring excludes attaching the cut to entities instead of pairs, because edges stand between
+two entities \parencite[E-71~\S2-1;][]{garratt-koo-wilkens-shin-2024}.
 
 We call \texttt{binds} a \emph{binding}: it states whether the prohibition binds a pair.
 
@@ -1374,6 +1591,9 @@ The inductive type \lean{CrisisFramework.Definition.SanctionClauseWitness} has t
 \texttt{messagingAccess}, \texttt{listedCounterparty}, \texttt{ownershipReach} and \texttt{evasion}.
 \end{definition}
 
+The docstring excludes constructors named by article numbers, because amendments mark the paragraphs
+of one article differently \parencite[E-68~\S2-2;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.clauseWitnessDealKind}]
 \label{decl:CrisisFramework.Definition.clauseWitnessDealKind}
 The map \texttt{clauseWitnessDealKind : ProhibitedDealKind SanctionClauseWitness} lets
@@ -1382,12 +1602,18 @@ exactly \texttt{collateralPledge} and \texttt{tradeFinanceLink}, and \texttt{own
 exactly \texttt{ownershipShare}; it lets \texttt{evasion} cut no kind.
 \end{definition}
 
+The docstring excludes giving a kind to the article against circumvention, because that article
+names no kind of deal \parencite[E-68~\S2-11;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.clauseWitnessTiming}]
 \label{decl:CrisisFramework.Definition.clauseWitnessTiming}
 The reading \texttt{clauseWitnessTiming : ProhibitionTiming SanctionClauseWitness Bool} gives every
 measure the period with onset \texttt{some 1}, terminus \texttt{some 3} and all grains fixed, and the
 target set that covers a target \texttt{x} exactly when \texttt{x} is true.
 \end{definition}
+
+The docstring excludes empty boundaries, under which the period would contain no time and every cut
+of the witness would be false \parencite[E-68~\S2-7;][]{eu-833-2014}.
 
 \begin{theorem}[\lean{CrisisFramework.Definition.cuts_no_kind_pins_evasion_clause}]
 \label{decl:CrisisFramework.Definition.cuts_no_kind_pins_evasion_clause}
@@ -1497,6 +1723,9 @@ party that receives the disclosure, and \texttt{provenance : MeasurementProvenan
 values that the channel gives.
 \end{definition}
 
+The docstring excludes taking a channel that gives the entity, the time and the deal kind as giving
+them in one place, because the regulation keeps them apart \parencite[E-68~\S4-1;][]{eu-833-2014}.
+
 We call an entity caught by ownership, control or agency without being listed a \emph{propagated
 entity}.
 
@@ -1507,12 +1736,18 @@ propagated entities, does not give the axes in one place, describes itself as ed
 text, and has the recipient \texttt{publicReader} and the provenance \texttt{officialReport}.
 \end{definition}
 
+The docstring excludes reading the consolidated text as authentic, because its head calls it a
+documentation tool without legal effect \parencite[E-68~\S2-1;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.sanctionsListFlatFile}]
 \label{decl:CrisisFramework.Observation.sanctionsListFlatFile}
 The channel \texttt{sanctionsListFlatFile} gives listed entities, does not give propagated entities,
 times, deal kinds, or the axes in one place, does not describe itself as edited from the authentic
 text, and has the recipient \texttt{publicReader} and the provenance \texttt{officialReport}.
 \end{definition}
+
+The docstring excludes the reading that the primary table gives the time, which none of its fields
+carries \parencite[E-69~\S2-2;][]{ofac-sdn-data-specification}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.sanctionsListAdvancedSchema}]
 \label{decl:CrisisFramework.Observation.sanctionsListAdvancedSchema}
@@ -1521,11 +1756,17 @@ propagated entities, deal kinds, or the axes in one place, does not describe its
 authentic text, and has the recipient \texttt{publicReader} and the provenance \texttt{officialReport}.
 \end{definition}
 
+The docstring excludes reading the kind of sanction measure as a deal kind, a mapping that no
+procured text gives \parencite[E-69~\S3-2;][]{ofac-sdn-advanced-xml-schema}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.sanctionCutChannels}]
 \label{decl:CrisisFramework.Observation.sanctionCutChannels}
 The list \texttt{sanctionCutChannels} is \texttt{[consolidatedRegulationText, designationAnnexTable,
 sanctionsListFlatFile, sanctionsListAdvancedSchema, ukSanctionsListPublication]}.
 \end{definition}
+
+The docstring excludes one channel for several forms of one publisher, because the data
+specification lists files by form \parencite[E-69~\S2-1;][]{ofac-sdn-data-specification}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.readsThreeAxes}]
 \label{decl:CrisisFramework.Observation.readsThreeAxes}
@@ -1533,17 +1774,26 @@ For a list \texttt{chs} of channels, \texttt{readsThreeAxes chs} is true exactly
 \texttt{chs} gives listed entities, times and deal kinds.
 \end{definition}
 
+The docstring excludes gathering the axes from different channels, which would hide that the reader
+bears the matching of the axes \parencite[E-68~\S4-1;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.readsThreeAxesInOnePlace}]
 \label{decl:CrisisFramework.Observation.readsThreeAxesInOnePlace}
 For a list \texttt{chs} of channels, \texttt{readsThreeAxesInOnePlace chs} is true exactly when some
 channel of \texttt{chs} gives listed entities, times and deal kinds and gives them in one place.
 \end{definition}
 
+The docstring excludes taking a channel that gives all axes as giving them in one place, because the
+consolidated text keeps them apart \parencite[E-68~\S4-1;][]{eu-833-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.readsPropagatedAxes}]
 \label{decl:CrisisFramework.Observation.readsPropagatedAxes}
 For a list \texttt{chs} of channels, \texttt{readsPropagatedAxes chs} is true exactly when some channel
 of \texttt{chs} gives propagated entities, times and deal kinds.
 \end{definition}
+
+The docstring excludes reading propagated entities from a channel of listed entities, because an
+owned entity can be absent from the list \parencite[E-94~\S4-5;][]{ofsi-2026-general-guidance}.
 
 \begin{theorem}[\lean{CrisisFramework.Observation.three_axes_read_but_not_in_one_place}]
 \label{decl:CrisisFramework.Observation.three_axes_read_but_not_in_one_place}
@@ -1585,6 +1835,9 @@ chain of legal persons that need not themselves be listed
 \label{decl:CrisisFramework.Observation.noLegalCut}
 \texttt{noLegalCut : Entity → Time → NetworkKind → Bool} is false everywhere.
 \end{definition}
+
+The docstring excludes a cut that would produce the divergences of the answers, because under a cut
+that is false everywhere they come from the list of channels \parencite[E-68~\S2-3;][]{eu-833-2014}.
 
 \begin{theorem}[\lean{CrisisFramework.Observation.sanction_answer_follows_cut_for_listed}]
 \label{decl:CrisisFramework.Observation.sanction_answer_follows_cut_for_listed}
@@ -1679,15 +1932,7 @@ certificate is \texttt{p} with the chains \texttt{[b]} and \texttt{b :: ch} for 
 The file CrisisFramework/Observation/OwnershipDataChannel.lean describes the publications of
 ownership. The channels read the relationship table of the National Information Center of the
 Federal Reserve, the register of Companies House through the list resource of its public data API,
-and the relationship records of the Global Legal Entity Identifier Foundation. The equity field of
-the relationship table for non-bank companies is not the lower end of a share in the issued capital,
-since the dictionary states that it gives the lower value of a band of the share of one class of
-voting securities \parencite[E-86~\S9-1;][]{nic-2025-bulk-data-dictionary}. The date fields of the
-list resource are not the dates of the relation, since the law puts the date on which a person
-became registrable among the registered particulars while the field records when the registry
-learned of it \parencite[E-132~\S5-3;][]{uk-companies-act-2006}. The percentage of the relationship
-record is not a share of ownership, since the format enumerates only accounting consolidation as its
-method of measurement \parencite[E-86~\S9-4;][]{gleif-rr-cdf-2-1}.
+and the relationship records of the Global Legal Entity Identifier Foundation.
 
 \begin{definition}[\lean{CrisisFramework.Observation.OwnershipDataChannel}]
 \label{decl:CrisisFramework.Observation.OwnershipDataChannel}
@@ -1701,6 +1946,10 @@ registration identifier used outside the data; and the fields \texttt{recipient 
 and \texttt{provenance : MeasurementProvenance}.
 \end{definition}
 
+The docstring excludes reading a published percentage as a lower bound of the share that a sanctions
+rule counts, since the Center defines it for one class of voting securities
+\parencite[E-86~\S9-1;][]{nic-2025-bulk-data-dictionary}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.nicRelationshipOwnershipChannel}]
 \label{decl:CrisisFramework.Observation.nicRelationshipOwnershipChannel}
 The channel \texttt{nicRelationshipOwnershipChannel} gives relations, separates direct holdings, gives
@@ -1708,6 +1957,11 @@ the dates of relations and identifies holders by registration; it does not bound
 capital and does not give majority stakes; its recipient is \texttt{publicReader} and its provenance is
 \texttt{officialReport}.
 \end{definition}
+
+The docstring excludes a reading of the equity field. The equity field of the relationship table for
+non-bank companies is not the lower end of a share in the issued capital, since the dictionary
+states that it gives the lower value of a band of the share of one class of voting securities
+\parencite[E-86~\S9-1;][]{nic-2025-bulk-data-dictionary}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.ukPscRegisterOwnershipChannel}]
 \label{decl:CrisisFramework.Observation.ukPscRegisterOwnershipChannel}
@@ -1717,6 +1971,11 @@ holdings and does not give the dates of relations; its recipient is \texttt{publ
 provenance is \texttt{officialReport}.
 \end{definition}
 
+The docstring excludes a reading of the date fields. The date fields of the list resource are not
+the dates of the relation, since the law puts the date on which a person became registrable among
+the registered particulars while the field records when the registry learned of it
+\parencite[E-132~\S5-3;][]{uk-companies-act-2006}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.gleifRelationshipOwnershipChannel}]
 \label{decl:CrisisFramework.Observation.gleifRelationshipOwnershipChannel}
 The channel \texttt{gleifRelationshipOwnershipChannel} gives relations, separates direct holdings, gives
@@ -1725,11 +1984,18 @@ capital and does not give majority stakes; its recipient is \texttt{publicReader
 \texttt{officialReport}.
 \end{definition}
 
+The docstring excludes a reading of the percentage. The percentage of the relationship record is not
+a share of ownership, since the format enumerates only accounting consolidation as its method of
+measurement \parencite[E-86~\S9-4;][]{gleif-rr-cdf-2-1}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.ownershipDataChannels}]
 \label{decl:CrisisFramework.Observation.ownershipDataChannels}
 The list \texttt{ownershipDataChannels} is \texttt{[nicRelationshipOwnershipChannel,
 ukPscRegisterOwnershipChannel, gleifRelationshipOwnershipChannel]}.
 \end{definition}
+
+The docstring excludes the subsidiary and parent fields of a sanctions list, because the UK list in
+PDF puts branches among subsidiaries \parencite[E-84~\S9-3;][]{fcdo-2026-uk-sanctions-list}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.OwnershipDataChannel.boundsCount}]
 \label{decl:CrisisFramework.Observation.OwnershipDataChannel.boundsCount}
@@ -1738,6 +2004,10 @@ the conjunction of \texttt{c.boundsDatedShare} and \texttt{c.separatesDirectHold
 \texttt{personMajority} to the conjunction of \texttt{c.boundsDatedShare} and
 \texttt{c.readsMajorityStake}.
 \end{definition}
+
+The docstring excludes taking a combined direct and indirect band as the share of one edge, which
+adds holdings through blocked intermediates
+\parencite[E-131~\S7-3;][]{companies-house-psc-api, companies-house-psc-descriptions}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.sanctionCutViaOwnership}]
 \label{decl:CrisisFramework.Observation.sanctionCutViaOwnership}
@@ -1753,6 +2023,10 @@ and \texttt{kindCut t k} is true, the value is \texttt{holds} if some channel of
 \texttt{counting} under \texttt{boundsCount} and \texttt{ownedBelow e t k} is true, and
 \texttt{undetermined noMeasurementSource} otherwise.
 \end{definition}
+
+The docstring excludes answering that an unlisted entity is not cut because a published lower bound
+misses the threshold, since control can meet the condition of ownership
+\parencite[E-94~\S4-4;][]{ofsi-2026-general-guidance}.
 
 \begin{theorem}[\lean{CrisisFramework.Observation.ownershipDataChannels_bound_no_counting}]
 \label{decl:CrisisFramework.Observation.ownershipDataChannels_bound_no_counting}
@@ -1811,6 +2085,9 @@ cut of edges \texttt{cutEdge : Party → Party → Bool} and a party \texttt{p},
 asset eligibility of an asset \texttt{a} is the conjunction of \texttt{k.assetEligible a} and the negation
 of \texttt{cutEdge p (sourceOf a)}.
 \end{definition}
+
+The docstring excludes collateral under contracts that a grace covers, because the declaration
+leaves the grace to whoever supplies the cut \parencite[E-68~\S2-9;][]{eu-833-2014}.
 
 The docstring carries a judgment paragraph. In our translation, its auxiliary claim is that, when
 the law cuts the edge with a counterparty, collateral from that counterparty cannot be used for

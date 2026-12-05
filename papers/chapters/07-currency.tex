@@ -56,17 +56,21 @@ The files of the chapter define what the items CQ-fin-6, CQ-fin-11 and CQ-fin-13
 The inductive type \texttt{CurrencyRole} has the constructors \texttt{officialReserve}, \texttt{tradeInvoicing} and \texttt{debtDenomination}, which stand for the role of an official reserve currency, the role of a trade invoicing currency and the role of the currency that denominates debt contracts.
 \end{definition}
 
+The docstring excludes a reading without roles of a currency that is used widely in one role and not in another \parencite{avdjiev-mccauley-shin-2016}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.CurrencyReach}]
 \label{decl:CrisisFramework.Definition.CurrencyReach}
 The inductive type \texttt{CurrencyReach} has the constructors \texttt{confinedToIssueArea}, \texttt{broaderThanHome} and \texttt{preEminent}: in a given role, the use of the currency is confined to its issue area, extends to an area broader than its home jurisdiction, or is pre-eminent.
 \end{definition}
 
-We call the step that a currency takes in a role its \emph{reach}.
+The docstring excludes a scale with only a confined step and a broad step, which does not separate the dollar from the euro in the funding role \parencite{avdjiev-mccauley-shin-2016}. We call the step that a currency takes in a role its \emph{reach}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.CurrencyReach.atLeastAsWide}]
 \label{decl:CrisisFramework.Definition.CurrencyReach.atLeastAsWide}
 The function \texttt{atLeastAsWide} takes two reaches $a$ and $b$ and returns a Boolean. It returns \texttt{true} when $a$ is \texttt{preEminent}; when $a$ is \texttt{broaderThanHome}, it returns \texttt{false} if $b$ is \texttt{preEminent} and \texttt{true} otherwise; when $a$ is \texttt{confinedToIssueArea}, it returns \texttt{true} if $b$ is \texttt{confinedToIssueArea} and \texttt{false} otherwise.
 \end{definition}
+
+The docstring excludes a pair of reaches that are not comparable, because the source lines up the confined, the broader and the pre-eminent case \parencite{avdjiev-mccauley-shin-2016}.
 
 \begin{theorem}[\lean{CrisisFramework.Definition.CurrencyReach.atLeastAsWide_total}]
 \label{decl:CrisisFramework.Definition.CurrencyReach.atLeastAsWide_total}
@@ -80,10 +84,14 @@ The theorem attributes the absence of totality in the comparison of standings to
 For a type \texttt{Currency}, a structure \texttt{CurrencyStanding Currency} has one field \texttt{reachOf : Currency → CurrencyRole → CurrencyReach}, the reach of each currency in each role.
 \end{definition}
 
+The docstring excludes a status of a currency that does not depend on the role, and a domain of a currency stated as a set of nodes, which no disclosure reads in full \parencite{avdjiev-mccauley-shin-2016}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.CurrencyStanding.atLeastAsHigh}]
 \label{decl:CrisisFramework.Definition.CurrencyStanding.atLeastAsHigh}
 For a standing $S$ and currencies $a$ and $b$, $S.\mathtt{atLeastAsHigh}\ a\ b$ is the Boolean conjunction, over the roles \texttt{officialReserve}, \texttt{tradeInvoicing} and \texttt{debtDenomination} in that order, of $(S.\mathtt{reachOf}\ a\ r).\mathtt{atLeastAsWide}\ (S.\mathtt{reachOf}\ b\ r)$.
 \end{definition}
+
+The docstring excludes a comparison between two currencies of which one leads in one role and trails in another, because the source gives no order among such currencies \parencite{avdjiev-mccauley-shin-2016}.
 
 \begin{theorem}[\lean{CrisisFramework.Definition.CurrencyStanding.atLeastAsHigh_antisymm}]
 \label{decl:CrisisFramework.Definition.CurrencyStanding.atLeastAsHigh_antisymm}
@@ -95,12 +103,14 @@ For a type \texttt{Currency}, a standing $S$ and currencies $a$ and $b$, if $S.\
 The inductive type \texttt{GlobalCurrency} has the constructors \texttt{dollar} and \texttt{euro}.
 \end{definition}
 
+The docstring excludes the pound and the yen from this enumeration, because the source states nothing about their reach in two of the roles \parencite{avdjiev-mccauley-shin-2016}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.globalCurrencyStandingFamily}]
 \label{decl:CrisisFramework.Definition.globalCurrencyStandingFamily}
 The family \texttt{globalCurrencyStandingFamily : CurrencyStandingFamily GlobalCurrency} returns, at every time index, the standing whose \texttt{reachOf} maps \texttt{dollar} to \texttt{preEminent} and \texttt{euro} to \texttt{broaderThanHome} in every role.
 \end{definition}
 
-The docstring carries a judgment paragraph. Its auxiliary claim, in our translation, is that this assignment gives the actual reach of the two currencies. The paragraph grades the combination as proxy estimate. \Cref{ch:auxiliary} reports the measurement.
+The docstring excludes a standing that makes the euro pre-eminent in any role, because the source uses the word pre-eminent only for the dollar \parencite{avdjiev-mccauley-shin-2016}. The docstring carries a judgment paragraph. Its auxiliary claim, in our translation, is that this assignment gives the actual reach of the two currencies. The paragraph grades the combination as proxy estimate. \Cref{ch:auxiliary} reports the measurement.
 
 \begin{theorem}[\lean{CrisisFramework.Definition.exists_standing_strictly_higher}]
 \label{decl:CrisisFramework.Definition.exists_standing_strictly_higher}
@@ -112,7 +122,7 @@ There exist $a, b$ of type \texttt{GlobalCurrency} and a time index $t$ such tha
 For a standing $S$ and currencies \texttt{target} and \texttt{cover}, $S.\mathtt{coverCandidate}\ \mathtt{target}\ \mathtt{cover}$ is the Boolean conjunction of $(S.\mathtt{reachOf}\ \mathtt{cover}\ \mathtt{debtDenomination}).\mathtt{atLeastAsWide}\ (S.\mathtt{reachOf}\ \mathtt{target}\ \mathtt{debtDenomination})$ and $(S.\mathtt{reachOf}\ \mathtt{cover}\ \mathtt{officialReserve}).\mathtt{atLeastAsWide}\ (S.\mathtt{reachOf}\ \mathtt{target}\ \mathtt{officialReserve})$.
 \end{definition}
 
-When this judgment is true, we call \texttt{cover} a \emph{cover candidate} for \texttt{target}. The docstring carries a judgment paragraph. Its auxiliary claim, in our translation, is that, under stress, the currency that covers an obligation must be at least as broad as the obligation's currency on both the funding axis and the reserve axis. The paragraph grades the separate role of the reserve axis as unmeasurable. The paragraph then bypasses that factor by a characterization. After the bypass, the combination is proxy estimate. \Cref{ch:auxiliary} reports the measurement.
+The docstring excludes a comparison of sizes as the test of cover, because the source gives no threshold for that comparison \parencite{avdjiev-mccauley-shin-2016}. When this judgment is true, we call \texttt{cover} a \emph{cover candidate} for \texttt{target}. The docstring carries a judgment paragraph. Its auxiliary claim, in our translation, is that, under stress, the currency that covers an obligation must be at least as broad as the obligation's currency on both the funding axis and the reserve axis. The paragraph grades the separate role of the reserve axis as unmeasurable. The paragraph then bypasses that factor by a characterization. After the bypass, the combination is proxy estimate. \Cref{ch:auxiliary} reports the measurement.
 
 \begin{theorem}[\lean{CrisisFramework.Definition.exists_no_cover_either_way}]
 \label{decl:CrisisFramework.Definition.exists_no_cover_either_way}
@@ -128,10 +138,14 @@ The theorem shows that the funding axis and the reserve axis can stand independe
 For a type \texttt{Currency}, a structure \texttt{CurrencyStandingChannel Currency} has the fields \texttt{coversCurrency : Currency → Bool}, whether the channel sees the currency; \texttt{resolvesRoleReach : CurrencyRole → Bool}, whether the channel gives, for the role, whether the currency is used beyond its issue area; and \texttt{resolvesPreEminence : Bool}, whether the channel gives which currency is pre-eminent in a role.
 \end{definition}
 
+The docstring excludes a single disclosure that gives the reach in some roles and not in others, which needs separate instances of the structure \parencite{avdjiev-mccauley-shin-2016}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.CurrencyStandingChannel.answersStanding}]
 \label{decl:CrisisFramework.Observation.CurrencyStandingChannel.answersStanding}
 For a channel $C$ and a currency $c$, $C.\mathtt{answersStanding}\ c$ is the Boolean conjunction of $C.\mathtt{coversCurrency}\ c$, of $C.\mathtt{resolvesRoleReach}\ r$ for $r$ equal to \texttt{officialReserve}, \texttt{tradeInvoicing} and \texttt{debtDenomination}, and of $C.\mathtt{resolvesPreEminence}$.
 \end{definition}
+
+The docstring excludes the reading that a standing is read once the reach of two roles is read \parencite{avdjiev-mccauley-shin-2016}.
 
 \begin{theorem}[\lean{CrisisFramework.Observation.CurrencyStandingChannel.answersStanding_false_of_preEminence_unresolved}]
 \label{decl:CrisisFramework.Observation.CurrencyStandingChannel.answersStanding_false_of_preEminence_unresolved}
@@ -143,17 +157,21 @@ For a type \texttt{Currency}, a channel $C$ with $C.\mathtt{resolvesPreEminence}
 The channel $\mathtt{bisLocationalStandingChannel}\ \mathit{published}\ t$ has \texttt{coversCurrency} equal to $\mathit{published}\ t$, \texttt{resolvesRoleReach} equal to \texttt{true} at \texttt{debtDenomination} and \texttt{false} at \texttt{officialReserve} and \texttt{tradeInvoicing}, and \texttt{resolvesPreEminence} equal to \texttt{false}.
 \end{definition}
 
+The docstring excludes the reading that the locational banking statistics give no material for the standing at all, because the source writes that the dollar is pre-eminent in international banking \parencite{avdjiev-mccauley-shin-2016}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.imfReserveCompositionStandingChannel}]
 \label{decl:CrisisFramework.Observation.imfReserveCompositionStandingChannel}
 The channel $\mathtt{imfReserveCompositionStandingChannel}\ \mathit{published}\ t$ has \texttt{coversCurrency} equal to $\mathit{published}\ t$, \texttt{resolvesRoleReach} equal to \texttt{true} at \texttt{officialReserve} and \texttt{false} at \texttt{tradeInvoicing} and \texttt{debtDenomination}, and \texttt{resolvesPreEminence} equal to \texttt{false}.
 \end{definition}
+
+The docstring excludes the reading that the reserve composition statistic gives the reserve role of a currency at dates at which it places that currency in the residual group \parencite{imf-2026-cofer-data-brief}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.eurostatInvoicingStandingChannel}]
 \label{decl:CrisisFramework.Observation.eurostatInvoicingStandingChannel}
 The channel $\mathtt{eurostatInvoicingStandingChannel}\ \mathit{published}\ t$ has \texttt{coversCurrency} equal to $\mathit{published}\ t$, \texttt{resolvesRoleReach} equal to \texttt{true} at \texttt{tradeInvoicing} and \texttt{false} at \texttt{officialReserve} and \texttt{debtDenomination}, and \texttt{resolvesPreEminence} equal to \texttt{false}.
 \end{definition}
 
-A schedule returns true when the statistic lists the currency separately at the date. The three channels read, in order, the locational international banking statistics, which divide the assets and liabilities of reporting banks by currency of denomination \parencite{bis-lbs-2019}, the currency composition of official foreign exchange reserves that the International Monetary Fund publishes as a world total by currency \parencite{imf-cofer-page}, and the statistic of Eurostat on extra-EU trade by invoicing currency \parencite{eurostat-2026-extra-eu-invoicing}.
+The docstring excludes the reading that the invoicing statistic gives the reach of a currency before it collected that currency separately \parencite{eurostat-ext-tic-sims-metadata}. A schedule returns true when the statistic lists the currency separately at the date. The three channels read, in order, the locational international banking statistics, which divide the assets and liabilities of reporting banks by currency of denomination \parencite{bis-lbs-2019}, the currency composition of official foreign exchange reserves that the International Monetary Fund publishes as a world total by currency \parencite{imf-cofer-page}, and the statistic of Eurostat on extra-EU trade by invoicing currency \parencite{eurostat-2026-extra-eu-invoicing}.
 
 \begin{theorem}[\lean{CrisisFramework.Observation.bisLocationalStandingChannel_preEminence_unresolved}, \lean{CrisisFramework.Observation.imfReserveCompositionStandingChannel_preEminence_unresolved}, \lean{CrisisFramework.Observation.eurostatInvoicingStandingChannel_preEminence_unresolved}]
 \label{decl:CrisisFramework.Observation.bisLocationalStandingChannel_preEminence_unresolved}
@@ -179,15 +197,21 @@ The docstring states, in our translation, that a reader of the channels together
 For types \texttt{Node} and \texttt{Currency}, a structure \texttt{DomesticCurrencyMap Node Currency} has the fields \texttt{basis : JurisdictionBasis} and \texttt{isDomestic : Node → Currency → Bool}, whether the currency is the domestic currency of the node under that basis.
 \end{definition}
 
+The docstring excludes a domestic currency defined by the equality of the country of the node and the country that issues the currency, which would drop the cross-border lending in euros of euro area banks \parencite{shin-2012}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.DomesticCurrencyChannel.answersDomestic}]
 \label{decl:CrisisFramework.Observation.DomesticCurrencyChannel.answersDomestic}
 For a channel $C$ and a node $n$, $C.\mathtt{answersDomestic}\ n$ is the Boolean conjunction of $C.\mathtt{coversNode}\ n$, $C.\mathtt{resolvesResidenceBasis}$ and $C.\mathtt{resolvesNationalityBasis}$.
 \end{definition}
 
+The docstring excludes the reading that the predicate is read once one basis is read, because the bases attribute the same claim to different countries \parencite{avdjiev-mccauley-shin-2016}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.bisConsolidatedDomesticChannel}]
 \label{decl:CrisisFramework.Observation.bisConsolidatedDomesticChannel}
 For a type \texttt{Node}, the channel \texttt{bisConsolidatedDomesticChannel} has \texttt{coversNode} constantly \texttt{true}, \texttt{resolvesResidenceBasis} equal to \texttt{true} and \texttt{resolvesNationalityBasis} equal to \texttt{false}.
 \end{definition}
+
+The docstring excludes the reading that the consolidated statistics give the nationality basis, because the consolidated basis does not collect the currency of denomination of cross-border claims \parencite{bis-lbs-2019}.
 
 \begin{theorem}[\lean{CrisisFramework.Observation.bisConsolidatedDomesticChannel_nationality_unresolved}]
 \label{decl:CrisisFramework.Observation.bisConsolidatedDomesticChannel_nationality_unresolved}
@@ -199,6 +223,8 @@ For a type \texttt{Node}, \texttt{bisConsolidatedDomesticChannel} has $\mathtt{r
 For types \texttt{Time} and \texttt{Node}, a schedule $\mathit{published} : \mathtt{Time} \to \mathtt{Node} \to \mathtt{Bool}$ and a date $t$, the channel $\mathtt{bisNationalityHomeCurrencyDomesticChannel}\ \mathit{published}\ t$ has \texttt{coversNode} equal to $\mathit{published}\ t$ and both basis fields equal to \texttt{true}.
 \end{definition}
 
+The docstring excludes the reading that the nationality basis is read for banks whose parent's currency is not published separately, such as British and Swiss banks \parencite{bis-2026-lbs-sdmx-responses}.
+
 \begin{theorem}[\lean{CrisisFramework.Observation.bisNationalityHomeCurrencyDomesticChannel_answersDomestic}]
 \label{decl:CrisisFramework.Observation.bisNationalityHomeCurrencyDomesticChannel_answersDomestic}
 For types \texttt{Time} and \texttt{Node}, a schedule $\mathit{published}$, a date $t$ and a node $n$, $(\mathtt{bisNationalityHomeCurrencyDomesticChannel}\ \mathit{published}\ t).\mathtt{answersDomestic}\ n = \mathit{published}\ t\ n$.
@@ -208,6 +234,8 @@ For types \texttt{Time} and \texttt{Node}, a schedule $\mathit{published}$, a da
 \label{decl:CrisisFramework.Observation.bisNationalityCurrencyTypeDomesticChannel}
 For types \texttt{Time} and \texttt{Node}, a schedule $\mathit{published}$ and a date $t$, the channel $\mathtt{bisNationalityCurrencyTypeDomesticChannel}\ \mathit{published}\ t$ has \texttt{coversNode} equal to $\mathit{published}\ t$, \texttt{resolvesResidenceBasis} equal to \texttt{true} and \texttt{resolvesNationalityBasis} equal to \texttt{false}.
 \end{definition}
+
+The docstring excludes the reading of the domestic currency of the currency type as the currency of the parent's country \parencite{bis-2026-lbs-sdmx-responses}.
 
 \begin{theorem}[\lean{CrisisFramework.Observation.bisNationalityCurrencyTypeDomesticChannel_nationality_unresolved}]
 \label{decl:CrisisFramework.Observation.bisNationalityCurrencyTypeDomesticChannel_nationality_unresolved}
@@ -226,31 +254,43 @@ The three channels read, in order, the consolidated statistics, whose reporting 
 For types \texttt{Node} and \texttt{Currency}, a structure \texttt{CurrencyPositionMismatch Node Currency} has one field \texttt{directionOf : Node → Currency → MismatchDirection}.
 \end{definition}
 
+The docstring excludes an aggregate indicator that sums the positions of several currencies into one number, which would need a conversion across currencies \parencite{benetrix-gautam-juvenal-schmitz-2019}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.CurrencyPositionMismatch.mismatched}]
 \label{decl:CrisisFramework.Definition.CurrencyPositionMismatch.mismatched}
 For a currency position mismatch $M$, a node $n$ and a currency $c$, $M.\mathtt{mismatched}\ n\ c$ is \texttt{false} when $M.\mathtt{directionOf}\ n\ c$ is \texttt{balanced} and \texttt{true} otherwise.
 \end{definition}
+
+The docstring excludes a single value that asks both whether a mismatch stands and how large it is \parencite{benetrix-gautam-juvenal-schmitz-2019}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.CurrencyFundingLinkMismatch}]
 \label{decl:CrisisFramework.Definition.CurrencyFundingLinkMismatch}
 For types \texttt{Node} and \texttt{Currency}, a structure \texttt{CurrencyFundingLinkMismatch Node Currency} has one field \texttt{fundsAssetIn : Node → Currency → Currency → Bool}, whether the liabilities of the node in the first currency funded assets in the second currency.
 \end{definition}
 
+The docstring excludes a currency mismatch defined by foreign currency liabilities alone, which does not separate exporters, holders of foreign currency assets and users of currency derivatives \parencite{casas-meleshchuk-timmer-2022}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.CurrencyFundingLinkMismatch.mismatched}]
 \label{decl:CrisisFramework.Definition.CurrencyFundingLinkMismatch.mismatched}
 For a type \texttt{Currency} with decidable equality, a currency funding link mismatch $M$, a node $n$ and currencies \texttt{debt} and \texttt{asset}, $M.\mathtt{mismatched}\ n\ \mathtt{debt}\ \mathtt{asset}$ is \texttt{false} if $\mathtt{debt} = \mathtt{asset}$ and $M.\mathtt{fundsAssetIn}\ n\ \mathtt{debt}\ \mathtt{asset}$ otherwise.
 \end{definition}
+
+The docstring excludes the reading of every holding of foreign currency assets as a hedge, because an asset offsets a liability only when the currencies agree \parencite{casas-meleshchuk-timmer-2022,bruno-shin-2018}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.MismatchWitnessCurrency}]
 \label{decl:CrisisFramework.Definition.MismatchWitnessCurrency}
 The inductive type \texttt{MismatchWitnessCurrency} has the constructors \texttt{debtSide} and \texttt{assetSide}, the currency in which a witness denominates a liability and the currency in which it denominates an asset.
 \end{definition}
 
+The docstring excludes a split of currencies into foreign and domestic only, under which the data do not say which foreign currency is meant \parencite{casas-meleshchuk-timmer-2022}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.balancedPositionWitness}, \lean{CrisisFramework.Definition.linkedFundingWitness}]
 \label{decl:CrisisFramework.Definition.balancedPositionWitness}
 \label{decl:CrisisFramework.Definition.linkedFundingWitness}
 The currency position mismatch \texttt{balancedPositionWitness : CurrencyPositionMismatch Unit MismatchWitnessCurrency} returns \texttt{balanced} for every node and currency. The currency funding link mismatch \texttt{linkedFundingWitness : CurrencyFundingLinkMismatch Unit MismatchWitnessCurrency} returns \texttt{true} exactly for the pair (\texttt{debtSide}, \texttt{assetSide}).
 \end{definition}
+
+\texttt{balancedPositionWitness} excludes the reading that a balanced net position means no mismatch, because domestic funding can back a foreign currency asset through a swap \parencite{borio-mccauley-mcguire-2017}. \texttt{linkedFundingWitness} excludes the reading that the funding link can be read from disclosures \parencite{bruno-shin-2018,casas-meleshchuk-timmer-2022}.
 
 \begin{theorem}[\lean{CrisisFramework.Definition.exists_balanced_position_with_funding_link}]
 \label{decl:CrisisFramework.Definition.exists_balanced_position_with_funding_link}
@@ -266,12 +306,14 @@ Every aggregate of the file \texttt{CrisisFramework/Accounting/CurrencyMismatch.
 For an evaluation environment $e$, a claim set $S$ over the integers, a party $h$ and a currency $c$, $\mathtt{claimTotalOfHolder}\ e\ S\ h\ c$ is the sum, over the indices $i$ of $S$, of the evaluated amount of the claim $S.\mathtt{assign}\ i$ when its holder is $h$ and its currency is $c$, and of zero otherwise.
 \end{definition}
 
+The docstring excludes a sum of the claims of a holder without a currency index, because the supervisory report gave the currency of a loan only in a later period \parencite{niepmann-schmidt-eisenlohr-2019}.
+
 \begin{definition}[\lean{CrisisFramework.Accounting.claimsOnMismatchedDebtors}]
 \label{decl:CrisisFramework.Accounting.claimsOnMismatchedDebtors}
 For an evaluation environment $e$, a currency position mismatch $M$ over parties and currencies, a claim set $S$, a party $h$ and currencies $c$ and $d$, $\mathtt{claimsOnMismatchedDebtors}\ e\ M\ S\ h\ c\ d$ is the sum, over the indices $i$ of $S$, of the evaluated amount of $S.\mathtt{assign}\ i$ when its holder is $h$, its currency is $d$ and $M.\mathtt{mismatched}$ of its obligor at $c$ is \texttt{true}, and of zero otherwise.
 \end{definition}
 
-The arguments follow the order of the signature of CQ-fin-11: the financial entity, the mismatch currency and the currency of denomination.
+The docstring excludes the search for the mismatch on the balance sheet of the creditor, because the mismatch stands only on the nonfinancial borrower \parencite{niepmann-schmidt-eisenlohr-2019}. The arguments follow the order of the signature of CQ-fin-11: the financial entity, the mismatch currency and the currency of denomination.
 
 \begin{theorem}[\lean{CrisisFramework.Accounting.claimsOnMismatchedDebtors_le_claimTotalOfHolder}]
 \label{decl:CrisisFramework.Accounting.claimsOnMismatchedDebtors_le_claimTotalOfHolder}
@@ -291,6 +333,8 @@ The second theorem establishes by a witness that the separate arguments for the 
 For an evaluation environment $e$, a claim set $S$, a party $p$ and a currency $c$, $\mathtt{solventIn}\ e\ S\ p\ c$ is the Boolean decision of $\mathtt{liabilityTotalOf}\ e\ S\ p\ c \le \mathtt{claimTotalOfHolder}\ e\ S\ p\ c$. For a list of currencies $\mathit{cs}$, $\mathtt{solventInEvery}\ e\ S\ p\ \mathit{cs}$ returns whether $\mathtt{solventIn}\ e\ S\ p\ c$ holds for every $c$ in $\mathit{cs}$.
 \end{definition}
 
+\texttt{solventIn} excludes solvency measured as one value across currencies, because the source assumes separate funding markets for each currency \parencite{niepmann-schmidt-eisenlohr-2019}. \texttt{solventInEvery} excludes a judgment over every currency of the type in place of a list, because the source names the dollar and the euro as the currencies of the amounts to be repaid \parencite{avdjiev-mccauley-shin-2016}.
+
 \begin{theorem}[\lean{CrisisFramework.Accounting.exists_solventIn_differs}]
 \label{decl:CrisisFramework.Accounting.exists_solventIn_differs}
 There exist an evaluation environment $e$ of type \texttt{Env ℤ Unit Unit Unit} and a claim set $S$ of type \texttt{ClaimSet Bool Bool ℤ Unit Unit Unit Bool} such that $\mathtt{solventIn}\ e\ S\ \mathtt{true}\ \mathtt{true} = \mathtt{true}$ and $\mathtt{solventIn}\ e\ S\ \mathtt{true}\ \mathtt{false} = \mathtt{false}$.
@@ -303,7 +347,7 @@ The theorem shows that solvency at the level of the system does not decide solve
 For an evaluation environment $e$, a currency funding link mismatch $M$, a claim set $S$, a party $p$ and currencies \texttt{debt} and \texttt{asset}, $\mathtt{fundingLinkMismatchSize}\ e\ M\ S\ p\ \mathtt{debt}\ \mathtt{asset}$ is the pair $(\mathtt{liabilityTotalOf}\ e\ S\ p\ \mathtt{debt},\ \mathtt{claimTotalOfHolder}\ e\ S\ p\ \mathtt{asset})$ if $M.\mathtt{mismatched}\ p\ \mathtt{debt}\ \mathtt{asset} = \mathtt{true}$, and the pair $(0, 0)$ otherwise.
 \end{definition}
 
-The docstring carries a judgment paragraph. Its auxiliary claim, in our translation, is that, on a pair with a link, the liability total in the debt currency and the asset total in the asset currency are the size of the mismatch. The paragraph grades the link and its share as unmeasurable. The paragraph bypasses the first factor as outside the question; after the bypass the combination is restricted measurement. \Cref{ch:auxiliary} reports the measurement.
+The docstring excludes a size measured as the net position on one currency axis, which does not show what the borrowed currency bought \parencite{bruno-shin-2018}. The docstring carries a judgment paragraph. Its auxiliary claim, in our translation, is that, on a pair with a link, the liability total in the debt currency and the asset total in the asset currency are the size of the mismatch. The paragraph grades the link and its share as unmeasurable. The paragraph bypasses the first factor as outside the question; after the bypass the combination is restricted measurement. \Cref{ch:auxiliary} reports the measurement.
 
 \begin{theorem}[\lean{CrisisFramework.Accounting.exists_fundingLinkMismatchSize_debtOnly}]
 \label{decl:CrisisFramework.Accounting.exists_fundingLinkMismatchSize_debtOnly}
@@ -325,6 +369,8 @@ The file \texttt{CrisisFramework/Accounting/FundingLinkMismatch.lean} also state
 A structure \texttt{GrossReconstructionAssumptions} has the Boolean fields \texttt{customerIsNonbankProxy}, whether the customer entries of the derivatives statistics stand for nonbanks; \texttt{customerSideBalanced}, whether customers matched their lending and borrowing; \texttt{dealerSectorBalanced}, whether the reporting dealers are balanced as a sector; and \texttt{nonresidentShareEstimated}, whether the share held by nonresidents is estimated. The function \texttt{allHold} returns the Boolean conjunction of these fields in the order listed.
 \end{definition}
 
+The structure excludes a reconstructed value read as a number that stands without assumptions, because each assumption changes the value \parencite{borio-mccauley-mcguire-2017}. \texttt{allHold} excludes the reading that the chain stands once one assumption holds \parencite{borio-mccauley-mcguire-2017}.
+
 \begin{theorem}[\lean{CrisisFramework.Accounting.allHold_each_clause_decides}]
 \label{decl:CrisisFramework.Accounting.allHold_each_clause_decides}
 \texttt{GrossReconstructionAssumptions.allAssumed.allHold} is \texttt{true}, where \texttt{allAssumed} sets every field to \texttt{true}; and for each field, the structure obtained from \texttt{allAssumed} by setting that field alone to \texttt{false} has \texttt{allHold} equal to \texttt{false}.
@@ -337,15 +383,21 @@ The theorem meets rule A-8, which requires, for each new function that returns a
 A structure \texttt{GrossReconstructionInputs} has the integer field \texttt{reportedCustomerStock}, the outstanding forwards and swaps in the currency vis-à-vis customers in the derivatives statistics; the Boolean field \texttt{bankSectorIsNetBorrower}; the integer field \texttt{bankSectorNetBorrowing}; and the integer fields \texttt{nonresidentShareNum} and \texttt{nonresidentShareDen}, the numerator and the denominator of the share held by nonresidents.
 \end{definition}
 
+The docstring excludes the share held by nonresidents taken as one ratio, because the accounting layer writes a ratio as scaled integers \parencite{borio-mccauley-mcguire-2017}.
+
 \begin{definition}[\lean{CrisisFramework.Accounting.ReconstructedGross}]
 \label{decl:CrisisFramework.Accounting.ReconstructedGross}
 A structure \texttt{ReconstructedGross} has the integer fields \texttt{scaledAmount} and \texttt{scale} and the field \texttt{assumptions : GrossReconstructionAssumptions}; the reconstructed gross amount times \texttt{scale} is \texttt{scaledAmount}.
 \end{definition}
 
+The docstring excludes a reconstructed value given as an amount next to measured amounts, because one source of the reconstruction underestimates the gross liability position \parencite{borio-mccauley-mcguire-2017}.
+
 \begin{definition}[\lean{CrisisFramework.Accounting.reconstructGross}]
 \label{decl:CrisisFramework.Accounting.reconstructGross}
 For inputs $I$ and assumptions $A$, $\mathtt{reconstructGross}\ I\ A$ has \texttt{scaledAmount} equal to $(I.\mathtt{reportedCustomerStock} - I.\mathtt{bankSectorNetBorrowing}) \cdot I.\mathtt{nonresidentShareNum}$ if $I.\mathtt{bankSectorIsNetBorrower} = \mathtt{true}$ and to $I.\mathtt{reportedCustomerStock} \cdot I.\mathtt{nonresidentShareNum}$ otherwise, \texttt{scale} equal to $2 \cdot I.\mathtt{nonresidentShareDen}$, and \texttt{assumptions} equal to $A$.
 \end{definition}
+
+The docstring excludes an unconditional subtraction of the net borrowing of the banking sector, which would move the value in the wrong direction where the sector is a net lender \parencite{borio-mccauley-mcguire-2017}.
 
 \begin{theorem}[\lean{CrisisFramework.Accounting.exists_reconstructGross_sameAmount_differentAssumptions}]
 \label{decl:CrisisFramework.Accounting.exists_reconstructGross_sameAmount_differentAssumptions}
@@ -368,10 +420,14 @@ The recipient type \lean{CrisisFramework.Observation.DisclosureRecipient} belong
 For a type \texttt{Node}, a structure \texttt{CurrencyMismatchChannel Node} has the fields \texttt{coversNode : Node → Bool}; the Boolean fields \texttt{readsDebtCurrency}, \texttt{readsAssetCurrency}, \texttt{readsRevenueCurrency}, \texttt{readsDerivativeHedge} and \texttt{readsFundingLink}; \texttt{granularity : Option MismatchGranularity}; and \texttt{recipient : DisclosureRecipient}.
 \end{definition}
 
+The docstring excludes a channel that separates all axes to the same degree, because the same disclosure gives the currency of debt and not that of assets \parencite{bruno-shin-2018}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.CurrencyMismatchChannel.answersAllAxes}]
 \label{decl:CrisisFramework.Observation.CurrencyMismatchChannel.answersAllAxes}
 For a channel $C$ and a node $n$, $C.\mathtt{answersAllAxes}\ n$ is the Boolean conjunction of $C.\mathtt{coversNode}\ n$ and the reading fields \texttt{readsDebtCurrency}, \texttt{readsAssetCurrency}, \texttt{readsRevenueCurrency}, \texttt{readsDerivativeHedge} and \texttt{readsFundingLink}, in that order.
 \end{definition}
+
+The docstring excludes the reading that a mismatch is observed once one axis stands, because the value of one axis does not give the others \parencite{casas-meleshchuk-timmer-2022}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.supervisoryCreditRegistryChannel}, \lean{CrisisFramework.Observation.listedFirmDisclosureChannel}, \lean{CrisisFramework.Observation.externalPositionStatisticsChannel}, \lean{CrisisFramework.Observation.currencyMismatchChannels}]
 \label{decl:CrisisFramework.Observation.supervisoryCreditRegistryChannel}
@@ -380,6 +436,8 @@ For a channel $C$ and a node $n$, $C.\mathtt{answersAllAxes}\ n$ is the Boolean 
 \label{decl:CrisisFramework.Observation.currencyMismatchChannels}
 For a type \texttt{Node}, \texttt{supervisoryCreditRegistryChannel} covers every node, reads the debt, asset and revenue currencies and the derivative hedge and not the funding link, has granularity \texttt{some nodeLevel} and recipient \texttt{supervisor}. \texttt{listedFirmDisclosureChannel} covers every node, reads the debt currency alone, has granularity \texttt{some nodeLevel} and recipient \texttt{publicReader}. \texttt{externalPositionStatisticsChannel} covers no node, reads the debt and asset currencies alone, has granularity \texttt{some jurisdictionLevel} and recipient \texttt{publicReader}. The list \texttt{currencyMismatchChannels Node} consists of these channels in that order.
 \end{definition}
+
+\texttt{supervisoryCreditRegistryChannel} excludes the reading of a report to the supervisor as a public disclosure \parencite{casas-meleshchuk-timmer-2022}. \texttt{listedFirmDisclosureChannel} excludes the reading that the disclosures of listed firms give the currency of assets, which the source obtained for one jurisdiction only \parencite{bruno-shin-2018}. \texttt{externalPositionStatisticsChannel} excludes the reading that every value of the series is measured, because the series joins reported values and values filled by synthetic weights \parencite{benetrix-gautam-juvenal-schmitz-2019}. \texttt{currencyMismatchChannels} excludes the reading that the list is complete \parencite{benetrix-gautam-juvenal-schmitz-2019}.
 
 The first channel merges the supervisory credit registry, statistical data and balance sheets by firm identifier \parencite{casas-meleshchuk-timmer-2022}. The second channel reads the public disclosures of listed firms in many countries \parencite{bruno-shin-2018}. The third channel reads the currency composition of the international investment position \parencite{benetrix-gautam-juvenal-schmitz-2019}.
 
@@ -396,6 +454,8 @@ The docstrings state, in our translation, that the second statement locates the 
 The inductive type \texttt{MeasurementBasis} has the constructors \texttt{netBasis}, \texttt{grossBasis} and \texttt{basisUnstated}.
 \end{definition}
 
+The docstring excludes numbers taken without their basis, because the same balance sheet shows a mismatch on a net basis and none on a gross basis \parencite{borio-mccauley-mcguire-2017}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.FundingSizeChannel}, \lean{CrisisFramework.Observation.FundingSizeChannel.answersSize}, \lean{CrisisFramework.Observation.FundingSizeChannel.answersGrossSize}, \lean{CrisisFramework.Observation.FundingSizeChannel.tiesToNetPresentation}]
 \label{decl:CrisisFramework.Observation.FundingSizeChannel}
 \label{decl:CrisisFramework.Observation.FundingSizeChannel.answersSize}
@@ -403,6 +463,8 @@ The inductive type \texttt{MeasurementBasis} has the constructors \texttt{netBas
 \label{decl:CrisisFramework.Observation.FundingSizeChannel.tiesToNetPresentation}
 For a type \texttt{Party}, a structure \texttt{FundingSizeChannel Party} has the fields \texttt{coversParty : Party → Bool}, \texttt{readsDebtLeg : Bool}, \texttt{readsAssetLeg : Bool}, \texttt{basis : MeasurementBasis}, \texttt{provenance : MeasurementProvenance}, \texttt{separatesHedgeUse : Bool} and \texttt{recipient : DisclosureRecipient}. For a channel $c$, $c.\mathtt{answersSize}$ is $c.\mathtt{readsDebtLeg} \mathbin{\&\&} c.\mathtt{readsAssetLeg}$; $c.\mathtt{answersGrossSize}$ is $c.\mathtt{answersSize} \mathbin{\&\&} (c.\mathtt{basis} == \mathtt{grossBasis})$; and $c.\mathtt{tiesToNetPresentation}$ is $c.\mathtt{basis} == \mathtt{netBasis}$.
 \end{definition}
+
+The structure excludes the reading that a channel that reads a mismatch also gives its size \parencite{borio-mccauley-mcguire-2017}. \texttt{answersSize} excludes counting a channel that gives one component as an answer \parencite{borio-mccauley-mcguire-2017}. \texttt{answersGrossSize} excludes counting every channel that gives both components regardless of the basis \parencite{borio-mccauley-mcguire-2017}. \texttt{tiesToNetPresentation} excludes the reading that different concepts always have different measurements, because the two are bookings of one accounting convention \parencite{borio-mccauley-mcguire-2017}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.derivativeStatisticsChannel}, \lean{CrisisFramework.Observation.inferredFromApparentMismatchChannel}, \lean{CrisisFramework.Observation.externalPositionCurrencyCompositionChannel}, \lean{CrisisFramework.Observation.fundingSizeChannels}]
 \label{decl:CrisisFramework.Observation.derivativeStatisticsChannel}
@@ -412,12 +474,16 @@ For a type \texttt{Party}, a structure \texttt{FundingSizeChannel Party} has the
 Each of the three channels has type \texttt{FundingSizeChannel Unit}, covers its party, does not separate hedge use and has recipient \texttt{publicReader}. \texttt{derivativeStatisticsChannel} reads the debt leg and not the asset leg, with basis \texttt{grossBasis} and provenance \texttt{officialReport}. \texttt{inferredFromApparentMismatchChannel} reads both legs, with basis \texttt{netBasis} and provenance \texttt{staffEstimate}. \texttt{externalPositionCurrencyCompositionChannel} reads both legs, with basis \texttt{basisUnstated} and provenance \texttt{mixedSeries}. The list \texttt{fundingSizeChannels} consists of these channels in that order.
 \end{definition}
 
+\texttt{derivativeStatisticsChannel} excludes the reading that the derivatives statistics give the pair, because the reconstruction from them passes through assumptions \parencite{borio-mccauley-mcguire-2017}. \texttt{inferredFromApparentMismatchChannel} excludes the reading of the inferred aggregate as gross, because it underestimates the gross liability position \parencite{borio-mccauley-mcguire-2017}. \texttt{externalPositionCurrencyCompositionChannel} excludes the reading that every entry of the series is measured \parencite{benetrix-gautam-juvenal-schmitz-2019}. \texttt{fundingSizeChannels} excludes the reading that the list is complete \parencite{borio-mccauley-mcguire-2017}.
+
 The three channels read, in order, the derivatives statistics of reporting dealers, the aggregate inferred from the apparent mismatch \parencite{borio-mccauley-mcguire-2017} and the external position series \parencite{benetrix-gautam-juvenal-schmitz-2019}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.fundingSizeObserved}]
 \label{decl:CrisisFramework.Observation.fundingSizeObserved}
 For a list of channels $\mathit{chs}$, $\mathtt{fundingSizeObserved}\ \mathit{chs}$ is \texttt{holds} if some channel $c$ in $\mathit{chs}$ has $c.\mathtt{answersGrossSize} = \mathtt{true}$, and $\mathtt{undetermined}\ \mathtt{noMeasurementSource}$ otherwise.
 \end{definition}
+
+The docstring excludes the reading that the size is observed when a channel gives one component, because no source gives the gross amount without a chain of assumptions \parencite{borio-mccauley-mcguire-2017}.
 
 \begin{theorem}[\lean{CrisisFramework.Observation.funding_size_observed_undetermined}]
 \label{decl:CrisisFramework.Observation.funding_size_observed_undetermined}
@@ -439,12 +505,14 @@ The second group shows by witnesses that the measurement of the funding link siz
 For a channel $c$ and a party $p$, $c.\mathtt{answersReportedSizeFor}\ p$ is the Boolean conjunction of $c.\mathtt{coversParty}\ p$, $c.\mathtt{answersGrossSize}$ and $c.\mathtt{provenance} == \mathtt{officialReport}$.
 \end{definition}
 
+The docstring excludes the values of a series filled by synthetic weights as answers, which carry a bias of known direction \parencite{benetrix-gautam-juvenal-schmitz-2019}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.debtAssetCurrencyPairingVia}]
 \label{decl:CrisisFramework.Observation.debtAssetCurrencyPairingVia}
 For types \texttt{Time}, \texttt{Entity}, \texttt{Currency} and \texttt{Amount}, a list $\mathit{chs}$ of channels over \texttt{Entity} and functions $\mathit{debtBalance}$ and $\mathit{assetBalance}$ of type $\mathtt{Entity} \to \mathtt{Currency} \to \mathtt{Time} \to \mathtt{Amount}$, $\mathtt{debtAssetCurrencyPairingVia}\ \mathit{chs}\ \mathit{debtBalance}\ \mathit{assetBalance}$ is the answer of \lean{CrisisFramework.Observation.CQ.DebtAssetCurrencyPairing} (\cref{decl:CrisisFramework.Observation.CQ.DebtAssetCurrencyPairing}) that maps an entity $e$, currencies $d$ and $a$ and a time $t$ to $(\mathtt{value}\ (\mathit{debtBalance}\ e\ d\ t),\ \mathtt{value}\ (\mathit{assetBalance}\ e\ a\ t))$ if some channel $c$ in $\mathit{chs}$ has $c.\mathtt{answersReportedSizeFor}\ e = \mathtt{true}$, and to the pair of two values $\mathtt{undetermined}\ \mathtt{noMeasurementSource}$ otherwise.
 \end{definition}
 
-The docstring carries a judgment paragraph. Its auxiliary claim, in our translation, is that the two balances of the assembly are the liability balance and the asset balance of the requested currency pair. The paragraph grades the question whether an official channel of the list separates the requested currencies as unmeasurable. The paragraph bypasses that factor by a characterization and by an assertion at the place of use. After the bypass the combination is restricted measurement. \Cref{ch:auxiliary} reports the measurement.
+The docstring excludes an entity whose disclosures do not give the currency of its assets, for which the assembly folds both values \parencite{bruno-shin-2018}. The docstring carries a judgment paragraph. Its auxiliary claim, in our translation, is that the two balances of the assembly are the liability balance and the asset balance of the requested currency pair. The paragraph grades the question whether an official channel of the list separates the requested currencies as unmeasurable. The paragraph bypasses that factor by a characterization and by an assertion at the place of use. After the bypass the combination is restricted measurement. \Cref{ch:auxiliary} reports the measurement.
 
 \begin{theorem}[\lean{CrisisFramework.Observation.debtAssetCurrencyPairingVia_eq_values_of_reported}]
 \label{decl:CrisisFramework.Observation.debtAssetCurrencyPairingVia_eq_values_of_reported}
@@ -473,11 +541,15 @@ The first two theorems together support the claim that CQ-fin-13 has left the de
 The inductive type \texttt{TransmissionWitnessNode} has the constructors \texttt{nonfinancial}, a nonfinancial entity with a currency mismatch, and \texttt{financial}, a financial entity that holds a claim on it.
 \end{definition}
 
+The docstring excludes an edge whose two ends are the same entity, because the bank funds a foreign currency loan in the same currency and keeps no mismatch \parencite{niepmann-schmidt-eisenlohr-2019}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.CurrencyMismatchTransmissionFamily}, \lean{CrisisFramework.Definition.CurrencyMismatchTransmission.transmitted}]
 \label{decl:CrisisFramework.Definition.CurrencyMismatchTransmissionFamily}
 \label{decl:CrisisFramework.Definition.CurrencyMismatchTransmission.transmitted}
 For types \texttt{Node} and \texttt{Currency}, \texttt{CurrencyMismatchTransmissionFamily Node Currency} abbreviates $\mathbb{N} \to \mathtt{CurrencyMismatchTransmission\ Node\ Currency}$. For a transmission $T$, entities $\mathit{from}$ and $\mathit{to}$, an axis and a currency $d$, $T.\mathtt{transmitted}\ \mathit{from}\ \mathit{to}\ \mathit{axis}\ d$ is $T.\mathtt{transmits}\ \mathit{from}\ \mathit{to}\ \mathit{axis}\ d$.
 \end{definition}
+
+The family excludes a path that stands or fails independently of time, because the supervisory report gave the currency of a loan only in a later period \parencite{niepmann-schmidt-eisenlohr-2019}. \texttt{transmitted} excludes the reading that the judgment separates a small transmission from an absent one, which it folds into one value \parencite{niepmann-schmidt-eisenlohr-2019}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.transmittingWitness}, \lean{CrisisFramework.Definition.transmissionPositionWitness}, \lean{CrisisFramework.Definition.transmissionBalancedPositionWitness}, \lean{CrisisFramework.Definition.transmissionFundingLinkWitness}]
 \label{decl:CrisisFramework.Definition.transmittingWitness}
@@ -486,6 +558,8 @@ For types \texttt{Node} and \texttt{Currency}, \texttt{CurrencyMismatchTransmiss
 \label{decl:CrisisFramework.Definition.transmissionFundingLinkWitness}
 All four witnesses take \texttt{TransmissionWitnessNode} as the type of entities and \texttt{MismatchWitnessCurrency} as the type of currencies. The transmission \texttt{transmittingWitness} returns \texttt{true} exactly when the first entity is \texttt{nonfinancial} and the second is \texttt{financial}, for every axis and currency. The currency position mismatch \texttt{transmissionPositionWitness} returns \texttt{liabilityHeavy} at \texttt{debtSide} and \texttt{balanced} at \texttt{assetSide} for every entity. The currency position mismatch \texttt{transmissionBalancedPositionWitness} returns \texttt{balanced} everywhere. The currency funding link mismatch \texttt{transmissionFundingLinkWitness} returns \texttt{true} exactly for the entity \texttt{nonfinancial} and the pair (\texttt{debtSide}, \texttt{assetSide}).
 \end{definition}
+
+\texttt{transmittingWitness} excludes a transmission that stands with the same strength on all pairs \parencite{niepmann-schmidt-eisenlohr-2019}. \texttt{transmissionPositionWitness} excludes a mismatch of one entity that has the same direction on every currency axis \parencite{niepmann-schmidt-eisenlohr-2019}. \texttt{transmissionBalancedPositionWitness} excludes the reading that a position balanced on every axis means no mismatch \parencite{bruno-shin-2018}. \texttt{transmissionFundingLinkWitness} excludes a currency funding link mismatch on the balance sheet of the financial holder \parencite{bruno-shin-2018}.
 
 \begin{theorem}[\lean{CrisisFramework.Definition.exists_transmission_without_mismatch}]
 \label{decl:CrisisFramework.Definition.exists_transmission_without_mismatch}
@@ -512,6 +586,8 @@ There exist $a, b$ of type \texttt{TransmissionWitnessNode} and \texttt{debt}, \
 For a type \texttt{Node}, a structure \texttt{TransmissionChannel Node} has the fields \texttt{coversSource : Node → Bool}, \texttt{readsSourceAxis : Bool}, \texttt{coversHolder : Node → Bool}, \texttt{readsClaim : Bool}, \texttt{readsRepaymentFailure : Bool}, \texttt{readsConstraintInput : Bool}, \texttt{readsStrength : Bool}, \texttt{granularity : Option MismatchGranularity} and \texttt{recipient : DisclosureRecipient}. For a channel $C$ and entities $\mathit{src}$ and $\mathit{holder}$, $C.\mathtt{answersAllAxes}\ \mathit{src}\ \mathit{holder}$ is the Boolean conjunction of $C.\mathtt{coversSource}\ \mathit{src}$, $C.\mathtt{readsSourceAxis}$, $C.\mathtt{coversHolder}\ \mathit{holder}$, $C.\mathtt{readsClaim}$, $C.\mathtt{readsRepaymentFailure}$, $C.\mathtt{readsConstraintInput}$ and $C.\mathtt{readsStrength}$, in that order.
 \end{definition}
 
+The structure excludes a channel that gives every axis, because the data hold the loans of banks and not the balance sheets of borrowers \parencite{niepmann-schmidt-eisenlohr-2019}. \texttt{answersAllAxes} excludes the reading that one axis suffices \parencite{niepmann-schmidt-eisenlohr-2019}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.supervisoryStressTestChannel}, \lean{CrisisFramework.Observation.publicDisclosureTransmissionChannel}, \lean{CrisisFramework.Observation.TransmissionChannel.noSource}, \lean{CrisisFramework.Observation.transmissionChannels}]
 \label{decl:CrisisFramework.Observation.supervisoryStressTestChannel}
 \label{decl:CrisisFramework.Observation.publicDisclosureTransmissionChannel}
@@ -519,6 +595,8 @@ For a type \texttt{Node}, a structure \texttt{TransmissionChannel Node} has the 
 \label{decl:CrisisFramework.Observation.transmissionChannels}
 For a type \texttt{Node}, \texttt{supervisoryStressTestChannel} covers every source and every holder, reads the claim and the repayment failure and not the source axis, the constraint input or the strength, and has granularity \texttt{some nodeLevel} and recipient \texttt{supervisor}. \texttt{publicDisclosureTransmissionChannel} covers no source and every holder, reads the constraint input alone, and has granularity \texttt{some nodeLevel} and recipient \texttt{publicReader}. \texttt{TransmissionChannel.noSource} covers nothing, reads nothing, has granularity \texttt{none} and recipient \texttt{publicReader}. The list \texttt{transmissionChannels} consists of these channels in that order.
 \end{definition}
+
+\texttt{supervisoryStressTestChannel} excludes the reading of the stress test report as a public disclosure \parencite{niepmann-schmidt-eisenlohr-2019}. \texttt{publicDisclosureTransmissionChannel} excludes the reading that public disclosures give the share of foreign currency revenue of a borrower \parencite{niepmann-schmidt-eisenlohr-2019}. \texttt{TransmissionChannel.noSource} excludes the reading that a channel that gives nothing does not exist \parencite{niepmann-schmidt-eisenlohr-2019}. \texttt{transmissionChannels} excludes the reading that a single channel exists \parencite{niepmann-schmidt-eisenlohr-2019}.
 
 The first channel reads data submitted to the supervisor for stress tests \parencite{niepmann-schmidt-eisenlohr-2019}, and the second reads public disclosures.
 
@@ -548,12 +626,14 @@ The guidance of the International Monetary Fund on the recording of central bank
 For a type \texttt{Node}, a structure \texttt{AdmissionCriteria Node} has one field \texttt{usesLocus : Node → AdmissionLocus → Bool}, whether the issuer uses a criterion that attaches as the given value of \texttt{AdmissionLocus} states. \texttt{AdmissionCriteriaFamily Node} abbreviates $\mathbb{N} \to \mathtt{AdmissionCriteria\ Node}$.
 \end{definition}
 
+The structure excludes holding the values of the criteria, which studies reconstruct by estimation and not from disclosures \parencite{tresor-231}. The family excludes an attachment of criteria without time, because the decision to conclude a swap and its terms lie in the discretion of the central bank \parencite{tresor-231}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.CentralBankSwapLine}]
 \label{decl:CrisisFramework.Definition.CentralBankSwapLine}
 For types \texttt{Node}, \texttt{Currency}, \texttt{Num} and \texttt{Obs}, a structure \texttt{CentralBankSwapLine Node Currency Num Obs} has the fields \texttt{supplier : Node}, \texttt{recipient : Node}, \texttt{suppliedCurrency : Currency}, \texttt{scheduledEnd : Option ℕ}, where no value means a standing line that ends only by notice, \texttt{cap : Option (Term Num Obs)}, where no value means no cap, \texttt{reciprocal : Bool} and \texttt{reversalAtInitialRate : Bool}, whether the reversing transaction uses the initial exchange rate.
 \end{definition}
 
-The type \lean{CrisisFramework.Definition.Term} of amounts belongs to \cref{ch:claims}.
+The docstring excludes a single layer for the agreement and the individual transactions, because the guidance treats the term of the agreement and the maturity of a transaction as different axes \parencite{imf-fx-liquidity-lines}. The type \lean{CrisisFramework.Definition.Term} of amounts belongs to \cref{ch:claims}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.CentralBankSwapLine.isStanding}, \lean{CrisisFramework.Definition.CentralBankSwapLine.isUncapped}]
 \label{decl:CrisisFramework.Definition.CentralBankSwapLine.isStanding}
@@ -561,15 +641,21 @@ The type \lean{CrisisFramework.Definition.Term} of amounts belongs to \cref{ch:c
 For a line $s$, $s.\mathtt{isStanding}$ is $s.\mathtt{scheduledEnd}.\mathtt{isNone}$ and $s.\mathtt{isUncapped}$ is $s.\mathtt{cap}.\mathtt{isNone}$.
 \end{definition}
 
+\texttt{isStanding} excludes a standing status stored as a state, because the press release explains the status as the absence of a notice of termination \parencite{frb-2013-standing-swaps}. \texttt{isUncapped} excludes the absence of a cap held as the amount zero, under which an uncapped line would equal a line with a cap of zero \parencite{frb-2023-liquidity-swaps}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.OnlendingEligibility}]
 \label{decl:CrisisFramework.Definition.OnlendingEligibility}
 For types \texttt{Node} and \texttt{Currency}, a structure \texttt{OnlendingEligibility Node Currency} has one field \texttt{eligible : Node → Currency → Node → Bool}, whether the recipient central bank treats an institution as eligible for onlending of the currency.
 \end{definition}
 
+The docstring excludes the reading that the supplying central bank sets the conditions of onlending, because the recipient sets and publishes them \parencite{frb-2020-swap-faq}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.CentralBankSwapLine.reaches}]
 \label{decl:CrisisFramework.Definition.CentralBankSwapLine.reaches}
 For a type \texttt{Node} with decidable equality, a line $s$, an onlending eligibility $E$ and a node $n$, $s.\mathtt{reaches}\ E\ n$ is the Boolean disjunction of the decision of $n = s.\mathtt{recipient}$ and of $E.\mathtt{eligible}\ s.\mathtt{recipient}\ s.\mathtt{suppliedCurrency}\ n$.
 \end{definition}
+
+The docstring excludes a reach closed at the recipient central bank, under which institutions in its jurisdiction would fall outside \parencite{frb-2020-swap-faq}.
 
 \begin{theorem}[\lean{CrisisFramework.Definition.CentralBankSwapLine.reaches_eq_of_no_onlending}]
 \label{decl:CrisisFramework.Definition.CentralBankSwapLine.reaches_eq_of_no_onlending}
@@ -593,7 +679,7 @@ The first shows that the two links of the reach are independent by emptying one 
 For a line $s$, $s.\mathtt{fxRiskBearer} : \mathtt{Option\ Node}$ is $\mathtt{some}\ s.\mathtt{recipient}$ if $s.\mathtt{reversalAtInitialRate} = \mathtt{true}$ and \texttt{none} otherwise. The value \texttt{none} means that the clause does not decide the bearer, not that nobody bears the risk.
 \end{definition}
 
-In the swap network of the Federal Reserve before the forward rate was adjusted for the interest differential, the attribution followed the kind of risk clause, the drawing party and the purpose of the drawing rather than the reversal rate, so those agreements lie outside the scope of the definition \parencite{fomc-1990-reciprocal-currency,bordo-humpage-schwartz-2014}.
+The docstring excludes an attribution of exchange rate risk held as a Boolean, which would merge an undecided clause with a risk that nobody bears \parencite{frb-2020-swap-faq,tresor-231}. In the swap network of the Federal Reserve before the forward rate was adjusted for the interest differential, the attribution followed the kind of risk clause, the drawing party and the purpose of the drawing rather than the reversal rate, so those agreements lie outside the scope of the definition \parencite{fomc-1990-reciprocal-currency,bordo-humpage-schwartz-2014}.
 
 \begin{theorem}[\lean{CrisisFramework.Definition.CentralBankSwapLine.fxRiskBearer_eq_none_iff_not_reversalAtInitialRate}]
 \label{decl:CrisisFramework.Definition.CentralBankSwapLine.fxRiskBearer_eq_none_iff_not_reversalAtInitialRate}
@@ -617,6 +703,8 @@ The first theorem shows that the absence of an attribution is the absence of the
 For an evaluation environment $e$, a claim set $S$ over the integers and a line $s$ whose amounts are terms over the integers, $\mathtt{drawnTotalUnder}\ e\ S\ s$ is the sum, over the indices $i$ of $S$, of the evaluated amount of $S.\mathtt{assign}\ i$ when its obligor is $s.\mathtt{recipient}$, its holder is $s.\mathtt{supplier}$ and its currency is $s.\mathtt{suppliedCurrency}$, and of zero otherwise.
 \end{definition}
 
+The docstring excludes the maximum of the agreement read as the recorded total, because macroeconomic statistics record only activated funds \parencite{imf-fx-liquidity-lines}.
+
 \begin{theorem}[\lean{CrisisFramework.Accounting.drawnTotalUnder_le_liabilityTotalOf}]
 \label{decl:CrisisFramework.Accounting.drawnTotalUnder_le_liabilityTotalOf}
 For an evaluation environment $e$, a claim set $S$ and a line $s$, if the evaluated amount of $S.\mathtt{assign}\ i$ is nonnegative for every index $i$ of $S$, then $\mathtt{drawnTotalUnder}\ e\ S\ s \le \mathtt{liabilityTotalOf}\ e\ S\ s.\mathtt{recipient}\ s.\mathtt{suppliedCurrency}$.
@@ -626,6 +714,8 @@ For an evaluation environment $e$, a claim set $S$ and a line $s$, if the evalua
 \label{decl:CrisisFramework.Accounting.withinCap}
 For an evaluation environment $e$, a claim set $S$ and a line $s$, $\mathtt{withinCap}\ e\ S\ s$ is \texttt{true} if $s.\mathtt{cap}$ is \texttt{none}, and is the decision of $\mathtt{drawnTotalUnder}\ e\ S\ s \le \mathtt{evalTerm}\ e\ t$ if $s.\mathtt{cap}$ is $\mathtt{some}\ t$.
 \end{definition}
+
+The docstring excludes a cap read from some book, because the total of an agreement stands in no book \parencite{imf-fx-liquidity-lines}.
 
 \begin{theorem}[\lean{CrisisFramework.Accounting.exists_not_withinCap}]
 \label{decl:CrisisFramework.Accounting.exists_not_withinCap}
@@ -639,11 +729,15 @@ There exist an evaluation environment $e$ of type \texttt{Env ℤ Unit Unit Unit
 The inductive type \texttt{MeasurementProvenance} has the constructors \texttt{officialReport}, official data that an authority provides; \texttt{staffEstimate}, an estimate that the reader derives from published data; and \texttt{mixedSeries}, a series in which reported measurements and synthetic values are joined.
 \end{definition}
 
+The docstring excludes the reading of every published value as official data, because the guidance requires staff estimates to be stated as such \parencite{imf-fx-liquidity-lines}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.SwapLineChannel}, \lean{CrisisFramework.Observation.SwapLineChannel.readsAnyFact}]
 \label{decl:CrisisFramework.Observation.SwapLineChannel}
 \label{decl:CrisisFramework.Observation.SwapLineChannel.readsAnyFact}
 For a type \texttt{Node}, a structure \texttt{SwapLineChannel Node} has the fields \texttt{coversSupplier} and \texttt{coversRecipient} of type \texttt{Node → Bool}; the Boolean reading fields \texttt{readsSuppliedCurrency}, \texttt{readsScheduledEnd}, \texttt{readsCap}, \texttt{readsReciprocity}, \texttt{readsAdmissionLocus}, \texttt{readsOnlendingEligibility}, \texttt{readsActivation}, \texttt{readsDrawdownAvailability}, \texttt{readsTermination}, \texttt{readsSupplierFxExposure} and \texttt{readsRecipientFxExposure}; \texttt{granularity : Option SwapLineGranularity}; \texttt{recipient : DisclosureRecipient}; and \texttt{provenance : MeasurementProvenance}. For a channel $c$, $c.\mathtt{readsAnyFact}$ is the Boolean disjunction of the reading fields in the order listed.
 \end{definition}
+
+The structure excludes the reading that another document of the same issuer fills a field that one disclosure lacks \parencite{frb-2023-liquidity-swaps}. \texttt{readsAnyFact} excludes the removal of empty channels from the list, which would erase the fact that an issuer gives nothing \parencite{imf-fx-liquidity-lines}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.supplierCounterpartyTable}, \lean{CrisisFramework.Observation.supplierQuestionsAndAnswers}, \lean{CrisisFramework.Observation.recipientOnlendingTerms}, \lean{CrisisFramework.Observation.macroStatisticsActivated}, \lean{CrisisFramework.Observation.reserveTemplateDerived}, \lean{CrisisFramework.Observation.recipientAnnualAccounts}, \lean{CrisisFramework.Observation.confidentialBilateral}, \lean{CrisisFramework.Observation.publicChannels}]
 \label{decl:CrisisFramework.Observation.supplierCounterpartyTable}
@@ -667,6 +761,8 @@ Each channel has type \texttt{SwapLineChannel Unit}. In each, the reading fields
 The list \texttt{publicChannels} consists of the channels listed above other than \texttt{confidentialBilateral}, in the order listed.
 \end{definition}
 
+\texttt{supplierCounterpartyTable} excludes the reading that the table gives every axis of the agreement \parencite{ecb-swap-lines}. \texttt{supplierQuestionsAndAnswers} excludes the reading that the answers give both sides of the exchange rate risk \parencite{frb-2020-swap-faq}. \texttt{recipientOnlendingTerms} excludes the reading of the onlending terms from the disclosures of the supplier \parencite{frb-2020-swap-faq}. \texttt{macroStatisticsActivated} excludes the reading that macroeconomic statistics give the cap \parencite{imf-fx-liquidity-lines}. \texttt{reserveTemplateDerived} excludes the reading of values derived from the reserves data template as official data \parencite{imf-reserves-data-template}. \texttt{recipientAnnualAccounts} excludes the reading that the conditions of use are not a real category \parencite{imf-fx-liquidity-lines}. \texttt{confidentialBilateral} excludes the bilateral provision of data counted as a public channel \parencite{imf-fx-liquidity-lines}. \texttt{publicChannels} excludes a nonpublic channel placed in the list \parencite{imf-fx-liquidity-lines}.
+
 The channels read, in the order listed, the counterparty table of the European Central Bank \parencite{ecb-swap-lines}, the answers of the Federal Reserve and the onlending terms that the recipient publishes \parencite{frb-2020-swap-faq}, macroeconomic statistics, which record only activated transactions \parencite{imf-fx-liquidity-lines}, the reserves data template \parencite{imf-reserves-data-template}, the annual accounts of the recipient, and a bilateral provision of data by authorities \parencite{imf-fx-liquidity-lines}.
 
 \begin{theorem}[\lean{CrisisFramework.Observation.no_public_channel_reads_termination}, \lean{CrisisFramework.Observation.termination_read_only_by_nonpublic}, \lean{CrisisFramework.Observation.cap_splits_public_channels}, \lean{CrisisFramework.Observation.activation_read_by_both_provenances}, \lean{CrisisFramework.Observation.every_public_channel_reads_something}]
@@ -684,6 +780,8 @@ A channel for termination exists but is not public, so the lack follows from the
 \label{decl:CrisisFramework.Observation.swapLineReachVia}
 For types \texttt{Time}, \texttt{Node} (with decidable equality), \texttt{Currency}, \texttt{Num} and \texttt{Obs}, a list $\mathit{chs}$ of channels over \texttt{Node} and a family $E : \mathtt{Time} \to \mathtt{OnlendingEligibility\ Node\ Currency}$, $\mathtt{swapLineReachVia}\ \mathit{chs}\ E$ is the answer of \lean{CrisisFramework.Observation.CQ.SwapLineReach} (\cref{decl:CrisisFramework.Observation.CQ.SwapLineReach}) that maps a node $n$, a line $s$ and a time $t$ to \texttt{holds} or \texttt{fails} according to $s.\mathtt{reaches}\ (E\ t)\ n$ if $\mathtt{coversPair}\ \mathit{chs}\ s \mathbin{\&\&} \mathtt{readsOnlending}\ \mathit{chs}\ s$ is true, and to $\mathtt{undetermined}\ \mathtt{noMeasurementSource}$ otherwise.
 \end{definition}
+
+The docstring excludes the reading that the measurability of the question attaches to the variable, because that measurability depends on the issuer \parencite{imf-fx-liquidity-lines}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.SwapLineChannel.trivial}, \lean{CrisisFramework.Observation.transparentChannels}, \lean{CrisisFramework.Observation.opaqueChannels}, \lean{CrisisFramework.Observation.onlyPairChannels}, \lean{CrisisFramework.Observation.onlyOnlendingChannels}, \lean{CrisisFramework.Observation.sampleLine}, \lean{CrisisFramework.Observation.noOnlending}]
 \label{decl:CrisisFramework.Observation.SwapLineChannel.trivial}
@@ -712,6 +810,8 @@ The statements on \texttt{transparentChannels} and \texttt{opaqueChannels} toget
 For a channel $c$, $c.\mathtt{readsBothFxSides}$ is $c.\mathtt{readsSupplierFxExposure} \mathbin{\&\&} c.\mathtt{readsRecipientFxExposure}$.
 \end{definition}
 
+The docstring excludes the two sides of the exchange rate risk folded into one axis, because two issuers describe different sides \parencite{frb-2020-swap-faq,tresor-231}.
+
 \begin{theorem}[\lean{CrisisFramework.Observation.no_public_channel_reads_recipientFxExposure}, \lean{CrisisFramework.Observation.no_public_channel_reads_both_fx_sides}, \lean{CrisisFramework.Observation.supplierFxExposure_read_by_some_public_channel}, \lean{CrisisFramework.Observation.fx_sides_split_across_channels}, \lean{CrisisFramework.Observation.readsBothFxSides_pins_each_conjunct}, \lean{CrisisFramework.Observation.readsAnyFact_pins_fx_disjuncts}]
 \label{decl:CrisisFramework.Observation.no_public_channel_reads_recipientFxExposure}
 \label{decl:CrisisFramework.Observation.no_public_channel_reads_both_fx_sides}
@@ -730,6 +830,8 @@ The recipient side of the attribution has no public source, so the attribution i
 For a list $\mathit{chs}$ of channels over \texttt{Node} and a node $n$, $\mathtt{readsAdmission}\ \mathit{chs}\ n$ returns whether some channel $c$ in $\mathit{chs}$ has $c.\mathtt{readsAdmissionLocus} \mathbin{\&\&} (c.\mathtt{coversSupplier}\ n \mathbin{||} c.\mathtt{coversRecipient}\ n)$. For admission criteria $A$ and a value $l$ of \texttt{AdmissionLocus}, $\mathtt{admissionCriteriaVia}\ \mathit{chs}\ A\ n\ l$ is $\mathtt{some}\ (A.\mathtt{usesLocus}\ n\ l)$ if $\mathtt{readsAdmission}\ \mathit{chs}\ n$ is true and \texttt{none} otherwise.
 \end{definition}
 
+\texttt{readsAdmission} excludes the reading of the attachment of admission criteria from a channel that does not cover the issuer \parencite{tresor-231}. \texttt{admissionCriteriaVia} excludes the fold of an unreadable attachment into false \parencite{imf-fx-liquidity-lines}.
+
 \begin{theorem}[\lean{CrisisFramework.Observation.readsAdmission_publicChannels}, \lean{CrisisFramework.Observation.readsAdmission_pins_each_conjunct}]
 \label{decl:CrisisFramework.Observation.readsAdmission_publicChannels}
 \label{decl:CrisisFramework.Observation.readsAdmission_pins_each_conjunct}
@@ -746,19 +848,21 @@ $\mathtt{readsAdmission}\ \mathtt{publicChannels}\ () = \mathtt{true}$. Moreover
 For types \texttt{Entity} and \texttt{Currency}, a structure \texttt{PublicPutAccess Entity Currency} has one field \texttt{reachesIn : Entity → Currency → Bool}, whether the entity reaches a public liquidity put in the currency.
 \end{definition}
 
+The docstring excludes the add-on to the haircut that a central bank applies when the currency of the collateral differs from that of the loan, because that policy treats the mismatch as a matter of value and not of eligibility \parencite{boe-2026-haircuts}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.PublicPutAccess.ofDomestic}]
 \label{decl:CrisisFramework.Definition.PublicPutAccess.ofDomestic}
 For an emergency funding access $A$ (\cref{decl:CrisisFramework.Definition.EmergencyFundingAccess}) of type \lean{CrisisFramework.Definition.EmergencyFundingAccess}\texttt{ Entity} and a domestic currency map $D$, $\mathtt{PublicPutAccess.ofDomestic}\ A\ D$ has $\mathtt{reachesIn}\ n\ c = A.\mathtt{reachesPublicPut}\ n \mathbin{\&\&} D.\mathtt{isDomestic}\ n\ c$.
 \end{definition}
 
-The emergency funding access and its judgment \lean{CrisisFramework.Definition.EmergencyFundingAccess.reachesPublicPut} belong to \cref{ch:hierarchy}. The docstring carries a judgment paragraph. Its auxiliary claim, in our translation, is that an entity whose tier reaches a public put reaches the lending facility of its central bank in its domestic currency. The combination is proxy estimate. \Cref{ch:auxiliary} reports the measurement.
+The docstring excludes the category of domestic currency government bonds of sovereigns with a nonzero risk weight in a set of eligible assets, where the relation between issuer and currency is a condition of eligibility \parencite{bcbs-2013-lcr}. The emergency funding access and its judgment \lean{CrisisFramework.Definition.EmergencyFundingAccess.reachesPublicPut} belong to \cref{ch:hierarchy}. The docstring carries a judgment paragraph. Its auxiliary claim, in our translation, is that an entity whose tier reaches a public put reaches the lending facility of its central bank in its domestic currency. The combination is proxy estimate. \Cref{ch:auxiliary} reports the measurement.
 
 \begin{definition}[\lean{CrisisFramework.Definition.PublicPutAccess.ofDomesticAndSwap}]
 \label{decl:CrisisFramework.Definition.PublicPutAccess.ofDomesticAndSwap}
 For types \texttt{Entity} and \texttt{Currency} with decidable equality, an emergency funding access $A$, a domestic currency map $D$, a list of lines $\mathit{lines}$ and an onlending eligibility $E$, $\mathtt{PublicPutAccess.ofDomesticAndSwap}\ A\ D\ \mathit{lines}\ E$ has $\mathtt{reachesIn}\ n\ c$ equal to $A.\mathtt{reachesPublicPut}\ n \mathbin{\&\&} (D.\mathtt{isDomestic}\ n\ c \mathbin{||} \exists s \in \mathit{lines},\ (s.\mathtt{suppliedCurrency} = c) \mathbin{\&\&} s.\mathtt{reaches}\ E\ n)$, where the existential is the Boolean \texttt{any} over the list.
 \end{definition}
 
-The docstring states, in our translation, that the assembly takes the swap line as the only path in a foreign currency, so access through repo lines does not stand in it \parencite{bahaj-fuchs-reis-2026,ecb-eurep-faq}. The docstring carries a judgment paragraph. Its auxiliary claim, in our translation, is that an entity whose tier reaches a public put and that lies within the onlending range of a swap line reaches the public supply of that foreign currency. The combination is proxy estimate.
+The docstring excludes the separation of the supply layer and the onlending layer in the answers of the supplier, which the assembly leaves to the reach of the line \parencite{frb-2020-swap-faq}. The docstring states, in our translation, that the assembly takes the swap line as the only path in a foreign currency, so access through repo lines does not stand in it \parencite{bahaj-fuchs-reis-2026,ecb-eurep-faq}. The docstring carries a judgment paragraph. Its auxiliary claim, in our translation, is that an entity whose tier reaches a public put and that lies within the onlending range of a swap line reaches the public supply of that foreign currency. The combination is proxy estimate.
 
 \begin{theorem}[\lean{CrisisFramework.Definition.PublicPutAccess.ofDomestic_reaches_imp}]
 \label{decl:CrisisFramework.Definition.PublicPutAccess.ofDomestic_reaches_imp}
@@ -772,7 +876,7 @@ The theorem is where the asymmetry of the currency axis stands in the structure:
 For an emergency funding access $A$, a public put access $P$, a base constraint $\mathit{base}$ (\cref{decl:CrisisFramework.Definition.Constraint}) of type \lean{CrisisFramework.Definition.Constraint}\texttt{ ℤ Currency Asset}, a public cap $\mathit{pubCap} : \mathtt{Entity} \to \mathtt{Currency} \to \mathbb{Z}$, a public eligibility $\mathit{pubElig} : \mathtt{Entity} \to \mathtt{Asset} \to \mathtt{Bool}$ and an entity $n$, $\mathtt{constraintWithPublicPut}\ A\ P\ \mathit{base}\ \mathit{pubCap}\ \mathit{pubElig}\ n$ is the constraint whose \texttt{liabilityCap} at $c$ is $\max(\mathit{base}.\mathtt{liabilityCap}\ c, \mathit{pubCap}\ n\ c)$ if $P.\mathtt{reachesIn}\ n\ c$ and $\mathit{base}.\mathtt{liabilityCap}\ c$ otherwise, and whose \texttt{assetEligible} at $a$ is $\mathit{base}.\mathtt{assetEligible}\ a \mathbin{||} \mathit{pubElig}\ n\ a$ if $A.\mathtt{reachesPublicPut}\ n$ and $\mathit{base}.\mathtt{assetEligible}\ a$ otherwise.
 \end{definition}
 
-The docstring carries a judgment paragraph. Its auxiliary claim, in our translation, is that the liability cap of an entity that reaches a public put widens by the central bank's lending in that currency and its asset eligibility by the collateral that the central bank accepts. The paragraph grades each factor as proxy estimate, and the combination as proxy estimate.
+The docstring excludes the right that a central bank reserves to apply an additional haircut to any security at any time, which leaves the amount of the widening open \parencite{boe-2026-haircuts}. The docstring carries a judgment paragraph. Its auxiliary claim, in our translation, is that the liability cap of an entity that reaches a public put widens by the central bank's lending in that currency and its asset eligibility by the collateral that the central bank accepts. The paragraph grades each factor as proxy estimate, and the combination as proxy estimate.
 
 \begin{theorem}[\lean{CrisisFramework.Accounting.liabilityCap_le_of_not_reachesIn}]
 \label{decl:CrisisFramework.Accounting.liabilityCap_le_of_not_reachesIn}
@@ -791,6 +895,8 @@ The docstrings establish the links by which the position in the hierarchy separa
 \label{decl:CrisisFramework.Observation.counterpartyEligibilityChannel}
 For a type \texttt{Entity}, \texttt{eligibleCollateralDisclosurePutChannel} has every field false (the coverage fields as the constant function \texttt{false}). For a function $\mathit{listed} : \mathtt{Entity} \to \mathtt{Bool}$, $\mathtt{counterpartyEligibilityChannel}\ \mathit{listed}$ has \texttt{coversAccess} constantly \texttt{false}, \texttt{coversEligibility} equal to $\mathit{listed}$, and both widening fields false.
 \end{definition}
+
+\texttt{eligibleCollateralDisclosurePutChannel} excludes the procedure by which the central bank receives requests for eligibility on a set form, whose observer is the participant and not a reader of the disclosure \parencite{boe-2026-level-b}. \texttt{counterpartyEligibilityChannel} excludes a jurisdiction that publishes the requirements for reserve accounts and the number of participants but not their names \parencite{boe-2023-omo-report}.
 
 The first channel reads the disclosure of eligible collateral \parencite{boe-2026-level-b}. The second channel reads the published rules of counterparty eligibility and the lists of institutions \parencite{ecb-faq-mfi-lists,frb-2026-master-account-database,nyfed-2025-srf-counterparties}.
 
@@ -814,11 +920,15 @@ For a type \texttt{Entity}, a function $\mathit{listed}$ and an entity $e$, $(\m
 The inductive type \texttt{BackstopLanding} has the constructors \texttt{claim}, in which the commitment buys the unrenewed claim or lends to the seeker, so that the amount becomes a claim of the bearer, and \texttt{assets}, in which the commitment buys assets of the seeker, the unrenewed claim is repaid from the proceeds, and the bearer holds the assets.
 \end{definition}
 
+The docstring excludes the note on commitments and guarantees that reports the remaining balance net of both the assets purchased from the vehicles and the amounts lent to them \parencite{merrill-2007-q3-10q}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.RolloverFailureKind}, \lean{CrisisFramework.Definition.RolloverFailureKind.backstopped}]
 \label{decl:CrisisFramework.Definition.RolloverFailureKind}
 \label{decl:CrisisFramework.Definition.RolloverFailureKind.backstopped}
 The inductive type \texttt{RolloverFailureKind} has the constructors \texttt{shifted (landing : BackstopLanding)}, in which a commitment such as a contractual credit line takes on the unrenewed amount, and \texttt{runoff}, in which no commitment exists and the unrenewed liability runs off at maturity. The function \texttt{backstopped} returns \texttt{true} on \texttt{shifted} and \texttt{false} on \texttt{runoff}.
 \end{definition}
+
+The type excludes the case in which banks took investment vehicles back onto their balance sheets when market funding dried up, because the source does not say whether a commitment bound them \parencite{claessens-pozsar-ratnovski-singh-2012}. \texttt{backstopped} excludes the private liquidity put that credit lines provided after asset-backed commercial paper could not be rolled over, whose covered amount the index does not hold \parencite{pozsar-adrian-ashcraft-boesky-2010}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.PipelineFailureKind}, \lean{CrisisFramework.Definition.PipelineFailureKind.underwritten}]
 \label{decl:CrisisFramework.Definition.PipelineFailureKind}
@@ -826,11 +936,15 @@ The inductive type \texttt{RolloverFailureKind} has the constructors \texttt{shi
 The inductive type \texttt{PipelineFailureKind} has the constructors \texttt{shifted}, in which an underwriting commitment takes on the unsubscribed amount; \texttt{retained}, in which unsold issues remain as assets on the issuer's books; and \texttt{lapsed}, in which the new claim that the issuer meant to issue is not contracted and the amount stands on no book. The function \texttt{underwritten} returns \texttt{true} on \texttt{shifted} and \texttt{false} on the other constructors.
 \end{definition}
 
+The type excludes the row of the subscription and allotment table that receives the underwriter's take-up of forfeited shares together with other items \parencite{krx-issuance-report-forms}. \texttt{underwritten} excludes the disposition table of forfeited shares, which gives the lead manager's take-up only in numbers of shares \parencite{krx-issuance-report-forms}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.FundingFailureKind}, \lean{CrisisFramework.Definition.FundingFailureKind.onExistingLiability}]
 \label{decl:CrisisFramework.Definition.FundingFailureKind}
 \label{decl:CrisisFramework.Definition.FundingFailureKind.onExistingLiability}
 The inductive type \texttt{FundingFailureKind} has the constructors \texttt{rolloverFailure (kind : RolloverFailureKind)}, the renewal of a funding that is already a liability is blocked, and \texttt{pipelineFailure (kind : PipelineFailureKind)}, a planned allocation of a funding that is not yet a liability is not filled. The function \texttt{onExistingLiability} returns \texttt{true} on every rollover failure and \texttt{false} on every pipeline failure.
 \end{definition}
+
+The type excludes the unsold securitization issues that came back in full onto the balance sheet of Northern Rock, whose amount the enumeration does not receive \parencite{northern-rock}. \texttt{onExistingLiability} excludes the order of the runs at Northern Rock, where the wholesale run came before the retail run \parencite{northern-rock}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.FundingFailureKind.borneByCommitment}, \lean{CrisisFramework.Definition.FundingFailureKind.enlargesAssets}, \lean{CrisisFramework.Definition.FundingFailureKind.shrinksFunding}, \lean{CrisisFramework.Definition.FundingFailureKind.transfersAssets}]
 \label{decl:CrisisFramework.Definition.FundingFailureKind.borneByCommitment}
@@ -855,6 +969,8 @@ Form & \texttt{borneByCommitment} & \texttt{enlargesAssets} & \texttt{shrinksFun
 \end{center}
 For a pipeline failure, \texttt{borneByCommitment} is defined as \texttt{underwritten} of its subform.
 \end{definition}
+
+\texttt{borneByCommitment} excludes the allocation of forfeited shares to a third party, which moves the amount to another node without an underwriting commitment \parencite{krx-issuance-report-forms}. \texttt{enlargesAssets} excludes the lead manager's take-up after the public offering of forfeited shares, which enlarges the assets of the underwriter \parencite{krx-issuance-report-forms}. \texttt{shrinksFunding} excludes the annual net outflow of Northern Rock when maturing wholesale funding was not renewed, whose netting against new funding the judgment does not receive \parencite{northern-rock}. \texttt{transfersAssets} excludes the outflow that the liquidity coverage ratio applies to assets that could return after a loss of funding of asset-backed commercial paper \parencite{bcbs-2026-basel-framework}.
 
 The judgment \texttt{borneByCommitment} asks whether the unfilled amount becomes a claim of the bearer, \texttt{enlargesAssets} whether it stays on the asset side of the seeker, \texttt{shrinksFunding} whether the funding side of the seeker falls below plan, and \texttt{transfersAssets} whether assets of the seeker move to the bearer.
 
@@ -889,15 +1005,21 @@ For every form $k$, if $k.\mathtt{transfersAssets} = \mathtt{true}$, then $k.\ma
 For a form $k$, a seeker, a bearer, a finite set $D$ of indices and a claim set $S$, $k.\mathtt{realize}\ \mathit{seeker}\ \mathit{bearer}\ D\ S$ is $S.\mathtt{reassignHolder}\ D\ \mathit{bearer}$ if $k.\mathtt{borneByCommitment}$, else $S.\mathtt{reassignHolder}\ D\ \mathit{seeker}$ if $k.\mathtt{enlargesAssets}$, else $S.\mathtt{withoutIndices}\ D$.
 \end{definition}
 
+The docstring excludes a contractual credit line that takes on the unrenewed amount by lending to the vehicle, whose different maturity and trigger the realized set does not hold \parencite{pozsar-adrian-ashcraft-boesky-2010}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.FundingFailureKind.realizeDrawn}]
 \label{decl:CrisisFramework.Definition.FundingFailureKind.realizeDrawn}
 For a form $k$, a seeker, a bearer, a set $D$, a map $\mathit{drawn}$ from claims to claims and a claim set $S$, $k.\mathtt{realizeDrawn}\ \mathit{seeker}\ \mathit{bearer}\ D\ \mathit{drawn}\ S$ is $S.\mathtt{replaceAt}\ D\ (\lambda x.\ \mathit{drawn}\ x \text{ with holder } \mathit{bearer})$ if $k.\mathtt{borneByCommitment}$ and $k.\mathtt{realize}\ \mathit{seeker}\ \mathit{bearer}\ D\ S$ otherwise.
 \end{definition}
 
+The docstring excludes the cash that the bearer pays out on the drawing counted as its own outflow \parencite{bcbs-2026-basel-framework}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.FundingFailureKind.realizeAssetPurchase}]
 \label{decl:CrisisFramework.Definition.FundingFailureKind.realizeAssetPurchase}
 For a form $k$, a seeker, a bearer, finite sets $D$ and $A$ of indices and a claim set $S$, $k.\mathtt{realizeAssetPurchase}\ \mathit{seeker}\ \mathit{bearer}\ D\ A\ S$ is $(S.\mathtt{withoutIndices}\ D).\mathtt{reassignHolder}\ A\ \mathit{bearer}$ if $k.\mathtt{transfersAssets}$ and $k.\mathtt{realize}\ \mathit{seeker}\ \mathit{bearer}\ D\ S$ otherwise.
 \end{definition}
+
+The docstring excludes a liquidity guarantee that repays commercial paper only when the conduit's assets are not in default, because the operation takes the purchased assets and not the test that selects them \parencite{acharya-schnabl-suarez-2013}.
 
 The docstring of the structure that records where a failure occurred carries a judgment paragraph, whose auxiliary claim, in our translation, is that funding across currencies can break in one currency while it stands in another and which grades the combination as published measurement; \cref{ch:auxiliary} reports the measurement.
 
@@ -910,6 +1032,8 @@ The file \texttt{CrisisFramework/Definition/LiquidityPutTiming.lean} lets the as
 \label{decl:CrisisFramework.Definition.TierPutReachFamily.backstopAt}
 A structure \texttt{TierPutReach} has one field \texttt{reaches : EmergencyFundingTier → LiquidityPutKind → Bool}, whether a tier reaches a put at the time, read without accumulation. \texttt{TierPutReach.panicBaseline} has \texttt{reaches} equal to \lean{CrisisFramework.Definition.EmergencyFundingTier.reaches} (\cref{decl:CrisisFramework.Definition.EmergencyFundingTier.reaches}). \texttt{TierPutReachFamily} abbreviates $\mathbb{N} \to \mathtt{TierPutReach}$. For a family $F$ and a time $i$, $F.\mathtt{backstopAt}\ i$ is $(F\ i).\mathtt{reaches}\ \mathtt{sovereign}\ \mathtt{currencyBackstopAccess}$.
 \end{definition}
+
+\texttt{TierPutReach} excludes the currency backstop option that is not exercised in normal times, whose variation over time the family holds \parencite{pozsar-2014}. \texttt{TierPutReachFamily} excludes a public action that created a node instead of changing the access of a tier \parencite{ashcraft-malz-pozsar-2012}. \texttt{backstopAt} excludes the statement that banks rarely sell assets in fire sales, which concerns the need to sell and not access \parencite{pozsar-2014}.
 
 The types \lean{CrisisFramework.Definition.EmergencyFundingTier} and \lean{CrisisFramework.Definition.LiquidityPutKind} belong to \cref{ch:hierarchy}.
 
@@ -928,6 +1052,8 @@ For every tier $t$ and put $p$, $\mathtt{TierPutReach.panicBaseline}.\mathtt{rea
 \label{decl:CrisisFramework.Accounting.purchasedAssetTotal}
 For an evaluation environment $e$, a claim set $S$ over the integers, a finite set $D$ of indices and a currency $c$, $\mathtt{shortfallTotal}\ e\ S\ D\ c$ is the sum, over the indices $i$ of $S$, of the evaluated amount of $S.\mathtt{assign}\ i$ when $i \in D$ and its currency is $c$, and of zero otherwise. $\mathtt{purchasedAssetTotal}\ e\ S\ A\ c$ is the same sum for a finite set $A$ of indices of purchased assets.
 \end{definition}
+
+\texttt{shortfallTotal} excludes the share of each underwriter when several underwriters take up one issue \parencite{krx-issuance-report-forms}. \texttt{purchasedAssetTotal} excludes the fair value at which the buyer records assets obtained in a transfer accounted for as a sale \parencite{call-report-commitments-and-letters-of-credit}.
 
 \begin{theorem}[\lean{CrisisFramework.Accounting.liabilityTotalOf_realize_of_borneByCommitment}]
 \label{decl:CrisisFramework.Accounting.liabilityTotalOf_realize_of_borneByCommitment}
@@ -1007,6 +1133,8 @@ For $e$, $k$, $\mathit{seeker}$, $\mathit{bearer}$, $c$, $D$, $A$ and $S$, if $k
 For a type \texttt{Node}, a structure \texttt{FundingTimingChannel Node} has the Boolean fields \texttt{readsPutTimingInput}, \texttt{readsFailureKindSplit} and \texttt{readsMaturityAxis}, and the fields \texttt{recipient : DisclosureRecipient} and \texttt{provenance : MeasurementProvenance}. For a channel $c$, $c.\mathtt{answersPutTiming}$ is $c.\mathtt{readsPutTimingInput}$, and $c.\mathtt{answersFailureKind}$ is $c.\mathtt{readsFailureKindSplit} \mathbin{\&\&} c.\mathtt{readsMaturityAxis}$.
 \end{definition}
 
+The structure excludes the wholesale funding of Northern Rock, whose maturity composition the annual report describes only in words \parencite{northern-rock}. \texttt{answersPutTiming} excludes the creation of a separate entity instead of a change of access \parencite{ashcraft-malz-pozsar-2012}. \texttt{answersFailureKind} excludes the securitized notes of Northern Rock, which changed little around the run because they amortized over a long term \parencite{northern-rock}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.annualReportFundingBreakdown}, \lean{CrisisFramework.Observation.emergencyFacilityTerms}, \lean{CrisisFramework.Observation.fundingTimingChannels}, \lean{CrisisFramework.Observation.putTimingInputObserved}, \lean{CrisisFramework.Observation.failureKindSplitObserved}]
 \label{decl:CrisisFramework.Observation.annualReportFundingBreakdown}
 \label{decl:CrisisFramework.Observation.emergencyFacilityTerms}
@@ -1015,6 +1143,8 @@ For a type \texttt{Node}, a structure \texttt{FundingTimingChannel Node} has the
 \label{decl:CrisisFramework.Observation.failureKindSplitObserved}
 The channels \texttt{annualReportFundingBreakdown} and \texttt{emergencyFacilityTerms} of type \texttt{FundingTimingChannel Unit} read none of the reading fields; the first has recipient \texttt{investor} and provenance \texttt{officialReport}, the second recipient \texttt{publicReader} and provenance \texttt{staffEstimate}. The list \texttt{fundingTimingChannels} consists of these two channels. For a list $\mathit{chs}$, $\mathtt{putTimingInputObserved}\ \mathit{chs}$ is \texttt{holds} if some channel in $\mathit{chs}$ has \texttt{answersPutTiming} true and $\mathtt{undetermined}\ \mathtt{noMeasurementSource}$ otherwise, and $\mathtt{failureKindSplitObserved}\ \mathit{chs}$ is the same with \texttt{answersFailureKind}.
 \end{definition}
+
+\texttt{annualReportFundingBreakdown} excludes the covered bonds of Northern Rock, which rose and whose character comes from the narrative of the source and not from the disclosure \parencite{northern-rock}. \texttt{emergencyFacilityTerms} excludes the fact that short-term rates were already near zero, which is not a term of the facility \parencite{ashcraft-malz-pozsar-2012}. \texttt{fundingTimingChannels} excludes the off-balance-sheet vehicles of another European bank that failed in the same period \parencite{northern-rock}. \texttt{putTimingInputObserved} and \texttt{failureKindSplitObserved} exclude undetermined values whose reason is not the absence of a source \parencite{ashcraft-malz-pozsar-2012,northern-rock}.
 
 The first channel reads the funding breakdown that a bank publishes in its annual report \parencite{northern-rock}. The second reads the papers of central bank staff on an emergency facility \parencite{ashcraft-malz-pozsar-2012}.
 
@@ -1036,6 +1166,8 @@ $\mathtt{putTimingInputObserved}\ \mathtt{fundingTimingChannels} = \mathtt{undet
 For a type \texttt{Party}, a structure \texttt{FundingShortfallChannel Party} has the fields \texttt{coversParty : Party → Bool}, \texttt{coversKind : FundingFailureKind → Bool}, and the Boolean fields \texttt{conditionalOnEvent}, \texttt{readsQuantity}, \texttt{readsAmount}, \texttt{isolatesPortion} and \texttt{readsUnitPrice}, and \texttt{recipient : DisclosureRecipient}. For a channel $c$, $c.\mathtt{answersAmountByPublication}$ is $c.\mathtt{readsAmount} \mathbin{\&\&} c.\mathtt{isolatesPortion}$, and for a form $k$, $c.\mathtt{readsAbsenceOf}\ k$ is $c.\mathtt{coversKind}\ k \mathbin{\&\&} \lnot c.\mathtt{conditionalOnEvent}$.
 \end{definition}
 
+The structure excludes the reading of the amount in the other row of the allotment table as the amount of the forfeited shares \parencite{krx-issuance-report-forms}. \texttt{answersAmountByPublication} excludes the reading of the amounts in the table of underwriters as amounts taken up, because they are committed amounts \parencite{krx-issuance-report-forms}. \texttt{readsAbsenceOf} excludes the reading of a report without a disposition section for forfeited shares as an issue without forfeited shares \parencite{krx-issuance-report-forms}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.allotmentTableChannel}, \lean{CrisisFramework.Observation.forfeitedShareDispositionChannel}, \lean{CrisisFramework.Observation.uncontractedDispositionChannel}, \lean{CrisisFramework.Observation.issuePriceChannel}, \lean{CrisisFramework.Observation.fundingShortfallChannels}, \lean{CrisisFramework.Observation.emptyReportShowsAbsence}]
 \label{decl:CrisisFramework.Observation.allotmentTableChannel}
 \label{decl:CrisisFramework.Observation.forfeitedShareDispositionChannel}
@@ -1045,6 +1177,8 @@ For a type \texttt{Party}, a structure \texttt{FundingShortfallChannel Party} ha
 \label{decl:CrisisFramework.Observation.emptyReportShowsAbsence}
 Each of the four channels has type \texttt{FundingShortfallChannel Unit}, covers its party and has recipient \texttt{publicReader}; the fields not named are false. \texttt{allotmentTableChannel} covers only the form \texttt{pipelineFailure shifted}, is filed unconditionally, and reads quantity and amount. \texttt{forfeitedShareDispositionChannel} covers only \texttt{pipelineFailure shifted}, is conditional on the event, reads quantity and isolates the portion. \texttt{uncontractedDispositionChannel} covers only \texttt{pipelineFailure lapsed}, is conditional on the event, and isolates the portion. \texttt{issuePriceChannel} covers no form, is filed unconditionally, and reads the unit price. The list \texttt{fundingShortfallChannels} consists of these channels in that order. For a list $\mathit{chs}$ and a form $k$, $\mathtt{emptyReportShowsAbsence}\ \mathit{chs}\ k$ is \texttt{holds} if some channel $c$ in $\mathit{chs}$ has $c.\mathtt{readsAbsenceOf}\ k = \mathtt{true}$, and $\mathtt{undetermined}\ \mathtt{noMeasurementSource}$ otherwise.
 \end{definition}
+
+\texttt{allotmentTableChannel} excludes the reading of the difference between initial and final allotment as an amount, because the initial allotment has no amount column \parencite{krx-issuance-report-forms}. \texttt{forfeitedShareDispositionChannel} excludes the reading of the lead manager's take-up as an amount \parencite{krx-issuance-report-forms}. \texttt{uncontractedDispositionChannel} excludes the search for uncontracted equity in its section, which concerns investment contract securities \parencite{krx-issuance-report-forms}. \texttt{issuePriceChannel} excludes the reading of the product of the quantity and the issue price as a published amount \parencite{krx-issuance-report-forms}. \texttt{fundingShortfallChannels} excludes the reading that the list is complete \parencite{krx-issuance-report-forms}. \texttt{emptyReportShowsAbsence} excludes the reading of a report on investment contract securities without the section on uncontracted amounts as an issue without such amounts \parencite{krx-issuance-report-forms}.
 
 The channels are the sections of the Korean report on issuance results: the subscription and allotment table, the disposition of forfeited shares, the disposition of uncontracted amounts and the section on the issue price \parencite{krx-issuance-report-forms}.
 
@@ -1070,6 +1204,8 @@ The liability cap, the liability total and the short-term liability total of the
 \label{decl:CrisisFramework.Accounting.collateralCapacityAmountIn}
 For a share set $H$ (\cref{decl:CrisisFramework.Definition.ShareSet}) of type \lean{CrisisFramework.Definition.ShareSet}\texttt{ SIdx Asset Party PIdx ℤ}, a constraint $k$ of type \texttt{Constraint ℤ Currency Asset}, a map $\mathit{carryingCurrency} : \mathtt{Asset} \to \mathtt{Currency}$, a map $\mathit{carrying} : \mathtt{Asset} \to \mathbb{Z}$, a party $p$ and a currency $c$, $\mathtt{collateralCapacityAmountIn}\ H\ k\ \mathit{carryingCurrency}\ \mathit{carrying}\ p\ c$ is the sum, over the indices $i$ of $H$, of $(H.\mathtt{assign}\ i).\mathtt{share} \cdot \mathit{carrying}\ (H.\mathtt{assign}\ i).\mathtt{asset}$ when the holder of the share is $p$, its kind is \texttt{held}, its asset is eligible under $k.\mathtt{assetEligible}$ and $\mathit{carryingCurrency}$ of its asset is $c$, and of zero otherwise.
 \end{definition}
+
+The docstring excludes the framework of a central bank that accepts collateral in a currency other than that of the loan with an add-on to the haircut, in which such collateral supports funding in the currency \parencite{boe-2026-haircuts}.
 
 The share set and the share kinds belong to \cref{ch:collateral}.
 
@@ -1110,11 +1246,15 @@ The last theorem shows that the currency-blind amount misses a repayment failure
 A structure \texttt{CollateralCurrencyChannel} has the fields \texttt{splitsByCurrency : Bool}, \texttt{coversEveryCurrency : Bool}, whether the division reaches currencies below the threshold, and \texttt{recipient : DisclosureRecipient}. For a channel $\mathit{ch}$, $\mathit{ch}.\mathtt{answersEveryCurrency}$ is $\mathit{ch}.\mathtt{splitsByCurrency} \mathbin{\&\&} \mathit{ch}.\mathtt{coversEveryCurrency}$.
 \end{definition}
 
+The structure excludes the condition of the supervisory metric that assets count only when procedures to monetize the collateral are in place \parencite{bcbs-2026-basel-framework}. \texttt{answersEveryCurrency} excludes the threshold share of the relevant total below which the metric does not divide a currency separately \parencite{bcbs-2026-basel-framework}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.unencumberedAssetCurrencyChannel}, \lean{CrisisFramework.Observation.liquidityRatioCurrencyChannel}]
 \label{decl:CrisisFramework.Observation.unencumberedAssetCurrencyChannel}
 \label{decl:CrisisFramework.Observation.liquidityRatioCurrencyChannel}
 The channel \texttt{unencumberedAssetCurrencyChannel} has \texttt{splitsByCurrency} true, \texttt{coversEveryCurrency} false and recipient \texttt{supervisor}. The channel \texttt{liquidityRatioCurrencyChannel} has both Boolean fields false and recipient \texttt{publicReader}.
 \end{definition}
+
+\texttt{unencumberedAssetCurrencyChannel} excludes the collateral received but not used, which the supervisory metric counts \parencite{bcbs-2026-basel-framework}. \texttt{liquidityRatioCurrencyChannel} excludes the accompanying narrative of the disclosure template, which may discuss currency mismatch only as an example \parencite{bcbs-2026-basel-framework}.
 
 The liquidity monitoring metric of the Basel framework divides available unencumbered assets by each currency whose share of the relevant total reaches a threshold and goes to the supervisor, while the public disclosure template holds high-quality liquid assets in one row \parencite{bcbs-2026-basel-framework}.
 

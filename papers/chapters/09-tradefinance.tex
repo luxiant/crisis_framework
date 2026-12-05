@@ -44,6 +44,8 @@ The rules for documentary credits define a credit as an irrevocable undertaking 
 The inductive type \texttt{TradePaymentMethod} has the constructors \texttt{cashInAdvance}, \texttt{letterOfCredit}, \texttt{documentaryCollection}, \texttt{openAccount} and \texttt{otherTerms}.
 \end{definition}
 
+The docstring excludes the bank payment obligation, an undertaking to pay on a match of data without documents \parencite{cgfs-2014}, and a shipment paid half in advance and half under a letter of credit \parencite{antras-foley-2015}.
+
 \subsection{Shares and their arithmetic}
 
 \begin{definition}[\lean{CrisisFramework.Definition.TradePaymentMethod.total}]
@@ -57,10 +59,14 @@ For a type \texttt{Num}, an arithmetic \texttt{a : ShareArith Num} and a functio
 \end{align*}
 \end{definition}
 
+The docstring excludes the foreign exchange statistics of Korea, whose cell of remittances holds both cash in advance and open account \parencite{cgfs-2014}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.shareFell}]
 \label{decl:CrisisFramework.Definition.shareFell}
 For a type \texttt{Num}, an arithmetic \texttt{a : ShareArith Num} and values $\mathit{vm}_0$, $\mathit{vm}_1$, $T_0$, $T_1$ of \texttt{Num}, the Boolean \texttt{shareFell a} $\mathit{vm}_0\ \mathit{vm}_1\ T_0\ T_1$ is $\mathtt{a.lt}\ (\mathtt{a.mul}\ \mathit{vm}_1\ T_0)\ (\mathtt{a.mul}\ \mathit{vm}_0\ T_1)$.
 \end{definition}
+
+The docstring excludes a U.S. exporter of frozen food whose sales fell sharply while the shares of its payment methods barely moved \parencite{antras-foley-2015}.
 
 The file \texttt{CrisisFramework/\allowbreak{}Accounting/\allowbreak{}PaymentShare.lean} puts the integers into the place of the number system.
 
@@ -68,6 +74,8 @@ The file \texttt{CrisisFramework/\allowbreak{}Accounting/\allowbreak{}PaymentSha
 \label{decl:CrisisFramework.Accounting.intShareArith}
 The value \texttt{intShareArith : ShareArith ℤ} has $\mathtt{mul}\ a\ b = a \cdot b$, $\mathtt{add}\ a\ b = a + b$, $\mathtt{zero} = 0$, $\mathtt{lt}\ a\ b = \mathtt{decide}\ (a < b)$ and $\mathtt{le}\ a\ b = \mathtt{decide}\ (a \le b)$.
 \end{definition}
+
+The docstring excludes the settlement of letters of credit in several currencies \parencite{cgfs-2014}, because the interpretation adds amounts in one currency only.
 
 \begin{theorem}[\lean{CrisisFramework.Accounting.exists_shareFell_eq_false}]
 \label{decl:CrisisFramework.Accounting.exists_shareFell_eq_false}
@@ -116,10 +124,14 @@ The share of a payment method and the amount of the claims that financed a trade
 For a type \texttt{Currency}, a structure \texttt{TradeTerms Currency} has the fields \texttt{method : TradePaymentMethod}, the method by which the trade is paid, and \texttt{invoiceCurrency : Currency}, the currency in which the commercial invoice is issued.
 \end{definition}
 
+The docstring excludes a shipment paid half in advance and half under a letter of credit \parencite{antras-foley-2015} and the Russian decree of March 2022 that required payment for gas in rubles \parencite{russia-2022-decree-172}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.TradeFinanceLink}]
 \label{decl:CrisisFramework.Definition.TradeFinanceLink}
 For types \texttt{ClaimIx} and \texttt{TradeIx}, a structure \texttt{TradeFinanceLink ClaimIx TradeIx} has one field \texttt{finances : ClaimIx → TradeIx → Bool}, whether a claim finances a trade.
 \end{definition}
+
+The docstring excludes a bank loan with which an importer paid in advance, because which loan financed which shipment is cut at the level of the borrower \parencite{casas-meleshchuk-timmer-2022}.
 
 \subsection{The agreement of currencies in the letter of credit cell}
 
@@ -127,6 +139,8 @@ For types \texttt{ClaimIx} and \texttt{TradeIx}, a structure \texttt{TradeFinanc
 \label{decl:CrisisFramework.Definition.lcCurrencyAgrees}
 For a type \texttt{Currency} with decidable equality, terms \texttt{terms : TradeTerms Currency}, a currency \texttt{claimCurrency : Currency} and a Boolean \texttt{financesThis}, the Boolean \texttt{lcCurrencyAgrees terms claimCurrency financesThis} is $\lnot\,\mathtt{financesThis} \lor (\mathtt{claimCurrency} = \mathtt{terms.invoiceCurrency})$, computed with Boolean equality, when \texttt{terms.method} is \texttt{letterOfCredit}, and \texttt{true} when \texttt{terms.method} is any other method.
 \end{definition}
+
+The docstring excludes an exporter on open account who borrowed dollars to finance a shipment invoiced in euros \parencite{bruno-kim-shin-2018}, because the predicate is \texttt{true} outside the letter of credit cell.
 
 Article 18 (a) of the rules for documentary credits requires the commercial invoice to be issued in the currency of the credit, so in the letter of credit cell the currency of a claim that arises from the letter of credit does not differ from the invoice currency \parencite{ucp600}. The rules do not fix the currency of the other claims that financed the trade, such as a working capital loan against the letter of credit, so the predicate can be \texttt{false} on such a claim.
 
@@ -145,6 +159,8 @@ The file \texttt{CrisisFramework/\allowbreak{}Observation/\allowbreak{}TradeFina
 \label{decl:CrisisFramework.Observation.TradeFinanceChannel}
 For types \texttt{Country}, \texttt{Commodity} and \texttt{Currency}, a structure \texttt{TradeFinanceChannel Country Commodity Currency} has the fields \texttt{covers : Country → Country → Commodity → Bool}, whether the disclosure channel sees all the claims that financed the trade of a commodity from one country to another; \texttt{linkage : FinanceLinkage}, the granularity at which the disclosure channel links claims to trades; \texttt{resolvesCurrency : Currency → Bool}, whether the disclosure channel separates a currency of denomination; \texttt{resolvesCommodity : Bool}, whether it separates commodities; and \texttt{resolvesCountryPair : Bool}, whether it separates the pair of the sending country and the receiving country.
 \end{definition}
+
+The docstring excludes the currency composition of the international investment position, which joins measured values and values filled with synthetic weights in one series \parencite{benetrix-gautam-juvenal-schmitz-2019}.
 
 \Cref{tab:tradefinance:financechannels} gives the cells of the known disclosure channels as the docstring lists them.
 
@@ -171,12 +187,16 @@ International investment position & aggregate & the currencies of the SDR, the d
 For types \texttt{Country}, \texttt{Commodity} and \texttt{Currency}, \texttt{TradeFinanceChannel.noSource} is the disclosure channel with \texttt{covers} equal to \texttt{false} for all arguments, \texttt{linkage = aggregate}, \texttt{resolvesCurrency} equal to \texttt{false} for all currencies, \texttt{resolvesCommodity = false} and \texttt{resolvesCountryPair = false}.
 \end{definition}
 
+The docstring excludes trade paid by letters of credit, because SWIFT messages carry its currency and amount in mandatory fields.
+
 The docstring of \cref{decl:CrisisFramework.Observation.TradeFinanceChannel.answers} states, in our translation, that an answer stands only when the disclosure channel separates every axis and links at the level of a transaction.
 
 \begin{definition}[\lean{CrisisFramework.Observation.tradeFinanceAmountFrom}]
 \label{decl:CrisisFramework.Observation.tradeFinanceAmountFrom}
 For types \texttt{Time}, \texttt{Country}, \texttt{Commodity}, \texttt{Currency} and \texttt{Amount}, a disclosure channel \texttt{ch : TradeFinanceChannel Country Commodity Currency} and a function \texttt{amount : Country → Country → Commodity → Currency → Time → Amount}, the function \texttt{tradeFinanceAmountFrom ch amount} maps $x$, $y$, $k$, $c$ and $t$ to \texttt{value} $(\mathtt{amount}\ x\ y\ k\ c\ t)$ if $\mathtt{ch.answers}\ x\ y\ k\ c = \mathtt{true}$; otherwise to \texttt{undetermined attributionNotUnique} if $\mathtt{ch.covers}\ x\ y\ k = \mathtt{true}$ and $\mathtt{ch.linkage} \ne \mathtt{transaction}$ under Boolean equality; and otherwise to \texttt{undetermined noMeasurementSource}.
 \end{definition}
+
+The docstring excludes reading the currency of trade finance from the Turkish customs declaration \parencite{tr-customs-declaration-instructions} and the additional amount that a letter of credit covers beyond the amount of the credit \parencite{call-report-commitments-and-letters-of-credit}.
 
 \Cref{decl:CrisisFramework.Observation.tradeFinanceCurrencyFrom} is the answer assembly of CQ-fin-2.
 
@@ -207,15 +227,21 @@ We call such a truth value an \emph{adjudicated condition}, after the structure 
 For a type \texttt{Subject}, a structure \texttt{AdjudicatedCondition Subject} has one field \texttt{rules : Subject → Bool}, the truth value that the adjudicating body gives on each subject.
 \end{definition}
 
+The docstring excludes the tolerances on the amount and the quantity of a letter of credit \parencite{ucp600}, because the trigger grammar takes them as integer inequalities.
+
 \begin{definition}[\lean{CrisisFramework.Definition.AdjudicatedConditionFamily}]
 \label{decl:CrisisFramework.Definition.AdjudicatedConditionFamily}
 For a type \texttt{Subject}, \texttt{AdjudicatedConditionFamily Subject} abbreviates the function type $\mathbb{N} \to \mathtt{AdjudicatedCondition\ Subject}$.
 \end{definition}
 
+The docstring excludes the acceptance of an amendment that changes the clauses of a credit from that moment \parencite{ucp600}, because this family and the family of clauses are independent.
+
 \begin{definition}[\lean{CrisisFramework.Definition.AdjudicatedCondition.holds}]
 \label{decl:CrisisFramework.Definition.AdjudicatedCondition.holds}
 For a type \texttt{Subject}, an adjudicated condition \texttt{A : AdjudicatedCondition Subject} and a subject $s$, $\mathtt{A.holds}\ s = \mathtt{A.rules}\ s$.
 \end{definition}
+
+The docstring excludes folding a judgment not yet given into \texttt{true}, because the rules give such a judgment an effect different from \texttt{false} \parencite{ucp600}.
 
 \subsection{Presentation and complying presentation}
 
@@ -226,6 +252,8 @@ The file on documentary compliance defines the two places that the trigger gramm
 For a type \texttt{DocIdx}, a structure \texttt{Presentation DocIdx} has the fields \texttt{presented : Finset DocIdx}, the indices of the documents presented, and \texttt{required : Finset DocIdx}, the indices of the documents that the credit requires.
 \end{definition}
 
+The docstring excludes a condition for which the credit stipulates no document to indicate compliance, because the rules disregard such a condition \parencite{ucp600}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.Presentation.noConflict}]
 \label{decl:CrisisFramework.Definition.Presentation.noConflict}
 For a type \texttt{DocIdx} with decidable equality, a presentation \texttt{P} and an adjudicated condition \texttt{C : AdjudicatedCondition (DocIdx × DocIdx)},
@@ -235,10 +263,14 @@ C.\mathtt{holds}\ (a, b) = \mathtt{false}).
 \end{multline*}
 \end{definition}
 
+The docstring excludes the reading that a difference of wording alone breaks the presentation, because the rules require non-conflict and not identity \parencite{ucp600}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.Presentation.complying}]
 \label{decl:CrisisFramework.Definition.Presentation.complying}
 For a type \texttt{DocIdx} with decidable equality, a presentation \texttt{P} and an adjudicated condition \texttt{C : AdjudicatedCondition (DocIdx × DocIdx)}, $\mathtt{P.complying}\ C$ is the Boolean conjunction of \texttt{P.allRequiredPresented} and $\mathtt{P.noConflict}\ C$.
 \end{definition}
+
+The docstring excludes a presentation with a forged document, because the rules relieve the bank of liability for the genuineness of documents \parencite{ucp600}.
 
 \subsection{The conduct of the examining bank and the obligation to honor}
 
@@ -247,15 +279,21 @@ For a type \texttt{DocIdx} with decidable equality, a presentation \texttt{P} an
 A structure \texttt{ExaminerConduct} has the fields \texttt{noticeBy : Option ℕ}, the time at which the examining bank gave notice of refusal, or \texttt{none} if it gave none, and \texttt{defectsFullyStated : Bool}, whether it stated all the defects.
 \end{definition}
 
+The docstring excludes a bank that gave notice within the deadline but stated only some defects, because the rules require the two together \parencite{ucp600}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.ExaminerConduct.precluded}]
 \label{decl:CrisisFramework.Definition.ExaminerConduct.precluded}
 For examiner conduct \texttt{E} and a time $\mathit{deadline} : \mathbb{N}$, $\mathtt{E.precluded}\ \mathit{deadline}$ is the negation of the Boolean conjunction of $\mathtt{E.noticeBy.any}\ (\lambda t.\ \mathtt{decide}\ (t \le \mathit{deadline}))$ and \texttt{E.defectsFullyStated}. The value is \texttt{false} exactly when notice was given at a time $t \le \mathit{deadline}$ and all defects were stated.
 \end{definition}
 
+The docstring excludes a bank that gave notice after the deadline, which a reading of the presence of notice alone misses \parencite{flood-goodenough}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.settlementOwed}]
 \label{decl:CrisisFramework.Definition.settlementOwed}
 For a type \texttt{DocIdx} with decidable equality, a presentation \texttt{P}, an adjudicated condition \texttt{C : AdjudicatedCondition (DocIdx × DocIdx)}, examiner conduct \texttt{E} and a time $\mathit{deadline} : \mathbb{N}$, $\mathtt{settlementOwed}\ P\ C\ E\ \mathit{deadline}$ is the Boolean disjunction of $\mathtt{P.complying}\ C$ and $\mathtt{E.precluded}\ \mathit{deadline}$.
 \end{definition}
+
+The docstring excludes the reading that the obligation stands on the contract of sale without an issued credit, because the rules separate the credit from that contract \parencite{ucp600}.
 
 \subsection{What the definitions of presentation prove}
 
@@ -294,6 +332,8 @@ For types \texttt{PIdx}, \texttt{DIdx}, \texttt{Idx}, \texttt{Asset}, \texttt{Pa
 \end{enumerate}
 \end{definition}
 
+The docstring excludes the reading that defeat is always blocked where the buyer did not receive the goods, because the statute also qualifies a buyer with a right to recover them \parencite{ali-ulc-ucc}.
+
 \Cref{decl:CrisisFramework.Definition.PledgeSet.rightDefeatedByQualification} differs from \cref{decl:CrisisFramework.Definition.PledgeSet.rightDefeatedByPath} of \cref{ch:collateral} only in its third conjunct, which takes the qualification of the buyer in place of the possession of the buyer.
 
 \begin{theorem}[\lean{CrisisFramework.Definition.exists_recovery_path_beyond_possession}]
@@ -310,15 +350,21 @@ There exist a claim set \texttt{S : ClaimSet Bool (Option Bool) Unit Unit Unit U
 For a type \texttt{Node}, a structure \texttt{AdjudicatedConditionChannel Node} has the Boolean fields \texttt{readsPresentedDocuments}, \texttt{readsConflictRuling}, \texttt{readsNoticeTiming}, \texttt{readsDefectCompleteness} and \texttt{readsRecoveryRuling}, which state whether the disclosure channel gives the indices of the presented documents, the judgment of conflict on pairs of documents, the time of the notice of refusal, the completeness of the statement of defects and the judgment of the right of a buyer to recover, together with the fields \texttt{recipient : DisclosureRecipient}, the party that receives the disclosure, and \texttt{provenance : MeasurementProvenance}, the provenance of the values that the disclosure channel gives.
 \end{definition}
 
+The docstring excludes a condition of a credit for which no document to indicate compliance is stipulated, because the rules disregard such a condition \parencite{ucp600}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.AdjudicatedConditionChannel.answersDocumentConflict}]
 \label{decl:CrisisFramework.Observation.AdjudicatedConditionChannel.answersDocumentConflict}
 For a type \texttt{Node} and a disclosure channel \texttt{c : AdjudicatedConditionChannel Node}, \texttt{c.answersDocumentConflict} is the Boolean conjunction of \texttt{c.readsPresentedDocuments} and \texttt{c.readsConflictRuling}.
 \end{definition}
 
+The docstring excludes a disclosure channel that publishes only that the wording of documents differs, because a difference is not a conflict under the rules \parencite{ucp600}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.AdjudicatedConditionChannel.answersExaminerPreclusion}]
 \label{decl:CrisisFramework.Observation.AdjudicatedConditionChannel.answersExaminerPreclusion}
 For a type \texttt{Node} and a disclosure channel \texttt{c : AdjudicatedConditionChannel Node}, \texttt{c.answersExaminerPreclusion} is the Boolean conjunction of \texttt{c.readsNoticeTiming} and \texttt{c.readsDefectCompleteness}.
 \end{definition}
+
+The docstring excludes a disclosure channel that publishes only that a notice was given, because the rules require timely notice that states all defects \parencite{ucp600}.
 
 In our translation, the docstrings give three disclosure channels. The terms of the credit, \cref{decl:CrisisFramework.Observation.issuedCreditTerms}, which the issuing bank writes when it opens the credit, give the required documents but not what was presented or whether it conflicts \parencite{ucp600}. The court record of a dispute over whether a security interest was cut \parencite{ali-ulc-ucc}, \cref{decl:CrisisFramework.Observation.collateralDisputeRecord}, stands only for disputed cases. The notice that a refusing bank sends to the presenter, \cref{decl:CrisisFramework.Observation.presenterRefusalNotice}, gives each defect on which the refusal rests and the time of the notice, but neither whether some defect was left unstated nor the full set of presented documents \parencite{ucp600}.
 
@@ -327,20 +373,28 @@ In our translation, the docstrings give three disclosure channels. The terms of 
 The list \texttt{adjudicatedConditionChannels : List (AdjudicatedConditionChannel Unit)} is \texttt{[issuedCreditTerms, collateralDisputeRecord, presenterRefusalNotice]}.
 \end{definition}
 
+The docstring excludes disclosure channels outside the list, such as an arrangement for the bank to examine a condition other than a document, which becomes a guarantee obligation \parencite{byrne-2007}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.documentConflictObserved}]
 \label{decl:CrisisFramework.Observation.documentConflictObserved}
 For a type \texttt{Node} and a list \texttt{chs} of disclosure channels of type \texttt{AdjudicatedConditionChannel Node}, \texttt{documentConflictObserved chs} is \texttt{holds} if some element $c$ of \texttt{chs} has $\mathtt{c.answersDocumentConflict} = \mathtt{true}$, and \texttt{undetermined noMeasurementSource} otherwise.
 \end{definition}
+
+The docstring excludes an undetermined answer whose reason is not a missing source, because banking practice names itself among the criteria of the judgment \parencite{isbp821}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.examinerPreclusionObserved}]
 \label{decl:CrisisFramework.Observation.examinerPreclusionObserved}
 For a type \texttt{Node} and a list \texttt{chs} of disclosure channels of type \texttt{AdjudicatedConditionChannel Node}, \texttt{examinerPreclusionObserved chs} is \texttt{holds} if some element $c$ of \texttt{chs} has $\mathtt{c.answersExaminerPreclusion} = \mathtt{true}$, and \texttt{undetermined noMeasurementSource} otherwise.
 \end{definition}
 
+The docstring excludes the reading that the notice of refusal gives preclusion, because only the presented documents show whether all defects were stated \parencite{ucp600}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.recoveryRightObserved}]
 \label{decl:CrisisFramework.Observation.recoveryRightObserved}
 For a type \texttt{Node} and a list \texttt{chs} of disclosure channels of type \texttt{AdjudicatedConditionChannel Node}, \texttt{recoveryRightObserved chs} is \texttt{holds} if some element $c$ of \texttt{chs} has $\mathtt{c.answersRecoveryRight} = \mathtt{true}$, and \texttt{undetermined noMeasurementSource} otherwise.
 \end{definition}
+
+The docstring excludes a right that is judged only after a dispute arises, because a court judges good faith and ordinary course only in a dispute \parencite{ali-ulc-ucc}.
 
 \begin{theorem}[\lean{CrisisFramework.Observation.document_conflict_answer_pins_each_conjunct}]
 \label{decl:CrisisFramework.Observation.document_conflict_answer_pins_each_conjunct}
@@ -385,20 +439,28 @@ The file \texttt{CrisisFramework/\allowbreak{}Definition/\allowbreak{}Adjudicati
 The inductive type \texttt{CreditAuthority} has the constructors \texttt{creditTerms}, \texttt{incorporatedRules} and \texttt{bankingPractice}: what the credit states in its own text, the rules that the credit incorporates, and the international standard banking practice that interprets those rules.
 \end{definition}
 
+The docstring excludes the governing law of the underlying contract of sale, because the credit is independent of that contract \parencite{isbp821}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.AuthorityVerdict}]
 \label{decl:CrisisFramework.Definition.AuthorityVerdict}
 For a type \texttt{Event}, a structure \texttt{AuthorityVerdict Event} has the fields \texttt{byLayer : CreditAuthority → Event → Bool}, the verdict that each governing layer gives on each event, and \texttt{governs : CreditAuthority → Event → Bool}, whether the governing layer governs the event.
 \end{definition}
+
+The docstring excludes the reading that one governing layer governs every event, because the credit can expressly modify or exclude the practice \parencite{isbp821}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.AuthorityVerdict.resolve}]
 \label{decl:CrisisFramework.Definition.AuthorityVerdict.resolve}
 For a type \texttt{Event}, a verdict \texttt{V : AuthorityVerdict Event} and an event $e$, $\mathtt{V.resolve}\ e$ is $\mathtt{V.byLayer}\ \mathtt{creditTerms}\ e$ if $\mathtt{V.governs}\ \mathtt{creditTerms}\ e = \mathtt{true}$; otherwise $\mathtt{V.byLayer}\ \mathtt{incorporatedRules}\ e$ if $\mathtt{V.governs}\ \mathtt{incorporatedRules}\ e = \mathtt{true}$; and otherwise $\mathtt{V.byLayer}\ \mathtt{bankingPractice}\ e$.
 \end{definition}
 
+The docstring excludes combining the verdicts of the governing layers by majority or by conjunction, because an upper governing layer overrides the lower ones \parencite{isbp821}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.verdictsDiverge}]
 \label{decl:CrisisFramework.Definition.verdictsDiverge}
 For a type \texttt{Event}, a verdict \texttt{V : AuthorityVerdict Event}, a function \texttt{contractLaw : Event → Bool} and an event $e$, $\mathtt{verdictsDiverge}\ V\ \mathtt{contractLaw}\ e$ is the Boolean inequality of $\mathtt{V.resolve}\ e$ and $\mathtt{contractLaw}\ e$.
 \end{definition}
+
+The docstring excludes the reading that discards one of two differing verdicts, because the credit and the contract are independent \parencite{isbp821}.
 
 \begin{theorem}[\lean{CrisisFramework.Definition.exists_resolve_from_each_layer}]
 \label{decl:CrisisFramework.Definition.exists_resolve_from_each_layer}
@@ -421,10 +483,14 @@ In our translation, the module comment of \texttt{CrisisFramework/\allowbreak{}D
 For types \texttt{Num}, \texttt{Obs}, \texttt{Ext} and \texttt{Lvl}, a structure \texttt{AmendmentRecord Num Obs Ext Lvl} has the fields \texttt{original : Trigger Num Obs Ext Lvl}, the clause before the amendment; \texttt{amended : Trigger Num Obs Ext Lvl}, the clause that the amendment issued, fixed at issuance; \texttt{issued : ℕ}, the time at which the amendment was advised; \texttt{conforms : AuthorityVerdict ℕ}, whether the presentation at each time conformed to the amended clause, which the verdict of the governing layers decides; and \texttt{noticed : Option ℕ}, the time at which the beneficiary gave express notice of acceptance, or \texttt{none} if it gave none.
 \end{definition}
 
+The docstring excludes the reading that acceptance needs express notice by the beneficiary, because the rules deem a conforming presentation to be acceptance \parencite{ucp600}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.AmendmentRecord.accepted}]
 \label{decl:CrisisFramework.Definition.AmendmentRecord.accepted}
 For types \texttt{Num}, \texttt{Obs}, \texttt{Ext} and \texttt{Lvl}, an amendment record \texttt{R} and a time $t$, $\mathtt{R.accepted}\ t$ is the Boolean conjunction of $\mathtt{decide}\ (\mathtt{R.issued} \le t)$ and the Boolean disjunction of two terms: the first is $\mathtt{decide}\ (s \le t)$ if $\mathtt{R.noticed} = \mathtt{some}\ s$ and \texttt{false} if $\mathtt{R.noticed} = \mathtt{none}$; the second is \texttt{true} exactly when some $s$ in $\mathtt{List.range}\ (t + 1)$ satisfies $\mathtt{decide}\ (\mathtt{R.issued} \le s) = \mathtt{true}$ and $\mathtt{R.conforms.resolve}\ s = \mathtt{true}$.
 \end{definition}
+
+The docstring excludes the reading that a presentation before issuance establishes acceptance, because such a presentation cannot accept an amendment not yet advised \parencite{ucp600}.
 
 \begin{theorem}[\lean{CrisisFramework.Definition.accepted_monotone}]
 \label{decl:CrisisFramework.Definition.accepted_monotone}
@@ -454,20 +520,28 @@ In our translation, the docstrings give two disclosure channels. The advice of a
 The list \texttt{adjudicationAuthorityChannels : List (AdjudicationAuthorityChannel Unit)} is \texttt{[advisedAmendmentNotice, arbitralAwardRecord]}.
 \end{definition}
 
+The docstring excludes putting the SWIFT message for letters of credit into the list, because it gives none of the three judgments \parencite{swift-category7}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.authorityExclusionObserved}]
 \label{decl:CrisisFramework.Observation.authorityExclusionObserved}
 For a type \texttt{Node} and a list \texttt{chs} of disclosure channels of type \texttt{AdjudicationAuthorityChannel Node}, \texttt{authorityExclusionObserved chs} is \texttt{holds} if some element $C$ of \texttt{chs} has $\mathtt{C.answersAuthorityExclusion} = \mathtt{true}$, and \texttt{undetermined noMeasurementSource} otherwise.
 \end{definition}
+
+The docstring excludes the reading that the answer of one disclosure channel makes the fact observed, because the question concerns the whole list \parencite{isbp821}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.contractLawVerdictObserved}]
 \label{decl:CrisisFramework.Observation.contractLawVerdictObserved}
 For a type \texttt{Node} and a list \texttt{chs} of disclosure channels of type \texttt{AdjudicationAuthorityChannel Node}, \texttt{contractLawVerdictObserved chs} is \texttt{holds} if some element $C$ of \texttt{chs} has $\mathtt{C.answersContractLawVerdict} = \mathtt{true}$, and \texttt{undetermined noMeasurementSource} otherwise.
 \end{definition}
 
+The docstring excludes the reading that the dispute judgment record gives the answer, because it stands only for disputed events \parencite{isbp821}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.amendmentConformityObserved}]
 \label{decl:CrisisFramework.Observation.amendmentConformityObserved}
 For a type \texttt{Node} and a list \texttt{chs} of disclosure channels of type \texttt{AdjudicationAuthorityChannel Node}, \texttt{amendmentConformityObserved chs} is \texttt{holds} if some element $C$ of \texttt{chs} has $\mathtt{C.answersAmendmentConformity} = \mathtt{true}$, and \texttt{undetermined noMeasurementSource} otherwise.
 \end{definition}
+
+The docstring excludes the reading that the advice of an amendment gives the answer, because the rules deem acceptance without notice \parencite{ucp600}.
 
 \begin{theorem}[\lean{CrisisFramework.Observation.authority_exclusion_observed_undetermined}]
 \label{decl:CrisisFramework.Observation.authority_exclusion_observed_undetermined}
@@ -498,15 +572,21 @@ International standard banking practice draws the boundary of a conflict between
 The inductive type \texttt{NonConflictKind} has the constructors \texttt{calculationRestated}, \texttt{harmlessTypo}, \texttt{extraDetail} and \texttt{languageBeyondRequest}: a restated calculation, a typing error that does not change the meaning, more detailed data, and data in a language beyond the request.
 \end{definition}
 
+The docstring excludes treating the differences that are not conflicts as one abstract rule, because the practice draws the boundary by examples \parencite{isbp821}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.DifferenceClassification}]
 \label{decl:CrisisFramework.Definition.DifferenceClassification}
 For a type \texttt{DocIdx}, a structure \texttt{DifferenceClassification DocIdx} has the fields \texttt{kindOf : DocIdx × DocIdx → Option NonConflictKind}, the kind to which the difference of a pair of documents belongs, or \texttt{none} if it belongs to no kind of the list; \texttt{authority : NonConflictKind → CreditAuthority}, the governing layer from which the paragraph that set up the kind comes; and \texttt{governing : AuthorityVerdict NonConflictKind}, whether that governing layer still governs the kind, which is not the case if the credit expressly excluded it.
 \end{definition}
 
+The docstring excludes the reading that the list applies regardless of the credit, because a credit can expressly exclude the paragraph that sets up a kind \parencite{isbp821}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.DifferenceClassification.narrows}]
 \label{decl:CrisisFramework.Definition.DifferenceClassification.narrows}
 For a type \texttt{DocIdx}, a classification \texttt{K : DifferenceClassification DocIdx} and a pair $p$ of documents, $\mathtt{K.narrows}\ p$ is $\mathtt{K.governing.governs}\ (\mathtt{K.authority}\ k)\ k$ if $\mathtt{K.kindOf}\ p = \mathtt{some}\ k$, and \texttt{false} if $\mathtt{K.kindOf}\ p = \mathtt{none}$.
 \end{definition}
+
+The docstring excludes the reading that membership in a kind always narrows, because the credit can expressly modify or exclude the practice \parencite{isbp821}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.Presentation.noConflictNarrowed}]
 \label{decl:CrisisFramework.Definition.Presentation.noConflictNarrowed}
@@ -517,6 +597,8 @@ For a type \texttt{DocIdx} with decidable equality, a presentation \texttt{P}, a
 \end{multline*}
 where the conjunction and the negation are Boolean.
 \end{definition}
+
+The docstring excludes mixing the narrowing into the judgment of the adjudicating body, because the practice states the two in separate paragraphs \parencite{isbp821}.
 
 \begin{theorem}[\lean{CrisisFramework.Definition.noConflictNarrowed_of_noConflict}]
 \label{decl:CrisisFramework.Definition.noConflictNarrowed_of_noConflict}
@@ -542,15 +624,21 @@ There exist a presentation \texttt{P : Presentation Bool}, an adjudicated condit
 For a type \texttt{DocIdx}, a structure \texttt{NondocumentaryCondition DocIdx} has the fields \texttt{evidencing : Option DocIdx}, the document that would show that the condition is met, or \texttt{none} if the credit stipulates none; \texttt{bearing : Finset DocIdx}, the documents that carry the data to which the condition refers; and \texttt{contradicts : DocIdx → Bool}, whether the data of a document conflict with the condition.
 \end{definition}
 
+The docstring excludes erasing the condition whole as not stated, because the practice forbids the data of a stipulated document to conflict with it \parencite{isbp821}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.NondocumentaryCondition.standsAsRequirement}]
 \label{decl:CrisisFramework.Definition.NondocumentaryCondition.standsAsRequirement}
 For a type \texttt{DocIdx} and a condition \texttt{N : NondocumentaryCondition DocIdx}, $\mathtt{N.standsAsRequirement} = \mathtt{N.evidencing.isSome}$.
 \end{definition}
 
+The docstring excludes making a condition without a stipulated document a requirement, because the practice states that no document need show compliance with it \parencite{isbp821}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.NondocumentaryCondition.conflicts}]
 \label{decl:CrisisFramework.Definition.NondocumentaryCondition.conflicts}
 For a type \texttt{DocIdx} with decidable equality, a condition \texttt{N : NondocumentaryCondition DocIdx} and a presentation \texttt{P : Presentation DocIdx}, $\mathtt{N.conflicts}\ P = \mathtt{decide}\ (\exists d \in \mathtt{N.bearing} \cap \mathtt{P.presented},\ \mathtt{N.contradicts}\ d = \mathtt{true})$.
 \end{definition}
+
+The docstring excludes the reading that a condition erased as a requirement cannot give a conflict, because the practice gives one condition both standings \parencite{isbp821}.
 
 \begin{theorem}[\lean{CrisisFramework.Definition.exists_conflicts_without_requirement}]
 \label{decl:CrisisFramework.Definition.exists_conflicts_without_requirement}
@@ -578,10 +666,14 @@ In our translation, the module comment of \texttt{CrisisFramework/\allowbreak{}D
 For a type \texttt{Word}, a structure \texttt{Provision Word} has the fields \texttt{words : Finset Word}, the words that stand in the text of the provision; \texttt{definedBy : Word → CreditAuthority}, the governing layer that fixes the meaning of each word; \texttt{weakens : Word → Bool}, whether the definition of that governing layer weakens the provision; and \texttt{excluded : Word → Bool}, whether the credit expressly excluded that definition.
 \end{definition}
 
+The docstring excludes deciding the effect of a provision from its text alone, because a prohibition of transshipment usually needs the exclusion of a sub-article of the rules to be effective \parencite{isbp821}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.Provision.effective}]
 \label{decl:CrisisFramework.Definition.Provision.effective}
 For a type \texttt{Word} with decidable equality and a provision \texttt{V : Provision Word}, $\mathtt{V.effective} = \mathtt{decide}\ (\forall w \in \mathtt{V.words},\ \mathtt{V.wordAllows}\ w = \mathtt{true})$.
 \end{definition}
+
+The docstring excludes the reading that the rest of a provision has effect when one word blocks it, because the whole prohibition then loses its effect \parencite{isbp821}.
 
 \begin{theorem}[\lean{CrisisFramework.Definition.exists_prohibition_without_effect}]
 \label{decl:CrisisFramework.Definition.exists_prohibition_without_effect}
@@ -609,25 +701,35 @@ In our translation, the docstrings give two disclosure channels. The published t
 The list \texttt{creditTextChannels : List (CreditTextChannel Unit)} is \texttt{[incorporatedRulesText, examinerRefusalNotice]}.
 \end{definition}
 
+The docstring excludes putting the published text of the practice into the list, because the practice names itself among the criteria of a judgment \parencite{isbp821}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.nonConflictKindObserved}]
 \label{decl:CrisisFramework.Observation.nonConflictKindObserved}
 For a type \texttt{Node} and a list \texttt{chs} of disclosure channels of type \texttt{CreditTextChannel Node}, \texttt{nonConflictKindObserved chs} is \texttt{holds} if some element $C$ of \texttt{chs} has $\mathtt{C.answersNonConflictKind} = \mathtt{true}$, and \texttt{undetermined noMeasurementSource} otherwise.
 \end{definition}
+
+The docstring excludes the reading that the answer of one disclosure channel makes the fact observed, because the question concerns the whole list \parencite{isbp821}.
 
 \begin{definition}[\lean{CrisisFramework.Observation.weakeningDefinitionObserved}]
 \label{decl:CrisisFramework.Observation.weakeningDefinitionObserved}
 For a type \texttt{Node} and a list \texttt{chs} of disclosure channels of type \texttt{CreditTextChannel Node}, \texttt{weakeningDefinitionObserved chs} is \texttt{holds} if some element $C$ of \texttt{chs} has $\mathtt{C.answersWeakeningDefinition} = \mathtt{true}$, and \texttt{undetermined legalTextAmbiguous} otherwise.
 \end{definition}
 
+The docstring excludes the reading that weakening is observed once the text of the rules is published, because publication is not a judgment of how the text applies \parencite{isbp821}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.requirementStatusObserved}]
 \label{decl:CrisisFramework.Observation.requirementStatusObserved}
 For a type \texttt{Node} and a list \texttt{chs} of disclosure channels of type \texttt{CreditTextChannel Node}, \texttt{requirementStatusObserved chs} is \texttt{holds} if some element $C$ of \texttt{chs} has $\mathtt{C.answersRequirementStatus} = \mathtt{true}$, and \texttt{undetermined noMeasurementSource} otherwise.
 \end{definition}
 
+The docstring excludes the reading that the result of a disregard gives the standing, because it does not show whether the condition stood in the credit \parencite{ucp600}.
+
 \begin{definition}[\lean{CrisisFramework.Observation.conflictCriterionStatusObserved}]
 \label{decl:CrisisFramework.Observation.conflictCriterionStatusObserved}
 For a type \texttt{Node} and a list \texttt{chs} of disclosure channels of type \texttt{CreditTextChannel Node}, \texttt{conflictCriterionStatusObserved chs} is \texttt{holds} if some element $C$ of \texttt{chs} has $\mathtt{C.answersConflictCriterionStatus} = \mathtt{true}$, and \texttt{undetermined noMeasurementSource} otherwise.
 \end{definition}
+
+The docstring excludes the reading that the conflict with a nondocumentary condition is observed nowhere, because the notice of refusal states it as a defect \parencite{ucp600}.
 
 \begin{theorem}[\lean{CrisisFramework.Observation.non_conflict_kind_observed_undetermined}]
 \label{decl:CrisisFramework.Observation.non_conflict_kind_observed_undetermined}
