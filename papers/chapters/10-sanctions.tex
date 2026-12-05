@@ -414,6 +414,9 @@ Let \texttt{NIdx} and \texttt{Entity} have decidable equality. For a table \text
 \texttt{T.assign i} and \texttt{T.assign j} both equal \texttt{e}.
 \end{definition}
 
+The docstring excludes reading a true value as a misidentification, since a lawful abbreviation and
+a former name of one entity also give it \parencite[E-69~\S2-4;][]{ofac-sdn-data-specification}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.AddressTable.hasMultipleAddresses}]
 \label{decl:CrisisFramework.Definition.AddressTable.hasMultipleAddresses}
 Let \texttt{AIdx} and \texttt{Entity} have decidable equality. For a table \texttt{T} and an entity
@@ -422,11 +425,17 @@ and \texttt{j} in \texttt{T.index} with \texttt{i ≠ j} such that the subjects 
 \texttt{T.assign i} and \texttt{T.assign j} both equal \texttt{e}.
 \end{definition}
 
+The docstring excludes reading a true value as a different entity, since a published head office and
+branch of one entity also give it \parencite[E-69~\S4-4;][]{ofac-sdn-data-specification}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.AltIdentityWitnessEntity}]
 \label{decl:CrisisFramework.Definition.AltIdentityWitnessEntity}
 The inductive type \lean{CrisisFramework.Definition.AltIdentityWitnessEntity} has the constructors
 \texttt{twoRows}, \texttt{oneRow} and \texttt{noRow}.
 \end{definition}
+
+The docstring excludes constructors named after real entities, because the list changes by acts of
+the authority \parencite[E-69~\S2-3;][]{ofac-sdn-data-specification}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.AltIdentityWitnessIdx}]
 \label{decl:CrisisFramework.Definition.AltIdentityWitnessIdx}
@@ -434,11 +443,18 @@ The inductive type \lean{CrisisFramework.Definition.AltIdentityWitnessIdx} has t
 \texttt{firstOfTwo}, \texttt{secondOfTwo} and \texttt{onlyOne}.
 \end{definition}
 
+The docstring excludes indexing rows by the pair of an entity and a name, because the table does not
+prevent one name of an entity under different types
+\parencite[E-69~\S2-3;][]{ofac-sdn-data-specification}.
+
 \begin{definition}[\lean{CrisisFramework.Definition.AltIdentityWitnessKind}]
 \label{decl:CrisisFramework.Definition.AltIdentityWitnessKind}
 The inductive type \lean{CrisisFramework.Definition.AltIdentityWitnessKind} has the constructors
 \texttt{firstKind}, \texttt{secondKind} and \texttt{thirdKind}.
 \end{definition}
+
+The docstring excludes real names for the types of names, which the extraction record does not give
+\parencite[E-69~\S2-3;][]{ofac-sdn-data-specification}.
 
 \begin{definition}[\lean{CrisisFramework.Definition.altNameWitness}]
 \label{decl:CrisisFramework.Definition.altNameWitness}
